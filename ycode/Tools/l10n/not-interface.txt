@@ -603,3 +603,8 @@
 "XCTFail"
 "Ycode: read %@ tests from %@"
 "$(TeamIdentifierPrefix)*"
+"version: 1"
+"com.%@.%@"
+"Podfile"
+"Cartfile"
+"Carthage"

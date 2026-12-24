@@ -523,6 +523,7 @@
 "An exported bundle, .simruntime bundle or RuntimeRoot from your own Xcode installation." = "Un bundle esportato, un bundle .simruntime o un RuntimeRoot dalla tua installazione di Xcode.";
 "An iOS AR app (RealityKit, SceneKit, SpriteKit or Metal)" = "Un’app AR per iOS (RealityKit, SceneKit, SpriteKit o Metal)";
 "An iOS app (SwiftUI or UIKit storyboard)" = "Un’app iOS (SwiftUI o storyboard UIKit)";
+"An iOS app is built from a library product that holds the app’s code, and this package has none. Add a .library product for the target with your SwiftUI App to Package.swift, then try again." = "Un’app iOS si compila da un prodotto libreria che contiene il codice dell’app, e questo pacchetto non ne ha. Aggiungi a Package.swift un prodotto .library per il target con la tua App SwiftUI, poi riprova.";
 "An iOS app with a Safari web extension" = "Un’app iOS con un’estensione web di Safari";
 "An iOS document-based app" = "Un’app iOS basata su documenti";
 "An iOS framework" = "Un framework iOS";
@@ -549,6 +550,7 @@
 "Any %@ Simulator Device (arm64, x86_64)" = "Qualsiasi simulatore %@ (arm64, x86_64)";
 "Any Appearance" = "Qualsiasi aspetto";
 "Any Characters" = "Caratteri qualsiasi";
+"Any Mac (experimental)" = "Qualsiasi Mac (sperimentale)";
 "Any file" = "Qualsiasi file";
 "Any iOS Device (arm64)" = "Qualsiasi dispositivo iOS (arm64)";
 "Any, Dark" = "Qualsiasi, scuro";
@@ -1157,6 +1159,7 @@
 "Copy as cURL" = "Copia come cURL";
 "Copy files to destination" = "Copia i file nella destinazione";
 "Copy in progress" = "Copia in corso";
+"Copy the whole folder %@ to a Mac and open the .xcworkspace in its xtool folder. The project uses the package’s files, and the next build here removes it." = "Copia l’intera cartella %@ su un Mac e apri il file .xcworkspace nella sua cartella xtool. Il progetto usa i file del pacchetto, e la prossima compilazione qui lo rimuove.";
 "Copy to Host…" = "Copia sull’host…";
 "Copying %@ to %@…" = "Copia di %@ su %@…";
 "Copying %@: " = "Copia di %@: ";
@@ -1189,6 +1192,7 @@
 "Could not share %@." = "Impossibile condividere %@.";
 "Could not shut down %@" = "Impossibile spegnere %@";
 "Could not start %@" = "Impossibile avviare %@";
+"Could not write %@: %@" = "Impossibile scrivere %@: %@";
 "Could not write export options" = "Impossibile scrivere le opzioni di esportazione";
 "Could not write the preview's sources: %@" = "Impossibile scrivere i sorgenti dell’anteprima: %@";
 "Counterparts" = "Controparti";
@@ -1209,6 +1213,7 @@
 "Create Swift Error Breakpoint" = "Crea breakpoint su errore Swift";
 "Create Symbolic Breakpoint…" = "Crea breakpoint simbolico…";
 "Create Test Failure Breakpoint" = "Crea breakpoint su test non riuscito";
+"Create Xcode Project" = "Crea progetto Xcode";
 "Create a Ycode breakpoint for shader issues" = "Crea un breakpoint Ycode per i problemi degli shader";
 "Create breakpoint" = "Crea breakpoint";
 "Create folder references" = "Crea riferimenti a cartelle";
@@ -2087,6 +2092,9 @@
 "Issuer ID:" = "ID emittente:";
 "Issues" = "Problemi";
 "It decodes the iPhone's live picture." = "Decodifica l’immagine dal vivo dell’iPhone.";
+"It has %@ storyboard or XIB file. No Linux tool compiles them: the screens must move to SwiftUI or code." = "Contiene %@ file storyboard o XIB. Nessuno strumento per Linux li compila: le schermate vanno riscritte in SwiftUI o nel codice.";
+"It has %@ storyboard or XIB files. No Linux tool compiles them: the screens must move to SwiftUI or code." = "Contiene %@ file storyboard o XIB. Nessuno strumento per Linux li compila: le schermate vanno riscritte in SwiftUI o nel codice.";
+"It uses %@, which xtool does not run." = "Usa %@, che xtool non esegue.";
 "Italiano" = "Italiano";
 "Italic" = "Corsivo";
 "Item %@" = "Elemento %@";
@@ -2289,6 +2297,7 @@
 "Main Thread Checker" = "Main Thread Checker";
 "Make Lower Case" = "Tutto minuscolo";
 "Make Upper Case" = "Tutto maiuscolo";
+"Make iOS Project" = "Crea progetto iOS";
 "Make it an accessibility element (isAccessibilityElement = true, or remove accessibilityHidden), or combine it with its neighbours into one element (accessibilityElement(children: .combine))." = "Rendilo un elemento di accessibilità (isAccessibilityElement = true, o rimuovi accessibilityHidden), oppure uniscilo agli elementi vicini in uno solo (accessibilityElement(children: .combine)).";
 "Make the tappable area at least %@ × %@ pt: enlarge the control's frame, or extend its hit area (contentShape and frame(minWidth:minHeight:) in SwiftUI, a larger bounds or point(inside:with:) in UIKit) without changing the artwork." = "Porta l’area toccabile ad almeno %@ × %@ pt: ingrandisci il frame del controllo o estendi la sua area sensibile (contentShape e frame(minWidth:minHeight:) in SwiftUI, bounds più grandi o point(inside:with:) in UIKit) senza cambiare la grafica.";
 "Malloc Guard Edges" = "Malloc Guard Edges";
@@ -2589,6 +2598,7 @@
 "No Test Targets" = "Nessun target di test";
 "No Tests" = "Nessun test";
 "No User Interface" = "Nessuna interfaccia utente";
+"No Xcode project was made" = "Nessun progetto Xcode creato";
 "No actions" = "Nessuna azione";
 "No certificate for team '%@' matching '%@' found" = "Nessun certificato trovato per il team '%@' corrispondente a '%@'";
 "No certificates" = "Nessun certificato";
@@ -2601,6 +2611,7 @@
 "No element selected" = "Nessun elemento selezionato";
 "No file chosen" = "Nessun file scelto";
 "No function at the symbol" = "Nessuna funzione in corrispondenza del simbolo";
+"No iOS project was made" = "Nessun progetto iOS creato";
 "No iPhoneSimulator.platform in that folder" = "Nessun iPhoneSimulator.platform in quella cartella";
 "No issues" = "Nessun problema";
 "No issues found" = "Nessun problema trovato";
@@ -3877,6 +3888,7 @@
 "The Network inspector works with apps running on a Ycode simulator." = "L’ispettore Rete funziona con le app in esecuzione su un simulatore Ycode.";
 "The SDK copy has no iPhoneOS platform: the archive is a simulator build, which exports but cannot be uploaded." = "La copia dell’SDK non ha la piattaforma iPhoneOS: l’archivio è una build per il simulatore, che si esporta ma non si può caricare.";
 "The Swift Programming Language" = "The Swift Programming Language";
+"The Xcode project is ready" = "Il progetto Xcode è pronto";
 "The Ycode simulator is experimental. It needs a Linux arm64 host with KVM and a simulator runtime you obtain yourself; Ycode does not include one." = "Il simulatore Ycode è sperimentale. Richiede un host Linux arm64 con KVM e un runtime del simulatore che ti procuri da te; Ycode non ne include.";
 "The account is not allowed to manage signing for this team%@. " = "L’account non è autorizzato a gestire la firma per questo team%@. ";
 "The account's token is kept in %@. The password is not stored." = "Il token dell’account è conservato in %@. La password non viene salvata.";
@@ -4031,6 +4043,7 @@
 "There is no %@ provisioning profile for %@." = "Non c’è un profilo di provisioning %@ per %@.";
 "There is no branch named “%@”." = "Non esiste un branch chiamato “%@”.";
 "There is no project to change." = "Non c’è alcun progetto da modificare.";
+"There is no readable Package.swift in %@." = "In %@ non c’è un Package.swift leggibile.";
 "Thinning: %@" = "Thinning: %^@";
 "Third-Party Notices" = "Note legali";
 "This CPU has no SVE, so its predicate registers cannot be lost." = "Questa CPU non ha SVE, quindi i suoi registri predicato non si possono perdere.";
@@ -4046,7 +4059,9 @@
 "This element has no accessibility label, so VoiceOver can only read its type. People who can't see the screen won't know what it does." = "Questo elemento non ha un’etichetta di accessibilità, quindi VoiceOver può leggerne solo il tipo. Chi non vede lo schermo non saprà che cosa fa.";
 "This element shows content but isn't an accessibility element, so VoiceOver, Voice Control and Switch Control skip it." = "Questo elemento mostra contenuti ma non è un elemento di accessibilità, quindi VoiceOver, Controllo vocale e Controllo interruttori lo saltano.";
 "This host is %@; the bug is in KVM on arm64 with SVE." = "Questo host è %@; il bug riguarda KVM su arm64 con SVE.";
+"This is now an iOS project" = "Ora è un progetto iOS";
 "This machine" = "Questa macchina";
+"This project already has an xtool.yml. Choose “%@” as the destination to build it." = "Questo progetto ha già un xtool.yml. Scegli “%^@” come destinazione per compilarlo.";
 "This project is for Apple platforms, and My Computer cannot build it here: that takes the platform's SDK, which Ycode does not include. Swift packages build and run on this computer. Building for a Ycode simulator host is experimental and needs your own SDK; see the README." = "Questo progetto è per piattaforme Apple e Il mio computer non può compilarlo qui: serve l’SDK della piattaforma, che Ycode non include. I pacchetti Swift si compilano e si eseguono su questo computer. La compilazione per un host di simulatori Ycode è sperimentale e richiede il tuo SDK; vedi il README.";
 "This text doesn't fit its frame at the current text size and is cut off or truncated." = "Questo testo non entra nel suo frame alla dimensione attuale e viene tagliato o troncato.";
 "This text keeps its size when people choose a larger text size in Settings." = "Questo testo mantiene la sua dimensione quando si sceglie un testo più grande in Impostazioni.";
@@ -4069,6 +4084,7 @@
 "To Folder" = "In cartella";
 "To Group" = "In gruppo";
 "To String Catalogs…" = "In cataloghi di stringhe…";
+"To see why, run this in %@:\nxtool dev generate-xcode-project" = "Per capire perché, esegui questo in %@:\nxtool dev generate-xcode-project";
 "Today" = "Oggi";
 "Toggle Button" = "Pulsante di attivazione";
 "Toggle Comments" = "Attiva/disattiva commenti";
@@ -4340,6 +4356,8 @@
 "XCTest UI Test" = "Test UI XCTest";
 "XCTest Unit Test" = "Unit test XCTest";
 "XCTest for Unit and UI Tests" = "XCTest per unit test e test UI";
+"XIDE added %@ and changed nothing else. Build with ⌘B." = "XIDE ha aggiunto %@ e non ha cambiato altro. Compila con ⌘B.";
+"XIDE builds Xcode projects with xtool 2, which was not found in PATH as “xtool2”. Get the 2.0 beta from https://github.com/xtool-org/xtool/releases, then build again." = "XIDE compila i progetti Xcode con xtool 2, che non è stato trovato nel PATH come “xtool2”. Scarica la beta 2.0 da https://github.com/xtool-org/xtool/releases, poi compila di nuovo.";
 "XIDE builds iPhone apps with xtool, which was not found in PATH. Install it from https://xtool.sh, then build again." = "XIDE compila le app per iPhone con xtool, che non è stato trovato nel PATH. Installalo da https://xtool.sh, poi compila di nuovo.";
 "XLauncher shows and controls the iPhone, and runs your apps without using more app slots. Its setup asks for the iPhone and your team." = "XLauncher mostra e controlla l’iPhone ed esegue le tue app senza occupare altri posti. La sua configurazione chiede l’iPhone e il tuo team.";
 "XLauncher's phone tool did not start: %@" = "Lo strumento per iPhone di XLauncher non si è avviato: %@";
