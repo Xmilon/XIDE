@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import YcodeBuild
 import YcodeEditorKit
 import YcodeIDECore
 import YcodeSyntax
@@ -107,6 +108,7 @@ extension WorkspaceShellModel {
     /// editor, kept current as the open files are edited.
     public func startLanguageService() {
         guard languageStart == nil else { return }
+        XtoolBuild.prepareLanguageServer(BuildRequest.Container(path: session.model.url.path))
         languageStart = Task { [weak self] in
             guard let self else { return }
             // The open (restored) documents, with the activity subtitle until

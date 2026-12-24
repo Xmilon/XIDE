@@ -38,6 +38,10 @@ struct GeneralSettingsPane: View {
             SettingsSection("Starting Points") {
                 CasePicker(title: "Restore open projects and workspaces", selection: setting(\.restoreWindows), target: "settings restore windows",
                            help: Self.restoreHelp)
+                #if os(Linux)
+                CheckRow(title: "Save files when closing", isOn: setting(\.saveWhenClosing), target: "settings save closing",
+                         help: "Off: XIDE asks before it saves.")
+                #endif
             }
             SettingsSection("Navigation and Files") {
                 CasePicker(title: "Navigator size", selection: setting(\.navigatorSize), target: "settings navigator size")

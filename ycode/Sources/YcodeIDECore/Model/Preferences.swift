@@ -188,6 +188,8 @@ public final class Preferences {
     public var indentWidth: Int { get { get("indentWidth", 4) } set { set("indentWidth", max(1, min(16, newValue))) } }
     /// Trim trailing whitespace on save, as one undo group (default on).
     public var trimTrailingWhitespace: Bool { get { get("trimWhitespace", true) } set { set("trimWhitespace", newValue) } }
+    /// Closing a project or quitting saves the open files; off asks first (default on; Linux).
+    public var saveWhenClosing: Bool { get { get("saveWhenClosing", true) } set { set("saveWhenClosing", newValue) } }
     /// Wrap lines to the editor width (default on); off scrolls horizontally.
     public var wrapLines: Bool { get { get("wrapLines", true) } set { set("wrapLines", newValue) } }
     /// Spaces wrapped lines are indented by (Editing ▸ Display).

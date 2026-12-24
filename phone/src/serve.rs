@@ -127,7 +127,7 @@ async fn show(phone: &mut Phone, (name, model): (String, String), shared: &Share
                         *shared.config.lock().unwrap() = Some(message.clone());
                         let _ = shared.frames.send(message);
                     }
-                    Some(h264::Out::Frame { key, data }) => { let _ = shared.frames.send(message(if key { KEY } else { DELTA }, now, &data)); }
+                    Some(h264::Out::Frame { key, data }) => { wanted &= !key; let _ = shared.frames.send(message(if key { KEY } else { DELTA }, now, &data)); }
                     None => wanted |= frames.waiting(),
                 }
             }
@@ -150,10 +150,11 @@ async fn show(phone: &mut Phone, (name, model): (String, String), shared: &Share
                 Ask::Shot(reply) => { let _ = reply.send(phone.screenshot().await.map_err(|e| e.to_string())); }
             },
         }
-        // A new viewer, or a lost packet: the picture can only start again at a key frame.
+        // A new viewer, or a lost packet: the picture can only start again at a key frame. The iPhone ignores some requests,
+        // so ask until one comes.
         if let Some(port) = sender && wanted && asked.elapsed() > Duration::from_millis(300) {
             timeout(Duration::from_secs(2), video.send_to(port, build_keyframe_request(ssrc, "xide", ssrc, &[], 0))).await.map_err(|_| "The iPhone stopped answering.")??;
-            (wanted, asked) = (false, Instant::now());
+            asked = Instant::now();
         }
     }
 }

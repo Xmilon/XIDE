@@ -86,6 +86,31 @@ public final class ShellAppModel {
     /// Ends the app after the prompt (the view layer's; tests record it).
     @ObservationIgnored public var terminateApp: () -> Void = {}
 
+    /// Whether closing saves instead of asking (tests pass their own).
+    @ObservationIgnored public var savesWhenClosing: () -> Bool = { Preferences.shared.saveWhenClosing }
+
+    /// The project that was open last, unless it was closed: launching without one reopens it.
+    static let openProjectKey = "Ycode.openProject"
+    private func noteOpenProject(_ path: String?) {
+        recentProjects.defaults.set(path, forKey: Self.openProjectKey)
+        recentProjects.defaults.synchronize()   // as RecentProjects: `exit` loses it otherwise
+    }
+
+    /// What to open at launch when no path was given (Settings ▸ General ▸ Starting Points).
+    public func projectToRestore(_ setting: Preferences.RestoreWindows = Preferences.shared.restoreWindows) -> String? {
+        guard setting != .never, let p = recentProjects.defaults.string(forKey: Self.openProjectKey), FileManager.default.fileExists(atPath: p) else { return nil }
+        return p
+    }
+
+    /// True once nothing unsaved is left. A file that cannot be saved without the user stays, for the prompt.
+    private func settleChanges() -> Bool {
+        guard let w = workspace, w.hasUnsavedChanges else { return true }
+        guard savesWhenClosing() else { return false }
+        if w.saveAll() { return true }
+        w.saveAlert = nil   // the prompt comes instead
+        return false
+    }
+
     @ObservationIgnored let recentProjects: RecentProjects
     @ObservationIgnored let makeEngine: () -> BuildEngine
 
@@ -126,7 +151,7 @@ public final class ShellAppModel {
         // A Gauge trace opens in the profiler's window (ShellAppModel+Gauge.swift).
         if !GaugeSettings.tracePaths([expanded]).traces.isEmpty { return openGaugeTrace(expanded) }
         let url = URL(fileURLWithPath: expanded)
-        if workspace?.hasUnsavedChanges == true {
+        if !settleChanges() {
             pendingClose = .open(expanded)
             isOpenSheetShown = false
             return true
@@ -140,6 +165,7 @@ public final class ShellAppModel {
             isOpenSheetShown = false
             openCount += 1
             recentProjects.note(url)
+            noteOpenProject(url.path)
             recent = recentProjects.urls
             return true
         } catch {
@@ -151,7 +177,7 @@ public final class ShellAppModel {
     /// File ▸ Close Project / Workspace / Package: back to Welcome, after
     /// asking about unsaved changes.
     public func closeWorkspace() {
-        guard workspace?.hasUnsavedChanges != true else {
+        guard settleChanges() else {
             pendingClose = .closeWorkspace
             return
         }
@@ -164,6 +190,7 @@ public final class ShellAppModel {
         workspace?.previewCanvas.stop()
         workspace?.stop()
         workspace?.agent.turnOff()
+        noteOpenProject(nil)
         workspace = nil
         recent = recentProjects.urls
     }
@@ -171,7 +198,7 @@ public final class ShellAppModel {
     /// The app is asked to quit: true if it may; false after raising the
     /// prompt about unsaved changes.
     public func shouldQuit() -> Bool {
-        guard workspace?.hasUnsavedChanges == true else {
+        if settleChanges() {
             workspace?.saveWindowLayout()   // kept for the next open (W7.1)
             workspace?.agent.turnOff()   // deletes its connection files
             return true

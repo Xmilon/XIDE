@@ -56,6 +56,15 @@ public final class PhoneMirrorModel {
                      pixelDensity: density, controls: false)
     }
 
+    /// The open step of the iPhone guide; nil while the guide is closed.
+    public var guide: PhoneGuide?
+
+    /// Opens the guide at what the setup waits for (Help ▸ iPhone Guide).
+    public func showGuide() {
+        if !isShown { show() }
+        guide = PhoneGuide(for: setup.setup?.current ?? (setup.setup == nil ? .system : nil), phone: setup.setup?.facts.phone ?? .none)
+    }
+
     public func toggle() { if isShown { hide() } else { show() } }
 
     public func show() {
@@ -65,6 +74,7 @@ public final class PhoneMirrorModel {
 
     public func hide() {
         isShown = false
+        guide = nil
         disconnect()
         state = .off
         if let s = server, s.isRunning { ChildSignals.send(SIGTERM, to: s.processIdentifier) }

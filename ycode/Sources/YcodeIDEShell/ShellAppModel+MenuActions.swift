@@ -40,7 +40,7 @@ extension ShellAppModel {
         case "moveFocusToNextEditorPane:", "moveFocusToPreviousEditorPane:": return (true, false)
         // File and View (P-008, P-011).
         case "openTerminalAtLocation:", "changeEditorOrientation:": return (true, false)
-        case "makeIOSProject:": return (true, false)   // XtoolConvert.swift
+        case "makeIOSProject:", "showPhoneGuide:": return (true, false)   // XtoolConvert.swift, PhoneGuide.swift
         case "createXcodeProject:": return (workspace?.session.model.kind == .package && workspace.map { XtoolBuild.isProject(BuildRequest.Container(path: $0.session.model.url.path)) } == true, false)
         case "archiveProduct:": return (workspace?.session.model.kind != .package && workspace?.scheme != nil, false)   // B7-ARCHIVE
         // Debug ▸ Simulate Location (P-015): the current choice, listed
@@ -82,6 +82,7 @@ extension ShellAppModel {
         case "editScheme:": workspace?.showSchemeEditor()   // B7-SCHEMES
         case "manageSchemes:": workspace?.showManageSchemes()   // B7-SCHEMES
         case "makeIOSProject:": makeIOSProject()   // XtoolConvert.swift
+        case "showPhoneGuide:": workspace?.phone.showGuide()
         case "createXcodeProject:": createXcodeProject()
         case "archiveProduct:": archiveProduct()   // B7-ARCHIVE (+Archive.swift)
         case "clearRecentProjects:": clearRecent()

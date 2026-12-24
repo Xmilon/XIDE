@@ -32,6 +32,9 @@ extension ShellDriver {
             } else { say("phone: no screen target") }
         }
         say(OpenViewsAutomation.screenshot(to: "\(prefix)-phone.png"))
+        w.phone.showGuide()
+        await pause(0.5)
+        say(OpenViewsAutomation.screenshot(to: "\(prefix)-guide.png"))
         w.phone.hide()
         await pause(0.3)
     }

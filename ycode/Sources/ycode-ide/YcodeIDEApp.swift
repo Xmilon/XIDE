@@ -56,6 +56,8 @@ struct YcodeIDEApp: App {
             if !ShellApp.model.open(path: path) {
                 FileHandle.standardError.write(Data("ycode-ide: \(ShellApp.model.openError ?? "cannot open \(path)")\n".utf8))
             }
+        } else if let path = ShellApp.model.projectToRestore() {
+            ShellApp.model.open(path: path)
         }
     }
 

@@ -125,7 +125,7 @@ public final class PhoneSetupRunner {
     /// Everything is there.
     @ObservationIgnored public var onFinish: () -> Void = {}
 
-    static let xcodePage = URL(string: "https://developer.apple.com/download/all/?q=Xcode%2027.1")
+    nonisolated static let xcodePage = URL(string: "https://developer.apple.com/download/all/?q=Xcode%2027.1")
     static let launcher = URL(string: "https://github.com/Xmilon/XLauncher/releases/latest/download/XLauncher.ipa")
 
     @ObservationIgnored private var work: Task<Void, Never>?

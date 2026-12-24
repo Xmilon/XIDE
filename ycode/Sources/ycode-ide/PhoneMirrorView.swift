@@ -22,10 +22,14 @@ struct PhoneMirrorView: View {
             Hairline(color: c.separator)
             AgentBar(model: model)
             Group {
-                switch phone.state {
-                case .needsSetup: PhoneSetupView(runner: phone.setup, model: model)
-                case .failed(let why): message(why, c)
-                default: PhoneScreenView(phone: phone)
+                if phone.guide != nil {
+                    PhoneGuideView(phone: phone)
+                } else {
+                    switch phone.state {
+                    case .needsSetup: PhoneSetupView(runner: phone.setup, model: model, showGuide: phone.showGuide)
+                    case .failed(let why): message(why, c)
+                    default: PhoneScreenView(phone: phone)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -34,6 +38,7 @@ struct PhoneMirrorView: View {
                 button("Home", "house", c) { phone.press("home") }.disabled(phone.state != .live)
                 button("Lock", "lock.doc", c) { phone.press("lock") }.disabled(phone.state != .live)
                 Spacer(minLength: 8)
+                button("iPhone Guide", "questionmark.circle", c) { if phone.guide == nil { phone.showGuide() } else { phone.guide = nil } }
                 button("Reconnect", "arrow.clockwise", c) { phone.connect() }
                 button("Close", "xmark", c) { phone.hide() }
             }
@@ -110,6 +115,7 @@ struct PhoneScreenView: View {
 struct PhoneSetupView: View {
     var runner: PhoneSetupRunner
     var model: WorkspaceShellModel
+    var showGuide: () -> Void
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -139,10 +145,14 @@ struct PhoneSetupView: View {
                     Text(verbatim: runner.note.split(separator: "\n").map { tr(String($0)) }.joined(separator: "\n"))
                         .font(.system(size: 11)).foregroundStyle(runner.hasFailed ? Color.red : c.label).shellTarget("phone setup note")
                 }
-                Button(runner.isRunning ? "Stop" : (runner.hasFailed ? "Try Again" : "Set Up")) {
-                    if runner.isRunning { runner.stop() } else { start() }
+                HStack(spacing: 8) {
+                    Button(runner.isRunning ? "Stop" : (runner.hasFailed ? "Try Again" : "Set Up")) {
+                        if runner.isRunning { runner.stop() } else { start() }
+                    }
+                    .buttonStyle(.bordered).controlSize(.small).shellTarget("phone set up")
+                    Button("Show Me How", action: showGuide)
+                        .buttonStyle(.bordered).controlSize(.small).shellTarget("phone show guide")
                 }
-                .buttonStyle(.bordered).controlSize(.small).shellTarget("phone set up")
             }
             .padding(18)
             .frame(maxWidth: 360, alignment: .leading)
@@ -158,6 +168,64 @@ struct PhoneSetupView: View {
             model.terminal.session(in: model.assistantFolder).run(line)
         }
         runner.start()
+    }
+}
+
+/// Help ▸ iPhone Guide: one step open at a time.
+struct PhoneGuideView: View {
+    var phone: PhoneMirrorModel
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let c = ShellColors(scheme)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("iPhone Guide").font(.system(size: 15, weight: .semibold)).foregroundStyle(c.label)
+                Text("What to do on your iPhone and with your Apple Account.").font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                ForEach(PhoneGuide.allCases, id: \.self) { step in
+                    let isOpen = phone.guide == step
+                    VStack(alignment: .leading, spacing: 8) {
+                        Button { phone.guide = step } label: { header(step, isOpen, c) }
+                            .buttonStyle(.plain).shellTarget("guide \(step.rawValue)")
+                        if isOpen { content(step, c) }
+                    }
+                }
+                Button("Done") { phone.guide = nil }
+                    .buttonStyle(.bordered).controlSize(.small).shellTarget("guide done")
+            }
+            .padding(18)
+            .frame(maxWidth: 360, alignment: .leading)
+        }
+    }
+
+    private func header(_ step: PhoneGuide, _ isOpen: Bool, _ c: ShellColors) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: step.symbol).font(.system(size: 13)).foregroundStyle(isOpen ? c.accent : c.secondaryLabel).frame(width: 18)
+            Text(verbatim: tr(step.title)).font(.system(size: 12, weight: isOpen ? .semibold : .regular)).foregroundStyle(c.label)
+            Spacer(minLength: 8)
+            if let setup = phone.setup.setup, step.isDone(setup) == true {
+                Image(systemName: "checkmark.circle.fill").font(.system(size: 12)).foregroundStyle(Color.green)
+            }
+        }
+        .contentShape(Rectangle())
+    }
+
+    private func content(_ step: PhoneGuide, _ c: ShellColors) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(step.steps.enumerated()), id: \.offset) { i, text in
+                HStack(alignment: .top, spacing: 6) {
+                    Text(verbatim: "\(i + 1).").font(.system(size: 11)).foregroundStyle(c.secondaryLabel).frame(width: 14, alignment: .trailing)
+                    Text(verbatim: tr(text)).font(.system(size: 11)).foregroundStyle(c.label)
+                }
+            }
+            HStack(spacing: 8) {
+                ForEach(step.links, id: \.title) { link in
+                    Button(tr(link.title)) { ShellApp.model.openLink(link.url) }.buttonStyle(.bordered).controlSize(.small)
+                }
+            }
+            .padding(.leading, 20)
+        }
+        .padding(.leading, 6)
     }
 }
 #endif

@@ -32,6 +32,30 @@ public enum XtoolBuild {
         FileManager.default.fileExists(atPath: (folder(of: container) as NSString).appendingPathComponent("xtool.yml"))
     }
 
+    /// Connects sourcekit-lsp to xtool's build server, so that completion and live issues know the iOS SDK. xtool writes the
+    /// same file, but only at its first build; until then every iOS import would be an error. True if it was written now.
+    @discardableResult
+    static func prepareLanguageServer(_ container: BuildRequest.Container) -> Bool {
+        guard case .package(let dir) = container, let options = try? String(contentsOfFile: dir + "/xtool.yml", encoding: .utf8),
+              options.firstMatch(of: /(?m)^skipLSP:\s*true/) == nil else { return false }
+        let file = URL(fileURLWithPath: dir + "/.bsp/xtool.json")
+        let connection = """
+            {
+                "name": "xtool",
+                "version": "1.0",
+                "bspVersion": "2.2.0",
+                "languages": ["c", "cpp", "objective-c", "objective-cpp", "swift"],
+                "argv": ["/usr/bin/env", "xtool", "dev", "build-server"]
+            }
+
+            """
+        do {
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(connection.utf8).write(to: file, options: .withoutOverwriting)
+        } catch { return false }   // it is there already, or the folder is read-only
+        return true
+    }
+
     public static func destinationGroups(_ container: BuildRequest.Container, environment: [String: String] = ProcessInfo.processInfo.environment) -> [DestinationGroup] {
         guard isProject(container) else { return [] }
         if case .package = container { return [DestinationGroup(title: "iOS Device", destinations: [anyDevice])] }

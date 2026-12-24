@@ -20,7 +20,7 @@ public final class RecentProjects {
     /// The same cap as AppKit's recent-documents default.
     public static let limit = 10
 
-    let defaults: UserDefaults
+    package let defaults: UserDefaults
 
     /// A list stored in `defaults` (tests pass their own domain).
     public init(defaults: UserDefaults) {

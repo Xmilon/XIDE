@@ -32,6 +32,18 @@ struct XtoolBuildTests {
         #expect(XtoolBuild.destinationGroups(.package(plain)).isEmpty)
     }
 
+    @Test func completionKnowsTheSDKBeforeTheFirstBuild() throws {
+        let dir = try folder(xtool: true), plain = try folder(xtool: false), file = dir + "/.bsp/xtool.json"
+        defer { for d in [dir, plain] { try? FileManager.default.removeItem(atPath: d) } }
+        #expect(!XtoolBuild.prepareLanguageServer(.package(plain)))
+        try "version: 1\nskipLSP: true\n".write(toFile: dir + "/xtool.yml", atomically: true, encoding: .utf8)
+        #expect(!XtoolBuild.prepareLanguageServer(.package(dir)) && !FileManager.default.fileExists(atPath: file))
+        try "version: 1\n".write(toFile: dir + "/xtool.yml", atomically: true, encoding: .utf8)
+        #expect(XtoolBuild.prepareLanguageServer(.package(dir)))
+        #expect(try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: file))) is [String: Any])
+        #expect(!XtoolBuild.prepareLanguageServer(.package(dir)))   // never replaced
+    }
+
     @Test func projectsGoToXtool2WithTheirScheme() throws {
         let app = try folder(xtool: true)
         defer { try? FileManager.default.removeItem(atPath: app) }

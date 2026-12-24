@@ -76,6 +76,10 @@ extension ShellAppModel {
         case .made(let file, let warnings):
             w.replaceDestinationGroups(ShellBuildSetup.destinationGroups(for: w.session.model) + ShellLocalSimulator.destinationGroups(for: w.session.model))
             w.destination = XtoolBuild.anyDevice
+            if XtoolBuild.prepareLanguageServer(BuildRequest.Container(path: w.session.model.url.path)), w.session.language != nil {
+                let session = w.session
+                Task { await session.restartLanguageService() }
+            }
             notice = ShellNotice("This is now an iOS project", (["XIDE added \(file) and changed nothing else. Build with \u{2318}B."] + warnings).joined(separator: "\n\n"))
         }
     }

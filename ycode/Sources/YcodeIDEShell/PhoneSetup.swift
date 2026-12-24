@@ -62,7 +62,7 @@ public struct PhoneSetup: Equatable, Sendable {
             case .developerOff: "On the iPhone, open Settings, Privacy & Security, Developer Mode, and turn it on. The iPhone restarts."
             case .ready: "Connected."
             }
-        case .xlauncher: "It runs your apps without using more of the 3 app slots. If the iPhone asks, allow the app in Settings, General, VPN & Device Management."
+        case .xlauncher: "Apps you add to it need no app slot of their own. If the iPhone asks, allow the app in Settings, General, VPN & Device Management."
         }
     }
 

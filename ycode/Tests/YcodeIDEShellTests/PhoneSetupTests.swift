@@ -102,6 +102,20 @@ struct PhoneSetupTests {
     }
 }
 
+@MainActor
+struct PhoneGuideTests {
+    @Test func opensAtWhatTheSetupWaitsFor() {
+        #expect(PhoneGuide(for: .account, phone: .none) == .account && PhoneGuide(for: .sdk, phone: .none) == .xcode)
+        #expect(PhoneGuide(for: .iphone, phone: .untrusted) == .connect && PhoneGuide(for: .iphone, phone: .developerOff) == .developerMode)
+        #expect(PhoneGuide(for: nil, phone: .ready(udid: "U")) == .run)
+    }
+
+    @Test func everyStepSaysWhatToDo() {
+        #expect(PhoneGuide.allCases.allSatisfy { !$0.steps.isEmpty })
+        #expect(PhoneGuide.allCases.flatMap(\.links).allSatisfy { $0.url.scheme == "https" })
+    }
+}
+
 private final class Counter: @unchecked Sendable {
     private let lock = NSLock()
     private var n = 0

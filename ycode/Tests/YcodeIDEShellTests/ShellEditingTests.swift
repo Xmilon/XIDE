@@ -149,10 +149,37 @@ import YcodeSyntax
 
     // MARK: Closing
 
+    @Test func closingSavesAndTheProjectComesBack() throws {
+        let pkg = try TempPackage()
+        defer { pkg.remove() }
+        let recent = RecentProjects(defaults: UserDefaults(suiteName: "edit-\(UUID().uuidString)")!)
+        let app = ShellAppModel(recentProjects: recent, engine: { ScriptedEngine(lines: [], issues: []) })
+        app.savesWhenClosing = { true }
+        #expect(app.projectToRestore(.always) == nil)
+        #expect(app.open(path: pkg.url.path))
+        let m = try #require(app.workspace)
+        m.recovery = EditorRecovery(directory: pkg.url.path + "/.recovery-test")
+        let p = pkg.path("README.md")
+        m.open(p)
+        m.editor?.buffer.setCaret(0)
+        m.editor?.buffer.insertText("x")
+        #expect(app.shouldQuit() && contents(p).hasPrefix("x"))
+        #expect(app.projectToRestore(.always) == pkg.url.path && app.projectToRestore(.never) == nil)
+        // Changed on disk meanwhile: never overwritten, the prompt asks.
+        m.editor?.buffer.insertText("y")
+        try Data("theirs".utf8).write(to: URL(fileURLWithPath: p))
+        #expect(!app.shouldQuit() && app.pendingClose == .quit && m.saveAlert == nil && contents(p) == "theirs")
+        app.answerClose(.cancel)
+        app.perform(.closeWorkspace)
+        app.answerClose(.discard)
+        #expect(app.workspace == nil && app.projectToRestore(.always) == nil)
+    }
+
     @Test func closingTheWorkspaceAsksAboutUnsavedChanges() throws {
         let pkg = try TempPackage()
         defer { pkg.remove() }
         let app = ShellAppModel(recentProjects: RecentProjects(defaults: UserDefaults(suiteName: "edit-\(UUID().uuidString)")!), engine: { ScriptedEngine(lines: [], issues: []) })
+        app.savesWhenClosing = { false }
         #expect(app.open(path: pkg.url.path))
         let m = try #require(app.workspace)
         m.recovery = EditorRecovery(directory: pkg.url.path + "/.recovery-test")
@@ -173,6 +200,7 @@ import YcodeSyntax
         let pkg = try TempPackage()
         defer { pkg.remove() }
         let app = ShellAppModel(recentProjects: RecentProjects(defaults: UserDefaults(suiteName: "edit-\(UUID().uuidString)")!), engine: { ScriptedEngine(lines: [], issues: []) })
+        app.savesWhenClosing = { false }
         var ended = 0
         app.terminateApp = { ended += 1 }
         #expect(app.shouldQuit())
@@ -197,6 +225,7 @@ import YcodeSyntax
         let pkg = try TempPackage()
         defer { pkg.remove() }
         let app = ShellAppModel(recentProjects: RecentProjects(defaults: UserDefaults(suiteName: "edit-\(UUID().uuidString)")!), engine: { ScriptedEngine(lines: [], issues: []) })
+        app.savesWhenClosing = { false }
         #expect(app.open(path: pkg.url.path))
         let m = try #require(app.workspace)
         m.recovery = EditorRecovery(directory: pkg.url.path + "/.recovery-test")

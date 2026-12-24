@@ -896,6 +896,7 @@ public enum CommandTable {
             c("Developer Documentation", "⇧⌘0", "showDeveloperDocumentation:"),
             c("Human Interface Guidelines", "⇧⌘H", "showHumanInterfaceGuidelines:"),
             sep,
+            c("iPhone Guide", "", "showPhoneGuide:"),   // XIDE: PhoneGuide.swift
             c("Ycode Help", "", "showYcodeHelp:"),
             c("Release Notes", "", "showReleaseNotes:"),
             c("The Swift Programming Language", "", "showSwiftBook:"),
