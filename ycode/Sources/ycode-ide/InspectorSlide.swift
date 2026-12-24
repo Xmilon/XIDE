@@ -132,6 +132,7 @@ struct NavigatorSlidePane<Content: View>: View, Animatable {
 struct DebugSlidePane<Content: View>: View, Animatable {
     var progress: Double
     var isRunning: Bool
+    var minimum: CGFloat = 80
     @ViewBuilder var content: () -> Content
 
     nonisolated var animatableData: Double {
@@ -144,7 +145,7 @@ struct DebugSlidePane<Content: View>: View, Animatable {
         let shown = max(0, (height * CGFloat(progress)).rounded())
         content()
             .frame(height: isRunning ? height : nil)
-            .frame(minHeight: isRunning ? shown : 80, idealHeight: isRunning ? shown : height, maxHeight: isRunning ? shown : 600, alignment: .top)
+            .frame(minHeight: isRunning ? shown : minimum, idealHeight: isRunning ? shown : max(height, minimum), maxHeight: isRunning ? shown : 600, alignment: .top)
             .clipped()
     }
 }

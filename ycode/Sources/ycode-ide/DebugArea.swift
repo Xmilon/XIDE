@@ -23,7 +23,12 @@ struct DebugArea: View {
                 VariablesPane(model: model).frame(minWidth: 150, maxWidth: .infinity)
                 if model.debug.showsConsole { Hairline(color: c.separator, vertical: true) }
             }
-            if model.debug.showsConsole {
+            #if os(Linux)
+            if model.showsTerminal {   // XIDE (TerminalPane.swift)
+                TerminalPane(model: model).frame(minWidth: 150, maxWidth: .infinity, maxHeight: .infinity)
+            }
+            #endif
+            if model.debug.showsConsole, !model.showsTerminal {
                 VStack(spacing: 0) {
                     VStack(spacing: 0) {
                         if showsRunOutput {
@@ -59,6 +64,7 @@ struct DebugArea: View {
                         .help("Clear Console")
                         .accessibilityLabel("Clear Console")
                         .shellTarget("clear console")
+                        ConsoleTerminalTabs(model: model)   // XIDE (TerminalPane.swift)
                         DebugHalvesToggles(model: model)
                     }
                 }
@@ -77,6 +83,7 @@ struct DebugArea: View {
     func takeConsoleFocus() {
         guard model.consoleFocusPending else { return }
         model.consoleFocusPending = false
+        model.showTerminal(false)
         let target: ConsoleFocus = model.debug.isDebugging ? .prompt : .output
         // After the pass that shows the debug area (the editor asks for the
         // keyboard again as it is laid out anew; the later request wins),

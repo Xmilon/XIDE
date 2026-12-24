@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.1
 import Foundation
 import PackageDescription
 
@@ -290,6 +290,14 @@ if let i = package.targets.firstIndex(where: { $0.name == "ycode" }) {
     package.targets[i].dependencies += ["YcodeMCP", "YcodeIDEShell"]
 }
 
+// XIDE: the terminal in the debug area. SwiftTerm (MIT) without its picture decoders.
+package.dependencies += [.package(url: "https://github.com/migueldeicaza/SwiftTerm.git", exact: "1.99.6", traits: [])]
+package.targets += [
+    .target(name: "YcodeTerminal", dependencies: ["SwiftTerm"]),
+    .testTarget(name: "YcodeTerminalTests", dependencies: ["YcodeTerminal"]),
+]
+if let i = package.targets.firstIndex(where: { $0.name == "YcodeIDEShell" }) { package.targets[i].dependencies.append("YcodeTerminal") }
+
 #if os(Linux)
 if FileManager.default.fileExists(atPath: Context.packageDirectory + "/../frameworks/swiftui/Package.swift") {
     package.dependencies += [.package(path: "../frameworks/swiftui")]
@@ -307,7 +315,7 @@ if FileManager.default.fileExists(atPath: Context.packageDirectory + "/../framew
         .target(name: "YcodeDeviceViews", dependencies: ["YcodeDeviceModel", "YcodeRemoteViewer", .product(name: "SwiftUI", package: "swiftui")]),
     ]
     if let i = package.targets.firstIndex(where: { $0.name == "ycode-ide" }) {
-        package.targets[i].dependencies += ["YcodeDeviceViews", "YcodeRemoteViewer", "YcodeDeviceModel", "YcodeSimLink"]
+        package.targets[i].dependencies += ["YcodeTerminal", "YcodeDeviceViews", "YcodeRemoteViewer", "YcodeDeviceModel", "YcodeSimLink"]
     }
     // The device window's toolbar and inspector are drawn by OpenViews (cross-platform-parity.md §13).
     if let i = package.targets.firstIndex(where: { $0.name == "ycode-sim-viewer" }) {

@@ -250,7 +250,7 @@ struct CenterColumn: View {
                 VSplitView {
                     EditorArea(model: model)
                         .frame(minHeight: 120, maxHeight: .infinity)
-                    DebugSlidePane(progress: debugSlide?.progress ?? 1, isRunning: debugSliding) {
+                    DebugSlidePane(progress: debugSlide?.progress ?? 1, isRunning: debugSliding, minimum: model.showsTerminal ? 300 : 80) {
                         DebugArea(model: model)
                     }
                 }

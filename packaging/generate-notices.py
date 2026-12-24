@@ -36,6 +36,7 @@ COMPONENTS = [
     ("swift-crypto (includes BoringSSL)", "4.5.2", "https://github.com/apple/swift-crypto", "Apache-2.0; BoringSSL: ISC, OpenSSL", "DMG, Flatpak (compiled in)", ["checkout:swift-crypto/LICENSE.txt", "checkout:swift-crypto/NOTICE.txt"]),
     ("swift-asn1", "1.7.3", "https://github.com/apple/swift-asn1", "Apache-2.0", "DMG, Flatpak (compiled in)", ["checkout:swift-asn1/LICENSE.txt", "checkout:swift-asn1/NOTICE.txt"]),
     ("swift-syntax", "604.0.0", "https://github.com/swiftlang/swift-syntax", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (compiled in)", ["checkout:swift-syntax/LICENSE.txt"]),
+    ("SwiftTerm", "1.99.6", "https://github.com/migueldeicaza/SwiftTerm", "MIT", "Compiled into ycode-ide on Linux (XIDE's terminal)", ["checkout:SwiftTerm/LICENSE"]),
     ("swift-build (includes its build specifications)", "release/6.4.x", "https://github.com/swiftlang/swift-build", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (ycode-swb, SWBBuildServiceBundle, resources)", ["checkout:swift-build/LICENSE.txt"]),
     ("swift-driver", "release/6.4.x", "https://github.com/swiftlang/swift-driver", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (ycode-swb)", ["checkout:swift-driver/LICENSE.txt"]),
     ("swift-llbuild", "release/6.4.x", "https://github.com/swiftlang/swift-llbuild", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (ycode-swb)", ["checkout:swift-llbuild/LICENSE.txt"]),
