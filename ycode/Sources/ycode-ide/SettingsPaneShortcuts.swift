@@ -90,7 +90,8 @@ struct ShortcutsSettingsPane: View {
     func header(_ c: ShellColors) -> some View {
         HStack(spacing: 0) {
             Text("Command").frame(maxWidth: .infinity, alignment: .leading)
-            Text("Key").frame(width: Self.keyWidth, alignment: .leading)
+            // "Key" is also a dictionary's key, another word in Italian.
+            Text(verbatim: L10n.table == nil ? "Key" : tr("Shortcut")).frame(width: Self.keyWidth, alignment: .leading)
             Text("Menu").frame(width: Self.menuWidth, alignment: .leading)
         }
         .font(ShellFonts.smallBold)

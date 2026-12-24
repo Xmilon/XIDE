@@ -158,7 +158,7 @@ struct FileInspectorView: View {
             // A note under the controls (EditorConfig's), 150 wide.
             HStack(spacing: CGFloat(WorkspaceChrome.inspectorKeyToValue)) {
                 key("", c)
-                wrapped(s, width: 150, c.inspectorText)
+                wrapped(tr(s), width: 150, c.inspectorText)
             }
         case .text:
             HStack(alignment: .firstTextBaseline, spacing: CGFloat(WorkspaceChrome.inspectorKeyToValue)) {
