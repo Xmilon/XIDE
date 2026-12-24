@@ -18,6 +18,8 @@ code. It is an independent project, not affiliated with or endorsed by Apple Inc
 curl -fsSL https://raw.githubusercontent.com/Xmilon/XIDE/main/install.sh | sh
 ```
 
+The first release is not out yet; until then this command finds nothing to download.
+
 It needs no administrator rights and works on Linux x86-64 (Ubuntu 22.04 or later, Debian 12, Fedora, Arch). The first
 project you open shows the iPhone setup. Press **Set Up** once: it installs the rest on the PC and puts XLauncher on the
 iPhone. Four things only you can do, and it waits for them: give your PC's password once for system packages, download
