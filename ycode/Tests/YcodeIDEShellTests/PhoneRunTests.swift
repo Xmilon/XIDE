@@ -23,6 +23,9 @@ struct PhoneRunTests {
               if [ -n "$OFF" ]; then echo "Debug mode is off in XLauncher." >&2; exit 1; fi
               echo '[Installing]'
               echo 'opened XLauncher:My Hello'
+            elif [ "$1" = tweak-run ]; then
+              echo '[Adding tweak]'
+              echo 'opened XLauncher:My Hello'
             elif [ "$1" = run ]; then echo "opened XTL-ABCD1234.$3"
             else exit 0; fi
             echo 'hello: world'
@@ -91,6 +94,16 @@ struct PhoneRunTests {
         await #expect(throws: PhoneRun.Failure.message("The app did not open in XLauncher.\nDebug mode is off in XLauncher.")) {
             try await off.start(t.app, udid: "U1", inLauncher: true, say: { _ in }, line: { _ in }, ended: {})
         }
+    }
+
+    @Test func aTweakGoesIntoTheAppItNames() async throws {
+        let t = try Tools(install: "echo xtool >> \"$CALLS\"")
+        defer { try? FileManager.default.removeItem(at: t.root) }
+        let run = PhoneRun(environment: t.environment)
+        var said: [String] = []
+        try await run.start(t.root.appendingPathComponent("a.deb"), udid: "U1", inLauncher: true, tweaked: "com.me.app") { said.append($0) } line: { _ in } ended: {}
+        run.stop()
+        #expect(t.calls == ["xide-phone tweak-run U1 \(t.root.path)/a.deb com.me.app"] && said.last == "XLauncher adds the tweak to the app")
     }
 
     @Test func aFailedInstallSaysWhyAndOpensNothing() async throws {

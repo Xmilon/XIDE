@@ -6,6 +6,8 @@
 //!   SIGTERM or SIGINT ends the app, as Stop in the IDE does.
 //! xide-phone launcher-run <udid> <.app folder>: the same inside XLauncher, which installs the app first (launcher.rs).
 //!   "[Copying]" and "[Installing]" come before "opened XLauncher:<the app's name>". SIGTERM or SIGINT ends XLauncher too.
+//! xide-phone tweak-run <udid> <.deb file> <bundle id>: adds a tweak to an app that XLauncher has, then the same as launcher-run,
+//!   with "[Copying tweak]" and "[Adding tweak]". After "opened" comes one line "XLauncher: <warning>" for each warning.
 //! xide-phone stop <udid> <bundle id>: ends the app if it is open. An
 //!   installation can wait for ever for an app that is in front.
 //! xide-phone serve <udid> [port]: the live screen and touches on 127.0.0.1 (serve.rs).
@@ -168,11 +170,12 @@ async fn start(args: &[String]) -> Result<(), Box<dyn Error>> {
         ["check", app] => check(app).await,
         [command @ ("run" | "stop"), udid, app] => run(command, udid, app).await,
         ["launcher-run", udid, app] => launcher::run(udid, app, stopped()).await,
+        ["tweak-run", udid, deb, app] => launcher::tweak(udid, deb, app, stopped()).await,
         ["serve", udid] => serve::run(udid, 7310, stopped()).await,
         ["serve", udid, port] => serve::run(udid, port.parse()?, stopped()).await,
         ["do", udid, _, ..] => control::run(&provider(udid).await?, &args[2..].iter().map(|a| a.to_string()).collect::<Vec<_>>(), stopped()).await,
         ["decode", a, b, c, d] => decode::run((a.parse()?, b.parse()?), (c.parse()?, d.parse()?)),
-        _ => { eprintln!("usage: xide-phone devices | check <bundle id> | run|stop <udid> <bundle id> | launcher-run <udid> <.app folder> | do <udid> <command>... | serve <udid> [port] | decode <sizes>"); exit(2) }
+        _ => { eprintln!("usage: xide-phone devices | check <bundle id> | run|stop <udid> <bundle id> | launcher-run <udid> <.app folder> | tweak-run <udid> <.deb file> <bundle id> | do <udid> <command>... | serve <udid> [port] | decode <sizes>"); exit(2) }
     }
 }
 

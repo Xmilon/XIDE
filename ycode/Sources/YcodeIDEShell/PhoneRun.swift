@@ -90,17 +90,18 @@ public final class PhoneRun {
 
     /// Installs `app` on the iPhone and opens it. `say` gets what to show,
     /// `line` what the app prints, `ended` whether it ended by itself (not by `stop`).
-    func start(_ app: URL, udid: String, inLauncher: Bool = false, say: @escaping (String) -> Void, line: @escaping (String) -> Void, ended: @escaping () -> Void) async throws {
+    /// With `tweaked`, `app` is a tweak's .deb, and the app with this bundle ID inside XLauncher gets it.
+    func start(_ app: URL, udid: String, inLauncher: Bool = false, tweaked: String? = nil, say: @escaping (String) -> Void, line: @escaping (String) -> Void, ended: @escaping () -> Void) async throws {
         isStopped = false
         generation += 1
         let mine = generation
-        guard let plist = NSDictionary(contentsOf: app.appendingPathComponent("Info.plist")), let id = plist["CFBundleIdentifier"] as? String else {
+        guard let id = tweaked ?? NSDictionary(contentsOf: app.appendingPathComponent("Info.plist"))?["CFBundleIdentifier"] as? String else {
             throw Failure.message("There is no readable Info.plist in \(app.path).")
         }
         guard let phone = Self.phoneTool(environment) else { throw Failure.message("XIDE's phone helper, xide-phone, is missing. Build it with: cargo build --release --manifest-path phone/Cargo.toml") }
         if inLauncher {
             say("XLauncher starts again: other apps open in it close. Stop closes XLauncher too.")
-            try await follow([phone, "launcher-run", udid, app.path], mine, failure: "The app did not open in XLauncher.", say: say, line: line, ended: ended)
+            try await follow([phone] + (tweaked.map { ["tweak-run", udid, app.path, $0] } ?? ["launcher-run", udid, app.path]), mine, failure: "The app did not open in XLauncher.", say: say, line: line, ended: ended)
             return
         }
         guard let xtool = ShellToolchain.locate("xtool", environment: environment) else { throw Failure.message(XtoolBuild.missing("xtool")) }
@@ -114,8 +115,9 @@ public final class PhoneRun {
         try await follow([phone, "run", udid, id], mine, failure: "The app is on the iPhone, but did not open.", say: say, line: line, ended: ended)
     }
 
-    /// What `launcher-run` prints before the app opens.
-    private static let launcherStages = ["[Copying]": "Copying the app to XLauncher", "[Installing]": "XLauncher installs the app"]
+    /// What `launcher-run` and `tweak-run` print before the app opens.
+    private static let launcherStages = ["[Copying]": "Copying the app to XLauncher", "[Installing]": "XLauncher installs the app",
+                                         "[Copying tweak]": "Copying the tweak to XLauncher", "[Adding tweak]": "XLauncher adds the tweak to the app"]
 
     /// Starts xide-phone and returns when it says "opened <app>"; what comes after is the app's output.
     private func follow(_ command: [String], _ mine: Int, failure: String, say: (String) -> Void, line: @escaping (String) -> Void, ended: @escaping () -> Void) async throws {
@@ -267,14 +269,20 @@ extension WorkspaceShellModel {
         guard let d = destination, let udid = XtoolBuild.udid(of: d) else {
             return fail("No iPhone is connected. Plug it in, unlock it, tap Trust, then run again.")
         }
-        guard await build(.build).status == .succeeded else { return (false, "The build failed.") }
         let folder = XtoolBuild.folder(of: BuildRequest.Container(path: session.model.url.path))
-        guard let app = XtoolBuild.builtApp(in: folder) else { return fail("xtool built no app in \(folder)/xtool.") }
+        let isTweak = TweakBuild.isProject(folder)
+        if isTweak, !XtoolBuild.isInLauncher(d) {
+            return fail("A tweak runs in an app inside XLauncher. At the top of the window, choose your iPhone “(in XLauncher)”, then run again.")
+        }
+        guard await build(.build).status == .succeeded else { return (false, "The build failed.") }
+        let tweaked = isTweak ? TweakBuild.app(in: folder) : nil
+        if isTweak, tweaked == nil { return fail("The .plist file names no app to change.") }
+        guard let app = isTweak ? TweakBuild.builtPackage(in: folder) : XtoolBuild.builtApp(in: folder) else { return fail("xtool built no app in \(folder)/xtool.") }
         let name = app.deletingPathExtension().lastPathComponent
         debugPane = .console
         session.noteToolActivity(.running(WorkspaceSession.RunActivityText.launching(name)))
         do {
-            try await run.start(app, udid: udid, inLauncher: XtoolBuild.isInLauncher(d)) { [session] in
+            try await run.start(app, udid: udid, inLauncher: XtoolBuild.isInLauncher(d), tweaked: tweaked) { [session] in
                 session.appendConsole(L10n.text($0) + "\n", kind: .debugger)
             } line: { [session] in
                 session.appendConsole($0 + "\n", kind: .target)

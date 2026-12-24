@@ -51,6 +51,32 @@ something, such as its certificate.
 A PC that gives up has to delete the `.ipa` and `open`, so that nothing is installed later that the user was told had
 failed.
 
+## Adding a tweak to an app
+
+A tweak is a `.deb` package that XLauncher adds to one app that it already has. It needs Debug mode and the certificate.
+
+| Path | Meaning |
+|---|---|
+| `/Documents/Debug/<name>.deb` | The package. XLauncher deletes it after it tried |
+| `/Documents/Debug/tweak-request.json` | The request. XLauncher deletes it when it reads it |
+| `/Documents/Debug/tweak-answer.json` | The answer, written in one step |
+
+The request is a JSON object of strings: `id`, any text that is new each time; `action`, here `install`; `app`, the name of the
+app's folder in `/Documents/Applications`, with `.app`; `file`, the name of the package in `/Documents/Debug`.
+
+1. Find the app by its bundle ID. When XLauncher does not have it, there is nothing to ask for.
+2. Delete an old answer, leave the package, then leave the request under another name and rename it.
+3. Launch XLauncher as for an `.ipa`. It signs the tweak, adds it, writes the answer and then opens the app. A tweak with the
+   same package name is replaced.
+4. The answer has the same `id` (ignore another one), `error` (a string; missing or null when it worked), `warnings` and
+   `log` (arrays of strings). After an error the app does not open.
+
+The app has opened when one of its two files changed, as above, and the rule about silent apps holds here too: an app that
+was installed but never opened is silent the first time. When the answer has no error and the app does not open, the tweak is
+likely to blame: it stays in the app until the user turns it off in XLauncher, in the app's settings.
+
+A PC that gives up deletes the package, the request and the answer.
+
 ## Output
 
 The output file grows while the app runs. When it is smaller than what was read, the app opened again: read it from the

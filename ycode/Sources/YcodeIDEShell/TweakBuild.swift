@@ -58,6 +58,14 @@ public enum TweakBuild {
 
     static func command(swift: String, configuration: String) -> [String] { ["/bin/sh", "-c", script, "sh", swift, configuration] }
 
+    /// The app that the project's .plist names first: a run opens it.
+    static func app(in folder: String) -> String? {
+        let all = (try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []
+        guard let plist = all.first(where: { $0.hasSuffix(".plist") }), let data = FileManager.default.contents(atPath: folder + "/" + plist),
+              let list = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else { return nil }
+        return ((list["Filter"] as? [String: Any])?["Bundles"] as? [String])?.first
+    }
+
     /// The newest package in a project's folder.
     static func builtPackage(in folder: String) -> URL? {
         let all = (try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: folder + "/build"), includingPropertiesForKeys: [.contentModificationDateKey])) ?? []

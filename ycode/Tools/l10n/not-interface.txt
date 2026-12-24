@@ -644,3 +644,5 @@
 # PhoneRun.swift
 "[Copying]"
 "[Installing]"
+"[Copying tweak]"
+"[Adding tweak]"
