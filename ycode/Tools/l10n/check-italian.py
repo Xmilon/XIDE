@@ -166,7 +166,7 @@ def main():
     problems += ["empty: " + json.dumps(k, ensure_ascii=False) for k, v in table.items() if not v.strip()]
     problems += ["placeholders differ: %s = %s" % (json.dumps(k, ensure_ascii=False), json.dumps(v, ensure_ascii=False))
                  for k, v in table.items() if placeholders(k) != placeholders(v) or stray(k) or stray(v)]
-    unused = [k for k in table if k not in every]
+    unused = [k for k in table if k not in every and k.rstrip(":") not in every]
     problems += ["not in the sources any more: " + json.dumps(k, ensure_ascii=False) for k in unused]
     for p in problems:
         print(p)

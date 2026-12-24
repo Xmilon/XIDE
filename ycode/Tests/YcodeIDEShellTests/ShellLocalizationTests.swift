@@ -24,6 +24,7 @@ import YcodeIDECore
 
     @Test func partsAndDecorations() {
         #expect(table.text("\u{2713} Close:") == "\u{2713} Chiudi:")
+        #expect(StringsTable(["Test %@": "Prova di %@", "Test Name": "Nome"]).text("Test Name:") == "Nome:")
         #expect(table.text("Close\nBuild") == "Chiudi\nCompila")
         #expect(table.text("Close \u{25B8} Build") == "Chiudi \u{25B8} Compila")
         #expect(table.text("No Build Data") == "Nessun dato: Compila")   // %^@: an interface word

@@ -103,7 +103,7 @@ public final class StringsTable: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         if let known = cache[s] { return known }
-        let found = path(s) ?? lookUp(s) ?? decorated(s, lookUp) ?? parts(s)
+        let found = path(s) ?? decorated(s) { entries[$0] } ?? lookUp(s) ?? decorated(s, lookUp) ?? parts(s)
         if found == nil { logMissing(s) }
         if cache.count > 4000 { cache.removeAll() }
         cache[s] = found ?? s

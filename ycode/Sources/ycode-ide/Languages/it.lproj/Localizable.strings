@@ -816,7 +816,7 @@
 "Built-in themes cannot be changed; duplicate one to edit it." = "I temi integrati non si possono cambiare; duplicane uno per modificarlo.";
 "Bundle" = "Bundle";
 "Bundle Extension" = "Estensione del bundle";
-"Bundle Identifier" = "Identificatore del bundle";
+"Bundle Identifier" = "ID del bundle";
 "Business" = "Economia";
 "Button" = "Pulsante";
 "Button shapes" = "Forme dei pulsanti";
@@ -2161,6 +2161,7 @@
 "Landscape Right" = "Orizzontale a destra";
 "Language" = "Lingua";
 "Language server" = "Server di linguaggio";
+"Language:" = "Linguaggio:";
 "Large" = "Grande";
 "Large (Default)" = "Grande (predefinita)";
 "Last 24 Hours" = "Ultime 24 ore";
@@ -2749,7 +2750,7 @@
 "Options..." = "Opzioni...";
 "Options:" = "Opzioni:";
 "Organization" = "Organizzazione";
-"Organization Identifier" = "Identificatore dell’organizzazione";
+"Organization Identifier" = "ID organizzazione";
 "Organization Name" = "Nome dell’organizzazione";
 "Organizer" = "Organizer";
 "Orientation" = "Orientamento";
@@ -3126,7 +3127,7 @@
 "Restore Charged Symbols" = "Ripristina i simboli attribuiti";
 "Restore Default Actions" = "Ripristina azioni predefinite";
 "Restore State" = "Ripristina stato";
-"Restore open projects and workspaces" = "Ripristina i progetti e i workspace aperti";
+"Restore open projects and workspaces" = "Riapri progetti e workspace";
 "Restored %@ into %@" = "%@ ripristinato in %@";
 "Restored the default shortcut." = "Ripristinata la scorciatoia predefinita.";
 "Restricts the app to its own container and the resources it declares." = "Limita l’app al proprio contenitore e alle risorse che dichiara.";
@@ -4031,7 +4032,7 @@
 "There is no branch named “%@”." = "Non esiste un branch chiamato “%@”.";
 "There is no project to change." = "Non c’è alcun progetto da modificare.";
 "Thinning: %@" = "Thinning: %^@";
-"Third-Party Notices" = "Note sul software di terze parti";
+"Third-Party Notices" = "Note legali";
 "This CPU has no SVE, so its predicate registers cannot be lost." = "Questa CPU non ha SVE, quindi i suoi registri predicato non si possono perdere.";
 "This Mac" = "Questo Mac";
 "This computer" = "Questo computer";
