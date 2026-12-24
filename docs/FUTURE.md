@@ -1,7 +1,7 @@
 # Roadmap
 
 This is the direction of the project, not a set of promises or dates. What works today is in the
-[README](../README.md#what-works-today), and the ranked list of gaps is in [PARITY.md](PARITY.md) §6.
+[README](YCODE-README.md#what-works-today), and the ranked list of gaps is in [PARITY.md](PARITY.md) §6.
 
 ## The IDE
 

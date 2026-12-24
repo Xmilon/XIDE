@@ -83,7 +83,7 @@ scripts/lint.sh     # needs SwiftLint
   `frameworks/storekit/` and `frameworks/weatherkit/`). A package with none has no `Package.resolved`. When
   `ycode/` or `ycode-swb`'s file changes, run `python3 -I packaging/flatpak/generate-swift-dependencies.py`
   so the Flatpak build gets the same pins.
-- **Docs match.** If you change what works, update the feature table in [README.md](README.md) and add a line to
+- **Docs match.** If you change what works, update the feature table in [Ycode's README](docs/YCODE-README.md) and add a line to
   [CHANGELOG.md](CHANGELOG.md).
 
 ## Style

@@ -4,8 +4,8 @@ Ycode is a volunteer project in public beta, so help is best effort.
 
 | You want to | Go to |
 |---|---|
-| Install or try Ycode | The [README](README.md#install) and the [documentation](docs/README.md) |
-| See whether a feature exists | The [feature table](README.md#what-works-today), or the full [parity audit](docs/PARITY.md) |
+| Install or try Ycode | [Ycode's README](docs/YCODE-README.md#install) and the [documentation](docs/README.md) |
+| See whether a feature exists | The [feature table](docs/YCODE-README.md#what-works-today), or the full [parity audit](docs/PARITY.md) |
 | Report a bug | [A bug report](https://github.com/MarcoDotIO/Ycode/issues/new?template=bug_report.yml) |
 | Report a simulator problem | [A simulator report](https://github.com/MarcoDotIO/Ycode/issues/new?template=simulator_report.yml) |
 | Suggest a feature | [A feature request](https://github.com/MarcoDotIO/Ycode/issues/new?template=feature_request.yml) |
