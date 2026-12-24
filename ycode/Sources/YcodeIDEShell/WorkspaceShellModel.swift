@@ -244,6 +244,7 @@ public final class WorkspaceShellModel {
         connectPreviewCanvas()
         ShellSimTest.connect(session)   // ⌘U on a Ycode simulator (ShellSimTest.swift)
         bookmarks.attach(containerURL: session.model.url, isPackage: session.model.kind == .package)
+        Task { [weak self] in await self?.findPhones() }   // PhoneRun.swift
     }
 
     /// Opens a workspace: an `.xcodeproj`, `.xcworkspace`, `Package.swift`
@@ -578,6 +579,8 @@ public final class WorkspaceShellModel {
         #endif
     }
 
+    /// Run on the iPhone (PhoneRun.swift).
+    @ObservationIgnored public private(set) lazy var phoneRun = PhoneRun(environment: phone.environment)
     /// The device window of the last remote run (Stop ends it).
     @ObservationIgnored private var remoteViewer: Process?
     /// Stop before the device window opens (the build or the upload).
@@ -617,6 +620,7 @@ public final class WorkspaceShellModel {
         guard saveAllBeforeBuilding() else { return }
         if let d = destination, ShellRemoteRun.target(of: d) != nil { await remoteRun(d); return }
         if let d = destination, ShellLocalSimulator.isLocal(d) { await runOnLocalSimulator(d); return }   // ShellRunIOSLocal.swift
+        if let d = destination, d == XtoolBuild.anyDevice || XtoolBuild.udid(of: d) != nil { await runOnPhone(); return }   // PhoneRun.swift
         isDebugAreaShown = true
         let request = session.model.buildRequest(scheme: session.scheme, destination: session.destination, action: .build)
         let engine = session.engine
@@ -631,6 +635,11 @@ public final class WorkspaceShellModel {
     /// Product ▸ Stop (⌘.).
     public func stop() {
         if localSimRun != nil { Task { await stopLocalSimulatorRun() } }   // ShellRunIOSLocal.swift
+        phoneRun.stop()
+        if let d = destination, XtoolBuild.udid(of: d) != nil, case .running = session.activity {
+            remoteRunPhase(.ended, product: session.scheme ?? workspaceName, device: d.name)
+            return
+        }
         remoteCancel?.cancel()
         remoteCancel = nil
         if let v = remoteViewer {
