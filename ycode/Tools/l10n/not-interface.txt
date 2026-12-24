@@ -622,3 +622,12 @@
 "XLauncher-%@.ipa"
 "/usr/lib/%@-linux-gnu"
 "/lib/%@-linux-gnu"
+# CodeLibrary.swift
+"Rust"
+"CCode"
+"c_add(2, 3)"
+"cxx_add(2, 3)"
+"ObjCGreeter().greeting()"
+"rust_add(2, 3)"
+"// SwiftPM needs one source file here; the code is in rust/src.\n"
+", linkerSettings: [.linkedLibrary(\"c++\")]"

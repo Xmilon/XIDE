@@ -2,10 +2,12 @@
    run time, %^@ one that is itself translated, %1$@ a part by its position.
    ycode/Tools/l10n/check-italian.py checks this file against the sources. */
 "%@ cannot be written." = "Impossibile scrivere %@.";
+"%@ code was added" = "Codice %@ aggiunto";
 "%@ was installed, but does not work here." = "%@ è stato installato, ma qui non funziona.";
 "%@ was not found in PATH." = "%@ non è stato trovato nel PATH.";
 "A cable that carries data. Some cables only charge." = "Un cavo che trasmette dati. Alcuni cavi ricaricano soltanto.";
 "A free one is enough: 3 apps, renewed every 7 days. xtool asks for the sign-in in the terminal and keeps it on this PC." = "Basta quello gratuito: 3 app, da rinnovare ogni 7 giorni. xtool chiede l’accesso nel terminale e lo conserva su questo PC.";
+"Add Code In" = "Aggiungi codice in";
 "Allow your apps" = "Autorizza le tue app";
 "An Apple Account. A free one is enough; you do not need the paid developer program. A second, unused account is the careful choice." = "Un account Apple. Ne basta uno gratuito: il programma sviluppatori a pagamento non serve. Per prudenza usa un secondo account, creato apposta.";
 "An iPhone with iOS 26 or later, and its passcode." = "Un iPhone con iOS 26 o successivo e il suo codice.";
@@ -34,6 +36,7 @@
 "It is part of Xcode, which only you can download, with your Apple Account. Save Xcode 27.1 in your Downloads folder and leave it there: XIDE finds it and does the rest." = "Fa parte di Xcode, che solo tu puoi scaricare, con il tuo account Apple. Salva Xcode 27.1 nella cartella Download e lascialo lì: XIDE lo trova e fa il resto.";
 "Leave the iPhone connected: the switch appears only after XIDE has seen the iPhone." = "Lascia l’iPhone collegato: l’interruttore appare solo dopo che XIDE ha visto l’iPhone.";
 "Leave the iPhone unlocked and press Run. XIDE builds, installs and opens the app." = "Lascia l’iPhone sbloccato e premi Esegui. XIDE compila, installa e apre l’app.";
+"No %@ code was added" = "Nessun codice %@ aggiunto";
 "No iPhone is connected. Plug it in, unlock it, tap Trust, then run again." = "Nessun iPhone collegato. Collegalo, sbloccalo, tocca Autorizza, poi esegui di nuovo.";
 "Off: XIDE asks before it saves." = "Disattivato: XIDE chiede prima di salvare.";
 "On the iPhone, open Settings, General, VPN & Device Management." = "Sull’iPhone apri Impostazioni, Generali, VPN e gestione dispositivi.";
@@ -45,6 +48,8 @@
 "Open Download Page" = "Apri pagina download";
 "Open a project. If it is not made for the iPhone yet, choose Product, Make iOS Project." = "Apri un progetto. Se non è ancora fatto per l’iPhone, dal menu Prodotto scegli Crea progetto iOS.";
 "Open the download page, sign in with your Apple Account and download Xcode 27.1." = "Apri la pagina dei download, accedi con il tuo account Apple e scarica Xcode 27.1.";
+"Package.swift could not be read, or it has no library product with the app’s code." = "Package.swift non è leggibile, oppure non ha un prodotto libreria con il codice dell’app.";
+"Package.swift has no line that starts with “let package =”." = "In Package.swift non c’è una riga che inizia con “let package =”.";
 "Preparing the iOS SDK. This takes a while." = "Preparazione dell’SDK di iOS. Ci vuole un po’.";
 "Press Set Up in XIDE. The terminal asks for the account and the code. xtool keeps the sign-in on this PC." = "Premi Configura in XIDE. Il terminale chiede l’account e il codice. xtool conserva l’accesso su questo PC.";
 "Run your first app" = "Esegui la tua prima app";
@@ -68,9 +73,11 @@
 "The iPhone keeps up to 3 of your own apps at a time. XLauncher is one of them." = "L’iPhone tiene al massimo 3 app tue alla volta. XLauncher è una di queste.";
 "The panel shows the iPhone live. Click to tap, drag to swipe." = "Il pannello mostra l’iPhone dal vivo. Fai clic per toccare, trascina per scorrere.";
 "The service that talks to iPhones over the cable, a C compiler and a few libraries, from your system's own packages. Your PC asks for your password." = "Il servizio che parla con gli iPhone via cavo, un compilatore C e alcune librerie, dai pacchetti del tuo sistema. Il PC ti chiede la password.";
+"There is already a folder %@ in this project." = "In questo progetto c’è già una cartella %@.";
 "There is no Developer Mode in Settings: connect the iPhone, wait a moment, then close Settings and open it again." = "In Impostazioni manca Modalità sviluppatore: collega l’iPhone, aspetta un momento, poi chiudi e riapri Impostazioni.";
 "There is no readable Info.plist in %@." = "Non c’è un Info.plist leggibile in %@.";
 "This is needed once, after the first app is installed." = "Serve una volta sola, dopo l’installazione della prima app.";
+"This project has Rust code, and Rust was not found in PATH. Install it from https://rustup.rs, then build again." = "Questo progetto ha codice Rust, ma Rust non è stato trovato nel PATH. Installalo da https://rustup.rs, poi compila di nuovo.";
 "This step did not work:" = "Questo passaggio non è riuscito:";
 "This xtool is too old to sign apps. Get xtool 1.26 or later from xtool.sh." = "Questo xtool è troppo vecchio per firmare le app. Scarica xtool 1.26 o successivo da xtool.sh.";
 "Turn on Developer Mode" = "Attiva la Modalità sviluppatore";
@@ -85,6 +92,7 @@
 "What to do on your iPhone and with your Apple Account." = "Cosa fare sull’iPhone e con il tuo account Apple.";
 "What you need" = "Cosa ti serve";
 "With a free account, an app stops opening after 7 days. Press Run again to renew it." = "Con un account gratuito, un’app smette di aprirsi dopo 7 giorni. Premi di nuovo Esegui per rinnovarla.";
+"Write it in %@. In Swift:\n\nimport %@\n%@" = "Scrivilo in %@. In Swift:\n\nimport %@\n%@";
 "XIDE does not know this system's package manager. Install usbmuxd, a C++ compiler and git with it, then try again." = "XIDE non conosce il gestore di pacchetti di questo sistema. Usalo per installare usbmuxd, un compilatore C++ e git, poi riprova.";
 "XIDE's phone helper, xide-phone, is missing." = "Manca xide-phone, lo strumento di XIDE per l’iPhone.";
 "XIDE's phone helper, xide-phone, is missing. Build it with: cargo build --release --manifest-path phone/Cargo.toml" = "Manca xide-phone, lo strumento di XIDE per l’iPhone. Compilalo con: cargo build --release --manifest-path phone/Cargo.toml";

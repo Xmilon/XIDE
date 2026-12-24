@@ -159,7 +159,7 @@ enum SwiftPMRun {
                 }
             }
             func handle(_ raw: String) {
-                let line = XtoolBuild.compilerLine(stripANSI(raw))
+                let line = CodeLibrary.rustLine(XtoolBuild.compilerLine(stripANSI(raw)), in: currentDirectory)
                 log.append(line)
                 continuation.yield(.output(line))
                 if let p = counter.feed(line) { continuation.yield(.progress(done: p.done, total: p.total)) }

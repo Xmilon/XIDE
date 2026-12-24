@@ -41,7 +41,7 @@ extension ShellAppModel {
         // File and View (P-008, P-011).
         case "openTerminalAtLocation:", "changeEditorOrientation:": return (true, false)
         case "makeIOSProject:", "showPhoneGuide:": return (true, false)   // XtoolConvert.swift, PhoneGuide.swift
-        case "createXcodeProject:": return (workspace?.session.model.kind == .package && workspace.map { XtoolBuild.isProject(BuildRequest.Container(path: $0.session.model.url.path)) } == true, false)
+        case "addCCode:", "addCxxCode:", "addObjectiveCCode:", "addRustCode:", "createXcodeProject:": return (workspace?.session.model.kind == .package && workspace.map { XtoolBuild.isProject(BuildRequest.Container(path: $0.session.model.url.path)) } == true, false)
         case "archiveProduct:": return (workspace?.session.model.kind != .package && workspace?.scheme != nil, false)   // B7-ARCHIVE
         // Debug ▸ Simulate Location (P-015): the current choice, listed
         // disabled until a run on the Ycode simulator takes locations.
@@ -84,6 +84,10 @@ extension ShellAppModel {
         case "makeIOSProject:": makeIOSProject()   // XtoolConvert.swift
         case "showPhoneGuide:": workspace?.phone.showGuide()
         case "createXcodeProject:": createXcodeProject()
+        case "addCCode:": addCode(.c)   // CodeLibrary.swift
+        case "addCxxCode:": addCode(.cxx)
+        case "addObjectiveCCode:": addCode(.objectiveC)
+        case "addRustCode:": addCode(.rust)
         case "archiveProduct:": archiveProduct()   // B7-ARCHIVE (+Archive.swift)
         case "clearRecentProjects:": clearRecent()
         case "showDevices:": showDevices()

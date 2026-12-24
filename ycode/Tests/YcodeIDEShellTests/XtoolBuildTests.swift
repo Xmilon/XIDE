@@ -44,6 +44,35 @@ struct XtoolBuildTests {
         #expect(!XtoolBuild.prepareLanguageServer(.package(dir)))   // never replaced
     }
 
+    @Test func codeInAnotherLanguageIsAddedOnceAndReplacesNothing() throws {
+        let dir = try folder(xtool: true), manifest = dir + "/Package.swift"
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        #expect(CodeLibrary.c.add(to: dir, app: "App") != nil)   // no Package.swift
+        let start = "// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(name: \"App\", products: [.library(name: \"App\", targets: [\"App\"])], targets: [.target(name: \"App\")])\n"
+        try start.write(toFile: manifest, atomically: true, encoding: .utf8)
+        try FileManager.default.createDirectory(atPath: dir + "/Sources/App", withIntermediateDirectories: true)
+        try "".write(toFile: dir + "/Sources/App/App.swift", atomically: true, encoding: .utf8)
+        for l in CodeLibrary.allCases {
+            #expect(l.add(to: dir, app: "App") == nil)
+            #expect(FileManager.default.fileExists(atPath: dir + "/" + l.source))
+        }
+        let text = try String(contentsOfFile: manifest, encoding: .utf8)
+        #expect(text.hasPrefix(start))
+        #expect(CodeLibrary.rust.add(to: dir, app: "App") != nil)
+        #expect(try String(contentsOfFile: manifest, encoding: .utf8) == text)
+        let swift = try #require(ShellToolchain.locate("swift"))
+        let dump = try #require(PackageBuildEngine.run([swift, "package", "--package-path", dir, "dump-package"]))
+        #expect(CodeLibrary.appTarget(inDump: dump) == "App")
+        for l in CodeLibrary.allCases { #expect(dump.contains("\"\(l.target)\"")) }
+        #expect(CodeLibrary.hasRust(dir))
+    }
+
+    @Test func cargoErrorsGetTheWholePath() {
+        #expect(CodeLibrary.rustLine("src/lib.rs:3:5: error[E0425]: cannot find x: y", in: "/p q") == "/p q/rust/src/lib.rs:3:5: error: cannot find x: y")
+        #expect(CodeLibrary.rustLine("/c/lib.rs:3:5: warning: unused", in: "/p") == "/c/lib.rs:3:5: warning: unused")
+        for same in ["/a/App.swift:1:2: error: x", "error: could not compile", "   Compiling rustcode v0.1.0 (/p/rust)"] { #expect(CodeLibrary.rustLine(same, in: "/p") == same) }
+    }
+
     @Test func projectsGoToXtool2WithTheirScheme() throws {
         let app = try folder(xtool: true)
         defer { try? FileManager.default.removeItem(atPath: app) }

@@ -33,6 +33,7 @@ XIDE is [Ycode](https://github.com/MarcoDotIO/Ycode), an open IDE for Apple-plat
 | **Your iPhone beside the editor**: see its live screen, touch it with the mouse and type | Works, 30 pictures a second on one iPhone; typing and swipes were tried outside the window only |
 | **iPhone Guide** in the Help menu: what to do on the iPhone and with your Apple account, step by step | New |
 | **Completion**, live errors, Quick Help and rename know the iOS SDK, SwiftUI included | Works |
+| **Other languages**: File > Add Code In adds C, C++, Objective-C or Rust to an app, ready to call from Swift | Builds; not run on an iPhone yet |
 | **Your work stays**: closing saves the open files and the next start opens the project again. Both can be turned off in Settings | New |
 | **Agent mode**: Claude Code, Codex or opencode in XIDE's terminal can build your app and try it on the iPhone. It is off until you turn it on, and gets only the app you are making unless you allow more | New |
 | **Make iOS Project** and **Create Xcode Project** in the Product menu turn a package or Xcode project into an xtool project, and back | New |

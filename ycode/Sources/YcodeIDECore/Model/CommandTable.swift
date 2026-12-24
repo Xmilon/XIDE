@@ -299,6 +299,12 @@ public enum CommandTable {
             sep,
             c("Add Files…", "⌥⌘A", "addFiles:"),
             c("Add Package Dependencies…", "", "addPackageDependencies:"),
+            .submenu("Add Code In", [   // XIDE: CodeLibrary.swift
+                c("C", "", "addCCode:"),
+                c("C++", "", "addCxxCode:"),
+                c("Objective-C", "", "addObjectiveCCode:"),
+                c("Rust", "", "addRustCode:"),
+            ]),
             sep,
             c("Open…", "⌘O", "openDocument:"),
             // §3.2: filled from RecentProjects when opened (RecentProjectsMenuDelegate).
