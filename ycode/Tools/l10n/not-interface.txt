@@ -622,3 +622,6 @@
 "XLauncher-%@.ipa"
 "/usr/lib/%@-linux-gnu"
 "/lib/%@-linux-gnu"
+# PhoneRun.swift
+"[Copying]"
+"[Installing]"

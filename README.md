@@ -98,7 +98,7 @@ To remove it from Windows, which **deletes the projects inside its Linux system*
 
 ## Good to know
 
-- **A free Apple account means 3 apps and 7 days.** The iPhone keeps up to three of your own apps at a time, XLauncher included, and each has to be renewed every 7 days.
+- **A free Apple account means 3 apps and 7 days.** The iPhone keeps up to three of your own apps at a time, XLauncher included, and each has to be renewed every 7 days. To use no place, run your app inside XLauncher: choose your iPhone **(in XLauncher)** as the destination. Widgets and extensions do not work there.
 - **Apple's Xcode licence forbids using its SDK on computers that are not Apple's.** Building iPhone apps needs that SDK. XIDE does not contain it: you download it from Apple yourself, and whether you use it this way is your decision.
 - **Your sign-in stays with xtool on your PC.** XIDE stores no password or token.
 - **Agent mode prevents mistakes, not bad intent.** An agent in a terminal can run any command on your PC, and pictures of the iPhone's screen go to the agent's AI company. Touching the iPhone's picture pauses it, **Stop** ends its access, and iOS updates are always blocked.

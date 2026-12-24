@@ -4,6 +4,8 @@
 //! xide-phone run <udid> <bundle id>: opens an app and prints what it writes
 //!   until it ends. The first line is "opened <the app's ID on the iPhone>".
 //!   SIGTERM or SIGINT ends the app, as Stop in the IDE does.
+//! xide-phone launcher-run <udid> <.app folder>: the same inside XLauncher, which installs the app first (launcher.rs).
+//!   "[Copying]" and "[Installing]" come before "opened XLauncher:<the app's name>". SIGTERM or SIGINT ends XLauncher too.
 //! xide-phone stop <udid> <bundle id>: ends the app if it is open. An
 //!   installation can wait for ever for an app that is in front.
 //! xide-phone serve <udid> [port]: the live screen and touches on 127.0.0.1 (serve.rs).
@@ -20,6 +22,7 @@ mod decode;
 mod elements;
 mod guard;
 mod h264;
+mod launcher;
 mod screen;
 mod serve;
 mod stream;
@@ -33,6 +36,7 @@ use idevice::{
     lockdown::LockdownClient,
     provider::IdeviceProvider,
     rsd::RsdHandshake,
+    tcp::handle::AdapterHandle,
     usbmuxd::{Connection, UsbmuxdAddr, UsbmuxdConnection},
 };
 use std::{error::Error, process::exit, time::Duration};
@@ -94,6 +98,30 @@ async fn answered<T>(request: impl Future<Output = T>) -> Result<T, &'static str
     timeout(Duration::from_secs(20), request).await.map_err(|_| "The iPhone's app service does not answer. Restart the iPhone, then try again.")
 }
 
+/// Where the app's programs are. Process URLs and installed paths may differ in a leading /private.
+fn program_folder(details: &plist::Value) -> Result<String, &'static str> {
+    let folder = details.as_dictionary().and_then(|d| d.get("Path")).and_then(|p| p.as_string()).ok_or("The iPhone did not say where the app is.")?;
+    Ok(format!("{}/", folder.trim_start_matches("/private")))
+}
+
+/// The running processes whose program is inside the folder, and the service that listed them.
+async fn processes(adapter: &mut AdapterHandle, services: &mut RsdHandshake, folder: &str) -> Result<(AppServiceClient<control::Stream>, Vec<(u32, String)>), Box<dyn Error>> {
+    let mut service = answered(AppServiceClient::connect_rsd(adapter, services)).await??;
+    let all = answered(service.list_processes()).await??;
+    let inside = all.into_iter().filter_map(|p| Some((p.pid, p.executable_url?.relative))).filter(|(_, program)| program.contains(folder)).collect();
+    Ok((service, inside))
+}
+
+/// Ends every process whose program is inside the folder.
+async fn end(adapter: &mut AdapterHandle, services: &mut RsdHandshake, folder: &str) -> Result<(), Box<dyn Error>> {
+    let (mut service, running) = processes(adapter, services, folder).await?;
+    let mut result = Ok(());
+    for (pid, _) in running { if let Err(e) = answered(service.send_signal(pid, SIGKILL)).await? { result = Err(e); } }
+    // An app can take its helpers with it, and a signal to one that is gone fails.
+    if result.is_err() && processes(adapter, services, folder).await?.1.is_empty() { return Ok(()); }
+    Ok(result?)
+}
+
 async fn run(command: &str, udid: &str, wanted: &str) -> Result<(), Box<dyn Error>> {
     let provider = provider(udid).await?;
     let apps = InstallationProxyClient::connect(&provider).await?.get_apps(Some("User"), None).await?;
@@ -105,16 +133,7 @@ async fn run(command: &str, udid: &str, wanted: &str) -> Result<(), Box<dyn Erro
     let port = proxy.tunnel_info().server_rsd_port;
     let mut adapter = proxy.create_software_tunnel()?.to_async_handle();
     let mut services = RsdHandshake::new(adapter.connect(port).await?).await?;
-    if command == "stop" {
-        // Process URLs and installed paths may differ in a leading /private.
-        let folder = details.as_dictionary().and_then(|d| d.get("Path")).and_then(|p| p.as_string()).ok_or("The iPhone did not say where the app is.")?;
-        let folder = format!("{}/", folder.trim_start_matches("/private"));
-        let mut service = AppServiceClient::connect_rsd(&mut adapter, &mut services).await?;
-        for p in answered(service.list_processes()).await?? {
-            if p.executable_url.is_some_and(|u| u.relative.contains(&folder)) { service.send_signal(p.pid, SIGKILL).await?; }
-        }
-        return Ok(());
-    }
+    if command == "stop" { return end(&mut adapter, &mut services, &program_folder(details)?).await; }
     control::ready(&mut adapter, &mut services).await?;
     let mut output = OpenStdioSocketClient::connect_rsd(&mut adapter, &mut services).await?;
     let id = output.read_uuid().await?;
@@ -148,11 +167,12 @@ async fn start(args: &[String]) -> Result<(), Box<dyn Error>> {
         ["devices"] => devices().await,
         ["check", app] => check(app).await,
         [command @ ("run" | "stop"), udid, app] => run(command, udid, app).await,
+        ["launcher-run", udid, app] => launcher::run(udid, app, stopped()).await,
         ["serve", udid] => serve::run(udid, 7310, stopped()).await,
         ["serve", udid, port] => serve::run(udid, port.parse()?, stopped()).await,
         ["do", udid, _, ..] => control::run(&provider(udid).await?, &args[2..].iter().map(|a| a.to_string()).collect::<Vec<_>>(), stopped()).await,
         ["decode", a, b, c, d] => decode::run((a.parse()?, b.parse()?), (c.parse()?, d.parse()?)),
-        _ => { eprintln!("usage: xide-phone devices | check <bundle id> | run|stop <udid> <bundle id> | do <udid> <command>... | serve <udid> [port] | decode <sizes>"); exit(2) }
+        _ => { eprintln!("usage: xide-phone devices | check <bundle id> | run|stop <udid> <bundle id> | launcher-run <udid> <.app folder> | do <udid> <command>... | serve <udid> [port] | decode <sizes>"); exit(2) }
     }
 }
 
