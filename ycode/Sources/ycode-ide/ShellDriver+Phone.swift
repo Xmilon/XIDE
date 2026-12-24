@@ -38,6 +38,25 @@ extension ShellDriver {
         w.phone.guide = .tweak
         await pause(0.3)
         say(OpenViewsAutomation.screenshot(to: "\(prefix)-tweak.png"))
+        w.phone.guide = nil
+        // The setup as it looks at the steps where the user has something to do.
+        if w.phone.state == .needsSetup {
+            var f = PhoneSetup.Facts()
+            func shot(_ name: String) async {
+                w.phone.setup.show(PhoneSetup(facts: f))
+                await pause(0.4)
+                say(OpenViewsAutomation.screenshot(to: "\(prefix)-setup-\(name).png"))
+            }
+            await shot("1-start")
+            (f.hasSystem, f.hasSwift, f.hasXtool) = (true, true, true)
+            await shot("2-xcode")
+            f.hasSDK = true
+            await shot("3-account")
+            (f.isSignedIn, f.phone) = (true, .developerOff)
+            await shot("4-iphone")
+            f.phone = .ready(udid: "")
+            await shot("5-xlauncher")
+        }
         w.phone.hide()
         await pause(0.3)
     }

@@ -20,10 +20,12 @@
 "Asset catalogs in a package. Put pictures beside the code and list them as resources in Package.swift. In Xcode projects asset catalogs work." = "Cataloghi di risorse in un pacchetto. Metti le immagini accanto al codice ed elencale come risorse in Package.swift. Nei progetti Xcode i cataloghi funzionano.";
 "Beyond a first app" = "Oltre la prima app";
 "Bring an Xcode project" = "Porta un progetto Xcode";
+"Check for Updates…" = "Verifica aggiornamenti…";
 "Choose File, New, Project, then App. Or open a project you have: if it is not made for the iPhone yet, choose Product, Make iOS Project." = "Dal menu File scegli Nuovo, Progetto, poi App. Oppure apri un tuo progetto: se non è ancora fatto per l’iPhone, dal menu Prodotto scegli Crea progetto iOS.";
 "Choose File, New, Project, then Choose Template. Under iOS, choose iPhone Tweak, in Swift or Objective-C." = "Dal menu File scegli Nuovo, Progetto, poi Scegli modello. In iOS scegli Tweak per iPhone, in Swift o Objective-C.";
 "Choose Product, Build. The .deb file is in the project's build folder. To try it, choose your iPhone “(in XLauncher)” and press Run: XIDE adds the tweak to the app and opens it. The app must already be in XLauncher." = "Dal menu Prodotto scegli Compila. Il file .deb è nella cartella build del progetto. Per provarlo scegli il tuo iPhone “(in XLauncher)” e premi Esegui: XIDE aggiunge il tweak all’app e la apre. L’app deve essere già in XLauncher.";
 "Choose your iPhone at the top of the window." = "Scegli il tuo iPhone in alto nella finestra.";
+"Close XIDE and open it again to use it." = "Per usarlo, chiudi XIDE e riaprilo.";
 "Close the conversation" = "Chiudi la conversazione";
 "Connect it with the cable and unlock it." = "Collegalo con il cavo e sbloccalo.";
 "Connect the iPhone to the internet." = "Collega l’iPhone a internet.";
@@ -38,6 +40,7 @@
 "Downloading xtool" = "Download di xtool";
 "Every 7 days" = "Ogni 7 giorni";
 "Get a free developer account" = "Ottieni un account sviluppatore gratuito";
+"GitHub gave no released version of XIDE. Check the internet connection, or try again later." = "GitHub non ha indicato nessuna versione pubblicata di XIDE. Controlla la connessione a internet o riprova più tardi.";
 "If something does not work" = "Se qualcosa non funziona";
 "If you have no Apple Account, create one on Apple's account page." = "Se non hai un account Apple, creane uno sulla pagina degli account di Apple.";
 "In the .plist file, write the bundle ID of the app to change. The control file has the name and the version." = "Nel file .plist scrivi il bundle ID dell’app da modificare. Il file control contiene il nome e la versione.";
@@ -50,6 +53,7 @@
 "Make a tweak" = "Crea un tweak";
 "No %@ code was added" = "Nessun codice %@ aggiunto";
 "No iPhone is connected. Plug it in, unlock it, tap Trust, then run again." = "Nessun iPhone collegato. Collegalo, sbloccalo, tocca Autorizza, poi esegui di nuovo.";
+"No update was found" = "Nessun aggiornamento trovato";
 "Off: XIDE asks before it saves." = "Disattivato: XIDE chiede prima di salvare.";
 "On the iPhone, open Settings, General, VPN & Device Management." = "Sull’iPhone apri Impostazioni, Generali, VPN e gestione dispositivi.";
 "On the iPhone, open Settings, Privacy & Security, Developer Mode, and turn it on. The iPhone restarts." = "Sull’iPhone apri Impostazioni, Privacy e sicurezza, Modalità sviluppatore e attivala. L’iPhone si riavvia.";
@@ -71,6 +75,8 @@
 "Save files when closing" = "Salva i file alla chiusura";
 "Save the file in your Downloads folder and do not unpack it. XIDE finds it and does the rest." = "Salva il file nella cartella Download e non estrarlo. XIDE lo trova e fa il resto.";
 "Scroll to the end, tap Developer Mode and turn it on." = "Scorri fino in fondo, tocca Modalità sviluppatore e attivala.";
+"The update did not work" = "L’aggiornamento non è riuscito";
+"This copy was not installed with the install line, so it cannot update itself." = "Questa copia non è stata installata con la riga di installazione, quindi non può aggiornarsi da sola.";
 "To add it by hand, send the .deb to the iPhone. In XLauncher, touch and hold the app, open its settings and add the .deb." = "Per aggiungerlo a mano, invia il .deb all’iPhone. In XLauncher tieni premuta l’app, apri le sue impostazioni e aggiungi il .deb.";
 "Show Me How" = "Mostrami come";
 "Storyboards and XIB files: no Linux tool compiles them. Make the screens in SwiftUI or in code." = "Storyboard e file XIB: nessuno strumento per Linux li compila. Crea le schermate in SwiftUI o nel codice.";
@@ -85,6 +91,10 @@
 "A tweak runs in an app inside XLauncher. At the top of the window, choose your iPhone “(in XLauncher)”, then run again." = "Un tweak gira in un’app dentro XLauncher. In alto nella finestra scegli il tuo iPhone “(in XLauncher)”, poi esegui di nuovo.";
 "The .plist file names no app to change." = "Il file .plist non indica nessuna app da modificare.";
 "Copying the tweak to XLauncher" = "Copia del tweak in XLauncher";
+"To install it, choose Help, Check for Updates." = "Per installarlo, dal menu Aiuto scegli Verifica aggiornamenti.";
+"XIDE %@ is installed" = "XIDE %@ è installato";
+"XIDE %@ is out" = "È uscito XIDE %@";
+"XIDE is up to date" = "XIDE è aggiornato";
 "XLauncher adds the tweak to the app" = "XLauncher aggiunge il tweak all’app";
 "Copying the app to XLauncher" = "Copia dell’app in XLauncher";
 "XLauncher installs the app" = "XLauncher installa l’app";
@@ -132,6 +142,8 @@
 "XIDE's phone helper, xide-phone, is missing." = "Manca xide-phone, lo strumento di XIDE per l’iPhone.";
 "XIDE's phone helper, xide-phone, is missing. Build it with: cargo build --release --manifest-path phone/Cargo.toml" = "Manca xide-phone, lo strumento di XIDE per l’iPhone. Compilalo con: cargo build --release --manifest-path phone/Cargo.toml";
 "Xcode projects are built with a test version of xtool, called xtool2. Installing them on the iPhone was not tried yet." = "I progetti Xcode si compilano con una versione di prova di xtool, chiamata xtool2. L’installazione sull’iPhone non è stata ancora provata.";
+"You have version %@." = "Hai la versione %@.";
+"Your version is still there. Try again later." = "La tua versione è ancora al suo posto. Riprova più tardi.";
 "\n\n(Showing the first %@ of %@.)" = "\n\n(Mostrati i primi %@ di %@.)";
 "    Name" = "    Nome";
 "  (%@ calls)" = "  (%@ chiamate)";

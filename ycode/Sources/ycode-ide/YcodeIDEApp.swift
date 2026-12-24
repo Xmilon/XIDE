@@ -59,6 +59,7 @@ struct YcodeIDEApp: App {
         } else if let path = ShellApp.model.projectToRestore() {
             ShellApp.model.open(path: path)
         }
+        ShellApp.model.announceUpdate()
     }
 
     var body: some Scene {

@@ -25,6 +25,14 @@ struct TweakBuildTests {
         }
     }
 
+    /// Run must not start with "My Computer", which cannot build iOS code.
+    @MainActor @Test func aNewAppStartsWithAnIOSDestination() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("dest-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let app = try make("ios.iphone-app", name: "My App", in: dir)
+        #expect(try WorkspaceShellModel(url: URL(fileURLWithPath: app)).destination == XtoolBuild.anyDevice)
+    }
+
     /// The package around a stand-in library: `swift` is a script here.
     @Test func thePackageIsAWellFormedDeb() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("deb-\(UUID().uuidString)")

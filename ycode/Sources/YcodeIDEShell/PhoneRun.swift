@@ -247,7 +247,11 @@ extension WorkspaceShellModel {
         guard session.model.destinationGroups[i].destinations != all else { return }
         session.model.destinationGroups[i].destinations = all
         destinations = session.model.destinationGroups.flatMap(\.destinations)
-        if let d = destination, d == XtoolBuild.anyDevice || (XtoolBuild.udid(of: d) != nil && !phones.contains(d)) { destination = all[0] }
+        if let d = destination, d == XtoolBuild.anyDevice || (XtoolBuild.udid(of: d) != nil && !phones.contains(d)) {
+            // A tweak runs only in an app inside XLauncher.
+            let isTweak = TweakBuild.isProject(XtoolBuild.folder(of: BuildRequest.Container(path: session.model.url.path)))
+            destination = (isTweak ? phones.first(where: XtoolBuild.isInLauncher) : nil) ?? all[0]
+        }
     }
 
     /// Product \u{25B8} Run with an iPhone (or "Any iOS Device") chosen.

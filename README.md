@@ -33,8 +33,9 @@ XIDE is [Ycode](https://github.com/MarcoDotIO/Ycode), an open IDE for Apple-plat
 | **Your iPhone beside the editor**: see its live screen, touch it with the mouse and type | Works, 30 pictures a second on one iPhone; typing and swipes were tried outside the window only |
 | **iPhone Guide** in the Help menu: what to do on the iPhone and with your Apple account, step by step | New |
 | **Completion**, live errors, Quick Help and rename know the iOS SDK, SwiftUI included | Works |
-| **iPhone tweaks**: a template in Swift or Objective-C, and Build makes the .deb, without Theos | Builds; not tried on an iPhone yet |
+| **iPhone tweaks**: a template in Swift or Objective-C, and Build makes the .deb, without Theos. Run adds it to an app inside XLauncher and opens that app | Works with a test app on one iPhone |
 | **Other languages**: File > Add Code In adds C, C++, Objective-C or Rust to an app, ready to call from Swift | Builds; not run on an iPhone yet |
+| **Updates**: XIDE says when a new release is out; Help > Check for Updates installs it | New: needs a public repository |
 | **Your work stays**: closing saves the open files and the next start opens the project again. Both can be turned off in Settings | New |
 | **Agent mode**: Claude Code, Codex or opencode in XIDE's terminal can build your app and try it on the iPhone. It is off until you turn it on, and gets only the app you are making unless you allow more | New |
 | **Make iOS Project** and **Create Xcode Project** in the Product menu turn a package or Xcode project into an xtool project, and back | New |
@@ -42,6 +43,16 @@ XIDE is [Ycode](https://github.com/MarcoDotIO/Ycode), an open IDE for Apple-plat
 | **Faster** file selection and split editor than the version it is based on ([numbers](docs/xide/BATCH-0.md)) | Measured |
 
 The editor, debugger, source control, tests, coding assistant and the rest come from Ycode: [what works there](docs/YCODE-README.md#what-works-today).
+
+## Pictures
+
+**The setup, step by step.** One button does the work and stops where only you can go on. The last picture is the guide behind **Show Me How**.
+
+<img src="docs/xide/images/setup.png" width="800" alt="Five states of the iPhone setup, from system packages to XLauncher, and the iPhone guide">
+
+**A new project**, and **a tweak** with its guide page:
+
+<img src="docs/xide/images/templates.png" width="330" alt="The templates iPhone App and iPhone Tweak"> <img src="docs/xide/images/tweak.png" width="460" alt="A tweak's code beside the guide page on tweaks">
 
 ## Install
 

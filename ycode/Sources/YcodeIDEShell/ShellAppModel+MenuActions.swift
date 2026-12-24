@@ -40,7 +40,7 @@ extension ShellAppModel {
         case "moveFocusToNextEditorPane:", "moveFocusToPreviousEditorPane:": return (true, false)
         // File and View (P-008, P-011).
         case "openTerminalAtLocation:", "changeEditorOrientation:": return (true, false)
-        case "makeIOSProject:", "showPhoneGuide:": return (true, false)   // XtoolConvert.swift, PhoneGuide.swift
+        case "checkForXIDEUpdates:", "makeIOSProject:", "showPhoneGuide:": return (true, false)   // XtoolConvert.swift, PhoneGuide.swift
         case "addCCode:", "addCxxCode:", "addObjectiveCCode:", "addRustCode:", "createXcodeProject:": return (workspace?.session.model.kind == .package && workspace.map { XtoolBuild.isProject(BuildRequest.Container(path: $0.session.model.url.path)) } == true, false)
         case "archiveProduct:": return (workspace?.session.model.kind != .package && workspace?.scheme != nil, false)   // B7-ARCHIVE
         // Debug ▸ Simulate Location (P-015): the current choice, listed
@@ -84,6 +84,7 @@ extension ShellAppModel {
         case "makeIOSProject:": makeIOSProject()   // XtoolConvert.swift
         case "showPhoneGuide:": workspace?.phone.showGuide()
         case "createXcodeProject:": createXcodeProject()
+        case "checkForXIDEUpdates:": checkForUpdates()   // XIDEUpdate.swift
         case "addCCode:": addCode(.c)   // CodeLibrary.swift
         case "addCxxCode:": addCode(.cxx)
         case "addObjectiveCCode:": addCode(.objectiveC)

@@ -646,3 +646,5 @@
 "[Installing]"
 "[Copying tweak]"
 "[Adding tweak]"
+# XIDEUpdate.swift
+"set -e; f=$(mktemp); trap 'rm -f \"$f\"' EXIT; curl -fsSL https://raw.githubusercontent.com/Xmilon/XIDE/main/install.sh -o \"$f\"; sh \"$f\""

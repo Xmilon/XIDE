@@ -238,7 +238,8 @@ public final class WorkspaceShellModel {
         let groups = ShellBuildSetup.destinationGroups(for: session.model) + ShellLocalSimulator.destinationGroups(for: session.model) + Self.remoteGroups(for: session.model)
         session.model.destinationGroups = groups
         destinations = groups.flatMap(\.destinations)
-        session.destination = ShellLocalSimulator.defaultDestination(groups, model: session.model) ?? ShellRemoteRun.defaultDestination(groups, model: session.model) ?? destinations.first
+        // An xtool project is for the iPhone: this computer cannot run it.
+        session.destination = groups.flatMap(\.destinations).first { $0 == XtoolBuild.anyDevice } ?? ShellLocalSimulator.defaultDestination(groups, model: session.model) ?? ShellRemoteRun.defaultDestination(groups, model: session.model) ?? destinations.first
         scheme = session.scheme
         destination = session.destination
         session.observe { [weak self] change in self?.sessionChanged(change) }

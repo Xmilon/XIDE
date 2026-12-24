@@ -103,6 +103,20 @@ struct PhoneSetupTests {
 }
 
 @MainActor
+struct XIDEUpdateTests {
+    @Test func onlyANewerReleaseCounts() {
+        #expect(XIDEUpdate.isNewer("v0.10.0", than: "0.9.1") && !XIDEUpdate.isNewer("0.1.0", than: "0.1.0") && !XIDEUpdate.isNewer("0.1.0", than: "0.2"))
+        #expect(XIDEUpdate.version(in: Data(#"{"tag_name":"v2.0.0"}"#.utf8), newerThan: "0.1.0") == "2.0.0")
+        #expect(XIDEUpdate.version(in: Data(#"{"message":"Not Found"}"#.utf8), newerThan: "0.1.0") == nil)
+    }
+
+    @Test func onlyAnInstalledCopyUpdatesItself() {
+        let e = ["XDG_DATA_HOME": "/h/data"]
+        #expect(XIDEUpdate.isInstalled(URL(fileURLWithPath: "/h/data/xide/app/bin"), environment: e))
+        #expect(!XIDEUpdate.isInstalled(URL(fileURLWithPath: "/home/x/XIDE/ycode/.build/debug"), environment: e))
+    }
+}
+
 struct PhoneGuideTests {
     @Test func opensAtWhatTheSetupWaitsFor() {
         #expect(PhoneGuide(for: .account, phone: .none) == .account && PhoneGuide(for: .sdk, phone: .none) == .xcode)
