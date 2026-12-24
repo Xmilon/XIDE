@@ -41,7 +41,7 @@ import Testing
         #expect(NewProjectPicker.rows.map(\.title) == ["App", "Command Line Tool", "Package…", "Playground", "Choose Template…"])
         #expect(NewProjectPicker.rows[0].subtitle == "SwiftUI app for your iPhone")
         #expect(ProjectTemplateCatalog.platforms == ["Multiplatform", "iOS", "macOS", "watchOS", "tvOS", "visionOS", "DriverKit", "Other"])
-        #expect(ProjectTemplateCatalog.sections(platform: "iOS")[0].entries.map(\.title)
+        #expect(ProjectTemplateCatalog.sections(platform: "iOS")[1].entries.map(\.title)
                 == ["App", "Document App", "Game", "Augmented Reality App", "App Playground", "Sticker Pack App", "iMessage App", "Safari Extension App"])
         #expect(ProjectTemplateCatalog.sections(platform: "Multiplatform")[1].entries.map(\.title) == ["Framework"])
     }

@@ -68,6 +68,9 @@ extension ShellDriver {
         await waitFor("the template step") { m.step == .template }
 
         // 3. The template step and its keyboard.
+        m.setPlatform("iOS")   // XIDE's own section is at the end
+        await pause(0.4)
+        await shot("templates-ios")
         m.setPlatform("macOS")
         await pause(0.4)
         await shot("templates")

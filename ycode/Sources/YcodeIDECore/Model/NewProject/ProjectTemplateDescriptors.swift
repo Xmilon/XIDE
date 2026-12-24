@@ -68,6 +68,7 @@ public struct TemplateChooserCatalog: Sendable {
     /// after, ties by name.
     public func templates(platform: String) -> [ProjectTemplateDescriptor] {
         templates.filter { $0.platform == platform }.sorted { a, b in
+            if a.section != b.section, [a.section, b.section].contains(ProjectTemplates.phone) { return a.section == ProjectTemplates.phone }   // XIDE's own first
             if a.section != b.section { return a.section.localizedStandardCompare(b.section) == .orderedAscending }
             switch (a.sortKey, b.sortKey) {
             case let (x?, y?) where x != y: return x < y

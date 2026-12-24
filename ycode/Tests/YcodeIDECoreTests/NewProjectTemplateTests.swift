@@ -116,9 +116,9 @@ import YcodeWorkspace
         // The two observed lists (reference-ui-3.md §5.4).
         #expect(titles("Multiplatform") == [["App", "Document App", "Foveated Streaming App", "Game", "Audio Unit Extension App", "Safari Extension App"],
                                             ["Framework"]])
-        #expect(titles("iOS") == [["App", "Document App", "Game", "Augmented Reality App", "App Playground", "Sticker Pack App", "iMessage App",
-                                   "Safari Extension App"], ["Framework", "Static Library", "Metal Library"],
-                                  ["iPhone App", "iPhone Tweak"]])   // XIDE's own
+        #expect(titles("iOS") == [["iPhone App", "iPhone Tweak"],   // XIDE's own
+                                  ["App", "Document App", "Game", "Augmented Reality App", "App Playground", "Sticker Pack App", "iMessage App",
+                                   "Safari Extension App"], ["Framework", "Static Library", "Metal Library"]])
         #expect(ProjectTemplates.sections(platform: "macOS").map(\.title) == ["Application", "Framework & Library", "Other"])
         #expect(titles("macOS")[2] == ["Generic Kernel Extension", "Installer Plug-in", "Instruments Package", "IOKit Driver", "Preference Pane", "Screen Saver"])
         #expect(ProjectTemplates.sections(platform: "DriverKit").map(\.title) == ["Driver", "Framework & Library"])
@@ -139,7 +139,7 @@ import YcodeWorkspace
 
     @Test func flowStepsAndMemory() throws {
         var m = NewProjectFlowModel(platform: "iOS")
-        #expect(m.step == .template && m.selected?.id == "ios.app" && !m.isPreviousEnabled && m.isNextEnabled)
+        #expect(m.step == .template && m.selected?.id == "ios.iphone-app" && !m.isPreviousEnabled && m.isNextEnabled)
         _ = m.select("Game")
         #expect(m.selected?.id == "ios.game")
         m.setPlatform("macOS")
