@@ -8,9 +8,9 @@
 
 Write, build, install and watch your app in one window. No Mac, no jailbreak, a free Apple account is enough.
 
-<img src="docs/xide/images/window.png" width="700" alt="XIDE's window with a project open">
+<img src="docs/xide/images/window.png" width="700" alt="XIDE's window with an app's code and the iPhone that runs it">
 
-<img src="docs/xide/images/phone.png" width="345" alt="The live iPhone beside the editor"> <img src="docs/xide/images/assistant.png" width="345" alt="A conversation with the coding assistant">
+<img src="docs/xide/images/guide.png" width="250" alt="The iPhone guide"> <img src="docs/xide/images/assistant.png" width="440" alt="A conversation with the coding assistant">
 
 </div>
 
@@ -30,7 +30,10 @@ XIDE is [Ycode](https://github.com/MarcoDotIO/Ycode), an open IDE for Apple-plat
 | **Swift packages** built for the iPhone with [xtool](https://xtool.sh), with errors on their lines | Works |
 | **Xcode projects** (`.xcodeproj`) built with the xtool 2 beta, without storyboards | Tried on one project, unsigned |
 | **Setup with one button**: it downloads Swift and xtool, prepares the iOS SDK and puts [XLauncher](https://github.com/Xmilon/XLauncher) on the iPhone | New: downloads tried here, system packages tried on bare Arch, Fedora 43 and Ubuntu 24.04 |
-| **Your iPhone beside the editor**: see its live screen, touch it with the mouse and type | New |
+| **Your iPhone beside the editor**: see its live screen, touch it with the mouse and type | Works, 30 pictures a second on one iPhone; typing and swipes were tried outside the window only |
+| **iPhone Guide** in the Help menu: what to do on the iPhone and with your Apple account, step by step | New |
+| **Completion**, live errors, Quick Help and rename know the iOS SDK, SwiftUI included | Works |
+| **Your work stays**: closing saves the open files and the next start opens the project again. Both can be turned off in Settings | New |
 | **Agent mode**: Claude Code, Codex or opencode in XIDE's terminal can build your app and try it on the iPhone. It is off until you turn it on, and gets only the app you are making unless you allow more | New |
 | **Make iOS Project** and **Create Xcode Project** in the Product menu turn a package or Xcode project into an xtool project, and back | New |
 | **Terminal** beside the console, 13 more editor themes, English and Italian | Works |
@@ -58,7 +61,7 @@ You need a PC (x86-64) with Linux (Ubuntu 22.04 or later, Debian 12, Fedora or A
 
    It puts XIDE in a small Linux system of its own (WSL 2), says what it changes and asks first. If the PC has to restart, run the line again afterwards.
 2. Open **XIDE** from your apps and open a project. The first one shows the iPhone setup.
-3. Press **Set Up**. It does the rest and waits where only you can go on:
+3. Press **Set Up**. It does the rest and waits where only you can go on (**Show Me How** explains each step):
    - give your PC's password once, for system packages (not on Windows)
    - download Xcode 27.1 from Apple into your Downloads folder, and leave the file as it is
    - sign in to your Apple account in the terminal
