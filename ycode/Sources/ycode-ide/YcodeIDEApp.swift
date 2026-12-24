@@ -31,6 +31,7 @@ struct YcodeIDEApp: App {
     init() {
         YcodeRelease.handleVersionFlag(tool: "ycode-ide")
         YcodeRelease.adoptBundledHelpers()
+        SetupTools.adopt()     // before anything looks for a tool
         Localization.start()   // before any view or window title
         ShellLook.apply()
         ShellNetInspectorModel.shared.openWindow = { ShellApp.model.openWindow($0) }   // B7-NETINSPECT
@@ -364,6 +365,7 @@ enum ShellMetrics {
 enum ShellLook {
     @MainActor static func apply() {
         #if os(Linux)
+        setenv("SDL_APP_ID", "io.github.Xmilon.XIDE", 0)   // the window's icon and name on the desktop (install.sh)
         if ProcessInfo.processInfo.environment["OV_APP_NAME"] == nil { setenv("OV_APP_NAME", ProductIdentity.name, 1) }
         // The source face advances as the macOS editor's (8.04 at 13 points);
         // EditorCell rounds the cell at 1x as the macOS editor does.

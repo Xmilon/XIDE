@@ -1,7 +1,7 @@
 //! `decode`: H.264 on standard input, RGBA pictures at the panel's size on standard output. A process of its own, so that
 //! a damaged stream cannot take XIDE or the connection to the iPhone down.
 
-use openh264::{OpenH264API, decoder::{Decoder, DecoderConfig}, formats::YUVSource};
+use openh264::{OpenH264API, decoder::{Decoder, DecoderConfig, Flush}, formats::YUVSource};
 use std::{io::{self, Read, Write}, time::{Duration, Instant}};
 
 /// XIDE ends each picture with this access unit delimiter.
@@ -9,7 +9,7 @@ const END: [u8; 6] = [0, 0, 0, 1, 0x09, 0xf0];
 const ONE: u32 = 1 << 12;
 
 /// XIDE shows at most 30 pictures a second and the iPhone sends about 45, also of a still screen: the others are only decoded.
-const PAUSE: Duration = Duration::from_millis(28);
+const PAUSE: Duration = Duration::from_millis(33);
 
 /// For each output place: where its source starts, and how much each source sample from there counts (ONE in total).
 fn shares(from: usize, to: usize) -> Vec<(usize, Vec<u32>)> {
@@ -94,10 +94,11 @@ impl Painter {
 /// `screen` is the part of the video that is the screen, from its top left corner.
 pub fn run(screen: (usize, usize), size: (usize, usize)) -> Result<(), Box<dyn std::error::Error>> {
     if [screen.0, screen.1, size.0, size.1].iter().any(|n| !(2..=8192).contains(n)) { return Err("a size is not between 2 and 8192".into()); }
-    let mut decoder = Decoder::with_api_config(OpenH264API::from_source(), DecoderConfig::new())?;
+    // Each picture comes out with the next one. The crate's own flushing makes OpenH264 run out of buffers on the iPhone's video.
+    let mut decoder = Decoder::with_api_config(OpenH264API::from_source(), DecoderConfig::new().flush_after_decode(Flush::NoFlush))?;
     let half = (screen.0.div_ceil(2), screen.1.div_ceil(2));
     let mut painter = Painter { luma: Scaler::new(screen, size), blue: Scaler::new(half, size), red: Scaler::new(half, size), picture: vec![0; size.0 * size.1 * 4] };
-    let mut last: Option<Instant> = None;
+    let mut due = Instant::now();
     let (mut input, mut output) = (io::stdin().lock(), io::stdout().lock());
     let (mut data, mut buffer) = (Vec::new(), vec![0; 1 << 18]);
     loop {
@@ -110,8 +111,9 @@ pub fn run(screen: (usize, usize), size: (usize, usize)) -> Result<(), Box<dyn s
             // A damaged picture is left out; the next key frame repairs the rest.
             if let Ok(Some(frame)) = decoder.decode(&data[..end]) {
                 let (width, height) = frame.dimensions();
-                if width >= screen.0 && height >= screen.1 && last.is_none_or(|t| t.elapsed() >= PAUSE) {
-                    last = Some(Instant::now());
+                if width >= screen.0 && height >= screen.1 && Instant::now() >= due {
+                    // From when it was due, so that a late one does not make the next ones late.
+                    due = (due + PAUSE).max(Instant::now() - PAUSE);
                     painter.paint([frame.y(), frame.u(), frame.v()], frame.strides());
                     output.write_all(&painter.picture)?;
                     output.flush()?;

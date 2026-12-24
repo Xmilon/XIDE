@@ -56,7 +56,8 @@ impl Phone {
         let proxy = CoreDeviceProxy::connect(provider).await?;
         let port = proxy.tunnel_info().server_rsd_port;
         let mut adapter = proxy.create_software_tunnel()?.to_async_handle();
-        let services = RsdHandshake::new(adapter.connect(port).await?).await?;
+        let mut services = RsdHandshake::new(adapter.connect(port).await?).await?;
+        ready(&mut adapter, &mut services).await?;
         Ok(Self { adapter, services, input: None, watching: false, said: String::new(), guard: None })
     }
 
@@ -326,10 +327,40 @@ impl Phone {
     }
 }
 
-async fn load_developer_image(phone: &mut Phone, folder: &str) -> Result<(), Any> {
-    if installed_ddi(&mut phone.adapter, &mut phone.services).await?.is_some() { println!("Already loaded."); return Ok(()); }
-    let assets = Cryptex1Assets::load(folder).await?;
-    install_ddi(&mut phone.adapter, &mut phone.services, &assets).await?;
+const IMAGE: &str = "https://github.com/doronz88/DeveloperDiskImage/raw/refs/heads/main/PersonalizedImages/Xcode_iOS_DDI_Cryptex";
+const IMAGE_FILES: [&str; 5] = ["BuildManifest.plist", "Image.dmg", "Image.dmg.trustcache", "Image.dmg.cryptex_info", "Image.dmg.root_hash"];
+
+/// The folder with Apple's developer image, downloaded the first time.
+async fn developer_image() -> Result<String, Any> {
+    let data = std::env::var("XDG_DATA_HOME").ok().filter(|d| !d.is_empty()).map_or(format!("{}/.local/share", std::env::var("HOME")?), |d| d);
+    let folder = format!("{data}/xide/developer-image");
+    tokio::fs::create_dir_all(&folder).await?;
+    for name in IMAGE_FILES {
+        let path = format!("{folder}/{name}");
+        if tokio::fs::try_exists(&path).await? { continue; }
+        eprintln!("Downloading Apple's developer image: {name}");
+        let answer = timeout(Duration::from_secs(300), idevice::http::get(format!("{IMAGE}/{name}"))).await??;
+        if answer.status != 200 { return Err(format!("Apple's developer image could not be downloaded ({}). Try again later.", answer.status).into()); }
+        // In one step: another run may load it at the same time.
+        let part = format!("{path}.{}", std::process::id());
+        tokio::fs::write(&part, answer.body).await?;
+        tokio::fs::rename(&part, &path).await?;
+    }
+    Ok(folder)
+}
+
+/// Loads Apple's developer image when it is missing: opening apps, the screen and touches need it, and a restart of the
+/// iPhone removes it. Apple signs it for this iPhone, and iOS refuses a changed one.
+pub async fn ready(adapter: &mut AdapterHandle, services: &mut RsdHandshake) -> Result<(), Any> {
+    if installed_ddi(adapter, services).await?.is_some() { return Ok(()); }
+    let folder = developer_image().await?;
+    let done = match Cryptex1Assets::load(&folder).await { Ok(assets) => install_ddi(adapter, services, &assets).await, Err(e) => Err(e) };
+    if let Err(e) = done {
+        // Another run may have been faster. Otherwise the files may be too old for this iOS: get them again next time.
+        if installed_ddi(adapter, services).await?.is_some() { return Ok(()); }
+        tokio::fs::remove_dir_all(&folder).await?;
+        return Err(format!("Apple's developer image did not load: {e}").into());
+    }
     Ok(())
 }
 
@@ -341,12 +372,6 @@ pub async fn lock(wait: bool) -> Result<Option<File>, Any> {
     let file = File::options().create(true).append(true).open(folder.join("phone.lock"))?;
     if wait { return Ok(Some(tokio::task::spawn_blocking(move || file.lock().map(|_| file)).await??)); }
     Ok(file.try_lock().ok().map(|_| file))
-}
-
-/// Loads Apple's developer image, which touches need after every restart of the iPhone, from a folder.
-pub async fn image(provider: &dyn IdeviceProvider, folder: &str) -> Result<(), Any> {
-    let _turn = lock(true).await?;
-    load_developer_image(&mut Phone::connect(provider).await?, folder).await
 }
 
 /// Runs the commands in order until one fails or `stop` ends.
@@ -384,6 +409,10 @@ pub fn upright(at: Point, sideways: bool) -> Point {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    #[ignore = "downloads 17 MB"]
+    async fn the_developer_image_can_be_downloaded() { Cryptex1Assets::load(&developer_image().await.unwrap()).await.unwrap(); }
     #[test]
     fn sideways_text_maps_to_the_upright_screen() {
         // Cancel below the middle of a sideways alert: left of the middle on the upright screen, same distance along.

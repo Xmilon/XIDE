@@ -9,8 +9,10 @@
 //! xide-phone serve <udid> [port]: the live screen and touches on 127.0.0.1 (serve.rs).
 //! xide-phone do <udid> <command>...: taps, looks and types, in order (command.rs). Positions go from 0 0 (top left) to 1 1.
 //!   "only <bundle id>..." or "careful [<bundle id>...]" first limits the commands after it to some apps (guard.rs).
-//! xide-phone image <udid> <folder>: loads Apple's developer image, which touches need after every restart of the iPhone.
 //! xide-phone decode <screen width> <screen height> <width> <height>: H.264 to RGBA (decode.rs).
+//! xide-phone check <bundle id>: one line per iPhone: "<udid>\t<state>\t<the
+//!   app's ID there, or ->". The states: untrusted, developer-off, ready. With
+//!   Developer Mode off it also makes iOS show that switch in Settings.
 
 mod command;
 mod control;
@@ -24,6 +26,7 @@ mod stream;
 
 use idevice::{
     IdeviceService, RsdService,
+    amfi::AmfiClient,
     core_device::{AppServiceClient, OpenStdioSocketClient},
     core_device_proxy::CoreDeviceProxy,
     installation_proxy::InstallationProxyClient,
@@ -40,6 +43,25 @@ const SIGKILL: u32 = 9;
 /// xtool puts "XTL-<account>." before the bundle ID it was given.
 fn is_app(installed: &str, wanted: &str) -> bool {
     installed == wanted || installed.strip_prefix("XTL-").and_then(|r| r.split_once('.')).is_some_and(|(_, id)| id == wanted)
+}
+
+async fn check(wanted: &str) -> Result<(), Box<dyn Error>> {
+    let mut usb = UsbmuxdConnection::default().await?;
+    for d in usb.get_devices().await?.into_iter().filter(|d| d.connection_type == Connection::Usb) {
+        let provider = d.to_provider(UsbmuxdAddr::from_env_var()?, "xide-phone");
+        // Every service needs the pairing that "Trust" makes.
+        let (state, app) = match InstallationProxyClient::connect(&provider).await {
+            Err(_) => ("untrusted", None),
+            Ok(mut apps) => {
+                let app = apps.get_apps(Some("User"), None).await?.keys().find(|id| is_app(id, wanted)).cloned();
+                let on = AmfiClient::connect(&provider).await?.get_developer_mode_status().await?;
+                if !on { let _ = AmfiClient::connect(&provider).await?.reveal_developer_mode_option_in_ui().await; }
+                (if on { "ready" } else { "developer-off" }, app)
+            }
+        };
+        println!("{}\t{state}\t{}", d.udid, app.unwrap_or("-".into()));
+    }
+    Ok(())
 }
 
 /// The iPhone with this ID, on the cable.
@@ -88,6 +110,7 @@ async fn run(command: &str, udid: &str, wanted: &str) -> Result<(), Box<dyn Erro
         }
         return Ok(());
     }
+    control::ready(&mut adapter, &mut services).await?;
     let mut output = OpenStdioSocketClient::connect_rsd(&mut adapter, &mut services).await?;
     let id = output.read_uuid().await?;
     let mut service = AppServiceClient::connect_rsd(&mut adapter, &mut services).await?;
@@ -118,13 +141,13 @@ async fn start(args: &[String]) -> Result<(), Box<dyn Error>> {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args[..] {
         ["devices"] => devices().await,
+        ["check", app] => check(app).await,
         [command @ ("run" | "stop"), udid, app] => run(command, udid, app).await,
         ["serve", udid] => serve::run(udid, 7310, stopped()).await,
         ["serve", udid, port] => serve::run(udid, port.parse()?, stopped()).await,
         ["do", udid, _, ..] => control::run(&provider(udid).await?, &args[2..].iter().map(|a| a.to_string()).collect::<Vec<_>>(), stopped()).await,
-        ["image", udid, folder] => control::image(&provider(udid).await?, folder).await,
         ["decode", a, b, c, d] => decode::run((a.parse()?, b.parse()?), (c.parse()?, d.parse()?)),
-        _ => { eprintln!("usage: xide-phone devices | run|stop <udid> <bundle id> | do <udid> <command>... | serve <udid> [port] | image <udid> <folder> | decode <sizes>"); exit(2) }
+        _ => { eprintln!("usage: xide-phone devices | check <bundle id> | run|stop <udid> <bundle id> | do <udid> <command>... | serve <udid> [port] | decode <sizes>"); exit(2) }
     }
 }
 
@@ -132,7 +155,11 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     // idevice needs more stack than a default thread has.
     let worker = std::thread::Builder::new().stack_size(16 << 20).spawn(move || {
-        tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build().unwrap().block_on(start(&args)).map_err(|e| e.to_string())
+        let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build().unwrap();
+        let done = runtime.block_on(start(&args)).map_err(|e| e.to_string());
+        // Without waiting for a thread that still waits for the lock.
+        runtime.shutdown_background();
+        done
     }).unwrap();
     if let Err(e) = worker.join().unwrap() { eprintln!("{e}"); exit(1); }
 }

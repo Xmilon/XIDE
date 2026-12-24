@@ -3,8 +3,8 @@
 //! iOS does not say which of them is a bank. Before each command the app in front is looked up, and when
 //! that fails nothing happens. This stops mistakes, not an attacker: whoever can run xide-phone can also run it without a guard.
 
-use crate::{command::Command, control::{Any, Phone, Stream}, elements, screen};
-use idevice::{RsdService, core_device::AppServiceClient};
+use crate::{command::Command, control::{Any, Phone}, elements, screen};
+use idevice::{RsdService, installation_proxy::InstallationProxyClient};
 use std::time::Duration;
 use tokio::time::{Instant, sleep};
 
@@ -89,8 +89,9 @@ async fn allow(guard: &mut Guard, phone: &mut Phone, command: &Command) -> Resul
     }
     if front.inside { return Err(refuse(&format!("XLauncher:{}", front.name))); }
     if guard.apps.is_empty() {
-        let mut service = AppServiceClient::<Stream>::connect_rsd(&mut phone.adapter, &mut phone.services).await?;
-        guard.apps = service.list_apps(true, true, true, true, true).await?.into_iter().map(|a| (plain(&a.path).to_string(), a.bundle_identifier)).collect();
+        let mut service = InstallationProxyClient::connect_rsd(&mut phone.adapter, &mut phone.services).await?;
+        let path = |app: &plist::Value| Some(plain(app.as_dictionary()?.get("Path")?.as_string()?).to_string());
+        guard.apps = service.get_apps(Some("Any"), None).await?.into_iter().filter_map(|(id, app)| Some((path(&app)?, id))).collect();
     }
     let id = owner(&guard.apps, &front.path).ok_or("guard: the app in front is not known")?.to_string();
     permit(guard, &id)?;

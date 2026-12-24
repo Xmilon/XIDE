@@ -1,0 +1,37 @@
+# Builds XIDE's Linux package and puts it in a release. Started by hand:
+# gh workflow run xide.yml -f version=0.1.0 (without a version it only builds).
+name: XIDE package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release this version (empty: only build)"
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    container: swift:6.4.3-jammy
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - run: sh packaging/xide/build.sh out
+      - uses: actions/upload-artifact@v6
+        with:
+          name: XIDE-linux
+          path: out/
+      - name: Check the installer against this package
+        run: XIDE_PACKAGE="file://$PWD/out/XIDE-linux-$(uname -m).tar.gz" sh install.sh && "$HOME/.local/bin/xide" --version
+      - name: Release
+        if: inputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          test "$VERSION" = "$(cat "$HOME/.local/share/xide/app/share/VERSION")"
+          apt-get install -yq gh || { curl -fsSL https://github.com/cli/cli/releases/download/v2.83.0/gh_2.83.0_linux_amd64.tar.gz | tar -xz -C /tmp && ln -s /tmp/gh_*/bin/gh /usr/local/bin/gh; }
+          gh release create "v$VERSION" out/* install.sh --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "XIDE $VERSION" --prerelease=false --generate-notes

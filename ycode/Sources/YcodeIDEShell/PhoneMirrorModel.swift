@@ -1,5 +1,5 @@
 // XIDE: the live iPhone beside the editor, where Xcode shows previews. It is
-// the user's real iPhone, through XLauncher; not a simulator.
+// the user's real iPhone, through xide-phone; not a simulator.
 
 import Foundation
 #if canImport(FoundationNetworking)
@@ -16,7 +16,7 @@ import YcodeSubprocess
 public final class PhoneMirrorModel {
     public enum State: Equatable, Sendable {
         case off, checking, connecting, live
-        case needsSetup(PhoneSetup)
+        case needsSetup
         case failed(String)
     }
 
@@ -37,9 +37,16 @@ public final class PhoneMirrorModel {
     @ObservationIgnored private var pictureScheduled = false
     @ObservationIgnored private var lastPicture: UInt64 = 0
 
-    public init(environment: [String: String] = ProcessInfo.processInfo.environment) { self.environment = environment }
+    /// The one-time setup, shown in the panel until it is done.
+    public let setup: PhoneSetupRunner
 
-    /// `XIDE_PHONE_URL` names a server that already runs (tests); else XLauncher's on its own port.
+    public init(environment: [String: String] = ProcessInfo.processInfo.environment) {
+        self.environment = environment
+        setup = PhoneSetupRunner(environment: environment)
+        setup.onFinish = { [weak self] in if self?.isShown == true { self?.connect() } }
+    }
+
+    /// `XIDE_PHONE_URL` names a server that already runs (tests); else xide-phone's on its own port.
     var address: URL { environment["XIDE_PHONE_URL"].flatMap(URL.init(string:)) ?? URL(string: "http://127.0.0.1:7310")! }
     var usesGivenServer: Bool { environment["XIDE_PHONE_URL"]?.isEmpty == false }
 
@@ -60,15 +67,27 @@ public final class PhoneMirrorModel {
         isShown = false
         disconnect()
         state = .off
-        if let s = server, s.isRunning { ChildSignals.send(SIGTERM, to: s.processIdentifier) }   // the script and the tool it runs
+        if let s = server, s.isRunning { ChildSignals.send(SIGTERM, to: s.processIdentifier) }
         server = nil
     }
 
-    /// Checks the setup, starts XLauncher's server when none answers, and connects.
+    /// Checks the setup, starts the server when none answers, and connects.
     public func connect() {
         disconnect()
         state = .checking
         work = Task { [weak self] in await self?.run() }
+    }
+
+    /// The first project ever opened shows the setup, unless nothing is missing.
+    public func offerSetup(defaults: UserDefaults) {
+        let key = "XIDE.offeredPhoneSetup"
+        guard !defaults.bool(forKey: key), environment["OV_PLATFORM"] != "headless" else { return }
+        defaults.set(true, forKey: key)
+        let environment = environment
+        Task { [weak self] in
+            let s = await Task.detached { PhoneSetup.check(environment: environment) }.value
+            if s.current != nil { self?.show() }
+        }
     }
 
     private func disconnect() {
@@ -83,14 +102,20 @@ public final class PhoneMirrorModel {
 
     private func run() async {
         let env = environment
+        var udid = ""
         if !usesGivenServer {
             let setup = await Task.detached { PhoneSetup.check(environment: env) }.value
             guard !Task.isCancelled else { return }
-            if setup.current != nil { state = .needsSetup(setup); return }
+            if setup.current != nil {
+                self.setup.show(setup)
+                state = .needsSetup
+                return
+            }
+            if case .ready(let id) = setup.facts.phone { udid = id }
         }
         state = .connecting
-        if await fetchInfo() == nil, !usesGivenServer, server?.isRunning != true { startServer() }
-        for _ in 0..<60 {   // the first start may compile XLauncher's tool, so the wait is long
+        if await fetchInfo() == nil, !usesGivenServer, server?.isRunning != true { startServer(udid) }
+        for _ in 0..<60 {   // after a restart of the iPhone it first downloads and loads Apple's developer image
             guard !Task.isCancelled else { return }
             if let i = await fetchInfo(), i.device != nil {
                 guard !Task.isCancelled else { return }
@@ -111,14 +136,15 @@ public final class PhoneMirrorModel {
         return try? JSONDecoder().decode(PhoneInfo.self, from: data)
     }
 
-    private func startServer() {
+    private func startServer(_ udid: String) {
+        guard let tool = PhoneRun.phoneTool(environment) else { return }   // the setup check needs it too
         let p = Process()
-        p.executableURL = URL(fileURLWithPath: PhoneSetup.xlauncherFolder(environment: environment) + "/tools/phone")
-        p.arguments = ["serve", "--port", "\(address.port ?? 7310)"]
+        p.executableURL = URL(fileURLWithPath: tool)
+        p.arguments = ["serve", udid, "\(address.port ?? 7310)"]
         p.standardInput = FileHandle.nullDevice
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
-        do { try p.run(); server = p } catch { state = .failed("XLauncher's phone tool did not start: \(error.localizedDescription)") }
+        do { try p.run(); server = p } catch { state = .failed("XIDE's phone helper did not start: \(error.localizedDescription)") }
     }
 
     // MARK: Picture
@@ -136,16 +162,16 @@ public final class PhoneMirrorModel {
     }
 
     private func openStream() {
-        guard let info, let ffmpeg = ShellToolchain.locate("ffmpeg", environment: environment) else { state = .failed("FFmpeg was not found in PATH."); return }
+        guard let info, let tool = PhoneRun.phoneTool(environment) else { state = .failed("XIDE's phone helper, xide-phone, is missing."); return }
         stream?.stop()
         let s = PhoneStream()
         stream = s
         let w = max(2, Int((layout.screen.width * layout.pixelDensity).rounded())), h = max(2, Int((layout.screen.height * layout.pixelDensity).rounded()))
         do {
-            try s.start(server: address, ffmpeg: ffmpeg, info: info, width: w, height: h,
+            try s.start(server: address, tool: tool, info: info, width: w, height: h,
                         onPicture: { [weak self] in Task { @MainActor in self?.pictureArrived(s) } },
                         onEnd: { [weak self] why in Task { @MainActor in self?.ended(s, why) } })
-        } catch { state = .failed("FFmpeg did not start: \(error.localizedDescription)") }
+        } catch { state = .failed("XIDE's phone helper did not start: \(error.localizedDescription)") }
     }
 
     /// At most 30 pictures a second, as Ycode's device canvas; the last one always shows.

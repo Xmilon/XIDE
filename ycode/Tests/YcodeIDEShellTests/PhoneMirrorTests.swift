@@ -28,10 +28,12 @@ struct PhoneMirrorTests {
 
     @Test func setupGoesInOrder() {
         var f = PhoneSetup.Facts()
-        #expect(PhoneSetup(facts: f).current == .xtool)
-        f.hasXtool = true; f.hasSDK = true; f.hasXLauncher = true
+        #expect(PhoneSetup(facts: f).current == .system)
+        f.hasSystem = true; f.hasSwift = true; f.hasXtool = true; f.hasSDK = true; f.hasXLauncher = true
         #expect(PhoneSetup(facts: f).current == .account)
-        f.isSignedIn = true; f.hasFFmpeg = true; f.hasIPhone = true
+        f.isSignedIn = true
+        #expect(PhoneSetup(facts: f).current == .iphone)
+        f.phone = .ready(udid: "U")
         #expect(PhoneSetup(facts: f).current == nil)
     }
 }

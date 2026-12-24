@@ -9,7 +9,7 @@ description = "XIDE's iPhone helper: opens apps, shows the screen and touches it
 base64 = "0.22"
 flate2 = "1.1"
 idevice = { git = "https://github.com/jkcoxson/idevice", rev = "49e95846aede47a819177fcd51fcfbf92f1087a1", default-features = false, features = [
-    "aws-lc", "usbmuxd", "core_device", "core_device_proxy", "cryptexd", "display_stream", "dvt", "installation_proxy", "rsd", "springboardservices", "tunnel_tcp_stack",
+    "amfi", "aws-lc", "usbmuxd", "core_device", "core_device_proxy", "cryptexd", "device_info", "display_stream", "dvt", "installation_proxy", "rsd", "springboardservices", "tunnel_tcp_stack",
 ] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 openh264 = "0.9"

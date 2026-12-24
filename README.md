@@ -10,8 +10,20 @@ XIDE is based on [Ycode](https://github.com/MarcoDotIO/Ycode) (MIT), an open, cl
 code. It is an independent project, not affiliated with or endorsed by Apple Inc.
 
 > [!WARNING]
-> Early work, tried on one PC (Arch Linux, x86-64) and one iPhone. There is no installer yet. Keep your projects
-> under version control.
+> Early work, tried on one PC (Arch Linux, x86-64) and one iPhone. Keep your projects under version control.
+
+## Install
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Xmilon/XIDE/main/install.sh | sh
+```
+
+It needs no administrator rights and works on Linux x86-64 (Ubuntu 22.04 or later, Debian 12, Fedora, Arch). The first
+project you open shows the iPhone setup. Press **Set Up** once: it installs the rest on the PC and puts XLauncher on the
+iPhone. Four things only you can do, and it waits for them: give your PC's password once for system packages, download
+Xcode 27.1 from Apple, sign in to your Apple Account, and answer the iPhone (Trust, Developer Mode).
+
+## What it adds
 
 XIDE adds to Ycode:
 
@@ -20,7 +32,8 @@ XIDE adds to Ycode:
 | Build Swift packages for the iPhone with [xtool](https://xtool.sh) 1.26 or later, errors on their lines | Works |
 | Build `.xcodeproj` apps with the xtool 2 beta (no storyboards) | Tried on one project, unsigned |
 | Run on iPhone: sign, install, open, show what the app prints, stop | Works, tried on one iPhone with iOS 27 over the cable |
-| Live iPhone beside the editor, with touch and typing, through [XLauncher](https://github.com/Xmilon/XLauncher) | New |
+| One-time setup: XIDE downloads xtool and Swift, prepares the iOS SDK, and puts XLauncher on the iPhone | New: downloads tried here, system packages tried on bare Arch, Fedora 43 and Ubuntu 24.04 |
+| Live iPhone beside the editor, with touch and typing | New |
 | Terminal beside the console, and agent mode for Claude Code, Codex and others | New |
 | Convert a package or Xcode project into an xtool project, and back | New |
 | 13 more editor themes; the interface in English and Italian | Works |
@@ -28,7 +41,7 @@ XIDE adds to Ycode:
 
 You need a free Apple developer account. xtool keeps the sign-in on your PC; XIDE stores no password or token.
 
-Build it on Linux with Swift 6.4: `swift build -c release --package-path ycode --product ycode-ide`, and
+To build it yourself with Swift 6.4 and Rust: `swift build -c release --package-path ycode --product ycode-ide`, and
 `cargo build --release --manifest-path phone/Cargo.toml` for Run on iPhone, then start `ycode/.build/release/ycode-ide`. The libraries it needs are listed below.
 
 **Everything below is Ycode's own README**, kept for its documentation and credits. Its downloads and support links

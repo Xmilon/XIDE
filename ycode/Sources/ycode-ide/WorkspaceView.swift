@@ -77,6 +77,7 @@ struct WorkspaceView: View {
             inspectorSlide.sync(model.isInspectorShown)
             navigatorSlide.sync(model.isNavigatorShown)
             debugSlide.sync(model.isDebugAreaShown)
+            model.phone.offerSetup(defaults: Preferences.shared.defaults)
         }
         .onChange(of: model.isInspectorShown) { _, shown in inspectorSlide.run(show: shown, bySelector: PaneMotion.takeInspectorSelector()) }
         .onChange(of: model.isNavigatorShown) { _, shown in navigatorSlide.run(show: shown, trigger: PaneMotion.takeNavigatorTrigger()) }

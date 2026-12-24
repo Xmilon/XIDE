@@ -3,7 +3,7 @@
 //! It has no positions, so taps still need the picture (screen.rs); on the Home Screen the icons take the place of the labels read.
 
 use crate::{command::Point, control::{Any, Phone, Stream}, screen::{self, Line, Word, simple}};
-use idevice::{Idevice, RsdService, core_device::AppServiceClient, dvt::{message::AuxValue, remote_server::RemoteServerClient}, springboardservices::SpringBoardServicesClient};
+use idevice::{Idevice, RsdService, dvt::{device_info::DeviceInfoClient, message::AuxValue, remote_server::RemoteServerClient}, springboardservices::SpringBoardServicesClient};
 use plist::{Dictionary, Value};
 use std::{collections::{HashMap, HashSet}, mem::take, time::Duration};
 use tokio::time::{Instant, timeout};
@@ -96,8 +96,10 @@ async fn front(phone: &mut Phone) -> Result<Front, Any> {
     let mut shown = text(&first, "AccessibilityIdentifier_v1").to_string();
     if shown.is_empty() { shown = inspector.label(&start).await?; }
     let pid = u32::from_le_bytes(start[..4].try_into()?);
-    let running = AppServiceClient::connect_rsd(&mut phone.adapter, &mut phone.services).await?.list_processes().await?;
-    let path = running.into_iter().find(|p| p.pid == pid).and_then(|p| p.executable_url).map(|u| u.relative).unwrap_or_default();
+    // (The app service knows it too, but can stop answering until the iPhone restarts.)
+    let mut tools = RemoteServerClient::connect_rsd(&mut phone.adapter, &mut phone.services).await?;
+    let mut processes = DeviceInfoClient::new(&mut tools).await?;
+    let path = timeout(Duration::from_secs(5), processes.execname_for_pid(pid)).await.map_err(|_| "the iPhone does not say which app is in front")??;
     let name = if name.is_empty() { path.rsplit('/').next().unwrap_or_default().into() } else { name }; // the program's, when the app gives none
     Ok(Front { name, inside: path.contains("/LiveProcess.appex/"), system: path.ends_with("/SpringBoard"), first: shown, start, path })
 }

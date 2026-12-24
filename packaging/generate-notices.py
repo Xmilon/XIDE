@@ -37,6 +37,8 @@ COMPONENTS = [
     ("swift-asn1", "1.7.3", "https://github.com/apple/swift-asn1", "Apache-2.0", "DMG, Flatpak (compiled in)", ["checkout:swift-asn1/LICENSE.txt", "checkout:swift-asn1/NOTICE.txt"]),
     ("swift-syntax", "604.0.0", "https://github.com/swiftlang/swift-syntax", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (compiled in)", ["checkout:swift-syntax/LICENSE.txt"]),
     ("SwiftTerm", "1.99.6", "https://github.com/migueldeicaza/SwiftTerm", "MIT", "Compiled into ycode-ide on Linux (XIDE's terminal)", ["checkout:SwiftTerm/LICENSE"]),
+    ("OpenH264 (Cisco; through the openh264 crate)", "2.6 (openh264-sys2)", "https://github.com/cisco/openh264", "BSD-2-Clause", "XIDE's Linux package (compiled into xide-phone)", ["phone/LICENSE-openh264.txt"]),
+    ("idevice and idevice-tools", "49e95846", "https://github.com/jkcoxson/idevice", "MIT", "XIDE's Linux package (compiled into xide-phone; phone/src/stream.rs)", ["phone/LICENSE-idevice.txt"]),
     ("swift-build (includes its build specifications)", "release/6.4.x", "https://github.com/swiftlang/swift-build", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (ycode-swb, SWBBuildServiceBundle, resources)", ["checkout:swift-build/LICENSE.txt"]),
     ("swift-driver", "release/6.4.x", "https://github.com/swiftlang/swift-driver", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (ycode-swb)", ["checkout:swift-driver/LICENSE.txt"]),
     ("swift-llbuild", "release/6.4.x", "https://github.com/swiftlang/swift-llbuild", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (ycode-swb)", ["checkout:swift-llbuild/LICENSE.txt"]),
