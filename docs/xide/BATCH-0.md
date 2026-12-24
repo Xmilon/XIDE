@@ -30,4 +30,17 @@ A faster painter cannot fix this. The view updates come first; the painter matte
 
 - 2x scale, and typing (that run was stopped early).
 - Memory of SourceKit-LSP, which runs as its own process.
-- Which views are rebuilt without need. The profile shows `ViewNode.update` and `ForEach` high, not yet why.
+
+## After "Rebuild only what changed when a file is selected" (f265bc7)
+
+Release build, headless, same project and PC, one run of eight files:
+
+| Measure | Before | After | Target |
+|---|---|---|---|
+| Select a file, click to first frame, median | 267 ms | 141 ms | under 100 ms |
+| Split Editor, first frame | not measured headless | 90 to 105 ms | under 100 ms |
+| Open Quickly, first frame | not measured headless | 37 to 45 ms | under 100 ms |
+
+Terminal with endless output (`yes`, `seq`): 115 to 119% of a core, of which the main thread uses 15 to 22%.
+The rest is SwiftTerm's parser, which runs as fast as the program writes. Remembering text layouts between
+frames helped only debug builds (release: no difference), so that change was taken out again.

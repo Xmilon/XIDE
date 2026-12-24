@@ -1,4 +1,42 @@
 <p align="center">
+  <img src="packaging/icon/ycode-icon.svg" alt="" width="112" height="112">
+</p>
+
+<h1 align="center">XIDE</h1>
+
+<p align="center"><strong>An IDE for iPhone apps on Linux, that runs them on your real iPhone.</strong></p>
+
+XIDE is based on [Ycode](https://github.com/MarcoDotIO/Ycode) (MIT), an open, clean-room IDE that contains no Apple
+code. It is an independent project, not affiliated with or endorsed by Apple Inc.
+
+> [!WARNING]
+> Early work, tried on one PC (Arch Linux, x86-64) and one iPhone. There is no installer yet. Keep your projects
+> under version control.
+
+XIDE adds to Ycode:
+
+| Feature | State |
+|---|---|
+| Build Swift packages for the iPhone with [xtool](https://xtool.sh) 1.26 or later, errors on their lines | Works |
+| Build `.xcodeproj` apps with the xtool 2 beta (no storyboards) | Tried on one project, unsigned |
+| Run on iPhone: sign, install, open and show the app's log | New, not yet confirmed on a real iPhone |
+| Live iPhone beside the editor, with touch and typing, through [XLauncher](https://github.com/Xmilon/XLauncher) | New |
+| Terminal beside the console, and agent mode for Claude Code, Codex and others | New |
+| Convert a package or Xcode project into an xtool project, and back | New |
+| 13 more editor themes; the interface in English and Italian | Works |
+| Faster file selection and split editor than the version it is based on ([numbers](docs/xide/BATCH-0.md)) | Measured |
+
+You need a free Apple developer account. xtool keeps the sign-in on your PC; XIDE stores no password or token.
+
+Build it on Linux with Swift 6.4: `swift build -c release --package-path ycode --product ycode-ide`, then start
+`ycode/.build/release/ycode-ide`. The libraries it needs are listed below.
+
+**Everything below is Ycode's own README**, kept for its documentation and credits. Its downloads and support links
+belong to Ycode, not to XIDE.
+
+---
+
+<p align="center">
   <img src="docs/images/logo.svg" alt="" width="112" height="112">
 </p>
 
