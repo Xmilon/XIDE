@@ -293,6 +293,9 @@ public final class MCPServer: @unchecked Sendable {
     public static let methods: Set<String> = ["initialize", "ping", "server/discover", "tools/list", "tools/call", "resources/list",
                                               "resources/templates/list", "resources/read", "prompts/list", "prompts/get", "logging/setLevel"]
 
+    /// The methods whose modern results say how long they may be kept (`CacheableResult` in the 2026-07-28 schema).
+    static let cacheable: Set<String> = ["server/discover", "tools/list", "resources/list", "resources/templates/list", "resources/read", "prompts/list"]
+
     public var name: String
     public var version: String
     public var title: String
@@ -370,6 +373,10 @@ public final class MCPServer: @unchecked Sendable {
         guard era == .modern else { return result }
         var o = result.object ?? [:]
         o["resultType"] = "complete"
+        if Self.cacheable.contains(method) {   // both are required; clients drop the answer without them
+            o["ttlMs"] = 0
+            o["cacheScope"] = "private"
+        }
         var meta = o["_meta"]?.object ?? [:]
         meta[Self.serverInfoKey] = serverInfo
         o["_meta"] = .object(meta)

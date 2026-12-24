@@ -21,6 +21,9 @@ public final class TerminalShellModel {
 }
 
 extension WorkspaceShellModel {
+    /// An open file's text with unsaved changes (agent mode).
+    public func unsavedText(of path: String) -> String? { openDocuments[URL(fileURLWithPath: path).standardizedFileURL.path]?.buffer.text }
+
     public var showsTerminal: Bool { terminal.isShown && debug.showsConsole }
 
     /// Without a debug session the variables view is empty, so the terminal takes its room.

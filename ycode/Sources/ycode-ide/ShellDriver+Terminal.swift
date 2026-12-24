@@ -49,6 +49,24 @@ extension ShellDriver {
             case "paste":
                 OpenViewsAutomation.press(.character("v"), modifiers: [.control, .shift])
                 await pause(0.3)
+            case "agent":   // on, off, stop, whole, writes, popover, list, or an agent to start
+                let agent = w.agent
+                switch words[1] {
+                case "on": agent.turnOn()
+                case "off": agent.turnOff()
+                case "stop": agent.stop()
+                case "whole": agent.setWholePhone(true)
+                case "writes": agent.setAllowsWrites(true)
+                case "popover", "list":
+                    guard let f = frame(words[1] == "list" ? "agent actions" : "agent") else { say("agent: no \(words[1])"); break }
+                    await OpenViewsAutomation.click(at: CGPoint(x: f.midX, y: f.midY))
+                case "allow": agent.answer(true)
+                default:
+                    guard let which = AgentCommands.Agent.allCases.first(where: { "\($0)" == words[1] }), let line = agent.command(for: which) else { say("agent: cannot start"); break }
+                    w.terminal.session?.run(([line] + words.dropFirst(2)).joined(separator: " "))
+                }
+                await pause(0.5)
+                say("agent: \(agent.phase), question \(agent.question?.app ?? "none"), actions \(agent.actions.map { "\($0.text): \($0.outcome)" })")
             case "resize":
                 OpenViewsAutomation.resize(to: CGSize(width: Double(words[1])!, height: Double(words[2])!))
                 await pause(0.5)

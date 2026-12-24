@@ -16,6 +16,7 @@ struct TerminalPane: View {
     var body: some View {
         let c = ShellColors(scheme)
         VStack(spacing: 0) {
+            if !model.phone.isShown { AgentBar(model: model) }   // else it is over the iPhone's picture
             Canvas { ctx, size in surface.draw(&ctx, size: size, colors: c) }
                 .background { GeometryReader { geo in
                     let origin = geo.frame(in: .global).origin
@@ -40,6 +41,7 @@ struct TerminalPane: View {
                 .help("Clear Terminal")
                 .accessibilityLabel("Clear Terminal")
                 .shellTarget("clear terminal")
+                AgentButton(model: model)
                 ConsoleTerminalTabs(model: model)
                 DebugHalvesToggles(model: model)
             }

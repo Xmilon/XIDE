@@ -163,6 +163,7 @@ public final class ShellAppModel {
         workspace?.stopLanguageService()
         workspace?.previewCanvas.stop()
         workspace?.stop()
+        workspace?.agent.turnOff()
         workspace = nil
         recent = recentProjects.urls
     }
@@ -172,6 +173,7 @@ public final class ShellAppModel {
     public func shouldQuit() -> Bool {
         guard workspace?.hasUnsavedChanges == true else {
             workspace?.saveWindowLayout()   // kept for the next open (W7.1)
+            workspace?.agent.turnOff()   // deletes its connection files
             return true
         }
         pendingClose = .quit
@@ -196,6 +198,7 @@ public final class ShellAppModel {
         case .quit:
             workspace?.saveWindowLayout()
             workspace?.stop()
+            workspace?.agent.turnOff()
             terminateApp()
         case .open(let path):
             discardWorkspace()

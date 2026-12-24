@@ -47,6 +47,7 @@ SKIPPED = {
         "IBAttributesCatalog IBLibraryCatalog IBInspectorModel IBValueEditing IBInsertTemplates IBOutlineNames LibraryItems",
     "build setting, build rule, capability and file type names (kept in English)":
         "BuildSettingsTable CapabilityBadges CapabilityPayloads SystemBuildRules FileTypeRoles SDKPlatforms",
+    "answers to AI agents and the files that connect them (English for every agent)": "AgentModeModel",
     "code and files Ycode writes":
         "ProjectGenerator ProjectGenerator+Libraries ProjectGenerator+Apps ProjectGenerator+Games ProjectRecipe IOSAppTemplate "
         "TemplateContents TargetTemplates InterfaceBuilderFiles HostSetupScript PreviewRenderer",
