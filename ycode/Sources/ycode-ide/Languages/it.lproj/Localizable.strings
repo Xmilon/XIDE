@@ -971,6 +971,7 @@
 "Clear Menu" = "Svuota menu";
 "Clear Recent Searches" = "Cancella ricerche recenti";
 "Clear Recents" = "Cancella recenti";
+"Clear Terminal" = "Svuota terminale";
 "Clear Test Results" = "Cancella risultati dei test";
 "Clear results?" = "Cancellare i risultati?";
 "Click on Code" = "Clic sul codice";
@@ -3837,6 +3838,7 @@
 "Team ID" = "ID del team";
 "Teams" = "Team";
 "Temperature" = "Temperatura";
+"Terminal" = "Terminale";
 "Terminal program for macOS" = "Programma da terminale per macOS";
 "Terminations" = "Terminazioni";
 "Test" = "Test";
@@ -4477,6 +4479,7 @@
 "Zoom To Actual Size" = "Zoom alla dimensione reale";
 "Zoom to " = "Zoom al ";
 "Zoom to Fit" = "Adatta zoom";
+"[Process ended. Press Return to start again.]" = "[Processo terminato. Premi Invio per riavviarlo.]";
 "arm64 Linux: Ycode's simulator can run here with KVM." = "Linux arm64: qui il simulatore di Ycode può girare con KVM.";
 "cannot start the ssh forward to %@" = "impossibile avviare l’inoltro ssh verso %@";
 "copying the RuntimeRoot failed: %@" = "copia del RuntimeRoot non riuscita: %@";

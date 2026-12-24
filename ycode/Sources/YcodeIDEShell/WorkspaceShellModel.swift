@@ -183,6 +183,8 @@ public final class WorkspaceShellModel {
     public let previewCanvas = PreviewCanvasShellModel()
     /// XIDE: the live iPhone beside the editor.
     public let phone = PhoneMirrorModel()
+    /// XIDE: the terminal beside the console.
+    public let terminal = TerminalShellModel()
 
     // MARK: Language features (WorkspaceShellModel+Language.swift)
 
