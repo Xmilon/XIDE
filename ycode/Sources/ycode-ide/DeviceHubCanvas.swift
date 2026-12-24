@@ -319,8 +319,13 @@ struct DeviceHubFrameDrawing: View {
                 if let image {
                     var inner = ctx
                     inner.clip(to: screenPath)
-                    let s = l.screen
-                    inner.draw(image, in: CGRect(x: s.x, y: s.y, width: s.width, height: s.height))
+                    // On whole pixels at its own size: the painter then copies it instead of rescaling every frame.
+                    let s = l.screen, d = max(l.pixelDensity, 0.01)
+                    if let p = picture, abs(Double(p.width) - s.width * d) < 1, abs(Double(p.height) - s.height * d) < 1 {
+                        inner.draw(image, in: CGRect(x: (s.x * d).rounded() / d, y: (s.y * d).rounded() / d, width: Double(p.width) / d, height: Double(p.height) / d))
+                    } else {
+                        inner.draw(image, in: CGRect(x: s.x, y: s.y, width: s.width, height: s.height))
+                    }
                 }
                 if let shade = g.shadedArea {
                     let r = l.window(shade)

@@ -272,6 +272,7 @@ public final class VulkanCompositor: Compositor {
                 var regions: [PixelRect]
                 if case .slab(let s)? = layers[index], s.image.size == size, s.scale == scale {
                     slab = s
+                    layers[index] = nil   // else the image has two owners and every frame copies all of it
                     regions = DisplayListDiff.pixelDamage(from: s.list, to: list, scale: scale, size: size)
                 } else {
                     slab = Slab(list: list, image: PixelImage(size: size), scale: scale)
