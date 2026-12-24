@@ -42,10 +42,10 @@ struct StringCatalogEditorView: View {
             .frame(maxWidth: 380)
             Spacer(minLength: 4)
             if let r = model.refreshText {
-                Text(verbatim: r).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                Text(verbatim: tr(r)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel).lineLimit(1)
                     .shellTarget("strings refresh result")
             }
-            Text(verbatim: model.countText).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(model.countText)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
             Button("Refresh from Source") { model.refreshFromSource() }
                 .controlSize(.small)
                 .help("Extract the strings of this table from the source code and add the new ones")
@@ -111,7 +111,7 @@ struct LanguageList: View {
                 Image(systemName: "globe").font(.system(size: 11)).foregroundStyle(selected ? c.accent : c.secondaryLabel)
                 Text(verbatim: StringCatalogEditorModel.displayName(code)).font(ShellFonts.row).foregroundStyle(c.label).lineLimit(1)
                 Spacer(minLength: 4)
-                Text(verbatim: model.sidebarDetail(code)).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
+                Text(verbatim: tr(model.sidebarDetail(code))).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
                     .foregroundStyle(isSource ? c.secondaryLabel : (progress == 100 ? Color.green : c.secondaryLabel))
             }
             if !isSource {
@@ -170,7 +170,7 @@ struct StringTable: View {
                                 .shellTarget("string row \(pair.element.key)")
                         }
                         if rows.isEmpty {
-                            Text(verbatim: model.filter.isEmpty ? "No Strings" : "No Matches").font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
+                            Text(verbatim: tr(model.filter.isEmpty ? "No Strings" : "No Matches")).font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
                                 .frame(maxWidth: .infinity).padding(.top, 40)
                         }
                     }
@@ -305,7 +305,7 @@ struct StateBadge: View {
     var body: some View {
         HStack(spacing: 5) {
             Circle().fill(tint).frame(width: 7, height: 7)
-            Text(verbatim: StringCatalogEditorModel.stateTitle(state)).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
+            Text(verbatim: tr(StringCatalogEditorModel.stateTitle(state))).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
                 .foregroundStyle(colors.label).lineLimit(1)
         }
     }

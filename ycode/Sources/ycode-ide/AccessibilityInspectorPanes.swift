@@ -39,7 +39,7 @@ struct AXInspectorPanes: View {
     var c: ShellColors { ShellColors(scheme) }
 
     func placeholder(_ s: String) -> some View {
-        Text(verbatim: s).font(ShellFonts.row).foregroundStyle(c.secondaryLabel).multilineTextAlignment(.center)
+        Text(verbatim: tr(s)).font(ShellFonts.row).foregroundStyle(c.secondaryLabel).multilineTextAlignment(.center)
             .frame(maxWidth: .infinity).padding(.top, 20).padding(.horizontal, CGFloat(L.contentPadding))
     }
 
@@ -52,8 +52,8 @@ struct AXInspectorPanes: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .help(help)
-        .accessibilityLabel(help)
+        .help(tr(help))
+        .accessibilityLabel(tr(help))
         .shellTarget(target ?? "axinspect button \(help)")
     }
 
@@ -73,9 +73,9 @@ struct AXInspectorPanes: View {
             if core.isOpen(t[1]) {
                 ForEach(core.actions, id: \.name) { a in
                     HStack(spacing: 8) {
-                        Text(verbatim: a.title).font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
+                        Text(verbatim: tr(a.title)).font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
                             .frame(width: CGFloat(L.labelColumnWidth), alignment: .trailing)
-                        Button(K.perform) { model.perform(a) }.buttonStyle(.bordered).controlSize(.small).accessibilityLabel("\(K.perform) \(a.title)")
+                        Button(tr(K.perform)) { model.perform(a) }.buttonStyle(.bordered).controlSize(.small).accessibilityLabel("\(K.perform) \(a.title)")
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, CGFloat(L.contentPadding))
@@ -178,7 +178,7 @@ struct AXInspectorPanes: View {
 
     func valueLine(_ s: String) -> some View {
         HStack {
-            Text(verbatim: s).font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(s)).font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, CGFloat(L.contentPadding))
@@ -191,7 +191,7 @@ struct AXInspectorPanes: View {
             HStack(spacing: 4) {
                 Image(systemName: open ? L.disclosureOpen : L.disclosureClosed).font(.system(size: 10, weight: .semibold)).foregroundStyle(c.chevron)
                     .frame(width: 16)
-                Text(verbatim: title).font(.system(size: CGFloat(L.headerFontSize), weight: .semibold)).foregroundStyle(c.label)
+                Text(verbatim: tr(title)).font(.system(size: CGFloat(L.headerFontSize), weight: .semibold)).foregroundStyle(c.label)
                 Spacer(minLength: 0)
             }
             .padding(.leading, CGFloat(L.contentPadding - 6))
@@ -199,16 +199,16 @@ struct AXInspectorPanes: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(open ? "Hide \(title)" : "Show \(title)")
+        .help(tr(open ? "Hide \(title)" : "Show \(title)"))
         .shellTarget("axinspect section \(title)")
     }
 
     func valueRow(_ title: String, _ value: String) -> some View {
         let placeholder = [K.emptyString, K.emptyArray, K.emptyDescription].contains(value)
         return HStack(spacing: 8) {
-            Text(verbatim: title).font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(title)).font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
                 .frame(width: CGFloat(L.labelColumnWidth), alignment: .trailing)
-            Text(verbatim: value).font(ShellFonts.row).foregroundStyle(placeholder ? c.tertiaryLabel : c.label)
+            Text(verbatim: tr(value)).font(ShellFonts.row).foregroundStyle(placeholder ? c.tertiaryLabel : c.label)
                 .lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 0)
         }
@@ -243,23 +243,23 @@ struct AXInspectorPanes: View {
             placeholder(core.unavailable ?? K.noTarget)
         } else {
             HStack(spacing: 8) {
-                Button(core.isAuditing ? K.auditing : K.runAudit) { model.runAudit() }
+                Button(tr(core.isAuditing ? K.auditing : K.runAudit)) { model.runAudit() }
                     .buttonStyle(.bordered)
                     .keyboardShortcut(.defaultAction)
                     .disabled(core.snapshot == nil || core.isAuditing)
                     .shellTarget("axinspect run audit")
                 Menu {
                     ForEach(AXAuditKind.allCases, id: \.rawValue) { k in
-                        Toggle(k.title, isOn: Binding(get: { core.auditKinds.contains(k) }, set: { _ in core.toggleAuditKind(k) }))
+                        Toggle(tr(k.title), isOn: Binding(get: { core.auditKinds.contains(k) }, set: { _ in core.toggleAuditKind(k) }))
                     }
                     Divider()
-                    Toggle(K.groupByAudit, isOn: Binding(get: { core.grouping == .audit }, set: { _ in core.grouping = .audit }))
-                    Toggle(K.groupByScreen, isOn: Binding(get: { core.grouping == .screen }, set: { _ in core.grouping = .screen }))
+                    Toggle(tr(K.groupByAudit), isOn: Binding(get: { core.grouping == .audit }, set: { _ in core.grouping = .audit }))
+                    Toggle(tr(K.groupByScreen), isOn: Binding(get: { core.grouping == .screen }, set: { _ in core.grouping = .screen }))
                     Divider()
-                    Button(core.showsIgnored ? K.hideIgnored : K.showIgnored) { core.showsIgnored.toggle() }
+                    Button(tr(core.showsIgnored ? K.hideIgnored : K.showIgnored)) { core.showsIgnored.toggle() }
                 } label: {
                     HStack(spacing: 4) {
-                        Text(K.auditOptions).font(ShellFonts.row).foregroundStyle(c.label)
+                        Text(tr(K.auditOptions)).font(ShellFonts.row).foregroundStyle(c.label)
                         Image(systemName: "chevron.down").font(.system(size: 8, weight: .semibold)).foregroundStyle(c.chevron)
                     }
                     .padding(.horizontal, 8)
@@ -277,10 +277,10 @@ struct AXInspectorPanes: View {
             .frame(height: 40)
             if core.isConfirmingClear {
                 HStack(spacing: 8) {
-                    Text(verbatim: K.clearResults).font(.system(size: CGFloat(L.bodyFontSize), weight: .medium)).foregroundStyle(c.label)
+                    Text(verbatim: tr(K.clearResults)).font(.system(size: CGFloat(L.bodyFontSize), weight: .medium)).foregroundStyle(c.label)
                     Spacer(minLength: 0)
-                    Button(K.cancel) { core.isConfirmingClear = false }.buttonStyle(.bordered)
-                    Button(K.clear) { core.clearAudits() }.buttonStyle(.bordered)
+                    Button(tr(K.cancel)) { core.isConfirmingClear = false }.buttonStyle(.bordered)
+                    Button(tr(K.clear)) { core.clearAudits() }.buttonStyle(.bordered)
                 }
                 .padding(.horizontal, CGFloat(L.contentPadding))
                 .frame(height: 34)
@@ -289,8 +289,8 @@ struct AXInspectorPanes: View {
             if core.runs.isEmpty { placeholder("Run an audit to check the current screen.") }
             ForEach(core.resultGroups) { g in
                 HStack(spacing: 8) {
-                    Text(verbatim: g.title).font(.system(size: CGFloat(L.headerFontSize), weight: .semibold)).foregroundStyle(c.label)
-                    Text(verbatim: g.summary).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                    Text(verbatim: tr(g.title)).font(.system(size: CGFloat(L.headerFontSize), weight: .semibold)).foregroundStyle(c.label)
+                    Text(verbatim: tr(g.summary)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, CGFloat(L.contentPadding))
@@ -299,7 +299,7 @@ struct AXInspectorPanes: View {
                 if g.issues.isEmpty {
                     HStack(spacing: 8) {
                         Image(systemName: L.passedSymbol).foregroundStyle(c.success)
-                        Text(verbatim: K.noIssues).font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
+                        Text(verbatim: tr(K.noIssues)).font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, CGFloat(L.contentPadding))
@@ -322,8 +322,8 @@ struct AXInspectorPanes: View {
             .help("Details")
             Image(systemName: L.issueSymbol).font(.system(size: 13)).foregroundStyle(c.warning)
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: issue.title).font(.system(size: CGFloat(L.bodyFontSize), weight: .medium)).foregroundStyle(c.label).lineLimit(1)
-                Text(verbatim: "\(issue.kind.title) \u{00B7} \(issue.elementName)").font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                Text(verbatim: tr(issue.title)).font(.system(size: CGFloat(L.bodyFontSize), weight: .medium)).foregroundStyle(c.label).lineLimit(1)
+                Text(verbatim: "\(tr(issue.kind.title)) \u{00B7} \(issue.elementName)").font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
             }
             Spacer(minLength: 0)
             iconButton(L.captureSymbol, K.capture, on: core.captureShownIssues.contains(issue.id), target: "axinspect capture \(issue.id)") {
@@ -361,8 +361,8 @@ struct AXInspectorPanes: View {
     func note(_ s: String, color: Color, title: String?) -> some View {
         let boxed = title != nil
         return VStack(alignment: .leading, spacing: 3) {
-            if let title { Text(verbatim: title).font(.system(size: CGFloat(L.captionFontSize), weight: .semibold)).foregroundStyle(c.label) }
-            Text(verbatim: s).font(ShellFonts.small).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
+            if let title { Text(verbatim: tr(title)).font(.system(size: CGFloat(L.captionFontSize), weight: .semibold)).foregroundStyle(c.label) }
+            Text(verbatim: tr(s)).font(ShellFonts.small).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
         }
         .padding(boxed ? 8 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -391,16 +391,16 @@ struct AXInspectorPanes: View {
         let available = core.isAvailable(s)
         let help = core.unavailableHelp(s)
         return HStack(spacing: 8) {
-            Text(verbatim: s.title).font(ShellFonts.row).foregroundStyle(available ? c.label : c.secondaryLabel)
+            Text(verbatim: tr(s.title)).font(ShellFonts.row).foregroundStyle(available ? c.label : c.secondaryLabel)
             Spacer(minLength: 0)
             Toggle("", isOn: Binding(get: { core.settings.isOn(s) }, set: { model.set(s, on: $0) }))
                 .toggleStyle(.switch).controlSize(.small).labelsHidden().disabled(!available)
-                .accessibilityLabel(s.title)
+                .accessibilityLabel(tr(s.title))
         }
         .padding(.horizontal, CGFloat(L.contentPadding))
         .frame(minHeight: CGFloat(L.settingRowHeight))
         .contentShape(Rectangle())
-        .help(help ?? s.title)
+        .help(tr(help ?? s.title))
         .shellTarget("axinspect setting \(s.rawValue)")
     }
 
@@ -409,8 +409,8 @@ struct AXInspectorPanes: View {
         let sizes = ContentSize.allCases
         return VStack(alignment: .leading, spacing: 6) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: L.dynamicTypeTitle).font(ShellFonts.row).foregroundStyle(c.label)
-                Text(verbatim: core.settings.contentSize.title).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(L.dynamicTypeTitle)).font(ShellFonts.row).foregroundStyle(c.label)
+                Text(verbatim: tr(core.settings.contentSize.title)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
             }
             HStack(spacing: 8) {
                 Text(verbatim: "A").font(.system(size: 10)).foregroundStyle(c.secondaryLabel)
@@ -419,7 +419,7 @@ struct AXInspectorPanes: View {
                     if size != core.settings.contentSize { model.setContentSize(size) }
                 }), in: 0...Double(sizes.count - 1), step: 1)
                 .frame(width: CGFloat(L.inspectorWidth - 2 * L.contentPadding - 44))
-                .accessibilityLabel(L.dynamicTypeTitle)
+                .accessibilityLabel(tr(L.dynamicTypeTitle))
                 Text(verbatim: "A").font(.system(size: 17)).foregroundStyle(c.secondaryLabel)
                 Spacer(minLength: 0)
             }
@@ -447,7 +447,7 @@ struct AXContrastCalculatorView: View {
         let calc = core.calculator
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
-                Text(verbatim: K.calculatorTitle).font(.system(size: CGFloat(L.headerFontSize), weight: .semibold)).foregroundStyle(c.label)
+                Text(verbatim: tr(K.calculatorTitle)).font(.system(size: CGFloat(L.headerFontSize), weight: .semibold)).foregroundStyle(c.label)
                 Spacer(minLength: 0)
                 Button { core.calculator.swap() } label: { Image(systemName: "arrow.left.arrow.right").frame(width: 24, height: 22) }
                     .buttonStyle(.plain).help("Swap colors").shellTarget("axinspect calculator swap")
@@ -459,25 +459,25 @@ struct AXContrastCalculatorView: View {
             colorRow("Text", calc.foreground, text: $textHex, id: "text") { core.calculator.foreground = $0 }
             colorRow("Background", calc.background, text: $backgroundHex, id: "background") { core.calculator.background = $0 }
             HStack(spacing: 8) {
-                Text(verbatim: "Font size").font(ShellFonts.row).foregroundStyle(c.secondaryLabel).frame(width: 84, alignment: .trailing)
+                Text(verbatim: tr("Font size")).font(ShellFonts.row).foregroundStyle(c.secondaryLabel).frame(width: 84, alignment: .trailing)
                 Text(verbatim: "\(AXRect.num(calc.fontSize)) pt").font(ShellFonts.row).foregroundStyle(c.label)
                 Stepper(value: Binding(get: { calc.fontSize }, set: { core.calculator.fontSize = $0 }), in: 6...96, step: 1) {
-                    Text(verbatim: "Font size")
+                    Text(verbatim: tr("Font size"))
                 }
                 .labelsHidden()
                 Toggle("Bold", isOn: Binding(get: { calc.isBold }, set: { core.calculator.isBold = $0 })).toggleStyle(.checkbox)
                 Spacer(minLength: 0)
             }
             .frame(height: 30)
-            Text(verbatim: "Aa  The quick brown fox").font(.system(size: CGFloat(min(28, calc.fontSize)), weight: calc.isBold ? .bold : .regular))
+            Text(verbatim: tr("Aa  The quick brown fox")).font(.system(size: CGFloat(min(28, calc.fontSize)), weight: calc.isBold ? .bold : .regular))
                 .foregroundStyle(Self.color(calc.foreground)).padding(.horizontal, 4).background(Self.color(calc.background))
                 .frame(height: 40)
             HStack(spacing: 8) {
-                Text(verbatim: calc.ratioText).font(.system(size: 22, weight: .semibold)).foregroundStyle(c.label).shellTarget("axinspect calculator ratio")
+                Text(verbatim: tr(calc.ratioText)).font(.system(size: 22, weight: .semibold)).foregroundStyle(c.label).shellTarget("axinspect calculator ratio")
                 Image(systemName: calc.passes ? L.passedSymbol : L.issueSymbol).foregroundStyle(calc.passes ? c.success : c.warning)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: calc.resultLine).font(.system(size: CGFloat(L.bodyFontSize), weight: .medium)).foregroundStyle(c.label)
-                    Text(verbatim: calc.passLine).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(calc.resultLine)).font(.system(size: CGFloat(L.bodyFontSize), weight: .medium)).foregroundStyle(c.label)
+                    Text(verbatim: tr(calc.passLine)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                 }
                 .shellTarget("axinspect calculator result")
                 Spacer(minLength: 0)
@@ -496,12 +496,12 @@ struct AXContrastCalculatorView: View {
     func colorRow(_ title: String, _ value: AXColor, text: Binding<String>, id: String, set: @escaping (AXColor) -> Void) -> some View {
         let c = ShellColors(scheme)
         return HStack(spacing: 8) {
-            Text(verbatim: title).font(ShellFonts.row).foregroundStyle(c.secondaryLabel).frame(width: 84, alignment: .trailing)
+            Text(verbatim: tr(title)).font(ShellFonts.row).foregroundStyle(c.secondaryLabel).frame(width: 84, alignment: .trailing)
             RoundedRectangle(cornerRadius: 4).fill(Self.color(value)).frame(width: 22, height: 22)
                 .overlay(RoundedRectangle(cornerRadius: 4).stroke(c.separator, lineWidth: 1))
-            TextField(title, text: text).font(.system(size: CGFloat(L.bodyFontSize), design: .monospaced)).frame(width: 90)
+            TextField(tr(title), text: text).font(.system(size: CGFloat(L.bodyFontSize), design: .monospaced)).frame(width: 90)
                 .onSubmit { if let x = AXColor(hex: text.wrappedValue) { set(x) } }
-                .accessibilityLabel(title)
+                .accessibilityLabel(tr(title))
             Spacer(minLength: 0)
         }
         .frame(height: 30)

@@ -40,7 +40,7 @@ struct BuildBezelOverlay: View {
         notifier.isWindowActive = scenePhase == .active
         notifier.reduceMotion = reduceMotion
         if notifier.announce == nil {
-            notifier.announce = { AccessibilityNotification.Announcement($0).post() }
+            notifier.announce = { AccessibilityNotification.Announcement(tr($0)).post() }
         }
         if notifier.postSystemNotification == nil { notifier.postSystemNotification = DesktopNotifications.post }
     }
@@ -68,7 +68,7 @@ struct BuildBezelView: View {
                     .foregroundStyle(Color.white.opacity(0.9))
                     .padding(.top, 40)
                 Spacer(minLength: 0)
-                Text(notice.title)
+                Text(tr(notice.title))
                     .font(.system(size: 17, weight: Self.titleWeight))
                     .foregroundStyle(Color.white)
                     .lineLimit(1)
@@ -109,7 +109,7 @@ enum DesktopNotifications {
                                               interface: DBusConnection.busName, member: "NameHasOwner", body: [.string(service)])
         let notify = DBusMessage.methodCall(destination: service, path: "/org/freedesktop/Notifications", interface: service,
                                             member: "Notify",
-                                            body: [.string("Ycode"), .uint32(0), .string(""), .string(n.title), .string(workspace),
+                                            body: [.string("Ycode"), .uint32(0), .string(""), .string(tr(n.title)), .string(workspace),
                                                    .strings([]), .emptyProperties, .int32(-1)])
         do {
             try bus.call(hasOwner) { reply in

@@ -107,7 +107,7 @@ struct AppearanceSettingsPane: View {
                             ForEach(prefs.themes.map(\.name), id: \.self) { name in
                                 Button { prefs.themeName = name; choosing = false } label: {
                                     HStack(spacing: 6) {
-                                        Text(verbatim: name == prefs.themeName ? "\u{2713}" : " ").frame(width: 12)
+                                        Text(verbatim: tr(name == prefs.themeName ? "\u{2713}" : " ")).frame(width: 12)
                                         Text(verbatim: name)
                                     }
                                     .font(SettingsFonts.label)
@@ -240,7 +240,7 @@ struct AppearanceCard: View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: SettingsLayout.cardRadius, style: .continuous).fill(p.card)
             // The label's ink at x 210.5 (10.5 inside the card), cap top 85.5.
-            Text(verbatim: "Appearance").font(SettingsFonts.label).foregroundStyle(p.label)
+            Text(verbatim: tr("Appearance")).font(SettingsFonts.label).foregroundStyle(p.label)
                 .padding(.leading, 10.5)
                 .padding(.top, L.labelCapTop - L.cardTop - 3)
             HStack(alignment: .top, spacing: L.thumbnailGap - 2 * m) {
@@ -251,7 +251,7 @@ struct AppearanceCard: View {
                             AppearanceThumbnail(appearance: a, chosen: on)
                             // The caption's cap top 10 under the thumbnail (an 11-point
                             // text's cap top is about 2.5 under its frame's top).
-                            Text(verbatim: a.rawValue)
+                            Text(verbatim: tr(a.rawValue))
                                 .font(.system(size: L.captionFontSize, weight: on ? .bold : .regular))
                                 .foregroundStyle(on ? p.captionSelected : p.caption)
                                 .padding(.top, L.captionCapTop - L.thumbnailTop - L.thumbnailSize.height - m - 2.5)
@@ -259,7 +259,7 @@ struct AppearanceCard: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(a.rawValue)
+                    .accessibilityLabel(tr(a.rawValue))
                     .shellTarget("settings appearance \(a.rawValue.lowercased())")
                 }
             }
@@ -302,7 +302,7 @@ struct ThemePreview: View {
                 // editor draws: separate texts would lose their spaces.
                 Canvas { ctx, _ in
                     let font = ShellFonts.editor(size)
-                    let advance = ctx.resolve(Text(verbatim: "MMMMMMMMMM").font(font)).measure(in: CGSize(width: 10_000, height: 100)).width / 10
+                    let advance = ctx.resolve(Text(verbatim: tr("MMMMMMMMMM")).font(font)).measure(in: CGSize(width: 10_000, height: 100)).width / 10
                     for (i, line) in lines.enumerated() {
                         var column = 0
                         for run in line.runs {
@@ -343,7 +343,7 @@ struct SettingsFixedRow<Control: View>: View {
     var body: some View {
         let p = SettingsPalette(scheme)
         HStack(spacing: 12) {
-            Text(verbatim: title).font(SettingsFonts.label).foregroundStyle(p.label).lineLimit(1)
+            Text(verbatim: tr(title)).font(SettingsFonts.label).foregroundStyle(p.label).lineLimit(1)
             Spacer(minLength: 0)
             control
         }

@@ -163,7 +163,7 @@ struct EditCommandItem: View {
             // B6-OPENVIEWS round 2: Undo and Redo name the action (P-061's
             // "Undo Typing"); the focused client gives the title.
             let custom = command == .undo || command == .redo ? client?.menuTitle(for: command) : nil
-            Button(custom ?? command.title) { target?.focus.focusedClient?.perform(command, clipboard: target?.clipboard) }
+            Button(InterfaceText.shown(custom ?? command.title)) { target?.focus.focusedClient?.perform(command, clipboard: target?.clipboard) }
                 .keyboardShortcut(command.shortcut)
                 .disabled(!enabled)
         }
@@ -178,7 +178,7 @@ struct StandardItem: View {
     let action: AppCommandActions.Action
 
     var body: some View {
-        Button(title, action: action)
+        Button(InterfaceText.shown(title), action: action)
             .keyboardShortcut(shortcut)
             .disabled(!enabled)
     }
@@ -191,7 +191,7 @@ struct ToolbarToggleItem: View {
     var body: some View {
         let target = ownerServices ?? services
         if let toolbar = target?.toolbar, toolbar.hasItems {
-            Button(toolbar.isVisible ? "Hide Toolbar" : "Show Toolbar") { toolbar.isVisible.toggle() }
+            Button(InterfaceText.shown(toolbar.isVisible ? "Hide Toolbar" : "Show Toolbar")) { toolbar.isVisible.toggle() }
                 .keyboardShortcut("t", modifiers: [.command, .option])
         }
     }
@@ -204,7 +204,7 @@ struct SidebarToggleItem: View {
     var body: some View {
         let target = ownerServices ?? services
         let sidebar = target?.sidebar
-        Button(sidebar?.isVisible == false ? "Show Sidebar" : "Hide Sidebar") { sidebar?.toggle() }
+        Button(InterfaceText.shown(sidebar?.isVisible == false ? "Show Sidebar" : "Hide Sidebar")) { sidebar?.toggle() }
             .keyboardShortcut("s", modifiers: [.command, .option])
             .disabled(sidebar == nil)
     }
@@ -219,7 +219,7 @@ struct WindowListItems: View {
             let list = actions.windows()
             ForEach(Array(list.enumerated()), id: \.offset) { pair in
                 let w = pair.element
-                Toggle(w.title.isEmpty ? "Window \(pair.offset + 1)" : w.title,
+                Toggle(w.title.isEmpty ? InterfaceText.shown("Window \(pair.offset + 1)") : w.title,
                        isOn: Binding(get: { w.isCurrent }, set: { _ in w.activate() }))
             }
         }
@@ -609,7 +609,7 @@ struct MenuBarOverflowTitle: View {
             .onHover { hovered = $0 }
             .gesture(ControlPressGesture(onPressed: { p in if p { open(c) } }, onAction: {}))
             .help("More Menus")
-            .accessibilityControl(.menuBarItem, label: "More Menus", actions: ["default": { open(c) }])
+            .accessibilityControl(.menuBarItem, label: InterfaceText.shown("More Menus"), actions: ["default": { open(c) }])
             .accessibilityHidden(!c.overflowShown)
     }
 
@@ -618,7 +618,7 @@ struct MenuBarOverflowTitle: View {
         guard !hidden.isEmpty else { return }
         c.close()
         let rows = ForEach(Array(hidden.enumerated()), id: \.offset) { pair in
-            Menu(pair.element.title) { MenuContentView(sections: pair.element.sections) }
+            Menu(InterfaceText.shown(pair.element.title)) { MenuContentView(sections: pair.element.sections) }
         }
         services?.windowChrome.menuBarMenuOpen = true
         let chrome = services?.windowChrome
@@ -655,7 +655,7 @@ struct MenuBarTitle: View {
     var body: some View {
         let palette = ControlPalette(scheme)
         let open = controller.openIndex == index
-        Text(title)
+        Text(InterfaceText.shown(title))
             .font(isAppMenu ? .subheadline.weight(.semibold) : .subheadline)
             .lineLimit(1)
             .padding(.horizontal, 8)
@@ -669,7 +669,7 @@ struct MenuBarTitle: View {
                 if h, let o = controller.openIndex, o != index { controller.open(index) }
             }
             .gesture(ControlPressGesture(onPressed: { p in if p { controller.toggle(index) } }, onAction: {}))
-            .accessibilityControl(.menuBarItem, label: title, actions: ["default": { [controller, index] in controller.toggle(index) }])
+            .accessibilityControl(.menuBarItem, label: InterfaceText.shown(title), actions: ["default": { [controller, index] in controller.toggle(index) }])
     }
 }
 

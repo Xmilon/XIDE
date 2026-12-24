@@ -27,7 +27,7 @@ struct AccessibilityInspectorWindowView: View {
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
                     AXInspectorScreen(model: model).frame(maxWidth: .infinity, maxHeight: .infinity)
-                    Text(verbatim: model.core.status).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                    Text(verbatim: tr(model.core.status)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, CGFloat(AXInspectorLayout.screenPadding))
                         .frame(height: CGFloat(AXInspectorLayout.statusHeight))
@@ -43,7 +43,7 @@ struct AccessibilityInspectorWindowView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .shellTarget("axinspect pane")
                     if let note = model.core.note {
-                        Text(verbatim: note).font(.system(size: CGFloat(AXInspectorLayout.captionFontSize), weight: .medium))
+                        Text(verbatim: tr(note)).font(.system(size: CGFloat(AXInspectorLayout.captionFontSize), weight: .medium))
                             .foregroundStyle(c.secondaryLabel)
                             .frame(maxWidth: .infinity, minHeight: CGFloat(AXInspectorLayout.statusHeight))
                             .background(c.content)
@@ -96,11 +96,11 @@ struct AXInspectorBar: View {
         HStack(spacing: 8) {
             Menu {
                 ForEach(core.targets) { t in
-                    Button(t.title) { model.choose(t) }
+                    Button(tr(t.title)) { model.choose(t) }
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Text(verbatim: core.targetTitle).font(ShellFonts.row).foregroundStyle(core.targets.isEmpty ? c.secondaryLabel : c.label).lineLimit(1)
+                    Text(verbatim: core.targets.isEmpty ? tr(core.targetTitle) : core.targetTitle).font(ShellFonts.row).foregroundStyle(core.targets.isEmpty ? c.secondaryLabel : c.label).lineLimit(1)
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .semibold)).foregroundStyle(c.chevron)
                 }
@@ -159,8 +159,8 @@ struct AXInspectorBar: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .help(help)
-        .accessibilityLabel(help)
+        .help(tr(help))
+        .accessibilityLabel(tr(help))
         .shellTarget(target)
     }
 }
@@ -198,7 +198,7 @@ struct AXInspectorScreen: View {
             let image = core.pixels.flatMap { Image(rgbaPixels: $0.rgba, width: $0.width, height: $0.height, scale: CGFloat($0.scale)) }
             ZStack {
                 if info == nil {
-                    Text(verbatim: core.target == nil ? AXInspectorConstants.noTargets : "").font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(core.target == nil ? AXInspectorConstants.noTargets : "")).font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
                 } else {
                     Canvas { ctx, _ in
                         let corner = CGFloat(AXInspectorLayout.screenCornerRadius * Double(r.width) / 300)

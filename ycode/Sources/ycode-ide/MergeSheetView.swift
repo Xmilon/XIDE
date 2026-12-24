@@ -45,7 +45,7 @@ struct MergeSheetView: View {
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(.cancelAction)
-                .accessibilityLabel(MergeSheetText.cancel)
+                .accessibilityLabel(tr(MergeSheetText.cancel))
                 .accessibilityHint("Cancel button (Escape)")
                 .offset(x: CGFloat(box.maxX) - mergeWidth - CGFloat(M.buttonSpacing + M.buttonWidth), y: buttonY)
                 .shellTarget("merge cancel")
@@ -57,12 +57,12 @@ struct MergeSheetView: View {
                 .buttonStyle(.plain)
                 .disabled(!state.canMerge)
                 .keyboardShortcut(.defaultAction)
-                .accessibilityLabel(state.primaryTitle)
+                .accessibilityLabel(tr(state.primaryTitle))
                 .accessibilityHint("Default button (Return)")
                 .offset(x: CGFloat(box.maxX) - mergeWidth, y: buttonY)
                 .shellTarget("merge merge")
                 if let error = state.lastError {
-                    Text(verbatim: error).font(.system(size: 11)).foregroundStyle(Color(mergeHex: p.badgeLetter)).lineLimit(1)
+                    Text(verbatim: tr(error)).font(.system(size: 11)).foregroundStyle(Color(mergeHex: p.badgeLetter)).lineLimit(1)
                         .frame(width: max(0, CGFloat(box.width) - mergeWidth - CGFloat(M.buttonWidth + M.buttonSpacing) - 12), alignment: .leading)
                         .offset(x: CGFloat(box.x), y: buttonY + 4)
                         .shellTarget("merge error")
@@ -110,7 +110,7 @@ struct MergeContentBox: View {
                     .frame(width: span, height: paneH)
                     .offset(x: left, y: paneTop)
             } else {
-                Text(verbatim: editor.state.files.isEmpty && !editor.isLoading ? MergeSheetText.noEditor : MergeSheetText.loading)
+                Text(verbatim: tr(editor.state.files.isEmpty && !editor.isLoading ? MergeSheetText.noEditor : MergeSheetText.loading))
                     .font(.system(size: 15)).foregroundStyle(Color(mergeHex: p.secondaryLabel))
                     .frame(width: span, height: paneH)
                     .offset(x: left, y: paneTop)
@@ -170,7 +170,7 @@ struct MergeFileList: View {
             .frame(height: CGFloat(M.fileListHeader))
             Rectangle().fill(Color(mergeHex: p.bandRule)).frame(height: 1)
             if rows.isEmpty, editor.state.files.isEmpty, editor.isLoading {
-                Text(verbatim: MergeSheetText.loading).font(.system(size: 12)).foregroundStyle(Color(mergeHex: p.secondaryLabel))
+                Text(verbatim: tr(MergeSheetText.loading)).font(.system(size: 12)).foregroundStyle(Color(mergeHex: p.secondaryLabel))
                     .padding(.leading, 12).padding(.top, 6)
             }
             ScrollView {
@@ -189,7 +189,7 @@ struct MergeFileList: View {
     func segment(_ title: String, width: CGFloat, on: Bool, action: @escaping () -> Void) -> some View {
         let p = palette
         return Button(action: action) {
-            Text(verbatim: title).font(.system(size: 11))
+            Text(verbatim: tr(title)).font(.system(size: 11))
                 .foregroundStyle(Color(mergeHex: on ? p.segmentLabel : p.label))
                 .frame(width: width, height: CGFloat(M.segmentHeight))
                 .background { if on { Capsule(style: .continuous).fill(Color(mergeHex: p.segmentPill)) } }
@@ -243,7 +243,7 @@ struct MergeFileList: View {
         }
         // A file row is a button to accessibility (§13.2).
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(r.title + (r.isConflicted ? ", conflicted" : ""))
+        .accessibilityLabel(r.title + (r.isConflicted ? tr(", conflicted") : ""))
         .accessibilityAddTraits(r.path == nil ? [] : (selected ? [.isButton, .isSelected] : .isButton))
         .accessibilityAction { if let path = r.path { editor.showFile(path) } }
         .contextMenu {
@@ -264,7 +264,7 @@ struct MergeFileList: View {
         HStack(spacing: 4) {
             Image(systemName: "line.3.horizontal.decrease.circle").font(.system(size: 12)).foregroundStyle(Color(mergeHex: p.filterPlaceholder))
                 .frame(width: 13)
-            TextField(MergeSheetText.filter, text: $editor.filterText)
+            TextField(tr(MergeSheetText.filter), text: $editor.filterText)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12))
                 .shellTarget("merge filter")
@@ -370,7 +370,7 @@ struct MergeFooter: View {
                     }
                     .buttonStyle(.plain)
                     .shellTarget("merge stepper previous")
-                    Text(verbatim: state.stepperText).font(.system(size: 11.5, weight: .medium).monospacedDigit()).foregroundStyle(label)
+                    Text(verbatim: tr(state.stepperText)).font(.system(size: 11.5, weight: .medium).monospacedDigit()).foregroundStyle(label)
                         .lineLimit(1)
                         .frame(width: CGFloat(MergeSheetMetrics.stepperWidth) - 28)
                         .shellTarget("merge stepper")

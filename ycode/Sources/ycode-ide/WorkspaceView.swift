@@ -110,7 +110,7 @@ struct WorkspaceView: View {
         .overlay(alignment: .top) { OpenQuicklyLayer(model: model) }   // OpenQuicklyPanel.swift (row 215)
         .overlay { CapabilityLibraryLayer(model: model) }   // CapabilityLibraryLayer.swift (B7-F15-CAPLIB)
         .modifier(WorkspacePopovers(model: model, app: app))   // PopoverOverlay.swift: choosers, capsules, New Scheme (beta 5)
-        .navigationTitle(model.windowTitle)
+        .navigationTitle(tr(model.windowTitle))
         .modifier(EditorPrompts(model: model))
         .modifier(LanguageSheets(model: model, app: app))
         .modifier(SourceControlDialogs(scm: model.sourceControl))
@@ -268,7 +268,7 @@ struct EditorPrompts: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert(model.saveAlert?.title ?? "", isPresented: Binding(get: { model.saveAlert != nil }, set: { if !$0 { model.saveAlert = nil } })) {
+            .alert(tr(model.saveAlert?.title ?? ""), isPresented: Binding(get: { model.saveAlert != nil }, set: { if !$0 { model.saveAlert = nil } })) {
                 if case .conflict? = model.saveAlert {
                     Button("Overwrite", role: .destructive) { model.overwriteOnConflict() }
                     Button("Cancel", role: .cancel) { model.saveAlert = nil }
@@ -276,7 +276,7 @@ struct EditorPrompts: ViewModifier {
                     Button("OK") { model.saveAlert = nil }
                 }
             } message: {
-                Text(verbatim: model.saveAlert?.message ?? "")
+                Text(verbatim: tr(model.saveAlert?.message ?? ""))
             }
             .alert("Save changes to “\(model.document?.name ?? "")”?", isPresented: $model.closeDocumentPrompt) {
                 Button("Save") {
@@ -286,7 +286,7 @@ struct EditorPrompts: ViewModifier {
                 Button("Don't Save", role: .destructive) { model.closeCurrentDocument(discard: true) }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text(verbatim: "Your changes will be lost if you don't save them.")
+                Text(verbatim: tr("Your changes will be lost if you don't save them."))
             }
             .sheet(isPresented: Binding(get: { model.recommendedSettings.isShown }, set: { if !$0 { model.recommendedSettings.cancel() } })) {
                 RecommendedSettingsSheet(model: model)   // RecommendedSettingsSheet.swift (P-120)

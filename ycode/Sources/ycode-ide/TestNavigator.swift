@@ -79,7 +79,7 @@ struct TestOutline: View {
                             ForEach(Array(model.testRowMenu(r.id).enumerated()), id: \.offset) { pair in
                                 let item = pair.element
                                 if let cmd = item.command {
-                                    Button(item.title) { model.performTestRowCommand(cmd, row: r.id) }
+                                    Button(tr(item.title)) { model.performTestRowCommand(cmd, row: r.id) }
                                         .disabled(!item.isEnabled)
                                         .shellTarget("test row menu \(cmd.rawValue)")
                                 } else {
@@ -137,7 +137,7 @@ struct RunRepeatedlySheet: View {
         let r = t.repetitionRequest
         let choice = r?.choice ?? RepeatTestsSheet.Choice()
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: r?.sheetTitle ?? "").font(.system(size: 13, weight: .bold))
+            Text(verbatim: tr(r?.sheetTitle ?? "")).font(.system(size: 13, weight: .bold))
                 .padding(.bottom, 16)
             VStack(alignment: .leading, spacing: 12) {
                 row(RepeatTestsSheet.stopAfterLabel) {
@@ -146,7 +146,7 @@ struct RunRepeatedlySheet: View {
                             Button { t.repetitionRequest?.choice.stopAfter = s } label: {
                                 HStack(spacing: 5) {
                                     RadioMark(on: choice.stopAfter == s, colors: c)
-                                    Text(s.rawValue).foregroundStyle(c.label)
+                                    Text(tr(s.rawValue)).foregroundStyle(c.label)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -168,11 +168,11 @@ struct RunRepeatedlySheet: View {
                 }
                 row(RepeatTestsSheet.optionsLabel) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Toggle(RepeatTestsSheet.pauseOnFailureTitle, isOn: Binding(get: { choice.pausesOnFailure },
+                        Toggle(tr(RepeatTestsSheet.pauseOnFailureTitle), isOn: Binding(get: { choice.pausesOnFailure },
                                                                                   set: { t.repetitionRequest?.choice.pausesOnFailure = $0 }))
                             .toggleStyle(.checkbox)
                             .shellTarget("repetition pause on failure")
-                        Toggle(RepeatTestsSheet.relaunchTitle, isOn: Binding(get: { choice.relaunchesEachRepetition },
+                        Toggle(tr(RepeatTestsSheet.relaunchTitle), isOn: Binding(get: { choice.relaunchesEachRepetition },
                                                                             set: { t.repetitionRequest?.choice.relaunchesEachRepetition = $0 }))
                             .toggleStyle(.checkbox)
                             .shellTarget("repetition relaunch")
@@ -205,7 +205,7 @@ struct RunRepeatedlySheet: View {
 
     func row(_ label: String, @ViewBuilder _ content: () -> some View) -> some View {
         HStack(alignment: .top, spacing: 6) {
-            Text(label).frame(width: Self.labelWidth, alignment: .trailing)
+            Text(tr(label)).frame(width: Self.labelWidth, alignment: .trailing)
             content()
             Spacer(minLength: 0)
         }
@@ -267,9 +267,9 @@ struct ReportPaneView: View {
                     Image(systemName: r.kind == .test ? "checkmark.diamond" : "hammer").font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                     Text(verbatim: r.schemeName).font(ShellFonts.small.weight(.medium)).foregroundStyle(c.label)
                     Image(systemName: "chevron.right").font(.system(size: 7, weight: .semibold)).foregroundStyle(c.tertiaryLabel)
-                    Text(verbatim: r.title).font(ShellFonts.small.weight(.medium)).foregroundStyle(c.label)
+                    Text(verbatim: trMixed(r.title)).font(ShellFonts.small.weight(.medium)).foregroundStyle(c.label)
                     Image(systemName: "chevron.right").font(.system(size: 7, weight: .semibold)).foregroundStyle(c.tertiaryLabel)
-                    Text(verbatim: shown.page).font(ShellFonts.small.weight(.medium)).foregroundStyle(c.label)
+                    Text(verbatim: tr(shown.page)).font(ShellFonts.small.weight(.medium)).foregroundStyle(c.label)
                     }
                     Spacer(minLength: 0)
                 }
@@ -340,18 +340,18 @@ struct TestReportView: View {
         let rows = filters.rows(report, failedOnly: failedOnly, text: text)
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: TestReportModel.testsTitle(report)).font(Font.system(size: CGFloat(TestReportModel.testsTitleSize), weight: .bold)).foregroundStyle(c.label)
-                Text(verbatim: TestReportModel.testsHeader(report)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(TestReportModel.testsTitle(report))).font(Font.system(size: CGFloat(TestReportModel.testsTitleSize), weight: .bold)).foregroundStyle(c.label)
+                Text(verbatim: tr(TestReportModel.testsHeader(report))).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                 HStack(spacing: 6) {
                     ForEach(Array(menus.enumerated()), id: \.offset) { m in
                         Menu {
                             ForEach(Array(m.element.items.enumerated()), id: \.offset) { it in
                                 Button { pick(menu: m.offset, item: it.offset, menus) } label: {
-                                    if selectedItem(m.offset) == it.offset { Label(it.element, systemImage: "checkmark") } else { Text(verbatim: it.element) }
+                                    if selectedItem(m.offset) == it.offset { Label(tr(it.element), systemImage: "checkmark") } else { Text(verbatim: tr(it.element)) }
                                 }
                             }
                         } label: {
-                            Text(verbatim: m.element.title).font(ShellFonts.small)
+                            Text(verbatim: tr(m.element.title)).font(ShellFonts.small)
                         }
                         .menuStyle(.borderlessButton)
                         .fixedSize()

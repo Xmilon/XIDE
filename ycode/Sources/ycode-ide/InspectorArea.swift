@@ -107,7 +107,7 @@ struct InspectorColumn: View {
     /// `cross-platform-parity.md` §8: it was 41 higher), about 17 points
     /// (cap height 12; editor-area.md F.10, row 111).
     func centered(_ s: String, _ c: ShellColors) -> some View {
-        Text(verbatim: s).font(Font.system(size: 17)).foregroundStyle(c.secondaryLabel)
+        Text(verbatim: tr(s)).font(Font.system(size: 17)).foregroundStyle(c.secondaryLabel)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
@@ -142,8 +142,8 @@ struct InspectorTabs: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(pair.offset < 3 ? ["Show the File inspector", "Show the History inspector", "Show the Quick Help inspector"][pair.offset]
-                      : extras.count == 1 ? "Show the \(extraTitle ?? "Attributes") inspector" : "Show the \(IBInspectorTab(rawValue: pair.offset - 3)?.title ?? "") inspector")
+                .help(tr(pair.offset < 3 ? ["Show the File inspector", "Show the History inspector", "Show the Quick Help inspector"][pair.offset]
+                      : extras.count == 1 ? "Show the \(extraTitle ?? "Attributes") inspector" : "Show the \(IBInspectorTab(rawValue: pair.offset - 3)?.title ?? "") inspector"))
                 .shellTarget("inspector tab \(pair.offset)")
             }
         }

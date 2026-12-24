@@ -62,7 +62,7 @@ struct ProjectEditorBuildSettings: View {
                 .padding(.leading, 2)
                 .frame(width: CGFloat(t.columns.first?.width ?? 300), alignment: .leading)
                 ForEach(Array(t.columns.dropFirst().enumerated()), id: \.offset) { pair in
-                    Text(verbatim: pair.element.title).font(.system(size: CGFloat(PEM.settingTextSize), weight: .bold))
+                    Text(verbatim: trMixed(pair.element.title)).font(.system(size: CGFloat(PEM.settingTextSize), weight: .bold))
                         .foregroundStyle(c.secondaryLabel).lineLimit(1)
                         .padding(.horizontal, 6)
                         .frame(width: CGFloat(pair.element.width), alignment: .leading)
@@ -156,7 +156,7 @@ struct ProjectEditorBuildPhases: View {
                 Menu {
                     ForEach(Array(editor.addPhaseMenu.enumerated()), id: \.offset) { pair in
                         let m = pair.element
-                        Button(m.title) { editor.addBuildPhase(isa: m.isa) }.disabled(!m.enabled)
+                        Button(tr(m.title)) { editor.addBuildPhase(isa: m.isa) }.disabled(!m.enabled)
                         if m.separatorAfter { Divider() }
                     }
                 } label: {
@@ -272,12 +272,12 @@ struct ProjectEditorBuildRules: View {
             Button { editor.addBuildRule() } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "plus").font(.system(size: 11))
-                    Text(verbatim: BuildRuleCard.addRowTitle).font(PEFonts.label)
+                    Text(verbatim: tr(BuildRuleCard.addRowTitle)).font(PEFonts.label)
                 }
                 .foregroundStyle(c.accent)
             }
             .buttonStyle(.plain)
-            .help(BuildRuleCard.addRowHelp)
+            .help(tr(BuildRuleCard.addRowHelp))
             .shellTarget("pe add build rule row")
         }
         .shellTarget("pe build rules")
@@ -304,7 +304,7 @@ struct ProjectEditorResourceTags: View {
                 PEFilterField(text: editor.tabFilters["resourceTags"] ?? "", target: "pe tags filter") { editor.setTabFilter("resourceTags", $0) }
             }
             if !editor.hasResourceTags {
-                Text(verbatim: ProjectEditorModel.resourceTagsEmptyText).font(PEFonts.label).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(ProjectEditorModel.resourceTagsEmptyText)).font(PEFonts.label).foregroundStyle(c.secondaryLabel)
                     .frame(maxWidth: .infinity, minHeight: 80)
                     .shellTarget("pe tags empty")
             } else if editor.resourceTagScope == "All" {
@@ -346,7 +346,7 @@ struct ProjectEditorCustomRule: View {
         let c = ShellColors(scheme)
         VStack(alignment: .leading, spacing: 6) {
             PERuleCardRow("") {
-                Toggle(ProjectEditorShellModel.ruleRunOnceTitle, isOn: Binding(get: { form.runOncePerArchitecture },
+                Toggle(tr(ProjectEditorShellModel.ruleRunOnceTitle), isOn: Binding(get: { form.runOncePerArchitecture },
                                                                              set: { editor.setRuleRunsOncePerArchitecture(id, $0) }))
                     .toggleStyle(.checkbox).font(PEFonts.label)
                     .shellTarget("pe rule run once \(id)")
@@ -360,7 +360,7 @@ struct ProjectEditorCustomRule: View {
                 }
             }
             PERuleCardRow("") {
-                Toggle(ProjectEditorShellModel.ruleDependencyFileTitle, isOn: .constant(form.usesDependencyFile))
+                Toggle(tr(ProjectEditorShellModel.ruleDependencyFileTitle), isOn: .constant(form.usesDependencyFile))
                     .toggleStyle(.checkbox).font(PEFonts.label).disabled(true)
                 PEField(text: form.dependencyFile, placeholder: "", width: 220, target: "pe rule dependency \(id)") { editor.setRuleDependencyFile(id, $0) }
             }
@@ -406,7 +406,7 @@ struct PERuleCardRow<Content: View>: View {
     var body: some View {
         let c = ShellColors(scheme)
         HStack(alignment: .center, spacing: CGFloat(BuildRuleCard.labelGap)) {
-            Text(verbatim: label).font(PEFonts.label).foregroundStyle(c.secondaryLabel).lineLimit(1)
+            Text(verbatim: tr(label)).font(PEFonts.label).foregroundStyle(c.secondaryLabel).lineLimit(1)
                 .frame(width: CGFloat(BuildRuleCard.labelColumnWidth), alignment: .trailing)
             content()
             Spacer(minLength: 0)
@@ -449,7 +449,7 @@ struct PERuleCard: View {
                         }
                     }
                     PERuleCardRow("Using") {
-                        Text(verbatim: r.usingTitle)
+                        Text(verbatim: tr(r.usingTitle))
                             .font(PEFonts.label).foregroundStyle(c.label).lineLimit(1)
                             .help(r.toolIdentifier ?? "")
                     }
@@ -458,7 +458,7 @@ struct PERuleCard: View {
                 if r.isRemovable {
                     PEIconButton(symbol: "trash", help: "Delete build rule", target: "pe remove rule \(r.title)") { editor.removeBuildRule(r.id) }
                 }
-                Button { editor.copyBuildRule(r.id) } label: { Text(verbatim: BuildRuleEntry.copyTitle).font(PEFonts.label) }
+                Button { editor.copyBuildRule(r.id) } label: { Text(verbatim: tr(BuildRuleEntry.copyTitle)).font(PEFonts.label) }
                     .buttonStyle(.bordered)
                     .shellTarget("pe copy rule \(r.title)")
             }

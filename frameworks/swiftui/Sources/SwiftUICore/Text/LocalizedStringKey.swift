@@ -145,6 +145,18 @@ public struct LocalizedStringKey: Equatable, Sendable, ExpressibleByStringInterp
     }
 }
 
+/// An app's own translation of its interface, for one that chooses its
+/// language itself instead of following the environment's locale (an
+/// OpenViews addition). With `translate` set, texts made from a key without a
+/// table or bundle, and the toolkit's own titles (menus, dialogs, window
+/// buttons), are passed through it; nil (the default) changes nothing.
+public enum InterfaceText {
+    /// English text in, interface text out. Set before the first view is made.
+    public nonisolated(unsafe) static var translate: (@Sendable (String) -> String)?
+
+    package static func shown(_ s: String) -> String { translate?(s) ?? s }
+}
+
 /// String-table lookup for `Text`.
 package enum TextLocalization {
     /// The string a segment shows in `environment`.
@@ -153,6 +165,11 @@ package enum TextLocalization {
         case .verbatim(let s):
             return s
         case .localized(let key, let table, let bundle):
+            if table == nil, bundle == nil, InterfaceText.translate != nil {
+                let text = LocalizedStringKey.format(key.key, key.arguments, locale: environment.locale)
+                // A key that is only an argument is a value, not interface text.
+                return key.key == "%@" ? text : InterfaceText.shown(text)
+            }
             let b = bundle?.bundle ?? Bundle.main
             let format = lookup(key.key, table: table ?? "Localizable", bundle: b, locale: environment.locale)
                 ?? key.key

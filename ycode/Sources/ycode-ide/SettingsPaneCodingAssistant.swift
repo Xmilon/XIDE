@@ -64,8 +64,8 @@ struct CodingAssistantSettingsPane: View {
                 if s.openAIAuth == .chatGPT {
                     SettingsRow("Account") {
                         HStack(spacing: 8) {
-                            Text(verbatim: accountText).font(ShellFonts.small)
-                            Button(isSignedIn ? "Sign Out" : "Continue with ChatGPT") { isSignedIn ? signOut() : signIn() }
+                            Text(verbatim: tr(accountText)).font(ShellFonts.small)
+                            Button(tr(isSignedIn ? "Sign Out" : "Continue with ChatGPT")) { isSignedIn ? signOut() : signIn() }
                                 .buttonStyle(.bordered)
                                 .shellTarget("settings assistant chatgpt")
                         }
@@ -109,7 +109,7 @@ struct CodingAssistantSettingsPane: View {
                 }
                 SettingsRow("Found") {
                     let acp = ACPAgentProvider(command: s.acpCommand, locator: services.locator)
-                    if s.acpCommand.isEmpty { Text(verbatim: "Not set").font(ShellFonts.small) } else { PathText(path: acp.executable?.path) }
+                    if s.acpCommand.isEmpty { Text(verbatim: tr("Not set")).font(ShellFonts.small) } else { PathText(path: acp.executable?.path) }
                 }
             }, footer: {
                 FootNote(text: "An agent that speaks the Agent Client Protocol, started with this command line in the workspace folder. Its file writes are proposals you review.")
@@ -143,7 +143,7 @@ struct CodingAssistantSettingsPane: View {
             })
             SettingsSection("Privacy") {
                 SettingsContentRow { SettingsHelpText(text: Self.privacyText) }
-                if !message.isEmpty { SettingsContentRow { Text(verbatim: message).font(ShellFonts.small).shellTarget("settings assistant message") } }
+                if !message.isEmpty { SettingsContentRow { Text(verbatim: tr(message)).font(ShellFonts.small).shellTarget("settings assistant message") } }
             }
         }
         .task(id: secretsRevision) { accountStatus = await services.account.status }
@@ -210,7 +210,7 @@ struct CommitField: View {
 
     var body: some View {
         SettingsRow(title) {
-            TextField(title, text: Binding(get: { text ?? value }, set: { text = $0 }), prompt: Text(verbatim: placeholder))
+            TextField(tr(title), text: Binding(get: { text ?? value }, set: { text = $0 }), prompt: Text(verbatim: tr(placeholder)))
                 .labelsHidden()
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 260)
@@ -238,7 +238,7 @@ struct SecretRow: View {
         let isSaved = store.readString(account) != nil
         SettingsRow(title) {
             HStack(spacing: 6) {
-                SecureField(title, text: $text, prompt: Text(verbatim: isSaved ? "Saved (hidden)" : placeholder))
+                SecureField(tr(title), text: $text, prompt: Text(verbatim: tr(isSaved ? "Saved (hidden)" : placeholder)))
                     .labelsHidden()
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: 150)

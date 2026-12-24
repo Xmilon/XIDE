@@ -108,7 +108,7 @@ struct MergeComparisonView: View {
         Canvas { ctx, _ in input.draw(&ctx) }
             .frame(width: layout.totalWidth, height: layout.heights[i])
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(row.left.map { "Line \($0.number): \($0.text)" } ?? row.right.map { "Line \($0.number): \($0.text)" } ?? "")
+            .accessibilityLabel(row.left.map { tr("Line \($0.number): \($0.text)") } ?? row.right.map { tr("Line \($0.number): \($0.text)") } ?? "")
             .shellTarget("merge row \(i)")
             .contentShape(Rectangle())
             .onTapGesture(count: 1, coordinateSpace: .local) { pt in click(i, at: pt, layout) }
@@ -155,7 +155,7 @@ struct MergeComparisonView: View {
     func token(_ h: Int, _ t: ConflictEditorState.Token) -> some View {
         Menu {
             ForEach(Array(MergeSheetText.chooseTitles.enumerated()), id: \.offset) { pair in
-                Button(pair.element) { editor.choose(MergeSheetText.chooseChoices[pair.offset], forHunk: h) }
+                Button(tr(pair.element)) { editor.choose(MergeSheetText.chooseChoices[pair.offset], forHunk: h) }
                     .onAppear { if pair.offset == 0, editor.state.currentHunk != h { editor.selectHunk(h) } }
                 if pair.offset == MergeSheetText.chooseSeparatorAfter { Divider() }
             }

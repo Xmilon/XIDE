@@ -436,22 +436,22 @@ struct IBCanvasBar: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(help)
-        .accessibilityLabel(help)
+        .help(tr(help))
+        .accessibilityLabel(tr(help))
         .shellTarget("ib bar \(help)")
     }
 
     func disabledMenu(_ symbol: String, _ help: String, _ items: [String]) -> some View {
         Menu {
-            ForEach(items, id: \.self) { Button($0) {}.disabled(true) }
+            ForEach(items, id: \.self) { Button(tr($0)) {}.disabled(true) }
         } label: {
             Image(systemName: symbol).font(.system(size: 12)).foregroundStyle(colors.toolbarIcon).frame(width: 20, height: 20)
         }
         .menuStyle(.borderlessButton)
         .hidingMenuIndicator()
         .fixedSize()
-        .help(help)
-        .accessibilityLabel(help)
+        .help(tr(help))
+        .accessibilityLabel(tr(help))
         .shellTarget("ib bar \(help)")
     }
 }

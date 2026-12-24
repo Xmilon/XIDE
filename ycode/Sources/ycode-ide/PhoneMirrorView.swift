@@ -14,7 +14,7 @@ struct PhoneMirrorView: View {
                 Image(systemName: "iphone").font(.system(size: 11)).foregroundStyle(c.accent)
                 Text(verbatim: phone.info?.device ?? "iPhone").font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1)
                 Spacer(minLength: 8)
-                Text(verbatim: status).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1).shellTarget("phone status")
+                Text(verbatim: tr(status)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1).shellTarget("phone status")
             }
             .padding(.horizontal, 10)
             .frame(height: 28)
@@ -56,7 +56,7 @@ struct PhoneMirrorView: View {
     func message(_ text: String, _ c: ShellColors) -> some View {
         VStack(spacing: 10) {
             Image(systemName: "iphone").font(.system(size: 30)).foregroundStyle(c.secondaryLabel)
-            Text(verbatim: text).font(.system(size: 12)).foregroundStyle(c.label).multilineTextAlignment(.center).frame(maxWidth: 280)
+            Text(verbatim: tr(text)).font(.system(size: 12)).foregroundStyle(c.label).multilineTextAlignment(.center).frame(maxWidth: 280)
             Button("Try Again") { phone.connect() }.buttonStyle(.bordered).controlSize(.small).shellTarget("phone try again")
         }
         .padding(18)
@@ -67,8 +67,8 @@ struct PhoneMirrorView: View {
             Image(systemName: symbol).font(.system(size: 12)).foregroundStyle(c.secondaryLabel).frame(width: 24, height: 22).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(name)
-        .accessibilityLabel(name)
+        .help(tr(name))
+        .accessibilityLabel(tr(name))
         .shellTarget("phone \(name)")
     }
 }
@@ -121,10 +121,10 @@ struct PhoneSetupView: View {
                         Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: 13))
                             .foregroundStyle(done ? Color.green : (current ? c.accent : c.secondaryLabel))
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(verbatim: PhoneSetup.title(step)).font(.system(size: 12, weight: current ? .semibold : .regular))
+                            Text(verbatim: tr(PhoneSetup.title(step))).font(.system(size: 12, weight: current ? .semibold : .regular))
                                 .foregroundStyle(done || current ? c.label : c.secondaryLabel)
                             if current {
-                                Text(verbatim: PhoneSetup.detail(step)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                                Text(verbatim: tr(PhoneSetup.detail(step))).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                                 if let command = PhoneSetup.command(step, xlauncher: PhoneSetup.xlauncherFolder()) {
                                     Text("Run this in a terminal:").font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                                     Text(verbatim: command).font(.system(size: 11, design: .monospaced)).foregroundStyle(c.label)

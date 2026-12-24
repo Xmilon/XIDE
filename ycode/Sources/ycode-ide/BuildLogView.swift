@@ -76,7 +76,7 @@ struct BuildLogView: View {
         HStack(spacing: CGFloat(BuildLogChrome.toggleSpacing)) {
             ForEach(Array(items.enumerated()), id: \.offset) { pair in
                 let on = pair.offset == selected
-                Text(verbatim: pair.element.title)
+                Text(verbatim: tr(pair.element.title))
                     .font(Font.system(size: CGFloat(BuildLogChrome.toggleFontSize)))
                     .foregroundStyle(on ? IssueSymbol.color(BuildLogChrome.selectedText(dark: dark)) : colors.label)
                     .padding(.horizontal, CGFloat(BuildLogChrome.togglePadding))
@@ -89,9 +89,9 @@ struct BuildLogView: View {
                     }
                     .contentShape(Rectangle())
                     .onTapGesture { pick(pair.offset) }
-                    .help(pair.element.help)
-                    .accessibilityLabel(pair.element.title)
-                    .accessibilityValue(on ? "on" : "off")
+                    .help(tr(pair.element.help))
+                    .accessibilityLabel(tr(pair.element.title))
+                    .accessibilityValue(tr(on ? "on" : "off"))
                     .shellTarget("build log \(name) \(pair.element.title)")
             }
         }
@@ -100,7 +100,7 @@ struct BuildLogView: View {
     /// "Export…" (66 × 22). The page has no save panel on Linux yet: the
     /// button copies the report, as the macOS button does with Option.
     func exportButton(_ c: ShellColors) -> some View {
-        Text(verbatim: BuildLogChrome.exportTitle)
+        Text(verbatim: tr(BuildLogChrome.exportTitle))
             .font(Font.system(size: CGFloat(BuildLogChrome.toggleFontSize)))
             .foregroundStyle(c.label)
             .frame(width: CGFloat(BuildLogChrome.exportSize.width), height: CGFloat(BuildLogChrome.exportSize.height) - 2)
@@ -110,7 +110,7 @@ struct BuildLogView: View {
             .frame(height: CGFloat(BuildLogChrome.exportSize.height))
             .contentShape(Rectangle())
             .onTapGesture { log.copyReport() }
-            .help(BuildLogChrome.exportHelp)
+            .help(tr(BuildLogChrome.exportHelp))
             .shellTarget("build log export")
     }
 
@@ -118,7 +118,7 @@ struct BuildLogView: View {
     func filterField(_ c: ShellColors) -> some View {
         HStack(spacing: 4) {
             Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(c.barIcon)
-            TextField(BuildLogChrome.filterPlaceholder, text: Binding(get: { log.filterText }, set: { log.filterText = $0 }))
+            TextField(tr(BuildLogChrome.filterPlaceholder), text: Binding(get: { log.filterText }, set: { log.filterText = $0 }))
                 .textFieldStyle(.plain).font(ShellFonts.small)
         }
         .padding(.horizontal, 7)
@@ -165,7 +165,7 @@ struct BuildLogView: View {
                     Text(verbatim: r.title).font(Font.system(size: 12, weight: .bold)).foregroundStyle(c.label).lineLimit(1)
                         .frame(height: 16)
                     if let d = r.detail {
-                        Text(verbatim: d).font(Font.system(size: 11)).foregroundStyle(c.secondaryLabel).lineLimit(1).frame(height: 15)
+                        Text(verbatim: tr(d)).font(Font.system(size: 11)).foregroundStyle(c.secondaryLabel).lineLimit(1).frame(height: 15)
                     }
                 }
             } else if r.kind == .section {
@@ -181,7 +181,7 @@ struct BuildLogView: View {
                 }
                 Text(verbatim: r.title).font(Font.system(size: 11)).foregroundStyle(c.label).lineLimit(1)
                 if let d = r.detail {
-                    Text(verbatim: d).font(Font.system(size: 11)).foregroundStyle(c.secondaryLabel).lineLimit(1).padding(.leading, 6)
+                    Text(verbatim: tr(d)).font(Font.system(size: 11)).foregroundStyle(c.secondaryLabel).lineLimit(1).padding(.leading, 6)
                 }
             }
             Spacer(minLength: 6)
@@ -193,8 +193,8 @@ struct BuildLogView: View {
             if r.hasTranscript {
                 BuildLogTranscriptButton(shown: r.transcriptShown, colors: c)
                     .onTapGesture { log.toggleTranscript(r.id) }
-                    .help(r.transcriptShown ? "Hide the transcript" : "Show the transcript")
-                    .accessibilityLabel(r.transcriptShown ? "Hide the transcript" : "Show the transcript")
+                    .help(tr(r.transcriptShown ? "Hide the transcript" : "Show the transcript"))
+                    .accessibilityLabel(tr(r.transcriptShown ? "Hide the transcript" : "Show the transcript"))
                     .shellTarget("build log transcript \(r.title)")
             }
         }
@@ -221,10 +221,10 @@ struct BuildLogView: View {
                 }
             }
             .frame(width: side, height: side)
-            .accessibilityLabel(ok ? "Succeeded" : "Failed")
+            .accessibilityLabel(tr(ok ? "Succeeded" : "Failed"))
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: r.title).font(Font.system(size: 12, weight: .bold)).foregroundStyle(c.label).lineLimit(1).frame(height: 16)
-                Text(verbatim: r.detail ?? "").font(Font.system(size: 11)).foregroundStyle(c.secondaryLabel).lineLimit(1).frame(height: 15)
+                Text(verbatim: tr(r.detail ?? "")).font(Font.system(size: 11)).foregroundStyle(c.secondaryLabel).lineLimit(1).frame(height: 15)
             }
             Spacer(minLength: 0)
         }
@@ -332,7 +332,7 @@ struct BuildLogMessageIcon: View {
             }
         }
         .frame(width: side, height: side)
-        .accessibilityLabel(isError ? "Error" : "Warning")
+        .accessibilityLabel(tr(isError ? "Error" : "Warning"))
     }
 }
 
@@ -363,7 +363,7 @@ struct BuildLogTranscriptButton: View {
 
     var body: some View {
         let s = BuildLogChrome.transcriptButtonSize
-        Text(verbatim: BuildLogChrome.transcriptButtonGlyph)
+        Text(verbatim: tr(BuildLogChrome.transcriptButtonGlyph))
             .font(Font.system(size: CGFloat(BuildLogChrome.transcriptButtonGlyphSize), weight: .semibold))
             .foregroundStyle(shown ? colors.accent : colors.secondaryLabel)
             .frame(width: CGFloat(s.width), height: CGFloat(s.height))

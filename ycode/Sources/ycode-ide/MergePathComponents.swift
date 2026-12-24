@@ -46,7 +46,7 @@ struct MergePathComponents: View {
                     .padding(.trailing, CGFloat(i == path.count - 1 ? L.chevronToTitle : L.chevronToIcon))
             }
             if !path.isEmpty {
-                Text(verbatim: MergeSheetText.noSelection).font(.system(size: 11)).foregroundStyle(label).lineLimit(1).fixedSize()
+                Text(verbatim: tr(MergeSheetText.noSelection)).font(.system(size: 11)).foregroundStyle(label).lineLimit(1).fixedSize()
             }
         }
     }

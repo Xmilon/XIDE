@@ -89,7 +89,7 @@ struct PlistEditorView: View {
             ForEach(PlistTree.types, id: \.self) { t in Button(t) { model.selection = r.path; model.setType(t, at: r.path) } }
         }
         Divider()
-        Button(model.showsRawKeys ? "Show Readable Keys" : "Show Raw Keys and Values") { model.showsRawKeys.toggle() }
+        Button(tr(model.showsRawKeys ? "Show Readable Keys" : "Show Raw Keys and Values")) { model.showsRawKeys.toggle() }
     }
 
     func sorted(_ col: PlistTree.SortColumn) -> Bool? { model.sortColumn == col ? model.sortAscending : nil }
@@ -192,7 +192,7 @@ struct PlistRowView: View {
                 .frame(width: 18, height: 18).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(help)
+        .help(tr(help))
     }
 
     @ViewBuilder

@@ -70,7 +70,7 @@ struct EditorOptionsMenuItems: View {
     }
 
     func layout(_ title: String, _ c: ShellCommand) -> some View {
-        Toggle(title, isOn: Binding(get: { model.isPreviewCommandChecked(c) ?? false }, set: { _ in model.perform(c) }))
+        Toggle(tr(title), isOn: Binding(get: { model.isPreviewCommandChecked(c) ?? false }, set: { _ in model.perform(c) }))
             .disabled(!model.isEnabled(c))
     }
 }

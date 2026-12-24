@@ -21,7 +21,7 @@ struct IBInspectorView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if model.selected == nil {
-                    Text(verbatim: "No Selection").font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr("No Selection")).font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
                         .frame(maxWidth: .infinity).padding(.top, 40)
                 }
                 ForEach(Array(sections.enumerated()), id: \.offset) { pair in
@@ -49,12 +49,12 @@ struct IBInspectorView: View {
     }
 
     func heading(_ t: String, _ c: ShellColors) -> some View {
-        Text(verbatim: t).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).padding(.bottom, 2)
+        Text(verbatim: tr(t)).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).padding(.bottom, 2)
     }
 
     func keyed<V: View>(_ key: String, _ c: ShellColors, @ViewBuilder value: () -> V) -> some View {
         HStack(alignment: .center, spacing: CGFloat(WorkspaceChrome.inspectorKeyToValue)) {
-            Text(verbatim: key).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel).lineLimit(1)
+            Text(verbatim: tr(key)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel).lineLimit(1)
                 .frame(width: CGFloat(WorkspaceChrome.inspectorKeyColumnWidth), alignment: .trailing)
             value().frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         }
@@ -75,13 +75,13 @@ struct IBInspectorView: View {
         Button { toggle(!on) } label: {
             HStack(spacing: 6) {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 12)).foregroundStyle(on ? c.accent : c.secondaryLabel)
-                Text(verbatim: title).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(1)
+                Text(verbatim: tr(title)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(1)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityValue(on ? "on" : "off")
+        .accessibilityLabel(tr(title))
+        .accessibilityValue(tr(on ? "on" : "off"))
         .shellTarget(target)
     }
 
@@ -115,7 +115,7 @@ struct IBInspectorView: View {
             }
         case .info(let l, let v):
             if v.isEmpty {
-                Text(verbatim: l).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                Text(verbatim: tr(l)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
             } else {
                 keyed(l, c) { Text(verbatim: v).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(2) }
             }
@@ -171,7 +171,7 @@ struct IBInspectorView: View {
                             field(pair.element.value, placeholder: pair.element.placeholder, c, target: "ib number \(pair.element.attribute)") {
                                 model.setAttribute(pair.element.attribute, $0, of: pair.element.target)
                             }
-                            Text(verbatim: pair.element.caption).font(.system(size: 9)).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                            Text(verbatim: tr(pair.element.caption)).font(.system(size: 9)).foregroundStyle(c.secondaryLabel).lineLimit(1)
                         }
                     }
                 }
@@ -202,7 +202,7 @@ struct IBInspectorView: View {
                                 if let g = IBIcon.choiceGlyph(attribute: attr, value: pair.element, ink: pair.element == value ? .white : (scheme == .dark ? .lightGray : .dark)) {
                                     IBIconView(icon: g).frame(width: 14, height: 14)
                                 } else {
-                                    Text(verbatim: String(titles[pair.offset].prefix(1))).font(.system(size: 10, weight: .semibold))
+                                    Text(verbatim: tr(String(titles[pair.offset].prefix(1)))).font(.system(size: 10, weight: .semibold))
                                         .foregroundStyle(pair.element == value ? Color.white : c.label)
                                 }
                             }
@@ -212,19 +212,19 @@ struct IBInspectorView: View {
                                 }
                         }
                         .buttonStyle(.plain)
-                        .help(titles[pair.offset])
-                        .accessibilityLabel(titles[pair.offset])
-                        .accessibilityValue(pair.element == value ? "on" : "off")
+                        .help(tr(titles[pair.offset]))
+                        .accessibilityLabel(tr(titles[pair.offset]))
+                        .accessibilityValue(tr(pair.element == value ? "on" : "off"))
                         .shellTarget("ib icon \(attr) \(titles[pair.offset])")
                     }
                 }
             }
         case .subheading(let t):
-            Text(verbatim: t).font(ShellFonts.smallBold).foregroundStyle(c.secondaryLabel).padding(.top, 4)
+            Text(verbatim: tr(t)).font(ShellFonts.smallBold).foregroundStyle(c.secondaryLabel).padding(.top, 4)
         case .list(let key, let items):
             keyed(key, c) {
                 VStack(alignment: .leading, spacing: 2) {
-                    ForEach(Array(items.enumerated()), id: \.offset) { Text(verbatim: $0.element).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1) }
+                    ForEach(Array(items.enumerated()), id: \.offset) { Text(verbatim: tr($0.element)).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1) }
                     HStack(spacing: 4) {
                         Image(systemName: "plus").font(.system(size: 9, weight: .semibold))
                         Image(systemName: "minus").font(.system(size: 9, weight: .semibold))
@@ -312,7 +312,7 @@ struct IBAddConstraintsPanel: View {
         let c = ShellColors(scheme)
         let suggested = model.session.suggestedConstraints
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: "Add New Constraints").font(Font.system(size: 12, weight: .bold)).foregroundStyle(c.label)
+            Text(verbatim: tr("Add New Constraints")).font(Font.system(size: 12, weight: .bold)).foregroundStyle(c.label)
             ForEach(IBDocument.Edge.allCases, id: \.self) { e in
                 HStack(spacing: 6) {
                     toggle("Spacing to nearest neighbor: \(e.rawValue) (\(suggested?.spacing[e]?.neighbor ?? "-"))", edges.contains(e), c, target: "ib pin \(e.rawValue)") {
@@ -371,13 +371,13 @@ struct IBAddConstraintsPanel: View {
         Button { set(!on) } label: {
             HStack(spacing: 6) {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 12)).foregroundStyle(on ? c.accent : c.secondaryLabel)
-                Text(verbatim: title).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1)
+                Text(verbatim: tr(title)).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityValue(on ? "on" : "off")
+        .accessibilityLabel(tr(title))
+        .accessibilityValue(tr(on ? "on" : "off"))
         .shellTarget(target)
     }
 

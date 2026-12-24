@@ -113,7 +113,7 @@ struct FileInspectorView: View {
     }
 
     func heading(_ s: String, _ c: ShellColors) -> some View {
-        Text(verbatim: s).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking).foregroundStyle(c.inspectorHeading)
+        Text(verbatim: tr(s)).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking).foregroundStyle(c.inspectorHeading)
             .lineLimit(1)
             .padding(.leading, -1)
             .frame(height: Self.headingHeight, alignment: .center)
@@ -125,7 +125,7 @@ struct FileInspectorView: View {
     }
 
     func key(_ s: String, _ c: ShellColors) -> some View {
-        Text(verbatim: s).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.inspectorText)
+        Text(verbatim: tr(s)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.inspectorText)
             .lineLimit(1)
             // A long key ("Alpha Channel") is tightened to fit the column,
             // as the macOS inspector fits it (L-133), rather than running
@@ -211,13 +211,13 @@ struct FileInspectorView: View {
                 Menu {
                     if let model {
                         ForEach(Array(model.inspectorPopUpItems(key, title: s).enumerated()), id: \.offset) { pair in
-                            Button(pair.element) { model.chooseInspectorPopUp(key, title: s, index: pair.offset) }
+                            Button(trMixed(pair.element)) { model.chooseInspectorPopUp(key, title: s, index: pair.offset) }
                                 .disabled(!model.inspectorPopUpItemEnabled(key, title: s, index: pair.offset))
                         }
                     }
                 } label: {
                     HStack(spacing: 2) {
-                        Text(verbatim: shown).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
+                        Text(verbatim: trMixed(shown)).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
                             .foregroundStyle((dimmed && shown == s) || !enabled ? c.inspectorDimmed : c.inspectorText)
                             .lineLimit(1)
                         Spacer(minLength: 2)
@@ -245,7 +245,7 @@ struct FileInspectorView: View {
                 }
             }
         case .label(let s, let bold):
-            Text(verbatim: s).font(bold ? ShellFonts.smallBold : ShellFonts.small).tracking(ShellFonts.smallTracking)
+            Text(verbatim: s == WorkspaceShellModel.multipleValuesText ? tr(s) : s).font(bold ? ShellFonts.smallBold : ShellFonts.small).tracking(ShellFonts.smallTracking)
                 .foregroundStyle(c.inspectorText).lineLimit(1)
         case .path(let s, let button):
             HStack(alignment: .top, spacing: 0) {
@@ -257,8 +257,8 @@ struct FileInspectorView: View {
                         .frame(width: 15, height: 15)
                 }
                 .buttonStyle(.plain)
-                .help(Self.revealToolTip)
-                .accessibilityLabel(Self.revealToolTip)
+                .help(tr(Self.revealToolTip))
+                .accessibilityLabel(tr(Self.revealToolTip))
                 .padding(.trailing, 8)
                 .offset(y: -3)
                 .shellTarget("inspector reveal")
@@ -282,12 +282,12 @@ struct FileInspectorView: View {
                                 .frame(width: fieldWidth, height: CGFloat(W.fieldHeight), alignment: .trailing)
                                 .background { RoundedRectangle(cornerRadius: 5, style: .continuous).fill(c.inspectorPopUpFill) }
                                 .padding(.top, 1.5)
-                                .accessibilityLabel(pair.element.title)
+                                .accessibilityLabel(tr(pair.element.title))
                             StepperLook(enabled: enabled, step: { d in model?.setInspectorWidth(pair.element.title, pair.element.value + d) })
                                 .frame(width: CGFloat(W.stepperWidth), height: CGFloat(W.stepperHeight))
                                 .shellTarget("inspector stepper \(pair.element.title)")
                         }
-                        Text(verbatim: pair.element.title).font(.system(size: CGFloat(W.labelSize))).foregroundStyle(c.secondaryLabel)
+                        Text(verbatim: tr(pair.element.title)).font(.system(size: CGFloat(W.labelSize))).foregroundStyle(c.secondaryLabel)
                             .frame(width: fieldWidth)
                     }
                 }
@@ -295,7 +295,7 @@ struct FileInspectorView: View {
         case .tags(let placeholder, let enabled):
             // H.7 (row 162): the placeholder's ink 6.5 in, centred; the
             // field #E0E0E1 in light (the macOS `ResourceTagsField`).
-            Text(verbatim: placeholder).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
+            Text(verbatim: tr(placeholder)).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
                 .foregroundStyle(enabled ? c.inspectorTagsPlaceholder : c.inspectorDimmed)
                 .lineLimit(1)
                 .padding(.leading, enabled ? 6.25 : 6)
@@ -304,7 +304,7 @@ struct FileInspectorView: View {
                 .background { if enabled { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(c.inspectorTagsFill) } }
         case .button(let title):
             // Localize…: as wide as the value area, 16 tall, filled, centred.
-            Text(verbatim: title).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.inspectorText)
+            Text(verbatim: tr(title)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.inspectorText)
                 .frame(maxWidth: .infinity, minHeight: 16, maxHeight: 16)
                 .background { RoundedRectangle(cornerRadius: 5, style: .continuous).fill(c.inspectorPopUpFill) }
                 // Inset from the content's edges (row 230), as on macOS.
@@ -317,13 +317,13 @@ struct FileInspectorView: View {
             Button { model?.toggleInspectorCheckbox(key, on: !on) } label: {
                 HStack(spacing: 4) {
                     InspectorCheckBox(state: on ? .on : .off, enabled: enabled)
-                    Text(verbatim: title).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
+                    Text(verbatim: tr(title)).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
                         .foregroundStyle(enabled ? c.inspectorText : c.inspectorDimmed).lineLimit(1)
                 }
             }
             .buttonStyle(.plain)
             .disabled(!enabled || model == nil)
-            .accessibilityLabel(title)
+            .accessibilityLabel(tr(title))
             .shellTarget("inspector checkbox \(key)")
             .padding(.vertical, 3)
         case .textField(let s):
@@ -415,7 +415,7 @@ struct MembershipBox: View {
                         RoundedRectangle(cornerRadius: 3.6, style: .continuous).fill(c.accent).frame(width: 16, height: 16)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(verbatim: m.name).font(ShellFonts.small).foregroundStyle(c.inspectorText).lineLimit(1)
-                            Text(verbatim: m.kind).font(.system(size: 9)).foregroundStyle(c.secondaryLabel)
+                            Text(verbatim: tr(m.kind)).font(.system(size: 9)).foregroundStyle(c.secondaryLabel)
                         }
                         Spacer(minLength: 0)
                     }
@@ -490,7 +490,7 @@ struct InspectorNameField: View {
             // (§4, P-091).
             .overlay(alignment: .leading) {
                 if text.isEmpty && model.inspectedFiles.count > 1 {
-                    Text(verbatim: WorkspaceShellModel.multipleValuesText).font(ShellFonts.small)
+                    Text(verbatim: tr(WorkspaceShellModel.multipleValuesText)).font(ShellFonts.small)
                         .foregroundStyle(c.inspectorDimmed).allowsHitTesting(false)
                 }
             }
@@ -525,14 +525,14 @@ struct FilesMembershipBox: View {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(verbatim: check.title).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
                                     .foregroundStyle(check.enabled ? c.inspectorText : c.inspectorDimmed).lineLimit(1)
-                                Text(verbatim: MultipleFileInspector.membershipKind).font(Font.system(size: 10)).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                                Text(verbatim: tr(MultipleFileInspector.membershipKind)).font(Font.system(size: 10)).foregroundStyle(c.secondaryLabel).lineLimit(1)
                             }
                             Spacer(minLength: 4)
                         }
                     }
                     .buttonStyle(.plain)
                     .disabled(!check.enabled || model == nil)
-                    .help(MultipleFileInspector.membershipHelp(check.title))
+                    .help(tr(MultipleFileInspector.membershipHelp(check.title)))
                     .accessibilityLabel(check.title)
                     .shellTarget("membership check \(check.title)")
                 }
@@ -553,17 +553,17 @@ struct FilesMembershipBox: View {
                 .menuStyle(.borderlessButton)
                 .fixedSize()
                 .disabled(model == nil)
-                .help(buttons[0].1)
-                .accessibilityLabel(buttons[0].0)
+                .help(tr(buttons[0].1))
+                .accessibilityLabel(tr(buttons[0].0))
                 .shellTarget("membership add")
                 Rectangle().fill(c.inspectorTableBorder).frame(width: 1, height: 13)
                 Image(systemName: "minus").font(.system(size: 10)).frame(width: 20).foregroundStyle(c.inspectorDimmed)
-                    .help(buttons[1].1)
-                    .accessibilityLabel(buttons[1].0)
+                    .help(tr(buttons[1].1))
+                    .accessibilityLabel(tr(buttons[1].0))
                 Rectangle().fill(c.inspectorTableBorder).frame(width: 1, height: 13)
                 PencilGlyph(color: c.inspectorDimmed).frame(width: 20, height: 12)
-                    .help(buttons[2].1)
-                    .accessibilityLabel(buttons[2].0)
+                    .help(tr(buttons[2].1))
+                    .accessibilityLabel(tr(buttons[2].0))
                 Spacer()
             }
             .foregroundStyle(c.inspectorText)

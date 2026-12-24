@@ -139,7 +139,7 @@ struct CompletionListAccessibility: View {
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .allowsHitTesting(false)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(CompletionListLayout.accessibilityTitle)
+            .accessibilityLabel(tr(CompletionListLayout.accessibilityTitle))
             .accessibilityAddTraits(.isModal)
         }
     }

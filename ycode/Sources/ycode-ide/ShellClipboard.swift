@@ -37,7 +37,7 @@ struct CopyButton: View {
     var target: String
 
     var body: some View {
-        Button(title) { ShellPasteboard.copy(text) }
+        Button(tr(title)) { ShellPasteboard.copy(text) }
             .buttonStyle(.bordered)
             .controlSize(.small)
             .help(text)

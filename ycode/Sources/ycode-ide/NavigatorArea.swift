@@ -60,20 +60,20 @@ struct NavigatorColumn: View {
             model.noteFilterRecent(old.selectorIndex)   // the navigator was left with its filter
         }
         // Product ▸ Delete Derived Data…'s question (P-213).
-        .alert(model.menuCoverage.deleteDerivedData?.title ?? "",
+        .alert(tr(model.menuCoverage.deleteDerivedData?.title ?? ""),
                isPresented: Binding(get: { model.menuCoverage.deleteDerivedData != nil }, set: { if !$0 { model.answerDeleteDerivedData(delete: false) } })) {
             Button("Delete", role: .destructive) { model.answerDeleteDerivedData(delete: true) }
             Button("Cancel", role: .cancel) { model.answerDeleteDerivedData(delete: false) }
         } message: {
-            Text(verbatim: model.menuCoverage.deleteDerivedData?.message ?? "")
+            Text(verbatim: tr(model.menuCoverage.deleteDerivedData?.message ?? ""))
         }
         // Product ▸ Clean Build Folder…'s question (P-130, L-157).
-        .alert(model.menuCoverage.cleanBuildFolder ?? "",
+        .alert(tr(model.menuCoverage.cleanBuildFolder ?? ""),
                isPresented: Binding(get: { model.menuCoverage.cleanBuildFolder != nil }, set: { if !$0 { model.answerCleanBuildFolder(clean: false) } })) {
-            Button(CleanBuildFolderPrompt.confirm, role: .destructive) { model.answerCleanBuildFolder(clean: true) }
-            Button(CleanBuildFolderPrompt.cancel, role: .cancel) { model.answerCleanBuildFolder(clean: false) }
+            Button(tr(CleanBuildFolderPrompt.confirm), role: .destructive) { model.answerCleanBuildFolder(clean: true) }
+            Button(tr(CleanBuildFolderPrompt.cancel), role: .cancel) { model.answerCleanBuildFolder(clean: false) }
         } message: {
-            Text(verbatim: CleanBuildFolderPrompt.message)
+            Text(verbatim: tr(CleanBuildFolderPrompt.message))
         }
         }
     }
@@ -112,8 +112,8 @@ struct SelectorBar: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(ShellNavigator.selectorButtons[pair.offset].toolTip)
-                .accessibilityLabel(ShellNavigator.selectorButtons[pair.offset].title)
+                .help(tr(ShellNavigator.selectorButtons[pair.offset].toolTip))
+                .accessibilityLabel(tr(ShellNavigator.selectorButtons[pair.offset].title))
                 .shellTarget("selector \(pair.offset)")
             }
         }
@@ -160,7 +160,7 @@ struct EmptyNavigator: View {
         let c = ShellColors(scheme)
         VStack(spacing: 4) {
             ForEach(Array(lines.enumerated()), id: \.offset) { pair in
-                Text(verbatim: pair.element)
+                Text(verbatim: tr(pair.element))
                     .font(pair.offset == 0 ? Font.system(size: CGFloat(NavigatorEmptyStyle.titleSize), weight: .medium)
                           : Font.system(size: CGFloat(NavigatorEmptyStyle.detailSize)))
                     .foregroundStyle(pair.offset == 0 ? Self.titleColor(scheme) : c.secondaryLabel)
@@ -304,7 +304,7 @@ struct NavigatorOutline: View {
                     ProjectRowContextMenu(model: model, row: r)   // ProjectNavigatorViews.swift
                 } else if let items = rowMenu?(r) {
                     ForEach(Array(items.enumerated()), id: \.offset) { pair in
-                        Button(pair.element.title) { pair.element.action() }.disabled(!pair.element.isEnabled)
+                        Button(tr(pair.element.title)) { pair.element.action() }.disabled(!pair.element.isEnabled)
                     }
                 }
             }
@@ -475,12 +475,12 @@ struct OutlineRowView: View {
                 .font(ShellFonts.row).lineLimit(row.lineLimit)
         } else if let detail = row.detail {
             HStack(spacing: 6) {
-                Text(verbatim: row.title).font(row.isBold ? ShellFonts.rowBold : ShellFonts.row).foregroundStyle(c.navigatorLabel).lineLimit(1)
-                Text(verbatim: detail).font(ShellFonts.row).foregroundStyle(row.detailIsSecondary ? c.secondaryLabel : c.navigatorLabel).lineLimit(1)
+                Text(verbatim: row.isInterface ? tr(row.title) : row.title).font(row.isBold ? ShellFonts.rowBold : ShellFonts.row).foregroundStyle(c.navigatorLabel).lineLimit(1)
+                Text(verbatim: row.detailIsSecondary && !row.isInterface && !row.detailIsInterface ? detail : tr(detail)).font(ShellFonts.row).foregroundStyle(row.detailIsSecondary ? c.secondaryLabel : c.navigatorLabel).lineLimit(1)
             }
             .opacity(e.dimmed ? NavigatorFilterModel.unmatchedOpacity : 1)
         } else {
-            Text(verbatim: row.title).font(row.isBold ? ShellFonts.rowBold : ShellFonts.row).foregroundStyle(c.navigatorLabel).lineLimit(row.lineLimit)
+            Text(verbatim: row.isInterface ? tr(row.title) : row.title).font(row.isBold ? ShellFonts.rowBold : ShellFonts.row).foregroundStyle(c.navigatorLabel).lineLimit(row.lineLimit)
                 .opacity(e.dimmed ? NavigatorFilterModel.unmatchedOpacity : 1)
         }
     }
@@ -570,7 +570,7 @@ struct FindReplaceCheckbox: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Include")
-        .accessibilityValue(state == true ? "on" : (state == nil ? "mixed" : "off"))
+        .accessibilityValue(tr(state == true ? "on" : (state == nil ? "mixed" : "off")))
     }
 }
 
@@ -660,19 +660,19 @@ struct FindNavigator: View {
         HStack(spacing: 2) {
             pullDown(FindNavigatorModel.Mode.find == model.find.mode ? "Find" : "Replace", target: "find mode", c) {
                 ForEach(Array(["Find", "Replace"].enumerated()), id: \.offset) { pair in
-                    Button(pair.element) { model.setFindOptions(mode: FindNavigatorModel.Mode(rawValue: pair.offset)) }
+                    Button(tr(pair.element)) { model.setFindOptions(mode: FindNavigatorModel.Mode(rawValue: pair.offset)) }
                 }
             }
             chevron(c)
             pullDown(model.find.query.kind.title, target: "find kind", c) {
                 ForEach(FindQuery.Kind.allCases, id: \.rawValue) { k in
-                    Button(k.title) { model.setFindOptions(kind: k) }.disabled(!k.isAvailable)
+                    Button(tr(k.title)) { model.setFindOptions(kind: k) }.disabled(!k.isAvailable)
                 }
             }
             chevron(c)
             pullDown(model.findMatchTitles[min(model.findMatchIndex, model.findMatchTitles.count - 1)], target: "find match", c) {
                 ForEach(Array(model.findMatchTitles.enumerated()), id: \.offset) { pair in
-                    Button(pair.element) { model.setFindOptions(match: pair.offset) }
+                    Button(tr(pair.element)) { model.setFindOptions(match: pair.offset) }
                 }
             }
             Spacer(minLength: 4)
@@ -683,7 +683,7 @@ struct FindNavigator: View {
             .buttonStyle(.plain)
             .help("Case Sensitive")
             .accessibilityLabel("Case Sensitive")
-            .accessibilityValue(model.findIgnoreCase ? "off" : "on")
+            .accessibilityValue(tr(model.findIgnoreCase ? "off" : "on"))
             .shellTarget("find case")
         }
         .foregroundStyle(c.label)
@@ -695,7 +695,7 @@ struct FindNavigator: View {
 
     func pullDown<Items: View>(_ title: String, target: String, _ c: ShellColors, @ViewBuilder items: () -> Items) -> some View {
         Menu { items() } label: {
-            Text(verbatim: title).font(ShellFonts.mini.weight(.semibold)).foregroundStyle(c.label)
+            Text(verbatim: tr(title)).font(ShellFonts.mini.weight(.semibold)).foregroundStyle(c.label)
         }
         .menuStyle(.borderlessButton)
         .fixedSize()
@@ -710,24 +710,24 @@ struct FindNavigator: View {
     func queryField(_ c: ShellColors) -> some View {
         HStack(spacing: 4) {
             Menu {
-                Button(FindNavigatorRecents.title) {}.disabled(true)
+                Button(tr(FindNavigatorRecents.title)) {}.disabled(true)
                 if model.findRecents.isEmpty {
-                    Button(FindNavigatorRecents.none) {}.disabled(true)
+                    Button(tr(FindNavigatorRecents.none)) {}.disabled(true)
                 } else {
                     ForEach(Array(model.findRecents.enumerated()), id: \.offset) { pair in
                         Button(pair.element) { model.chooseFindRecent(pair.element) }
                     }
                 }
                 Divider()
-                Button(FindNavigatorRecents.clear) { model.clearFindRecents() }.disabled(model.findRecents.isEmpty)
+                Button(tr(FindNavigatorRecents.clear)) { model.clearFindRecents() }.disabled(model.findRecents.isEmpty)
             } label: {
                 Image(systemName: "magnifyingglass").font(.system(size: 12)).foregroundStyle(c.secondaryLabel)
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
-            .help(FindNavigatorRecents.title)
+            .help(tr(FindNavigatorRecents.title))
             .shellTarget("find recents")
-            TextField(model.findPlaceholder, text: $model.findText)
+            TextField(tr(model.findPlaceholder), text: $model.findText)
                 .textFieldStyle(.plain)
                 .font(ShellFonts.row)
                 .focused($fieldFocused)
@@ -759,7 +759,7 @@ struct FindNavigator: View {
                 .padding(.horizontal, 6)
                 .frame(height: 20)
                 .background { RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(c.fieldStroke, lineWidth: 1) }
-                .help(textual ? "" : "Replace works with Text, Multiple Words and Regular Expression")
+                .help(tr(textual ? "" : "Replace works with Text, Multiple Words and Regular Expression"))
                 .shellTarget("find replacement")
             Button("Replace") { model.replaceSelectedFindMatches() }
                 .buttonStyle(.bordered)
@@ -786,9 +786,9 @@ struct FindNavigator: View {
                 ForEach(Array(model.findScopeMenu.enumerated()), id: \.offset) { pair in
                     switch pair.element {
                     case .separator: Divider()
-                    case .heading(let t): Button(t) {}.disabled(true)
+                    case .heading(let t): Button(tr(t)) {}.disabled(true)
                     case .item(let t, let scope, let enabled):
-                        Button(t) {
+                        Button(trMixed(t)) {
                             if let scope { model.setFindScope(scope) } else { model.findNav.isEditingScopes = true }
                         }
                         .disabled(!enabled)
@@ -796,7 +796,7 @@ struct FindNavigator: View {
                 }
             } label: {
                 HStack(spacing: 2) {
-                    Text(verbatim: model.findScopeTitle).font(ShellFonts.mini.weight(.semibold)).foregroundStyle(c.label)
+                    Text(verbatim: tr("In ") + trMixed(String(model.findScopeTitle.dropFirst(3)))).font(ShellFonts.mini.weight(.semibold)).foregroundStyle(c.label)
                     Image(systemName: "chevron.up.chevron.down").font(.system(size: 7)).foregroundStyle(c.label)
                 }
             }
@@ -804,7 +804,7 @@ struct FindNavigator: View {
             .fixedSize()
             .shellTarget("find scope")
             Spacer()
-            Text(verbatim: model.findStatusText).font(ShellFonts.mini).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(model.findStatusText)).font(ShellFonts.mini).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
                 .lineLimit(1)
                 .truncationMode(.head)
                 .shellTarget("find count")

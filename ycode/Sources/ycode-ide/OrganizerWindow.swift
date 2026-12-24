@@ -66,21 +66,21 @@ struct OrganizerWindowView: View {
         .sheet(isPresented: Binding(get: { model.distribution != nil }, set: { if !$0 { model.distribution?.cancel() } })) {
             if let d = model.distribution { DistributeAppSheet(model: d) }
         }
-        .alert(model.pendingDelete.map { OrganizerState.deleteMessage($0).title } ?? "",
+        .alert(tr(model.pendingDelete.map { OrganizerState.deleteMessage($0).title } ?? ""),
                isPresented: Binding(get: { model.pendingDelete != nil }, set: { if !$0 { model.cancelDelete() } })) {
             Button("Delete", role: .destructive) { model.confirmDelete() }
             Button("Cancel", role: .cancel) { model.cancelDelete() }
         } message: {
-            Text(verbatim: model.pendingDelete.map { OrganizerState.deleteMessage($0).detail } ?? "")
+            Text(verbatim: tr(model.pendingDelete.map { OrganizerState.deleteMessage($0).detail } ?? ""))
         }
         .shellTarget("organizer")
     }
 
     func emptyState(_ e: (title: String, message: String), _ c: ShellColors) -> some View {
         VStack(spacing: 6) {
-            Text(verbatim: e.title).font(.system(size: 17, weight: .bold)).foregroundStyle(c.label)
+            Text(verbatim: tr(e.title)).font(.system(size: 17, weight: .bold)).foregroundStyle(c.label)
                 .shellTarget("organizer empty title")
-            Text(verbatim: e.message).font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(e.message)).font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
                 .shellTarget("organizer empty message")
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -133,7 +133,7 @@ struct OrganizerToolbar: View {
                 .init(symbol: "chevron.left", help: "Back", isEnabled: s.canGoBack, target: "organizer back") { model.goBack() },
                 .init(symbol: "chevron.right", help: "Forward", isEnabled: s.canGoForward, target: "organizer forward") { model.goForward() },
             ], segmentWidth: 22, symbolSize: 12)
-            Text(verbatim: s.page)
+            Text(verbatim: tr(s.page))
                 .font(.system(size: 15, weight: .bold))
                 .foregroundStyle(c.label)
                 .padding(.leading, 4)
@@ -151,7 +151,7 @@ struct OrganizerToolbar: View {
             .accessibilityLabel("Notifications")
             .popover(isPresented: Binding(get: { model.state.notificationsShown }, set: { if !$0 { model.hideNotifications() } }),
                      arrowEdge: .bottom) {
-                Text(verbatim: OrganizerState.noNotificationsText)
+                Text(verbatim: tr(OrganizerState.noNotificationsText))
                     .font(ShellFonts.row)
                     .foregroundStyle(c.secondaryLabel)
                     .frame(width: 220, height: 80)
@@ -180,11 +180,11 @@ struct OrganizerSidebarView: View {
             Menu {
                 // The chosen application carries the check mark, as a pop-up button's item.
                 ForEach(s.appPickerTitles, id: \.self) { app in
-                    Toggle(app, isOn: Binding(get: { model.state.selectedApp == app }, set: { _ in model.chooseApp(app) }))
+                    Toggle(app == s.appPickerTitles[0] ? tr(app) : app, isOn: Binding(get: { model.state.selectedApp == app }, set: { _ in model.chooseApp(app) }))
                 }
             } label: {
                 HStack(spacing: 4) {
-                    Text(verbatim: s.selectedApp ?? s.appPickerTitles[0]).font(ShellFonts.row).foregroundStyle(c.label).lineLimit(1)
+                    Text(verbatim: s.selectedApp ?? tr(s.appPickerTitles[0])).font(ShellFonts.row).foregroundStyle(c.label).lineLimit(1)
                     Spacer(minLength: 2)
                     Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(c.label)
                 }
@@ -216,7 +216,7 @@ struct OrganizerSidebarView: View {
         // (35 after Products, whose heading has a line under it).
         let first = index == 0
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: sec.title)
+            Text(verbatim: tr(sec.title))
                 .font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking)
                 .foregroundStyle(c.secondaryLabel)
                 .padding(.leading, 10)
@@ -228,7 +228,7 @@ struct OrganizerSidebarView: View {
             ForEach(sec.pages, id: \.self) { page in
                 let on = s.section == sec.title && s.page == page
                 Button { model.showPage(page, section: sec.title) } label: {
-                    Text(verbatim: page).font(ShellFonts.row).foregroundStyle(c.label).lineLimit(1)
+                    Text(verbatim: tr(page)).font(ShellFonts.row).foregroundStyle(c.label).lineLimit(1)
                         .padding(.leading, 8)
                         .frame(maxWidth: .infinity, minHeight: OrganizerMetrics.rowHeight, alignment: .leading)
                         .background { if on { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(oc.selection) } }
@@ -236,7 +236,7 @@ struct OrganizerSidebarView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(page)
+                .accessibilityLabel(tr(page))
                 .shellTarget("organizer page \(sec.title) \(page)")
             }
         }
@@ -290,7 +290,7 @@ struct OrganizerArchiveList: View {
                 ForEach(Array(OrganizerState.columns.enumerated()), id: \.offset) { pair in
                     HStack(spacing: 0) {
                         if pair.offset > 0 { Rectangle().fill(oc.groupLine).frame(width: 1, height: 14) }
-                        Text(verbatim: pair.element.title).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
+                        Text(verbatim: tr(pair.element.title)).font(ShellFonts.small).tracking(ShellFonts.smallTracking)
                             .foregroundStyle(c.secondaryLabel).lineLimit(1)
                             .padding(.leading, 8)
                         Spacer(minLength: 0)
@@ -332,9 +332,9 @@ struct OrganizerArchiveList: View {
                 hasKeyboard = true
             }
             .contextMenu {
-                Button(OrganizerState.showInFilesTitle) { model.showInFiles(row: i) }
+                Button(tr(OrganizerState.showInFilesTitle)) { model.showInFiles(row: i) }
                 Divider()
-                Button(OrganizerState.deleteTitle) { model.requestDelete(row: i) }
+                Button(tr(OrganizerState.deleteTitle)) { model.requestDelete(row: i) }
             }
             .accessibilityLabel(a.name)
             .shellTarget("organizer row \(i)")
@@ -342,7 +342,7 @@ struct OrganizerArchiveList: View {
             // The macOS table's group row: its title 16 points under the
             // header, a line 12 under that, then the first row.
             VStack(spacing: 0) {
-                Text(verbatim: r.title).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: trMixed(r.title)).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
                     .lineLimit(1)
                     .padding(.leading, 18)
                     .frame(maxWidth: .infinity, minHeight: 24, maxHeight: 24, alignment: .leading)
@@ -386,7 +386,7 @@ struct OrganizerDetails: View {
             }
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(model.state.detailRows.enumerated()), id: \.offset) { pair in
-                    Text(verbatim: pair.element.0).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking).foregroundStyle(c.label)
+                    Text(verbatim: tr(pair.element.0)).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking).foregroundStyle(c.label)
                     if pair.element.0 == "Comment", model.state.selected != nil {
                         TextField("No Description", text: $comment)
                             .textFieldStyle(.roundedBorder)
@@ -403,7 +403,7 @@ struct OrganizerDetails: View {
                 }
             }
             if let e = model.lastError {
-                Text(verbatim: e).font(ShellFonts.small).foregroundStyle(c.error).frame(maxWidth: 220, alignment: .leading)
+                Text(verbatim: tr(e)).font(ShellFonts.small).foregroundStyle(c.error).frame(maxWidth: 220, alignment: .leading)
             }
             Spacer(minLength: 0)
         }
@@ -417,7 +417,7 @@ struct OrganizerDetails: View {
 
     func button(_ title: String, enabled: Bool, _ c: ShellColors, _ oc: OrganizerColors, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(verbatim: title).font(ShellFonts.row).foregroundStyle(c.label)
+            Text(verbatim: tr(title)).font(ShellFonts.row).foregroundStyle(c.label)
                 .opacity(enabled ? 1 : 0.35)
                 .padding(.horizontal, 12)
                 .frame(height: 23)

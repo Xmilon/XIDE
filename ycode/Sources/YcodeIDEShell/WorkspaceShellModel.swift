@@ -194,6 +194,11 @@ public final class WorkspaceShellModel {
     // MARK: Toolbar
 
     public private(set) var schemes: [String]
+    /// Whether `name` is a scheme or target of this workspace: lists that
+    /// also hold interface words show it as it is (`L10n.word`).
+    public func isProjectName(_ name: String) -> Bool {
+        schemes.contains(name) || session.model.projects.values.contains { $0.targets.contains { $0.string("name") == name } }
+    }
     public internal(set) var destinations: [Destination]   // b7-tvos: internal(set) for replaceDestinationGroups (ShellRemoteRun+TV.swift)
     public var scheme: String? {
         didSet {

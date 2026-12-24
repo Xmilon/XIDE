@@ -174,7 +174,7 @@ struct SchemeCapsule: View {
 
     var body: some View {
         let c = ShellColors(scheme)
-        let schemeName = model.scheme ?? "No Scheme", destinationName = model.destination?.name ?? "No Destination"
+        let schemeName = model.scheme ?? tr("No Scheme"), destinationName = trMixed(model.destination?.name ?? "No Destination")
         HStack(spacing: glyphsOnly ? 4 : 0) {
             // P-111, P-113: each half opens its chooser popover on mouse-down (PopoverOverlay.swift).
             ChooserCapsuleHalf(model: model, which: .scheme) {
@@ -235,7 +235,7 @@ struct ActivityView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: model.workspaceName).font(ShellFonts.activityName).foregroundStyle(active ? c.label : c.tertiaryLabel).lineLimit(1)
                 if !model.activityText.isEmpty {
-                    Text(verbatim: model.activityText)
+                    Text(verbatim: tr(model.activityText))
                         .font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(active ? c.secondaryLabel : c.tertiaryLabel)
                         .lineLimit(1)
                         .truncationMode(.middle)   // as the AppKit view (reference-ui-6.md §3.1.3)
@@ -310,7 +310,7 @@ struct OverflowRowView: View {
         case .goForward:
             Button { model.perform(.goForward) } label: { label }.disabled(!model.canGoForward)
         case .activity:
-            Button {} label: { Text(verbatim: row.title) }.disabled(true)
+            Button {} label: { Text(verbatim: tr(row.title)) }.disabled(true)
         case .newConversation:
             Button { model.perform(.newConversation) } label: { label }.disabled(!model.isEnabled(.newConversation))
         case .nextConversation:
@@ -318,15 +318,15 @@ struct OverflowRowView: View {
                 .disabled(!model.isEnabled(.jumpToNextActiveConversation))
         case .scheme:
             // No glyph, as the reference's Scheme and Destination rows.
-            Menu(row.title) { OverflowSchemeItems(model: model) }
+            Menu(tr(row.title)) { OverflowSchemeItems(model: model) }
         case .destination:
-            Menu(row.title) { OverflowDestinationItems(model: model) }
+            Menu(tr(row.title)) { OverflowDestinationItems(model: model) }
         case .issues:
             // The outlined warning triangle (`window-layout.md` §2.4); a row per kind with its count.
             let parts = model.issueSummary.parts
             Menu {
                 ForEach(Array(parts.enumerated()), id: \.offset) { _, p in
-                    Button { model.showNavigator(.issues) } label: { Label(ToolbarOverflow.issueRow(p.kind, count: p.count), systemImage: p.kind.symbol) }
+                    Button { model.showNavigator(.issues) } label: { Label(tr(ToolbarOverflow.issueRow(p.kind, count: p.count)), systemImage: p.kind.symbol) }
                 }
             } label: { label }
         case .addEditor:
@@ -341,7 +341,7 @@ struct OverflowRowView: View {
     }
 
     @ViewBuilder var label: some View {
-        if row.symbol.isEmpty { Text(verbatim: row.title) } else { Label(row.title, systemImage: row.symbol) }
+        if row.symbol.isEmpty { Text(verbatim: tr(row.title)) } else { Label(tr(row.title), systemImage: row.symbol) }
     }
 }
 
@@ -359,7 +359,7 @@ struct EditorModeMenuItems: View {
     }
 
     func row(_ s: (title: String, symbol: String), on: Bool = false, action: @escaping () -> Void) -> some View {
-        Toggle(isOn: Binding(get: { on }, set: { _ in action() })) { Label(s.title, systemImage: s.symbol) }
+        Toggle(isOn: Binding(get: { on }, set: { _ in action() })) { Label(tr(s.title), systemImage: s.symbol) }
     }
 }
 
@@ -412,7 +412,7 @@ struct OverflowDestinationItems: View {
     var body: some View {
         let all = model.session.model.destinationGroups.flatMap(\.destinations)
         ForEach(Array(all.enumerated()), id: \.offset) { _, d in
-            Toggle(d.name, isOn: Binding(get: { model.destination == d }, set: { if $0 { model.destination = d } }))
+            Toggle(trMixed(d.name), isOn: Binding(get: { model.destination == d }, set: { if $0 { model.destination = d } }))
         }
     }
 }
@@ -455,7 +455,7 @@ struct RunStopCapsule: View {
             .buttonStyle(ToolbarGlassStyle(kind: .toolbarSegment, bezelWidth: w - 2))
             .fixedSize()
             .onHover { h in if runHovered != h { runHovered = h } }
-            .help(rs.toolTips[0])
+            .help(tr(rs.toolTips[0]))
             .accessibilityLabel("Run")
             .shellTarget("tb run")
             Rectangle().fill(c.capsuleStroke).frame(width: 1, height: 18)
@@ -471,7 +471,7 @@ struct RunStopCapsule: View {
             // and a press moves the window (ControlStateViews.swift).
             .buttonStyle(ToolbarGlassStyle(kind: .toolbarSegment, bezelWidth: w - 2))
             .disabled(!stopEnabled)
-            .help(rs.toolTips[1])
+            .help(tr(rs.toolTips[1]))
             .accessibilityLabel("Stop")
             .shellTarget("tb stop")
         }
@@ -499,7 +499,7 @@ struct RunHoldMenuItems: View {
     var body: some View {
         ForEach(RunButtonMenu.rows, id: \.title) { r in
             let c = Self.command(r)
-            Button { if let c { model.perform(c) } } label: { Label(r.title, systemImage: r.symbol) }
+            Button { if let c { model.perform(c) } } label: { Label(tr(r.title), systemImage: r.symbol) }
                 .disabled(c.map { $0 == .run ? false : !model.isEnabled($0) } ?? true)
                 .shellTarget("run menu \(r.title.lowercased())")
         }

@@ -135,7 +135,7 @@ struct ProjectEditorGeneral: View {
                     }
                     if t.showsAllowTestingHostAPIs {
                         PEFormRow("") {
-                            Toggle(ProjectEditorModel.allowTestingHostAPIsTitle,
+                            Toggle(tr(ProjectEditorModel.allowTestingHostAPIsTitle),
                                    isOn: Binding(get: { t.allowsTestingHostAPIs }, set: { editor.setAllowsTestingHostAPIs($0) }))
                                 .toggleStyle(.checkbox).font(PEFonts.label)
                                 .disabled(t.hostApplication == nil)
@@ -202,7 +202,7 @@ struct ProjectEditorGeneral: View {
                 PEFormRow("\(device) Orientation") {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(ProjectEditorModel.orientations, id: \.value) { o in
-                            Toggle(o.title, isOn: Binding(get: { on.contains(o.value) }, set: { editor.setOrientation(o.value, device: device, on: $0) }))
+                            Toggle(tr(o.title), isOn: Binding(get: { on.contains(o.value) }, set: { editor.setOrientation(o.value, device: device, on: $0) }))
                                 .toggleStyle(.checkbox).font(PEFonts.label)
                                 .shellTarget("pe orientation \(device) \(o.title)")
                         }
@@ -233,7 +233,7 @@ struct ProjectEditorSigning: View {
         PEPage {
             HStack(spacing: 10) {
                 Button { editor.showCapabilityLibrary() } label: {
-                    Text(verbatim: "+ Capability").font(PEFonts.label)
+                    Text(verbatim: tr("+ Capability")).font(PEFonts.label)
                 }
                 .buttonStyle(.bordered)
                 .shellTarget("pe add capability")
@@ -246,7 +246,7 @@ struct ProjectEditorSigning: View {
                             Toggle("Automatically manage signing", isOn: Binding(get: { editor.isAutomaticSigning }, set: { editor.setAutomaticSigning($0) }))
                                 .toggleStyle(.checkbox).font(PEFonts.label)
                                 .shellTarget("pe automatic signing")
-                            Text(verbatim: ProjectEditorModel.automaticSigningCaption).font(.system(size: 10)).foregroundStyle(c.secondaryLabel)
+                            Text(verbatim: tr(ProjectEditorModel.automaticSigningCaption)).font(.system(size: 10)).foregroundStyle(c.secondaryLabel)
                         }
                     }
                     PEFormRow("Team") {
@@ -262,7 +262,7 @@ struct ProjectEditorSigning: View {
                 }
             }
             if editor.capabilities.isEmpty {
-                Text(verbatim: ProjectEditorModel.emptyCapabilitiesText).font(PEFonts.label).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(ProjectEditorModel.emptyCapabilitiesText)).font(PEFonts.label).foregroundStyle(c.secondaryLabel)
                     .shellTarget("pe capabilities empty")
             }
             // P-099: App Sandbox shows its options; the others their keys;
@@ -276,7 +276,7 @@ struct ProjectEditorSigning: View {
                     VStack(alignment: .leading, spacing: 4) {
                         if cap.name == Capability.appSandbox.rawValue {
                             ForEach(CapabilityCatalog.appSandboxOptions, id: \.rawValue) { o in
-                                Toggle(o.rawValue, isOn: Binding(get: { options.contains(o) }, set: { editor.setSandboxOption(o, on: $0) }))
+                                Toggle(tr(o.rawValue), isOn: Binding(get: { options.contains(o) }, set: { editor.setSandboxOption(o, on: $0) }))
                                     .toggleStyle(.checkbox).font(PEFonts.label)
                                     .shellTarget("pe sandbox option \(o.rawValue)")
                             }
@@ -285,7 +285,7 @@ struct ProjectEditorSigning: View {
                                 .font(.system(size: 10)).foregroundStyle(c.secondaryLabel)
                         }
                         if let note = cap.serviceNote {
-                            Text(verbatim: note).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                            Text(verbatim: tr(note)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                                 .fixedSize(horizontal: false, vertical: true).frame(width: 520, alignment: .leading)
                                 .shellTarget("pe capability service note")
                         }
@@ -316,7 +316,7 @@ struct ProjectEditorSigning: View {
                         } else {
                             Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(c.warning)
                         }
-                        Text(verbatim: b.status.joined(separator: "\n")).font(PEFonts.label).foregroundStyle(c.label)
+                        Text(verbatim: tr(b.status.joined(separator: "\n"))).font(PEFonts.label).foregroundStyle(c.label)
                             .fixedSize(horizontal: false, vertical: true).frame(width: 360, alignment: .leading)
                     }
                 }

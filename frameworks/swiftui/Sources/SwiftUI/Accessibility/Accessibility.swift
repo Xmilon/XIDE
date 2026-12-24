@@ -348,7 +348,7 @@ package enum SymbolAccessibilityLabels {
     ]
 
     package static func label(for name: String) -> String {
-        if let l = table[name] { return l }
+        if let l = table[name] { return InterfaceText.shown(l) }
         let first = name.split(separator: ".").first.map(String.init) ?? name
         return first.prefix(1).uppercased() + first.dropFirst()
     }

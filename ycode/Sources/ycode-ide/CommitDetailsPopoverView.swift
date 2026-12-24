@@ -23,7 +23,7 @@ struct CommitDetailsPopoverView: View {
         let P = CommitDetailsPopover.self
         let d = details
         VStack(alignment: .leading, spacing: 12) {
-            TextField(P.searchPlaceholder, text: Binding(get: { model.sourceControl.commitDetails?.query ?? "" }, set: { model.filterCommitDetails($0) }))
+            TextField(tr(P.searchPlaceholder), text: Binding(get: { model.sourceControl.commitDetails?.query ?? "" }, set: { model.filterCommitDetails($0) }))
                 .textFieldStyle(.roundedBorder)
                 .frame(width: CGFloat(P.searchWidth), height: CGFloat(P.searchHeight))
                 .focused($fieldFocused)
@@ -57,7 +57,7 @@ struct CommitDetailsPopoverView: View {
                 ForEach(Array(d.actions.enumerated()), id: \.offset) { i, a in
                     let selected = i == d.selectedRow
                     Button { model.performCommitDetails(a) } label: {
-                        Text(verbatim: d.title(a)).font(Font.system(size: 13)).lineLimit(1)
+                        Text(verbatim: tr(d.title(a))).font(Font.system(size: 13)).lineLimit(1)
                             .foregroundStyle(!d.isEnabled(a) ? c.tertiaryLabel : (selected ? Color.white : c.label))
                             .padding(.horizontal, 12)
                             .frame(maxWidth: .infinity, minHeight: CGFloat(P.actionRowHeight), maxHeight: CGFloat(P.actionRowHeight), alignment: .leading)

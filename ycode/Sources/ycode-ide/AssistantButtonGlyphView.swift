@@ -94,8 +94,8 @@ struct AssistantCircleButton: View {
         }
         .buttonStyle(AssistantPressStyle())
         .onHover { hovered = $0 }
-        .help(help)
-        .accessibilityLabel(help)
+        .help(tr(help))
+        .accessibilityLabel(tr(help))
         .shellTarget(target)
     }
 }

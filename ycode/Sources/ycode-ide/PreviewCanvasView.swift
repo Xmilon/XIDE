@@ -104,7 +104,7 @@ struct PreviewCanvasHeader: View {
             }
             Spacer(minLength: 8)
             if !canvas.statusText.isEmpty {
-                Text(verbatim: canvas.statusText).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                Text(verbatim: tr(canvas.statusText)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
                     .shellTarget("canvas status")
             }
         }
@@ -146,12 +146,12 @@ struct PreviewCanvasBody: View {
         } else {
             switch canvas.state {
             case .empty(let message):
-                Text(verbatim: message).font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(message)).font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .starting(let text):
                 VStack(spacing: 10) {
                     ProgressView().controlSize(.small)
-                    Text(verbatim: text).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(text)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .shellTarget("canvas starting")
@@ -245,7 +245,7 @@ struct PreviewTileView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { canvas.tileClicked(tile) }
-        .help(canvas.mode == .selectable ? "Reveal \(tile.title) in the editor" : tile.title)
+        .help(canvas.mode == .selectable ? tr("Reveal \(tile.title) in the editor") : tile.title)
         .shellTarget("canvas tile \(tile.id)")
     }
 
@@ -282,7 +282,7 @@ struct PreviewBanner: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Image(systemName: "xmark.octagon").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.white)
-                Text(verbatim: banner.title).font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.white)
+                Text(verbatim: tr(banner.title)).font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.white)
             }
             ForEach(Array(banner.issues.enumerated()), id: \.offset) { pair in
                 Button { canvas.open(pair.element) } label: {
@@ -291,11 +291,11 @@ struct PreviewBanner: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(pair.element.file == nil)
-                .help(pair.element.file == nil ? "" : "Open \(pair.element.file!.lastPathComponent) at line \(pair.element.line)")
+                .help(pair.element.file == nil ? "" : tr("Open \(pair.element.file!.lastPathComponent) at line \(pair.element.line)"))
                 .shellTarget("canvas banner issue \(pair.offset)")
             }
             if let m = banner.message {
-                Text(verbatim: m).font(.system(size: 11)).foregroundStyle(Color.white).lineLimit(3)
+                Text(verbatim: tr(m)).font(.system(size: 11)).foregroundStyle(Color.white).lineLimit(3)
             }
         }
         .padding(.horizontal, 12)
@@ -319,10 +319,10 @@ struct PreviewErrorCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: "xmark.octagon").font(.system(size: 13, weight: .semibold)).foregroundStyle(c.error)
-                Text(verbatim: title).font(.system(size: 12, weight: .bold)).foregroundStyle(c.label)
+                Text(verbatim: tr(title)).font(.system(size: 12, weight: .bold)).foregroundStyle(c.label)
             }
             if issues.isEmpty {
-                Text(verbatim: message).font(.system(size: 11, design: .monospaced)).foregroundStyle(c.label).lineLimit(8)
+                Text(verbatim: tr(message)).font(.system(size: 11, design: .monospaced)).foregroundStyle(c.label).lineLimit(8)
             } else {
                 ForEach(Array(issues.enumerated()), id: \.offset) { pair in
                     Button { canvas.open(pair.element) } label: {
@@ -358,8 +358,8 @@ struct PreviewNeedsSimulatorCard: View {
         let c = ShellColors(scheme)
         VStack(spacing: 10) {
             Image(systemName: "iphone").font(.system(size: 30)).foregroundStyle(c.secondaryLabel)
-            Text(verbatim: title).font(.system(size: 13, weight: .semibold)).foregroundStyle(c.label)
-            Text(verbatim: message).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(title)).font(.system(size: 13, weight: .semibold)).foregroundStyle(c.label)
+            Text(verbatim: tr(message)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                 .multilineTextAlignment(.center).frame(maxWidth: 320)
             Button("Check Again") { canvas.update(reason: "retry") }.controlSize(.small).shellTarget("canvas check again")
         }
@@ -380,13 +380,13 @@ struct PreviewCanvasBottomBar: View {
         HStack(spacing: 4) {
             HStack(spacing: 4) {
                 Menu {
-                    Button("Automatic – \(PreviewCanvasShellModel.automaticDevice.name)") { canvas.chooseDevice(nil) }
+                    Button(tr("Automatic – \(PreviewCanvasShellModel.automaticDevice.name)")) { canvas.chooseDevice(nil) }
                     Divider()
                     ForEach(PreviewCanvasShellModel.devices, id: \.typeID) { d in Button(d.name) { canvas.chooseDevice(d.typeID) } }
                 } label: {
                     HStack(spacing: 3) {
                         Image(systemName: "iphone").font(.system(size: 11))
-                        Text(verbatim: canvas.deviceTitle).font(ShellFonts.small).lineLimit(1)
+                        Text(verbatim: tr(canvas.deviceTitle)).font(ShellFonts.small).lineLimit(1)
                         Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .semibold))
                     }
                     .foregroundStyle(c.label)
@@ -400,7 +400,7 @@ struct PreviewCanvasBottomBar: View {
                 modeButton(.grid, symbol: "square.grid.2x2", on: canvas.isGrid, c)
                 Menu {
                     Button("Off") { canvas.setVariants(nil) }
-                    ForEach(PreviewVariantKind.allCases, id: \.self) { k in Button(k.rawValue) { canvas.setVariants(k) } }
+                    ForEach(PreviewVariantKind.allCases, id: \.self) { k in Button(tr(k.rawValue)) { canvas.setVariants(k) } }
                 } label: {
                     Image(systemName: "square.stack.3d.up").font(.system(size: 12))
                         .foregroundStyle(canvas.variantKind != nil ? c.accent : c.secondaryLabel)
@@ -408,7 +408,7 @@ struct PreviewCanvasBottomBar: View {
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
-                .help(canvas.variantKind?.rawValue ?? "Variants")
+                .help(tr(canvas.variantKind?.rawValue ?? "Variants"))
                 .shellTarget("canvas variants")
             }
             Spacer(minLength: 8)
@@ -430,7 +430,7 @@ struct PreviewCanvasBottomBar: View {
             HStack(spacing: 6) {
                 Image(systemName: "camera.viewfinder").font(.system(size: 12)).foregroundStyle(c.secondaryLabel).opacity(0.35)
                     .frame(width: 22, height: 22)
-                    .help(ShellText.notInBeta("Capture"))
+                    .help(tr(ShellText.notInBeta("Capture")))
                 Button { settingsShown.toggle() } label: {
                     Image(systemName: "slider.horizontal.3").font(.system(size: 12))
                         .foregroundStyle(canvas.settings.on.isEmpty ? c.secondaryLabel : c.accent)
@@ -452,8 +452,8 @@ struct PreviewCanvasBottomBar: View {
                 .frame(width: 24, height: 22).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(m.title)
-        .accessibilityLabel(m.title)
+        .help(tr(m.title))
+        .accessibilityLabel(tr(m.title))
         .shellTarget("canvas mode \(m.title)")
     }
 }
@@ -465,7 +465,7 @@ struct PreviewCanvasSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(PreviewCanvasSettings.names, id: \.self) { name in
-                Toggle(name, isOn: Binding(get: { canvas.settings.on.contains(name) }, set: { canvas.setSetting(name, $0) }))
+                Toggle(tr(name), isOn: Binding(get: { canvas.settings.on.contains(name) }, set: { canvas.setSetting(name, $0) }))
                     .toggleStyle(.switch)
                     .controlSize(.mini)
                     .shellTarget("canvas setting \(name)")

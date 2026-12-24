@@ -272,7 +272,7 @@ package.targets += [
     .target(name: "YcodeEditorKit", dependencies: ["YcodeSyntax"]),
     .testTarget(name: "YcodeEditorKitTests", dependencies: ["YcodeEditorKit", "YcodeSyntax"]),
     .target(name: "YcodeIDEShell", dependencies: ["YcodeIDECore", "YcodeSyntax", "YcodeBuild", "YcodeXcodebuild", "YcodeSimLink", "YcodeEditorKit", "YcodeDebug", "YcodeAssistant",
-                                                  "YcodePreviews", "YcodeDeviceModel", "YcodeSubprocess", "YcodeRemoteViewer", "YcodeDisplayStream", "YcodeSimFeatures", "CYcodeCodec", "YcodeSimControl", "YcodeSigning", "YcodeCodeSigner"]),
+                                                  "YcodePreviews", "YcodeDeviceModel", "YcodeSubprocess", "YcodeRemoteViewer", "YcodeDisplayStream", "YcodeSimFeatures", "CYcodeCodec", "YcodeSimControl", "YcodeSigning", "YcodeCodeSigner", "YcodeStrings"]),
     .testTarget(name: "YcodeIDEShellTests", dependencies: ["YcodeIDEShell", "YcodeIDECore", "YcodeSyntax", "YcodeBuild", "YcodeEditorKit", "YcodeCompletion", "YcodeDebug", "YcodeAssistant",
                                                           "YcodePreviews", "YcodeDeviceModel", "YcodeDisplayStream", "YcodeSimControl"]),
 ]
@@ -299,7 +299,8 @@ if FileManager.default.fileExists(atPath: Context.packageDirectory + "/../framew
                                                           "YcodePreviews", "YcodeSubprocess",
                                                           .product(name: "SwiftUI", package: "swiftui"),
                                                           .product(name: "OVPlatform", package: "swiftui"),
-                                                          .product(name: "OVDBus", package: "swiftui")]),
+                                                          .product(name: "OVDBus", package: "swiftui")],
+                          resources: [.copy("Languages")]),
     ]
     // The device windows' glyphs, shared by the device window and the IDE's Device Hub (device-hub.md, 2026-11-17).
     package.targets += [
@@ -318,7 +319,8 @@ if FileManager.default.fileExists(atPath: Context.packageDirectory + "/../framew
 package.products += [.executable(name: "ycode-ide", targets: ["ycode-ide"])]
 package.targets += [
     .executableTarget(name: "ycode-ide", dependencies: ["YcodeRelease", "YcodeIDEShell", "YcodeIDECore", "YcodeSyntax", "YcodeBuild", "YcodeEditorKit", "YcodeCompletion", "YcodeAssistant",
-                                                      "YcodePreviews"]),
+                                                      "YcodePreviews"],
+                      resources: [.copy("Languages")]),
 ]
 #endif
 

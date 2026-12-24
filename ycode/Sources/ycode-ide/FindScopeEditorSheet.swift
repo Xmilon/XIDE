@@ -82,14 +82,14 @@ struct FindScopeEditorSheet: View {
             ForEach(Array(draft.scopes[i].rules.enumerated()), id: \.offset) { pair in
                 HStack(spacing: 4) {
                     Picker("", selection: Binding(get: { pair.element.field }, set: { draft.scopes[i].rules[pair.offset].field = $0 })) {
-                        ForEach(CustomFindScope.Field.allCases, id: \.self) { Text($0.title).tag($0) }
+                        ForEach(CustomFindScope.Field.allCases, id: \.self) { Text(tr($0.title)).tag($0) }
                     }
                     .labelsHidden().fixedSize()
                     Picker("", selection: Binding(get: { pair.element.op }, set: { draft.scopes[i].rules[pair.offset].op = $0 })) {
-                        ForEach(CustomFindScope.Operator.allCases, id: \.self) { Text($0.title).tag($0) }
+                        ForEach(CustomFindScope.Operator.allCases, id: \.self) { Text(tr($0.title)).tag($0) }
                     }
                     .labelsHidden().fixedSize()
-                    TextField(pair.element.field == .location ? CustomFindScope.openFilesValue : "Value",
+                    TextField(tr(pair.element.field == .location ? CustomFindScope.openFilesValue : "Value"),
                               text: Binding(get: { pair.element.value }, set: { draft.scopes[i].rules[pair.offset].value = $0 }))
                         .textFieldStyle(.roundedBorder)
                     Button { draft.removeRule(pair.offset) } label: { Image(systemName: "minus").font(.system(size: 10)) }

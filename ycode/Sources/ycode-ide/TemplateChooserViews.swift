@@ -39,7 +39,7 @@ struct PlatformTabs: View {
         HStack(spacing: 0) {
             ForEach(tabs, id: \.self) { t in
                 let on = t == selection
-                Text(verbatim: t).font(.system(size: CGFloat(TemplateChooser.M.platformLabelSize), weight: on ? .medium : .regular))
+                Text(verbatim: tr(t)).font(.system(size: CGFloat(TemplateChooser.M.platformLabelSize), weight: on ? .medium : .regular))
                     .lineLimit(1)
                     .fixedSize()
                     .padding(.horizontal, 9)
@@ -78,7 +78,7 @@ struct TemplateGrid: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(sections.filter { !$0.entries.isEmpty }, id: \.title) { section in
-                    Text(verbatim: section.title).font(.system(size: 11, weight: .bold)).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(section.title)).font(.system(size: 11, weight: .bold)).foregroundStyle(c.secondaryLabel)
                         .padding(.leading, 8)
                         .frame(maxWidth: .infinity, minHeight: CGFloat(M.bandHeight), maxHeight: CGFloat(M.bandHeight), alignment: .leading)
                         .background(TemplateChooser.bandFill(scheme))
@@ -99,7 +99,7 @@ struct TemplateGrid: View {
         return VStack(spacing: 12) {
             symbol(e.symbol).resizable().scaledToFit().fontWeight(.light).foregroundStyle(c.secondaryLabel)
                 .frame(width: CGFloat(M.iconSide), height: CGFloat(M.iconSide))
-            Text(verbatim: e.title).font(.system(size: 11)).multilineTextAlignment(.center).lineLimit(2)
+            Text(verbatim: tr(e.title)).font(.system(size: 11)).multilineTextAlignment(.center).lineLimit(2)
                 .foregroundStyle(selected ? Color.white : c.label)
                 .padding(.horizontal, 4)
                 .background { if selected { RoundedRectangle(cornerRadius: 4).fill(Color.accentColor) } }
@@ -110,10 +110,10 @@ struct TemplateGrid: View {
         .contentShape(Rectangle())
         .onTapGesture(count: 2) { select(e); choose(e) }
         .onTapGesture { select(e) }
-        .help(e.summary)
+        .help(tr(e.summary))
         // A template tile is a button to accessibility (merge-sheet.md §13.2's rule).
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(e.title)
+        .accessibilityLabel(tr(e.title))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { select(e) }
         .shellTarget("template \(e.title)")

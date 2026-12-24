@@ -151,7 +151,7 @@ struct SettingsSegments: View {
                     Rectangle().fill(p.segmentsDivider).frame(width: 1, height: L.segmentDividerHeight).offset(x: CGFloat(i) * w - 0.5)
                 }
                 Button { selection.wrappedValue = i } label: {
-                    Text(verbatim: titles[i])
+                    Text(verbatim: tr(titles[i]))
                         .font(.system(size: SettingsLayout.fontSize, weight: on ? .medium : .regular))
                         .foregroundStyle(on ? Color.white : p.segmentsLabel)
                         .frame(width: w, height: h)
@@ -159,7 +159,7 @@ struct SettingsSegments: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(titles[i])
+                .accessibilityLabel(tr(titles[i]))
                 .offset(x: CGFloat(i) * w)
                 .shellTarget("\(target) \(i)")
             }
@@ -179,7 +179,7 @@ struct SettingsPushButton: View {
     var body: some View {
         let p = SettingsPalette(scheme)
         Button(action: action) {
-            Text(verbatim: title)
+            Text(verbatim: tr(title))
                 .font(SettingsFonts.label)
                 .foregroundStyle(p.pushButtonLabel)
                 .lineLimit(1)
@@ -189,7 +189,7 @@ struct SettingsPushButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title)
+        .accessibilityLabel(tr(title))
         .shellTarget(target)
     }
 }
@@ -262,8 +262,8 @@ struct SettingsInfoButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .help(label)
+        .accessibilityLabel(tr(label))
+        .help(tr(label))
         .shellTarget(target)
     }
 }
@@ -284,10 +284,10 @@ struct ComponentsRowView: View {
             ComponentGlyphImage(glyph: row.glyph)
                 .frame(width: 2 * L.iconCenterInset, height: L.rowHeight)
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: row.title).font(SettingsFonts.label).foregroundStyle(p.label).lineLimit(1)
+                Text(verbatim: tr(row.title)).font(SettingsFonts.label).foregroundStyle(p.label).lineLimit(1)
                     .shellTarget("settings components title \(row.glyph.rawValue)")
                 // A size starts 3.25 right of the title; "Built-in" does not (R6.2).
-                Text(verbatim: row.subtitle).font(.system(size: L.subtitleFontSize)).foregroundStyle(p.subtitle).lineLimit(1)
+                Text(verbatim: tr(row.subtitle)).font(.system(size: L.subtitleFontSize)).foregroundStyle(p.subtitle).lineLimit(1)
                     .padding(.top, L.subtitleBaselineGap - 13)
                     .padding(.leading, row.subtitleInset)
             }
@@ -298,7 +298,7 @@ struct ComponentsRowView: View {
                 Spacer(minLength: 0)
                 if let used = row.lastUsed {
                     // At the subtitle's size (R6.2).
-                    Text(verbatim: used).font(.system(size: SettingsComponentsR6.lastUsedFontSize)).foregroundStyle(p.subtitle).lineLimit(1)
+                    Text(verbatim: tr(used)).font(.system(size: SettingsComponentsR6.lastUsedFontSize)).foregroundStyle(p.subtitle).lineLimit(1)
                         .padding(.trailing, L.lastUsedTrailingInset - L.infoTrailingInset - L.infoSize)
                 }
                 SettingsInfoButton(label: "About \(row.title)", target: "settings components info \(row.glyph.rawValue)", action: info)
@@ -309,7 +309,7 @@ struct ComponentsRowView: View {
         .frame(maxWidth: .infinity, minHeight: L.rowHeight, maxHeight: L.rowHeight, alignment: .topLeading)
         // Opaque, so the card's separator strip shows only between rows.
         .background(p.card)
-        .accessibilityLabel([row.title, row.subtitle, row.lastUsed].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel([row.title, row.subtitle, row.lastUsed].compactMap { $0 }.map(tr).joined(separator: ", "))
     }
 }
 
@@ -330,7 +330,7 @@ struct SettingsTextField: View {
     var body: some View {
         let p = SettingsPalette(scheme)
         let P = SimulatorHostPage.self
-        TextField(placeholder, text: text)
+        TextField(tr(placeholder), text: text)
             .focused($isFocused)
             .textFieldStyle(.plain)
             .font(.system(size: P.fieldFontSize))

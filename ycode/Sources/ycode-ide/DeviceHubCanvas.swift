@@ -51,9 +51,9 @@ struct DeviceHubCanvas: View {
 
     func message(_ title: String, detail: String?, size: CGSize, dark: Bool) -> some View {
         VStack(spacing: 8) {
-            Text(verbatim: title).font(.system(size: 15)).foregroundStyle(Color(chromeHex: DeviceChromePalette.secondaryLabel(dark: dark)))
+            Text(verbatim: tr(title)).font(.system(size: 15)).foregroundStyle(Color(chromeHex: DeviceChromePalette.secondaryLabel(dark: dark)))
             if let detail {
-                Text(verbatim: detail).font(.system(size: 12)).foregroundStyle(Color(chromeHex: DeviceChromePalette.secondaryLabel(dark: dark)))
+                Text(verbatim: tr(detail)).font(.system(size: 12)).foregroundStyle(Color(chromeHex: DeviceChromePalette.secondaryLabel(dark: dark)))
                     .multilineTextAlignment(.center).frame(width: min(420, max(120, size.width - 48)))
             }
         }
@@ -78,12 +78,12 @@ struct DeviceHubCanvas: View {
                 if busy {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
-                        Text(verbatim: d.state == "stopping" ? "Shutting Down…" : "Starting…").font(.system(size: 13, weight: .medium))
+                        Text(verbatim: tr(d.state == "stopping" ? "Shutting Down…" : "Starting…")).font(.system(size: 13, weight: .medium))
                             .foregroundStyle(Color(chromeHex: DeviceChromePalette.secondaryLabel(dark: dark)))
                     }
                 } else {
                     Button { model.start(d) } label: {
-                        Text(verbatim: "Start").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(chromeHex: 0x007AFF))
+                        Text(verbatim: tr("Start")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(chromeHex: 0x007AFF))
                             .frame(width: capsuleWidth, height: CGFloat(DeviceControlsLayout.height))
                     }
                     .buttonStyle(.plain)
@@ -96,7 +96,7 @@ struct DeviceHubCanvas: View {
     }
 
     func bannerView(_ text: String, dark: Bool) -> some View {
-        Text(verbatim: text).font(.system(size: 12, weight: .medium)).lineLimit(1)
+        Text(verbatim: tr(text)).font(.system(size: 12, weight: .medium)).lineLimit(1)
             .foregroundStyle(Color(chromeHex: DeviceChromePalette.label(dark: dark)))
             .padding(.horizontal, 12)
             .frame(height: 32)
@@ -154,10 +154,10 @@ struct DeviceHubLiveDevice: View {
     /// Another viewer (a run's device window) has the display.
     var takenOver: some View {
         HStack(spacing: 10) {
-            Text(verbatim: "Another viewer has this device").font(.system(size: 13, weight: .semibold))
+            Text(verbatim: tr("Another viewer has this device")).font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color(chromeHex: DeviceChromePalette.label(dark: dark)))
             Button { screen.takeBack() } label: {
-                Text(verbatim: "Take Back").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(chromeHex: 0x007AFF))
+                Text(verbatim: tr("Take Back")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(chromeHex: 0x007AFF))
             }
             .buttonStyle(.plain)
             .shellTarget("hub take back")
@@ -206,7 +206,7 @@ struct DeviceHubControls: View {
                         .frame(width: r.width, height: r.height)
                 }
                 .buttonStyle(.plain)
-                .help(help(c))
+                .help(tr(help(c)))
                 .frame(width: r.width, height: r.height)
                 .offset(x: r.minX, y: r.minY)
                 .shellTarget("hub control \(c.rawValue)")
@@ -335,7 +335,7 @@ struct DeviceHubFrameDrawing: View {
             }
             if let problem {
                 let s = layout.screen
-                Text(verbatim: problem).font(.system(size: 12)).foregroundStyle(Color.white.opacity(0.8))
+                Text(verbatim: tr(problem)).font(.system(size: 12)).foregroundStyle(Color.white.opacity(0.8))
                     .multilineTextAlignment(.center)
                     .frame(width: max(10, s.width - 24))
                     .offset(x: s.x + 12, y: s.y + s.height / 2 - 8)

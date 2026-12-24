@@ -18,7 +18,7 @@ struct DistributeAppSheet: View {
         let c = ShellColors(scheme)
         let f = model.flow
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: f.title).font(.system(size: 17, weight: .semibold)).foregroundStyle(c.label)
+            Text(verbatim: tr(f.title)).font(.system(size: 17, weight: .semibold)).foregroundStyle(c.label)
                 .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 14)
                 .shellTarget("distribute title")
             Hairline(color: c.separator)
@@ -57,8 +57,8 @@ struct DistributeAppSheet: View {
                 HStack(spacing: 14) {
                     Image(systemName: row.symbol).font(.system(size: 22)).foregroundStyle(on ? Color.white : c.accent).frame(width: 34)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: row.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(on ? Color.white : c.label)
-                        Text(verbatim: row.detail).font(ShellFonts.small).foregroundStyle(on ? Color.white.opacity(0.85) : c.secondaryLabel).lineLimit(2)
+                        Text(verbatim: tr(row.title)).font(.system(size: 13, weight: .semibold)).foregroundStyle(on ? Color.white : c.label)
+                        Text(verbatim: tr(row.detail)).font(ShellFonts.small).foregroundStyle(on ? Color.white.opacity(0.85) : c.secondaryLabel).lineLimit(2)
                     }
                     Spacer(minLength: 0)
                 }
@@ -67,7 +67,7 @@ struct DistributeAppSheet: View {
                 .background { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(on ? c.accent : Color.clear) }
                 .contentShape(Rectangle())
                 .onTapGesture { model.choose(row.preset) }
-                .accessibilityLabel(row.title)
+                .accessibilityLabel(tr(row.title))
                 .shellTarget("distribute method \(row.title)")
             }
         }
@@ -87,8 +87,8 @@ struct DistributeAppSheet: View {
                         }
                         .frame(width: 14, height: 14)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: item.title).font(.system(size: 13, weight: .medium)).foregroundStyle(c.label)
-                            if !item.detail.isEmpty { Text(verbatim: item.detail).font(ShellFonts.small).foregroundStyle(c.secondaryLabel) }
+                            Text(verbatim: tr(item.title)).font(.system(size: 13, weight: .medium)).foregroundStyle(c.label)
+                            if !item.detail.isEmpty { Text(verbatim: tr(item.detail)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel) }
                         }
                     }
                     .contentShape(Rectangle())
@@ -100,7 +100,7 @@ struct DistributeAppSheet: View {
     }
 
     func check(_ title: String, _ on: Bool, enabled: Bool = true, _ c: ShellColors, _ set: @escaping (inout DistributionFlow, Bool) -> Void) -> some View {
-        Toggle(title, isOn: Binding(get: { on }, set: { v in model.update { set(&$0, v) } }))
+        Toggle(tr(title), isOn: Binding(get: { on }, set: { v in model.update { set(&$0, v) } }))
             .toggleStyle(.checkbox)
             .font(ShellFonts.row)
             .disabled(!enabled)
@@ -115,19 +115,19 @@ struct DistributeAppSheet: View {
                 check("Manage Version and Build Number", f.manageVersionAndBuildNumber, c) { $0.manageVersionAndBuildNumber = $1 }
                 check("Strip Swift symbols", f.stripSwiftSymbols, c) { $0.stripSwiftSymbols = $1 }
                 check("TestFlight internal testing only", f.testFlightInternalOnly, enabled: false, c) { $0.testFlightInternalOnly = $1 }
-                Text(verbatim: "App Store Connect's public API cannot mark a build internal-only; mark it in App Store Connect after the upload.")
+                Text(verbatim: tr("App Store Connect's public API cannot mark a build internal-only; mark it in App Store Connect after the upload."))
                     .font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
             } else {
                 let values = [DistributionValues.thinningNone, DistributionValues.thinningAllVariants] + ArchiveExporter.thinningModels
                 let titles = ["None", "All compatible device variants"] + ArchiveExporter.thinningModels
                 HStack(spacing: 8) {
-                    Text(verbatim: "App Thinning:").font(ShellFonts.row).foregroundStyle(c.label)
+                    Text(verbatim: tr("App Thinning:")).font(ShellFonts.row).foregroundStyle(c.label)
                     Menu {
                         ForEach(Array(values.enumerated()), id: \.offset) { p in
-                            Button(titles[p.offset]) { model.update { $0.thinning = p.element } }
+                            Button(tr(titles[p.offset])) { model.update { $0.thinning = p.element } }
                         }
                     } label: {
-                        Text(verbatim: titles[values.firstIndex(of: f.thinning) ?? 0]).font(ShellFonts.row).foregroundStyle(c.label)
+                        Text(verbatim: tr(titles[values.firstIndex(of: f.thinning) ?? 0])).font(ShellFonts.row).foregroundStyle(c.label)
                             .padding(.horizontal, 10).frame(height: 22)
                             .background { RoundedRectangle(cornerRadius: 5, style: .continuous).fill(c.popUpFill) }
                     }
@@ -147,7 +147,7 @@ struct DistributeAppSheet: View {
 
     func field(_ label: String, _ value: String, _ c: ShellColors, set: @escaping (String) -> Void) -> some View {
         HStack(spacing: 8) {
-            Text(verbatim: label).font(ShellFonts.row).foregroundStyle(c.label).frame(width: 130, alignment: .trailing)
+            Text(verbatim: tr(label)).font(ShellFonts.row).foregroundStyle(c.label).frame(width: 130, alignment: .trailing)
             TextField("https://", text: Binding(get: { value }, set: set))
                 .textFieldStyle(.roundedBorder).frame(width: 420)
                 .shellTarget("distribute field \(label)")
@@ -165,18 +165,18 @@ struct DistributeAppSheet: View {
             if !f.automaticSigning {
                 let certs = model.certificates
                 HStack(spacing: 8) {
-                    Text(verbatim: "Distribution certificate:").font(ShellFonts.row).foregroundStyle(c.label)
+                    Text(verbatim: tr("Distribution certificate:")).font(ShellFonts.row).foregroundStyle(c.label)
                     Menu {
                         ForEach(certs, id: \.hash) { cert in Button(cert.name) { model.update { $0.manualCertificate = cert.hash } } }
                     } label: {
-                        Text(verbatim: certs.first { $0.hash == f.manualCertificate }?.name ?? (certs.isEmpty ? "No certificates" : "Choose a certificate"))
+                        Text(verbatim: certs.first { $0.hash == f.manualCertificate }?.name ?? tr(certs.isEmpty ? "No certificates" : "Choose a certificate"))
                             .font(ShellFonts.row).foregroundStyle(c.label).padding(.horizontal, 10).frame(height: 22)
                             .background { RoundedRectangle(cornerRadius: 5, style: .continuous).fill(c.popUpFill) }
                     }
                     .menuStyle(.borderlessButton)
                     .shellTarget("distribute certificate")
                 }
-                Text(verbatim: "Profiles: the newest installed profile of the method's type that contains the certificate.")
+                Text(verbatim: tr("Profiles: the newest installed profile of the method's type that contains the certificate."))
                     .font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
             }
         }
@@ -200,16 +200,16 @@ struct DistributeAppSheet: View {
                             .padding(.leading, 12)
                         }
                         if !item.entitlements.isEmpty {
-                            Text(verbatim: "Entitlements:").font(.system(size: 12)).foregroundStyle(c.secondaryLabel).padding(.leading, 12)
+                            Text(verbatim: tr("Entitlements:")).font(.system(size: 12)).foregroundStyle(c.secondaryLabel).padding(.leading, 12)
                             ForEach(item.entitlements, id: \.0) { e in
                                 Text(verbatim: "\(e.0): \(e.1)").font(.system(size: 12)).foregroundStyle(c.label).padding(.leading, 24)
                             }
                         }
                     }
-                    Text(verbatim: summary(f)).font(.system(size: 12)).foregroundStyle(c.secondaryLabel).padding(.top, 12)
+                    Text(verbatim: tr(summary(f))).font(.system(size: 12)).foregroundStyle(c.secondaryLabel).padding(.top, 12)
                 case .failure(let e)?:
-                    Text(verbatim: e.message).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
-                    if let r = e.recovery { Text(verbatim: r).font(.system(size: 12)).foregroundStyle(c.secondaryLabel) }
+                    Text(verbatim: tr(e.message)).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
+                    if let r = e.recovery { Text(verbatim: tr(r)).font(.system(size: 12)).foregroundStyle(c.secondaryLabel) }
                 case nil:
                     EmptyView()
                 }
@@ -231,7 +231,7 @@ struct DistributeAppSheet: View {
     func progress(_ f: DistributionFlow, _ c: ShellColors) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Spacer(minLength: 0).frame(height: 110)
-            Text(verbatim: f.progressLines.last ?? (f.uploads ? "Preparing…" : "Packaging…")).font(ShellFonts.row).foregroundStyle(c.label)
+            Text(verbatim: tr(f.progressLines.last ?? (f.uploads ? "Preparing…" : "Packaging…"))).font(ShellFonts.row).foregroundStyle(c.label)
             ProgressView(value: f.progressFraction).frame(width: Self.size.width - 48)
         }
         .shellTarget("distribute progress")
@@ -244,17 +244,17 @@ struct DistributeAppSheet: View {
             Spacer(minLength: 0).frame(height: 60)
             Image(systemName: failed ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
                 .font(.system(size: 44)).foregroundStyle(failed ? c.warning : c.success)
-            Text(verbatim: f.outcome?.message ?? "").font(ShellFonts.row).foregroundStyle(c.label).multilineTextAlignment(.center)
+            Text(verbatim: tr(f.outcome?.message ?? "")).font(ShellFonts.row).foregroundStyle(c.label).multilineTextAlignment(.center)
                 .frame(maxWidth: Self.size.width - 120)
                 .shellTarget("distribute result message")
             switch f.outcome {
             case .failed(let errors)?:
                 ForEach(Array(errors.dropFirst().enumerated()), id: \.offset) { e in
-                    Text(verbatim: "• " + e.element).font(ShellFonts.small).foregroundStyle(c.label).frame(maxWidth: Self.size.width - 120, alignment: .leading)
+                    Text(verbatim: tr("• " + e.element)).font(ShellFonts.small).foregroundStyle(c.label).frame(maxWidth: Self.size.width - 120, alignment: .leading)
                 }
             case .exported(let url)?:
                 Button { DesktopFiles.reveal(url) { _ in } } label: {
-                    Text(verbatim: OrganizerState.showInFilesTitle).font(ShellFonts.row).foregroundStyle(c.label)
+                    Text(verbatim: tr(OrganizerState.showInFilesTitle)).font(ShellFonts.row).foregroundStyle(c.label)
                         .padding(.horizontal, 12).frame(height: 23)
                         .background { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(c.capsuleFill) }
                 }
@@ -262,7 +262,7 @@ struct DistributeAppSheet: View {
                 .shellTarget("distribute show in files")
             case .validated(let warnings)?:
                 ForEach(Array(warnings.enumerated()), id: \.offset) { w in
-                    Text(verbatim: "• " + w.element).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).frame(maxWidth: Self.size.width - 120, alignment: .leading)
+                    Text(verbatim: tr("• " + w.element)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).frame(maxWidth: Self.size.width - 120, alignment: .leading)
                 }
             default:
                 EmptyView()
@@ -276,7 +276,7 @@ struct DistributeAppSheet: View {
             if f.page != .result {
                 pill("Cancel", enabled: f.page != .progress, prominent: false, c) { model.cancel() }.shellTarget("distribute cancel")
             }
-            Text(verbatim: f.page == .progress ? "" : (model.blocker ?? "")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
+            Text(verbatim: tr(f.page == .progress ? "" : (model.blocker ?? ""))).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
                 .shellTarget("distribute blocker")
             Spacer(minLength: 0)
             let showBack = !(f.page == .methods || (f.mode == .validate && f.page == .resign) || f.page == .result)
@@ -288,7 +288,7 @@ struct DistributeAppSheet: View {
 
     func pill(_ title: String, enabled: Bool, prominent: Bool, _ c: ShellColors, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(verbatim: title).font(ShellFonts.row).foregroundStyle(prominent ? Color.white : c.label)
+            Text(verbatim: tr(title)).font(ShellFonts.row).foregroundStyle(prominent ? Color.white : c.label)
                 .padding(.horizontal, 14).frame(minWidth: 90, minHeight: 24)
                 .background { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(prominent ? c.accent : c.capsuleFill) }
                 .opacity(enabled ? 1 : 0.4)

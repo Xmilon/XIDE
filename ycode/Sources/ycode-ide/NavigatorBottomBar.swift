@@ -35,22 +35,22 @@ struct NavigatorFilterBar: View {
                 .menuRowHeight(DebugMenuLook.addMenuRowHeight(navigator: navigator).map { CGFloat($0) })
                 .fixedSize()
                 .disabled(isPlaceholder)
-                .help(leftToolTip)
-                .accessibilityLabel(leftToolTip)   // §8: "Create breakpoint"
+                .help(tr(leftToolTip))
+                .accessibilityLabel(tr(leftToolTip))   // §8: "Create breakpoint"
                 .shellTarget("navigator add")
             }
             HStack(spacing: 3.5) {
                 optionsMenu(c)
-                TextField(navigator == ShellNavigator.issues.selectorIndex ? model.issueFilterPlaceholder : NavigatorBars.placeholder(navigator), text: Binding(get: { model.filterText(navigator) },
+                TextField(tr(navigator == ShellNavigator.issues.selectorIndex ? model.issueFilterPlaceholder : NavigatorBars.placeholder(navigator)), text: Binding(get: { model.filterText(navigator) },
                                                                         set: { model.setFilterText($0, navigator: navigator) }))
                     .textFieldStyle(.plain)
                     .font(ShellFonts.row)
                     .focused($fieldFocused)
                     .disabled(isPlaceholder)
                     .onSubmit { model.noteFilterRecent(navigator) }
-                    .accessibilityLabel(NavigatorBars.filterPlaceholder)
+                    .accessibilityLabel(tr(NavigatorBars.filterPlaceholder))
                     .accessibilityValue(model.filterText(navigator))
-                    .help(spec.filterHelp ?? "")   // §8: the filter's help
+                    .help(tr(spec.filterHelp ?? ""))   // §8: the filter's help
                     .shellTarget("navigator filter")
                 ForEach(Array(spec.toggles.enumerated()), id: \.offset) { pair in
                     let on = model.isFilterToggleOn(pair.offset, navigator: navigator)
@@ -60,9 +60,9 @@ struct NavigatorFilterBar: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(isPlaceholder)
-                    .help(pair.element.toolTip)
-                    .accessibilityLabel(pair.element.title)
-                    .accessibilityValue(on ? "on" : "off")
+                    .help(tr(pair.element.toolTip))
+                    .accessibilityLabel(tr(pair.element.title))
+                    .accessibilityValue(tr(on ? "on" : "off"))
                     .shellTarget("navigator toggle \(pair.offset)")
                 }
             }
@@ -95,7 +95,7 @@ struct NavigatorFilterBar: View {
                 case .recent(let t): Button(t) { model.chooseRecentFilter(t, navigator: navigator) }
                 case .separator: Divider()
                 case .clearRecents(let enabled):
-                    Button(NavigatorFilterModel.clearRecents) { model.clearFilterRecents(navigator) }.disabled(!enabled)
+                    Button(tr(NavigatorFilterModel.clearRecents)) { model.clearFilterRecents(navigator) }.disabled(!enabled)
                 }
             }
             }
@@ -147,7 +147,7 @@ struct NavigatorFilterBar: View {
             Button("New Unit Test Class…") { model.navigatorState.newFileFromTemplate?() }
                 .disabled(model.navigatorState.newFileFromTemplate == nil)
         case .reports?:
-            Button(Self.showBuildFolderTitle) {}.disabled(true)
+            Button(tr(Self.showBuildFolderTitle)) {}.disabled(true)
         default:
             EmptyView()
         }

@@ -34,27 +34,27 @@ struct AccountsProvisioningSection: View {
         SettingsSection {
             SettingsContentRow(inset: 0) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(verbatim: AccountsProvisioning.teamsHeader).font(.system(size: 13, weight: .semibold)).foregroundStyle(p.label)
+                    Text(verbatim: tr(AccountsProvisioning.teamsHeader)).font(.system(size: 13, weight: .semibold)).foregroundStyle(p.label)
                     table(state, c, p)
-                    Text(verbatim: state.status ?? "").font(.system(size: 11))
+                    Text(verbatim: tr(state.status ?? "")).font(.system(size: 11))
                         .foregroundStyle(state.statusIsError ? c.error : p.help).lineLimit(2)
                         .frame(maxWidth: .infinity, minHeight: 14, alignment: .leading)
                         .shellTarget("settings accounts status")
                     HStack(spacing: 8) {
-                        Button(AccountsProvisioning.refreshTitle) { Task { await state.refreshTeams() } }
+                        Button(tr(AccountsProvisioning.refreshTitle)) { Task { await state.refreshTeams() } }
                             .buttonStyle(.bordered).shellTarget("settings accounts refresh")
                             .disabled(!state.hasAccount || state.isWorking)
                         Spacer(minLength: 0)
-                        Button(AccountsProvisioning.manageCertificatesTitle) { signing.open(account: state) }
+                        Button(tr(AccountsProvisioning.manageCertificatesTitle)) { signing.open(account: state) }
                             .buttonStyle(.bordered).shellTarget("settings accounts manage certificates")
                             .disabled(state.isWorking)
                     }
                     HStack(spacing: 8) {
                         Spacer(minLength: 0)
-                        Button(AccountsProvisioning.downloadProfilesTitle) { Task { await state.downloadManualProfiles() } }
+                        Button(tr(AccountsProvisioning.downloadProfilesTitle)) { Task { await state.downloadManualProfiles() } }
                             .buttonStyle(.bordered).shellTarget("settings accounts download profiles")
                             .disabled(!state.hasAccount || state.isWorking)
-                        Button(SigningIdentitiesPage.importProfilesTitle) { signing.account = state; signing.isChoosingProfiles = true }
+                        Button(tr(SigningIdentitiesPage.importProfilesTitle)) { signing.account = state; signing.isChoosingProfiles = true }
                             .buttonStyle(.bordered).shellTarget("settings accounts import profiles")
                             .disabled(state.isWorking)
                     }
@@ -75,8 +75,8 @@ struct AccountsProvisioningSection: View {
         ZStack {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 0) {
-                    Text(verbatim: AccountsProvisioning.teamColumn).frame(width: 300, alignment: .leading)
-                    Text(verbatim: AccountsProvisioning.teamIDColumn).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(verbatim: tr(AccountsProvisioning.teamColumn)).frame(width: 300, alignment: .leading)
+                    Text(verbatim: tr(AccountsProvisioning.teamIDColumn)).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .font(.system(size: 11)).foregroundStyle(p.help).padding(.horizontal, 6).frame(height: 20)
                 Rectangle().fill(p.separator).frame(height: 1)
@@ -92,7 +92,7 @@ struct AccountsProvisioningSection: View {
                 Spacer(minLength: 0)
             }
             if state.teams.isEmpty {
-                Text(verbatim: !state.hasAccount ? AccountsProvisioning.selectAccountText : AccountsProvisioning.noTeamsText)
+                Text(verbatim: tr(!state.hasAccount ? AccountsProvisioning.selectAccountText : AccountsProvisioning.noTeamsText))
                     .font(.system(size: 12)).foregroundStyle(p.help).shellTarget("settings accounts teams empty")
             }
         }

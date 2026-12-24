@@ -25,7 +25,7 @@ struct GaugeWindowView: View {
             GaugeToolbar(model: model)
             Hairline(color: c.separator)
             if let message = model.placeholder {
-                Text(verbatim: message).font(.system(size: 15)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(message)).font(.system(size: 15)).foregroundStyle(c.secondaryLabel)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .shellTarget("gauge placeholder")
@@ -76,17 +76,17 @@ struct GaugeToolbar: View {
             }
             .buttonStyle(.plain)
             .disabled(!model.isRecordEnabled)
-            .help(recording ? GaugeTexts.stop : GaugeTexts.record)
+            .help(tr(recording ? GaugeTexts.stop : GaugeTexts.record))
             .shellTarget("gauge record")
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: model.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(c.label).lineLimit(1)
+                Text(verbatim: tr(model.title)).font(.system(size: 13, weight: .semibold)).foregroundStyle(c.label).lineLimit(1)
                 Text(verbatim: model.targetText).font(.system(size: 12, weight: .medium)).foregroundStyle(c.secondaryLabel).lineLimit(1)
             }
             .shellTarget("gauge target")
             Spacer(minLength: 12)
-            Text(verbatim: model.timeText).font(.system(size: 12, design: .monospaced)).foregroundStyle(c.label)
+            Text(verbatim: tr(model.timeText)).font(.system(size: 12, design: .monospaced)).foregroundStyle(c.label)
                 .shellTarget("gauge time")
-            Text(verbatim: model.rateText).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(model.rateText)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                 .shellTarget("gauge rate")
         }
         .padding(.horizontal, 14)
@@ -273,18 +273,18 @@ struct GaugeContentBar: View {
         let c = ShellColors(scheme)
         HStack(spacing: 8) {
             Picker("", selection: Binding(get: { model.content }, set: { model.content = $0 })) {
-                ForEach(GaugeModel.Content.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
+                ForEach(GaugeModel.Content.allCases, id: \.self) { Text(verbatim: tr($0.title)).tag($0) }
             }
             .pickerStyle(.segmented)
             .fixedSize()
             .shellTarget("gauge content")
             Menu {
                 ForEach(GaugeTexts.options, id: \.tag) { o in
-                    Toggle(o.title, isOn: Binding(get: { model.isOn(option: o.tag) }, set: { _ in model.choose(option: o.tag) }))
+                    Toggle(tr(o.title), isOn: Binding(get: { model.isOn(option: o.tag) }, set: { _ in model.choose(option: o.tag) }))
                 }
                 Divider()
                 ForEach(GaugeTexts.charges, id: \.tag) { o in
-                    Button(o.title) { model.choose(option: o.tag) }
+                    Button(tr(o.title)) { model.choose(option: o.tag) }
                 }
             } label: {
                 PopUpLook(title: GaugeTexts.optionsTitle)
@@ -293,7 +293,7 @@ struct GaugeContentBar: View {
             .fixedSize()
             .shellTarget("gauge options")
             Menu {
-                Button(GaugeTexts.allThreads) { model.chooseThread(nil) }
+                Button(tr(GaugeTexts.allThreads)) { model.chooseThread(nil) }
                 ForEach(model.threadChoices, id: \.id) { t in
                     Button(t.title) { model.chooseThread(t.id) }
                 }
@@ -307,7 +307,7 @@ struct GaugeContentBar: View {
             GaugeSearchField(text: Binding(get: { model.searchText }, set: { model.searchText = $0 }), colors: c)
                 .frame(width: CGFloat(GaugeLayout.searchWidth))
                 .shellTarget("gauge search")
-            Text(verbatim: model.statusText).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
+            Text(verbatim: tr(model.statusText)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
                 .shellTarget("gauge status")
             Spacer(minLength: 0)
         }
@@ -324,7 +324,7 @@ struct GaugeSearchField: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "magnifyingglass").font(.system(size: 10)).foregroundStyle(colors.barIcon)
-            TextField(GaugeTexts.searchPlaceholder, text: $text).textFieldStyle(.plain).font(ShellFonts.small)
+            TextField(tr(GaugeTexts.searchPlaceholder), text: $text).textFieldStyle(.plain).font(ShellFonts.small)
         }
         .padding(.horizontal, 7)
         .frame(height: 20)
@@ -363,7 +363,7 @@ struct GaugeCallTree: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 ForEach(Array(cols.enumerated()), id: \.offset) { pair in
-                    Text(verbatim: pair.element.title).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(pair.element.title)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                         .frame(width: pair.offset < 2 ? CGFloat(pair.element.width) : nil, alignment: pair.offset < 2 ? .trailing : .leading)
                         .padding(.horizontal, 6)
                 }
@@ -457,7 +457,7 @@ struct GaugeFlameGraph: View {
             .background(c.content)
             .shellTarget("gauge flame graph")
         } else {
-            Text(GaugeTexts.noSamples).font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
+            Text(tr(GaugeTexts.noSamples)).font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .shellTarget("gauge flame graph")
         }
@@ -486,7 +486,7 @@ struct GaugeSourceView: View {
         let c = ShellColors(scheme)
         switch model.sourceContent {
         case .message(let m):
-            Text(verbatim: m).font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(m)).font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(8)
                 .shellTarget("gauge source")
@@ -520,7 +520,7 @@ struct GaugeInspector: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(Array(model.inspector.enumerated()), id: \.offset) { pair in
-                    Text(verbatim: pair.element.header).font(.system(size: 11, weight: .semibold)).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(pair.element.header)).font(.system(size: 11, weight: .semibold)).foregroundStyle(c.secondaryLabel)
                         .padding(.top, pair.offset == 0 ? 0 : 10)
                     ForEach(Array(pair.element.lines.enumerated()), id: \.offset) { line in
                         Self.line(line.element, c)

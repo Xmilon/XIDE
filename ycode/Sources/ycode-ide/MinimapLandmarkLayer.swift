@@ -293,7 +293,7 @@ extension View {
         #if os(Linux)
         accessibilityRoleDescription(MinimapLandmarks.accessibilityRoleDescription)
         #else
-        accessibilityHint(Text(verbatim: MinimapLandmarks.accessibilityRoleDescription))
+        accessibilityHint(Text(verbatim: tr(MinimapLandmarks.accessibilityRoleDescription)))
         #endif
     }
 }

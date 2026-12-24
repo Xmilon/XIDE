@@ -24,7 +24,7 @@ struct AssistantReviewSheet: View {
                     .shellTarget("assistant review title")
                 Spacer()
                 if let decided = review.decided {
-                    Text(verbatim: decided == .accepted ? "Applied" : "Rejected").font(ShellFonts.smallBold).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(decided == .accepted ? "Applied" : "Rejected")).font(ShellFonts.smallBold).foregroundStyle(c.secondaryLabel)
                 }
             }
             .padding(.horizontal, 16)
@@ -46,13 +46,13 @@ struct AssistantReviewSheet: View {
             .shellTarget("assistant review comparison")
             Hairline(color: c.separator)
             HStack(spacing: 10) {
-                Text(verbatim: "Accepting changes the editor's text; save the file to keep it, or undo.")
+                Text(verbatim: tr("Accepting changes the editor's text; save the file to keep it, or undo."))
                     .font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                 Spacer()
                 if review.decided == nil {
                     Button("Reject") { assistant.rejectReview() }
                         .keyboardShortcut(.cancelAction).buttonStyle(.bordered).shellTarget("assistant review reject")
-                    Button(review.acceptTitle) { assistant.acceptReview() }
+                    Button(tr(review.acceptTitle)) { assistant.acceptReview() }
                         .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).shellTarget("assistant review accept")
                 } else {
                     Button("Close") { assistant.review = nil }
@@ -105,7 +105,7 @@ struct AssistantPrompts: ViewModifier {
             .alert("The change can't be applied", isPresented: Binding(get: { assistant.alertText != nil }, set: { if !$0 { assistant.alertText = nil } })) {
                 Button("OK") { assistant.alertText = nil }
             } message: {
-                Text(verbatim: assistant.alertText ?? "")
+                Text(verbatim: tr(assistant.alertText ?? ""))
             }
     }
 }

@@ -47,7 +47,7 @@ extension SourceEditorPainter {
                 dateWidth = d.measure(in: CGSize(width: w, height: lh)).width
                 ctx.draw(d, at: CGPoint(x: size.width - pad, y: y + lh / 2), anchor: .trailing)
             }
-            let t = ctx.resolve(Text(verbatim: e.title).font(e.isUncommitted ? dimFont : titleFont)
+            let t = ctx.resolve(Text(verbatim: e.isUncommitted ? tr(e.title) : e.title).font(e.isUncommitted ? dimFont : titleFont)
                 .foregroundStyle(e.isUncommitted ? dimColor : titleColor))
             ctx.drawLayer { layer in
                 layer.clip(to: Path(CGRect(x: x0 + pad, y: y, width: w - 2 * pad - (dateWidth > 0 ? dateWidth + 6 : 0), height: lh)))

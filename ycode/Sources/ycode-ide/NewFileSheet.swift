@@ -20,7 +20,7 @@ struct NewFileSheet: View {
     var body: some View {
         let c = ShellColors(scheme)
         VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: model.step == .template ? model.heading : "Save your new file:")
+            Text(verbatim: tr(model.step == .template ? model.heading : "Save your new file:"))
                 .font(.system(size: CGFloat(M.headingSize))).foregroundStyle(c.label)
             Group {
                 switch model.step {
@@ -30,14 +30,14 @@ struct NewFileSheet: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             if let e = model.error {
-                Text(verbatim: e).font(.system(size: 11)).foregroundStyle(.red)
+                Text(verbatim: tr(e)).font(.system(size: 11)).foregroundStyle(.red)
             }
             HStack(spacing: 8) {
                 Button("Cancel") { app.cancelNewFile() }.keyboardShortcut(.cancelAction).buttonStyle(.bordered).shellTarget("new file cancel")
                 Spacer()
                 Button("Previous") { model.previous() }.disabled(!model.isPreviousEnabled).buttonStyle(.bordered).shellTarget("new file previous")
                 // P-184: Next is 96 points wide.
-                Button { nextClicked() } label: { Text(verbatim: model.nextTitle).frame(minWidth: 72) }
+                Button { nextClicked() } label: { Text(verbatim: tr(model.nextTitle)).frame(minWidth: 72) }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
                     .frame(width: 96)
@@ -81,7 +81,7 @@ struct NewFileSheet: View {
                 }
                 .shellTarget("new file grid")
             if model.selected == nil {
-                Text(verbatim: "No templates match “\(model.filter)”.").font(.system(size: 12)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr("No templates match “\(model.filter)”.")).font(.system(size: 12)).foregroundStyle(c.secondaryLabel)
             }
         }
         .onAppear { chooserFocus = .grid }
@@ -123,7 +123,7 @@ struct NewFileSheet: View {
 
     func row<V: View>(_ label: String, _ c: ShellColors, @ViewBuilder _ content: () -> V) -> some View {
         HStack(spacing: CGFloat(M.labelGap)) {
-            Text(verbatim: label).font(.system(size: 13)).foregroundStyle(c.label)
+            Text(verbatim: tr(label)).font(.system(size: 13)).foregroundStyle(c.label)
                 .frame(width: CGFloat(M.labelColumnWidth), alignment: .trailing)
             content()
         }

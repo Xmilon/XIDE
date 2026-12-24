@@ -282,7 +282,7 @@ struct ShellSettingsView: View {
         .onAppear { sidebarFocused = true }
         // The window's title follows the pane, as the macOS Settings
         // window's does (P-034, L-007).
-        .navigationTitle(model.windowTitle)
+        .navigationTitle(tr(model.windowTitle))
         .shellTarget("settings")
     }
 
@@ -309,7 +309,7 @@ struct ShellSettingsView: View {
                         SettingsSidebarSymbol(pane: pane, color: on ? Color.white : p.symbol)
                             .frame(width: 2 * SettingsLayout.symbolCenterX, alignment: .center)
                         // The selected row's label is semibold (R5.3).
-                        Text(verbatim: pane.title)
+                        Text(verbatim: tr(pane.title))
                             .font(on && SettingsTitleR5.selectedSidebarLabelIsSemibold ? SettingsFonts.selectedSidebarLabel : SettingsFonts.label)
                             .foregroundStyle(on ? Color.white : p.label)
                             .lineLimit(1)
@@ -320,7 +320,7 @@ struct ShellSettingsView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(MouseDownRowStyle())   // P-198: selects on mouse-down
-                .accessibilityLabel(pane.title)
+                .accessibilityLabel(tr(pane.title))
                 .shellTarget("settings pane \(pane.rawValue)")
             }
             Spacer(minLength: 0)
@@ -336,7 +336,7 @@ struct ShellSettingsView: View {
             SettingsNavigationCapsule(model: model)
                 .frame(width: cap.width, height: cap.height)
                 .padding(.leading, cap.minX - SettingsLayout.detailX)
-            Text(verbatim: model.title)
+            Text(verbatim: tr(model.title))
                 .font(SettingsFonts.title)
                 .foregroundStyle(p.title)
                 .lineLimit(1)
@@ -484,8 +484,8 @@ struct SettingsNavigationCapsule: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .help(left ? "Back" : "Forward")
-        .accessibilityLabel(left ? "Back" : "Forward")
+        .help(tr(left ? "Back" : "Forward"))
+        .accessibilityLabel(tr(left ? "Back" : "Forward"))
         .shellTarget(left ? "settings back" : "settings forward")
     }
 }

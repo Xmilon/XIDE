@@ -51,6 +51,14 @@ public final class Preferences {
         get { Appearance(rawValue: get("appearance", "System")) ?? .system }
         set { set("appearance", newValue.rawValue) }
     }
+    /// The interface's language: the desktop's, or one of Ycode's. Read at
+    /// launch (YcodeIDEShell `L10n`; Linux).
+    public enum Language: String, CaseIterable, Sendable { case system = "System", english = "English", italian = "Italiano" }
+    /// Settings ▸ General ▸ Language (default System).
+    public var language: Language {
+        get { Language(rawValue: get("language", "System")) ?? .system }
+        set { set("language", newValue.rawValue) }
+    }
     /// Whether the project navigator shows file name extensions.
     public enum FileExtensions: String, CaseIterable, Sendable { case hide = "Hide All", show = "Show All" }
     /// Settings ▸ General ▸ File extensions; Hide All is the factory

@@ -46,7 +46,7 @@ struct AssistantHeader: View {
                 Button { startConversation() } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "plus.bubble").font(.system(size: 12))
-                        Text(verbatim: "New Conversation").font(ShellFonts.row).lineLimit(1)
+                        Text(verbatim: tr("New Conversation")).font(ShellFonts.row).lineLimit(1)
                     }
                     .foregroundStyle(c.label)
                     .padding(.leading, 10)
@@ -70,7 +70,7 @@ struct AssistantHeader: View {
             }
             .background { GlassCapsule(height: 30) }
             Button { assistant.newGroup() } label: {
-                Text(verbatim: "New Group").font(ShellFonts.row).foregroundStyle(c.label).lineLimit(1)
+                Text(verbatim: tr("New Group")).font(ShellFonts.row).foregroundStyle(c.label).lineLimit(1)
                     .padding(.horizontal, 12)
                     .frame(height: 27)
                     .contentShape(Rectangle())
@@ -107,13 +107,13 @@ struct ProviderStartMenu: View {
         Button("Model Providers") {}.disabled(true)
         ForEach(assistant.providerChoices) { p in
             if p.isReady {
-                Button(p.title) {
+                Button(tr(p.title)) {
                     assistant.choose(p.kind, model: nil)
                     assistant.newConversation()
                 }
             } else {
-                Menu(p.title) {
-                    Button(assistant.core?.availability[p.kind]?.hint ?? "Checking…") {}.disabled(true)
+                Menu(tr(p.title)) {
+                    Button(tr(assistant.core?.availability[p.kind]?.hint ?? "Checking…")) {}.disabled(true)
                     Button("Set Up…") { openSettings() }
                 }
             }
@@ -181,7 +181,7 @@ struct ConversationList: View {
                 Button("None") { assistant.move(conv.id, toGroup: nil) }
                 ForEach(assistant.groups) { g in Button(g.title) { assistant.move(conv.id, toGroup: g.id) } }
             }
-            Button(conv.isArchived ? "Move out of Archive" : "Archive") { assistant.setArchived(conv.id, !conv.isArchived) }
+            Button(tr(conv.isArchived ? "Move out of Archive" : "Archive")) { assistant.setArchived(conv.id, !conv.isArchived) }
             Divider()
             Button("Delete") { assistant.delete(conv.id) }
         }
@@ -281,7 +281,7 @@ struct StatusNote: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 6) {
                 if status.checking { ProgressView().controlSize(.small) }
-                Text(verbatim: status.text).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(status.text)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
                     .shellTarget("assistant status")
             }
@@ -314,7 +314,7 @@ struct FlowButtons: View {
             ForEach(Array(rows.enumerated()), id: \.offset) { row in
                 HStack(spacing: 6) {
                     ForEach(row.element, id: \.self) { i in
-                        Button(titles[i]) { action(i) }
+                        Button(tr(titles[i])) { action(i) }
                             .controlSize(.small)
                             .shellTarget("assistant status \(titles[i])")
                     }
@@ -345,11 +345,11 @@ struct Composer: View {
                     Spacer(minLength: 0)
                 }
             }
-            Text(verbatim: AssistantContextLine.text(model.assistantContext(), settings: assistant.core?.settings ?? AssistantSettings(),
-                                                     attachments: assistant.attachments))
+            Text(verbatim: tr(AssistantContextLine.text(model.assistantContext(), settings: assistant.core?.settings ?? AssistantSettings(),
+                                                     attachments: assistant.attachments)))
                 .font(ShellFonts.mini).foregroundStyle(c.secondaryLabel).lineLimit(1)
                 .shellTarget("assistant context")
-            TextField(text: $assistant.draft, prompt: Text(verbatim: "Ask \(assistant.sourceLabel)"), axis: .vertical) { Text(verbatim: "Message") }
+            TextField(text: $assistant.draft, prompt: Text(verbatim: tr("Ask \(assistant.sourceLabel)")), axis: .vertical) { Text(verbatim: tr("Message")) }
                 .textFieldStyle(.plain)
                 .font(ShellFonts.row)
                 .focused($fieldFocused)
@@ -389,17 +389,17 @@ struct Composer: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: responding ? "stop.fill" : "arrow.up").font(.system(size: 10, weight: .bold))
-                        Text(verbatim: responding ? "Stop" : "Send").font(ShellFonts.small)
+                        Text(verbatim: tr(responding ? "Stop" : "Send")).font(ShellFonts.small)
                     }
                 }
                 .controlSize(.small)
                 .buttonStyle(.borderedProminent)
                 .disabled(!responding && !assistant.canSend)
-                .help(responding ? "Stop the response" : "Send (Return)")
+                .help(tr(responding ? "Stop the response" : "Send (Return)"))
                 .shellTarget("assistant send")
             }
             if assistant.usesChatGPTPlan {
-                Text(verbatim: "Using ChatGPT plan · Manage usage in ChatGPT settings").font(ShellFonts.mini).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr("Using ChatGPT plan · Manage usage in ChatGPT settings")).font(ShellFonts.mini).foregroundStyle(c.secondaryLabel)
             }
         }
         .padding(.horizontal, 8)
@@ -444,7 +444,7 @@ struct ProviderModelMenu: View {
 
     var body: some View {
         ForEach(assistant.providerChoices) { p in
-            Button(p.title) {}.disabled(true)
+            Button(tr(p.title)) {}.disabled(true)
             ForEach(Array(p.models.enumerated()), id: \.offset) { pair in
                 let m = pair.element
                 Button((m.isCurrent ? "✓ " : "    ") + m.title) { assistant.choose(p.kind, model: m.id) }
@@ -491,9 +491,9 @@ struct NewConversationToolbarButton: View {
             .popover(isPresented: $assistant.isPromptShown, arrowEdge: .bottom) {
                 let c = ShellColors(scheme)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(verbatim: "New Conversation").font(ShellFonts.rowBold).foregroundStyle(c.label)
-                    TextField(text: $assistant.promptDraft, prompt: Text(verbatim: "Ask \(assistant.sourceLabel)"), axis: .vertical) {
-                        Text(verbatim: "Message")
+                    Text(verbatim: tr("New Conversation")).font(ShellFonts.rowBold).foregroundStyle(c.label)
+                    TextField(text: $assistant.promptDraft, prompt: Text(verbatim: tr("Ask \(assistant.sourceLabel)")), axis: .vertical) {
+                        Text(verbatim: tr("Message"))
                     }
                     .textFieldStyle(.plain)
                     .font(ShellFonts.row)

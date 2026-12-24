@@ -124,7 +124,7 @@ struct SettingsSection<Content: View, Footer: View>: View {
         let p = SettingsPalette(scheme)
         VStack(alignment: .leading, spacing: 0) {
             if let title {
-                Text(verbatim: title)
+                Text(verbatim: tr(title))
                     .font(SettingsFonts.header)
                     .foregroundStyle(p.header)
                     .padding(.leading, SettingsLayout.labelInset)
@@ -189,7 +189,7 @@ struct SettingsRow<Control: View>: View {
         let hasHelp = help.map { !$0.isEmpty } ?? false
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
-                Text(verbatim: title)
+                Text(verbatim: tr(title))
                     .font(SettingsFonts.label)
                     .foregroundStyle(p.label)
                     .lineLimit(1)
@@ -234,7 +234,7 @@ struct SettingsHelpText: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        Text(verbatim: text)
+        Text(verbatim: tr(text))
             .font(SettingsFonts.help)
             .foregroundStyle(SettingsPalette(scheme).help)
             .lineSpacing(SettingsLayout.helpLinePitch - 13)
@@ -296,10 +296,10 @@ struct SettingsSwitch: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel(tr(label))
         // A switch to accessibility (R7.3), as a toggle: its value 1 or 0.
         .accessibilityAddTraits(.isToggle)
-        .accessibilityValue(on ? "1" : "0")
+        .accessibilityValue(tr(on ? "1" : "0"))
     }
 }
 
@@ -330,13 +330,13 @@ struct SettingsPopUp<Value: Hashable>: View {
         let current = options.first { $0.0 == selection.wrappedValue }?.1 ?? ""
         Menu {
             Picker(selection: selection) {
-                ForEach(Array(options.enumerated()), id: \.offset) { Text(verbatim: $0.element.1).tag($0.element.0) }
+                ForEach(Array(options.enumerated()), id: \.offset) { Text(verbatim: tr($0.element.1)).tag($0.element.0) }
             } label: {
                 EmptyView()
             }
         } label: {
             HStack(spacing: SettingsLayout.popUpTextGap) {
-                Text(verbatim: current).font(SettingsFonts.label).foregroundStyle(p.label).lineLimit(1)
+                Text(verbatim: tr(current)).font(SettingsFonts.label).foregroundStyle(p.label).lineLimit(1)
                 ZStack {
                     Circle().fill(p.popUpCircle)
                     // Up and down chevrons, 7 wide (the macOS IDE's drawing).
@@ -399,7 +399,7 @@ struct DoubleStepperRow: View {
         SettingsRow(title) {
             HStack(spacing: 8) {
                 Text(verbatim: format(value.wrappedValue)).font(SettingsFonts.label).monospacedDigit()
-                Stepper(title, value: value, in: range, step: step).labelsHidden()
+                Stepper(tr(title), value: value, in: range, step: step).labelsHidden()
             }
             .shellTarget(target)
         }
@@ -417,8 +417,8 @@ struct IntStepperRow: View {
     var body: some View {
         SettingsRow(title) {
             HStack(spacing: 8) {
-                Text(verbatim: "\(value.wrappedValue)\(suffix)").font(SettingsFonts.label).monospacedDigit()
-                Stepper(title, value: value, in: range).labelsHidden()
+                Text(verbatim: "\(value.wrappedValue)\(tr(suffix))").font(SettingsFonts.label).monospacedDigit()
+                Stepper(tr(title), value: value, in: range).labelsHidden()
             }
             .shellTarget(target)
         }
@@ -434,7 +434,7 @@ struct ValueRow: View {
 
     var body: some View {
         SettingsRow(title) {
-            Text(verbatim: value).font(SettingsFonts.label).foregroundStyle(SettingsPalette(scheme).help).lineLimit(1).truncationMode(.middle)
+            Text(verbatim: trMixed(value)).font(SettingsFonts.label).foregroundStyle(SettingsPalette(scheme).help).lineLimit(1).truncationMode(.middle)
                 .shellTarget(target ?? "settings value \(title)")
         }
     }
@@ -453,14 +453,14 @@ struct DrillRow: View {
         Button(action: action) {
             SettingsRow(title) {
                 HStack(spacing: 6) {
-                    if !detail.isEmpty { Text(verbatim: detail).font(SettingsFonts.label).foregroundStyle(p.help).lineLimit(1) }
+                    if !detail.isEmpty { Text(verbatim: tr(detail)).font(SettingsFonts.label).foregroundStyle(p.help).lineLimit(1) }
                     SettingsDisclosure(color: p.disclosure)
                 }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(SettingsDrillPressStyle())
-        .accessibilityLabel(title)
+        .accessibilityLabel(tr(title))
         .shellTarget(target)
     }
 }
@@ -513,7 +513,7 @@ struct SettingsNavigationRow: View {
             HStack(spacing: 0) {
                 SettingsRowIconImage(icon: icon)
                     .padding(.leading, SettingsLayout.rowIconInset)
-                Text(verbatim: title)
+                Text(verbatim: tr(title))
                     .font(SettingsFonts.label)
                     .foregroundStyle(p.label)
                     .lineLimit(1)
@@ -528,7 +528,7 @@ struct SettingsNavigationRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(SettingsDrillPressStyle())
-        .accessibilityLabel(title)
+        .accessibilityLabel(tr(title))
         .shellTarget(target)
     }
 }
@@ -562,7 +562,7 @@ struct SettingsRowIconImage: View {
             }
             .frame(width: 14, height: 11)
         case .completion:
-            Text(verbatim: "abc").font(.system(size: 11.5)).foregroundStyle(Color.white)
+            Text(verbatim: tr("abc")).font(.system(size: 11.5)).foregroundStyle(Color.white)
         case .indentation:
             SettingsIndentArrow().stroke(Color.white, style: StrokeStyle(lineWidth: 1.7, lineCap: .round, lineJoin: .round))
                 .frame(width: 12.5, height: 11)

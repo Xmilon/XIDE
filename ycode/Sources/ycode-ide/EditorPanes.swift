@@ -107,7 +107,7 @@ struct EditorPaneView: View {
                 ImageEditorView(path: image, palette: palette)
                     .id(image)
             } else if let message = doc.message {
-                Text(verbatim: message).font(Font.system(size: 15)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(message)).font(Font.system(size: 15)).foregroundStyle(c.secondaryLabel)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let editor = model.editor {
                 let controller = PaneControllers.controller(pane: pane.id, document: editor, focused: true)
@@ -150,7 +150,7 @@ struct EditorPaneView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { model.focusPane(pane.id) }
         case .message(let m):
-            Text(verbatim: m).font(Font.system(size: 15)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(m)).font(Font.system(size: 15)).foregroundStyle(c.secondaryLabel)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
                 .onTapGesture { model.focusPane(pane.id) }
@@ -305,7 +305,7 @@ struct IssueStepperView: View {
                 }
                 .buttonStyle(.plain).help("Show Previous Issue")
                 IssueKindSymbol(kind: kind)
-                    .help(kind == .error ? "Errors" : "Issues")
+                    .help(tr(kind == .error ? "Errors" : "Issues"))
                 Button { model.perform(.nextIssue) } label: {
                     Image(systemName: "chevron.right").font(.system(size: 11)).foregroundStyle(chevron)
                         .frame(width: CGFloat(IssueStepper.chevronWidth), height: CGFloat(IssueStepper.chevronHeight))
@@ -388,7 +388,7 @@ struct ImageEditorView: View {
                         .accessibilityLabel((path as NSString).lastPathComponent)
                         .shellTarget("image")
                 } else if isReady || showsLoading {
-                    Text(verbatim: isReady ? ImageEditorMetrics.failureText : "Loading…")
+                    Text(verbatim: tr(isReady ? ImageEditorMetrics.failureText : "Loading…"))
                         .font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
                         .frame(width: CGFloat(box.width), height: CGFloat(box.height))
                         .offset(x: CGFloat(box.x), y: CGFloat(box.y))
@@ -416,7 +416,7 @@ struct ImageEditorView: View {
     func openButton(_ c: ShellColors) -> some View {
         let fill = scheme == .dark ? Color(white: 0.25) : Color(white: 0xEC / 255)
         return Button { openURL(URL(fileURLWithPath: path)) } label: {
-            Text(verbatim: Self.openTitle).font(.system(size: CGFloat(ImageEditorMetrics.buttonFontSize))).foregroundStyle(c.label)
+            Text(verbatim: tr(Self.openTitle)).font(.system(size: CGFloat(ImageEditorMetrics.buttonFontSize))).foregroundStyle(c.label)
                 .padding(.horizontal, CGFloat(ImageEditorMetrics.buttonTitleInset))
                 .frame(height: CGFloat(ImageEditorMetrics.buttonHeight))
                 .background(RoundedRectangle(cornerRadius: CGFloat(ImageEditorMetrics.buttonCornerRadius)).fill(fill))
@@ -437,7 +437,7 @@ struct NoEditorPlaceholder: View {
         ZStack {
             Color.clear
             if shown {
-                Text(verbatim: EditorPanePlaceholder.title)
+                Text(verbatim: tr(EditorPanePlaceholder.title))
                     .font(.system(size: CGFloat(EditorPanePlaceholder.fontSize)))
                     .foregroundStyle(EditorGuideColors.tertiary(dark: colors.dark))
                     .shellTarget("no editor")

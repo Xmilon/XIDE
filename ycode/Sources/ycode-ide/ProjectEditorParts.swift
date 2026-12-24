@@ -48,13 +48,13 @@ struct PESection<Content: View>: View {
                     .font(.system(size: 9, weight: .semibold)).foregroundStyle(c.chevron)
                     .frame(width: 14, height: 18)
                 if let leading { leading }
-                Text(verbatim: title).font(PEFonts.sectionTitle).foregroundStyle(c.label).lineLimit(1)
+                Text(verbatim: tr(title)).font(PEFonts.sectionTitle).foregroundStyle(c.label).lineLimit(1)
                 if let accessories { accessories }
                 Spacer(minLength: 0)
             }
             .contentShape(Rectangle())
             .onTapGesture { editor.toggleSection(title) }
-            .accessibilityLabel(title)
+            .accessibilityLabel(tr(title))
             .accessibilityAddTraits(.isButton)
             .shellTarget("pe section \(ProjectEditorShellModel.sectionKey(title))")
             if !collapsed {
@@ -79,7 +79,7 @@ struct PEFormRow<Content: View>: View {
     var body: some View {
         let c = ShellColors(scheme)
         HStack(alignment: .center, spacing: 8) {
-            Text(verbatim: label).font(PEFonts.label).foregroundStyle(c.secondaryLabel).lineLimit(1)
+            Text(verbatim: tr(label)).font(PEFonts.label).foregroundStyle(c.secondaryLabel).lineLimit(1)
                 .frame(width: CGFloat(PEM.labelColumnWidth), alignment: .trailing)
             content()
             Spacer(minLength: 0)
@@ -99,7 +99,7 @@ struct PEField: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField(placeholder, text: $draft)
+        TextField(tr(placeholder), text: $draft)
             .textFieldStyle(.roundedBorder)
             .font(PEFonts.label)
             .frame(width: width)
@@ -126,11 +126,11 @@ struct PEPopUp: View {
         let c = ShellColors(scheme)
         Menu {
             ForEach(Array(choices.enumerated()), id: \.offset) { pair in
-                if pair.element == "—" { Divider() } else { Button(pair.element) { choose(pair.element) } }
+                if pair.element == "—" { Divider() } else { Button(trMixed(pair.element)) { choose(pair.element) } }
             }
         } label: {
             HStack(spacing: 4) {
-                Text(verbatim: title).font(PEFonts.label).foregroundStyle(c.label).lineLimit(1)
+                Text(verbatim: trMixed(title)).font(PEFonts.label).foregroundStyle(c.label).lineLimit(1)
                 if width != nil { Spacer(minLength: 0) }
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .semibold)).foregroundStyle(c.secondaryLabel)
             }
@@ -160,7 +160,7 @@ struct PESegmented: View {
         HStack(spacing: 0) {
             ForEach(labels, id: \.self) { l in
                 let on = l == selection
-                Text(verbatim: l).font(PEFonts.label).foregroundStyle(c.label).lineLimit(1).fixedSize()
+                Text(verbatim: tr(l)).font(PEFonts.label).foregroundStyle(c.label).lineLimit(1).fixedSize()
                     .padding(.horizontal, 8)
                     .frame(height: 18)
                     .background { if on { RoundedRectangle(cornerRadius: 4, style: .continuous).fill(c.segmentPill) } }
@@ -197,7 +197,7 @@ struct PEFilterField: View {
         .padding(.horizontal, 8)
         .frame(width: width, height: 22)
         .background { Capsule(style: .continuous).stroke(c.capsuleStroke, lineWidth: 1) }
-        .help(help ?? "")
+        .help(tr(help ?? ""))
         .onAppear { draft = text }
         .shellTarget(target)
     }
@@ -220,8 +220,8 @@ struct PEIconButton: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .help(help)
-        .accessibilityLabel(help)
+        .help(tr(help))
+        .accessibilityLabel(tr(help))
         .shellTarget(target)
     }
 }
@@ -273,7 +273,7 @@ struct PETable<Add: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
                 ForEach(Array(columns.enumerated()), id: \.offset) { pair in
-                    Text(verbatim: pair.element.title).font(PEFonts.header).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                    Text(verbatim: tr(pair.element.title)).font(PEFonts.header).foregroundStyle(c.secondaryLabel).lineLimit(1)
                         .padding(.horizontal, 6)
                         .frame(width: pair.element.width, alignment: .leading)
                         .frame(maxWidth: pair.element.width == nil ? .infinity : nil, alignment: .leading)
@@ -282,7 +282,7 @@ struct PETable<Add: View>: View {
             .frame(height: headerHeight)
             Hairline(color: c.separator)
             if rows.isEmpty, let empty {
-                Text(verbatim: empty).font(PEFonts.label).foregroundStyle(c.tertiaryLabel)
+                Text(verbatim: tr(empty)).font(PEFonts.label).foregroundStyle(c.tertiaryLabel)
                     .frame(maxWidth: .infinity, minHeight: CGFloat(PEM.tableRowHeight) * 2)
                     .shellTarget("pe empty \(key)")
             } else {
@@ -318,7 +318,7 @@ struct PETable<Add: View>: View {
                     PEIconButton(symbol: "minus", help: "Remove", enabled: removeEnabled ?? (selected != nil && remove != nil),
                                  target: "pe remove \(key)") { remove?() }
                     if let barNote {
-                        Text(verbatim: barNote).font(PEFonts.label).foregroundStyle(c.secondaryLabel).padding(.leading, 6)
+                        Text(verbatim: tr(barNote)).font(PEFonts.label).foregroundStyle(c.secondaryLabel).padding(.leading, 6)
                     }
                     Spacer(minLength: 0)
                 }

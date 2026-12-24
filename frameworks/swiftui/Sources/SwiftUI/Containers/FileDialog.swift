@@ -389,8 +389,8 @@ struct FileDialogModifier: ViewModifier {
                 guard !state.isActive else { return }
                 let title: String
                 switch mode {
-                case .open(let types, _): title = message ?? (types.allSatisfy { $0.conforms(to: .folder) } ? "Choose a Folder" : "Open")
-                case .save: title = message ?? "Save"
+                case .open(let types, _): title = InterfaceText.shown(message ?? (types.allSatisfy { $0.conforms(to: .folder) } ? "Choose a Folder" : "Open"))
+                case .save: title = InterfaceText.shown(message ?? "Save")
                 }
                 state.begin(mode, start: start, title: title, confirmation: confirmation, desktop: desktop) { urls in
                     binding.wrappedValue = false
@@ -528,7 +528,7 @@ final class FilePanelModel {
         }
         entries = out.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         selection = selection.filter { s in entries.contains { $0.url == s } }
-        if names.isEmpty && !fm.fileExists(atPath: folder.path) { error = "The folder “\(folder.lastPathComponent)” does not exist." }
+        if names.isEmpty && !fm.fileExists(atPath: folder.path) { error = InterfaceText.shown("The folder “\(folder.lastPathComponent)” does not exist.") }
     }
 
     func open(folder url: URL) {
@@ -622,7 +622,7 @@ final class FilePanelModel {
                 goTo = ""
                 return nil
             }
-            error = "“\(p)” does not exist."
+            error = InterfaceText.shown("“\(p)” does not exist.")
             return nil
         }
         goTo = ""
@@ -638,7 +638,7 @@ final class FilePanelModel {
             return confirm()
         }
         guard isAllowed(type) else {
-            error = "“\(u.lastPathComponent)” cannot be opened here."
+            error = InterfaceText.shown("“\(u.lastPathComponent)” cannot be opened here.")
             return nil
         }
         return [u.standardizedFileURL]
@@ -677,7 +677,7 @@ struct FilePanel: View {
     var body: some View {
         let model = model
         VStack(alignment: .leading, spacing: 10) {
-            Text(model.isSave ? "Save" : "Open").font(.headline)
+            Text(InterfaceText.shown(model.isSave ? "Save" : "Open")).font(.headline)
             if let message { Text(verbatim: message).font(.callout).foregroundStyle(.secondary) }
             if model.isSave {
                 HStack(spacing: 8) {
@@ -737,7 +737,7 @@ struct FilePanel: View {
                 Button("Cancel") { finish(nil) }
                     .keyboardShortcut(.cancelAction)
                     .accessibilityIdentifier("file dialog cancel")
-                Button(model.confirmEntersFolder ? "Open Folder" : (confirmation ?? (model.isSave ? "Save" : "Open"))) {
+                Button(InterfaceText.shown(model.confirmEntersFolder ? "Open Folder" : (confirmation ?? (model.isSave ? "Save" : "Open")))) {
                     done(model.confirm())
                 }
                 .buttonStyle(.borderedProminent)

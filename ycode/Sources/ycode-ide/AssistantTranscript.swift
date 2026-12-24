@@ -58,8 +58,8 @@ struct EmptyTranscript: View {
     var body: some View {
         VStack(spacing: 6) {
             Image(systemName: "text.bubble").font(.system(size: 22)).foregroundStyle(colors.tertiaryLabel)
-            Text(verbatim: "Ask about your code").font(Font.system(size: 13, weight: .semibold)).foregroundStyle(colors.secondaryLabel)
-            Text(verbatim: "The open file, the selection and the issues go with your message. Proposed changes are applied only when you accept them.")
+            Text(verbatim: tr("Ask about your code")).font(Font.system(size: 13, weight: .semibold)).foregroundStyle(colors.secondaryLabel)
+            Text(verbatim: tr("The open file, the selection and the issues go with your message. Proposed changes are applied only when you accept them."))
                 .font(ShellFonts.small).foregroundStyle(colors.tertiaryLabel).multilineTextAlignment(.center)
         }
         .padding(.top, 30)
@@ -85,10 +85,10 @@ struct MessageView: View {
         let proposals = assistant.proposals(in: message)
         let undecided = proposals.filter { message.resolvedProposals[$0.blockIndex] == nil }
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: message.role == .user ? "You" : (message.source ?? "Assistant"))
+            Text(verbatim: message.role == .user ? tr("You") : (message.source ?? tr("Assistant")))
                 .font(ShellFonts.smallBold).foregroundStyle(c.secondaryLabel)
             if !message.attachments.isEmpty {
-                Text(verbatim: "Attached: " + message.attachments.map(\.label).joined(separator: ", "))
+                Text(verbatim: tr("Attached: ") + message.attachments.map(\.label).joined(separator: ", "))
                     .font(ShellFonts.mini).foregroundStyle(c.secondaryLabel)
             }
             ForEach(Array(message.activity.suffix(6).enumerated()), id: \.offset) { pair in
@@ -104,20 +104,20 @@ struct MessageView: View {
             }
             if message.isCutOff == true {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(verbatim: "The reply was cut off at the output limit (Settings ▸ Coding Assistant ▸ Most output tokens).")
+                    Text(verbatim: tr("The reply was cut off at the output limit (Settings ▸ Coding Assistant ▸ Most output tokens)."))
                         .font(ShellFonts.small).foregroundStyle(c.secondaryLabel).fixedSize(horizontal: false, vertical: true)
                     Button("Continue") { assistant.continueReply(in: conversation) }
                         .controlSize(.small).disabled(!message.isComplete)
                 }
             }
             if let e = message.error {
-                Text(verbatim: e).font(ShellFonts.small).foregroundStyle(e == "Stopped." ? c.secondaryLabel : c.error)
+                Text(verbatim: tr(e)).font(ShellFonts.small).foregroundStyle(e == "Stopped." ? c.secondaryLabel : c.error)
                     .fixedSize(horizontal: false, vertical: true)
                     .shellTarget("assistant error")
             }
             if message.isComplete, undecided.count > 1 {
                 HStack(spacing: 6) {
-                    Text(verbatim: "\(undecided.count) changes").font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                    Text(verbatim: tr("\(undecided.count) changes")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
                     Spacer(minLength: 4)
                     Button("Reject All") { assistant.rejectAll(in: message, conversation: conversation) }
                         .controlSize(.small).buttonStyle(.bordered).shellTarget("assistant reject all \(ordinal)")
@@ -236,10 +236,10 @@ struct ProposalCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 Image(systemName: "doc.text").font(.system(size: 11)).foregroundStyle(c.accent)
-                Text(verbatim: ShellAssistantModel.proposalTitle(proposal)).font(ShellFonts.smallBold).foregroundStyle(c.label).lineLimit(1)
+                Text(verbatim: tr(ShellAssistantModel.proposalTitle(proposal))).font(ShellFonts.smallBold).foregroundStyle(c.label).lineLimit(1)
                 Spacer(minLength: 4)
                 if case .ready(let d)? = preview {
-                    Text(verbatim: d.isNewFile ? "new file" : "+\(d.added) \u{2212}\(d.removed)")
+                    Text(verbatim: d.isNewFile ? tr("new file") : "+\(d.added) \u{2212}\(d.removed)")
                         .font(ShellFonts.mini.monospacedDigit()).foregroundStyle(c.secondaryLabel)
                 }
             }
@@ -253,7 +253,7 @@ struct ProposalCard: View {
                     .opacity(decided == nil ? 1 : 0.6)
                 Hairline(color: c.separator)
             case .failed(let why)?:
-                Text(verbatim: why).font(ShellFonts.small).foregroundStyle(c.error).padding(8)
+                Text(verbatim: tr(why)).font(ShellFonts.small).foregroundStyle(c.error).padding(8)
                     .fixedSize(horizontal: false, vertical: true)
                 Hairline(color: c.separator)
             case nil:
@@ -263,7 +263,7 @@ struct ProposalCard: View {
                 if let decided {
                     Image(systemName: decided == .accepted ? "checkmark.circle.fill" : "xmark.circle")
                         .font(.system(size: 11)).foregroundStyle(decided == .accepted ? c.success : c.secondaryLabel)
-                    Text(verbatim: decided == .accepted ? "Applied" : "Rejected").font(ShellFonts.smallBold)
+                    Text(verbatim: tr(decided == .accepted ? "Applied" : "Rejected")).font(ShellFonts.smallBold)
                         .foregroundStyle(decided == .accepted ? c.success : c.secondaryLabel)
                         .shellTarget("assistant decided \(tag)")
                 }
@@ -282,7 +282,7 @@ struct ProposalCard: View {
                         .help("Leave the file as it is")
                         .shellTarget("assistant reject \(tag)")
                     let isNew: Bool = { if case .ready(let d)? = preview { return d.isNewFile }; return false }()
-                    Button(isNew ? "Create File" : "Accept") { assistant.accept(proposal, message: message, conversation: conversation) }
+                    Button(tr(isNew ? "Create File" : "Accept")) { assistant.accept(proposal, message: message, conversation: conversation) }
                         .controlSize(.small)
                         .buttonStyle(.borderedProminent)
                         .disabled({
@@ -319,12 +319,12 @@ struct AssistantDiffLines: View {
         let shown = lines.prefix(limit)
         VStack(alignment: .leading, spacing: 0) {
             if lines.isEmpty {
-                Text(verbatim: "No changes to the file.").font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr("No changes to the file.")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                     .padding(.horizontal, 8).padding(.vertical, 4)
             }
             ForEach(Array(shown.enumerated()), id: \.offset) { pair in row(pair.element, c) }
             if lines.count > shown.count {
-                Text(verbatim: "\(lines.count - shown.count) more lines — Review… shows them all").font(ShellFonts.mini).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr("\(lines.count - shown.count) more lines — Review… shows them all")).font(ShellFonts.mini).foregroundStyle(c.secondaryLabel)
                     .padding(.horizontal, 8).padding(.vertical, 3)
             }
         }

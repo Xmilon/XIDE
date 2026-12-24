@@ -72,8 +72,8 @@ struct BreakpointsToggle: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(DebugBarTable.breakpointsHelp(active: active))   // §8: "Deactivate Breakpoints"
-        .accessibilityLabel(DebugBarTable.breakpointsName)
+        .help(tr(DebugBarTable.breakpointsHelp(active: active)))   // §8: "Deactivate Breakpoints"
+        .accessibilityLabel(tr(DebugBarTable.breakpointsName))
         .shellTarget("bar breakpoints")
     }
 }
@@ -128,7 +128,7 @@ struct ConsoleOptionsMenu: View {
                 Toggle("Metadata", isOn: Binding(get: { d.consoleMetadata.enabled }, set: { d.setConsoleMetadataEnabled($0) }))
                     .shellTarget("console metadata switch")
                 ForEach(Array(ConsoleMetadata.columns.enumerated()), id: \.offset) { pair in
-                    Toggle(pair.element, isOn: Binding(get: { d.consoleMetadata.isOn(pair.offset) },
+                    Toggle(tr(pair.element), isOn: Binding(get: { d.consoleMetadata.isOn(pair.offset) },
                                                        set: { d.setConsoleMetadataColumn(pair.offset, $0) }))
                         .disabled(!ConsoleMetadata.supportedColumns.contains(pair.offset))
                         .shellTarget("console metadata \(pair.element)")
@@ -150,7 +150,7 @@ struct BarPopUpLook: View {
     var body: some View {
         let c = ShellColors(scheme)
         HStack(spacing: 2) {
-            Text(verbatim: title).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(1)
+            Text(verbatim: tr(title)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(1)
             Spacer(minLength: 0)
             Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .semibold)).foregroundStyle(c.label)
         }

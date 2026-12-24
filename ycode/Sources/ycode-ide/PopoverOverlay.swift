@@ -168,8 +168,8 @@ struct ChooserPopoverView: View {
             Image(systemName: "line.3.horizontal.decrease").font(.system(size: 12)).foregroundStyle(c.secondaryLabel)
                 .accessibilityHidden(true)
             TextField(text: Binding(get: { model.popovers.filter }, set: { model.setChooserFilter($0) }),
-                      prompt: Text(verbatim: PopoverMetrics.filterPlaceholder)) {
-                Text(verbatim: PopoverMetrics.filterPlaceholder)
+                      prompt: Text(verbatim: tr(PopoverMetrics.filterPlaceholder))) {
+                Text(verbatim: tr(PopoverMetrics.filterPlaceholder))
             }
             .textFieldStyle(.plain)
             .font(.system(size: 13))
@@ -227,7 +227,7 @@ struct ChooserRowView: View {
             case .separator:
                 Rectangle().fill(c.separator).frame(height: 1).padding(.horizontal, CGFloat(m.separatorInset))
             case .heading:
-                Text(verbatim: row.title).font(.system(size: CGFloat(m.headingFontSize), weight: .semibold)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(row.title)).font(.system(size: CGFloat(m.headingFontSize), weight: .semibold)).foregroundStyle(c.secondaryLabel)
                     .padding(.leading, CGFloat(m.checkX))
                     .frame(maxWidth: .infinity, alignment: .leading)
             case .choice, .command, .disclosure:
@@ -236,7 +236,7 @@ struct ChooserRowView: View {
                         .frame(width: CGFloat(m.glyphX - m.checkX), alignment: .leading)
                     glyph(ink).frame(width: CGFloat(m.glyphSide), height: CGFloat(m.glyphSide))
                     Spacer().frame(width: CGFloat(m.titleX - m.glyphX - m.glyphSide))
-                    Text(verbatim: row.title).font(.system(size: CGFloat(m.titleFontSize))).foregroundStyle(ink).lineLimit(1)
+                    Text(verbatim: row.kind == .choice ? trMixed(row.title) : tr(row.title)).font(.system(size: CGFloat(m.titleFontSize))).foregroundStyle(ink).lineLimit(1)
                     Spacer(minLength: 8)
                     if let t = row.trailing {
                         Text(verbatim: t).font(.system(size: CGFloat(m.titleFontSize))).foregroundStyle(lit ? Color.white.opacity(0.85) : c.secondaryLabel)
@@ -380,7 +380,7 @@ struct InWindowField: View {
                 .foregroundStyle(Color(popoverHex: OpenQuicklyLayout.magnifier(dark: dark)))
                 .padding(.leading, CGFloat(InWindowPanel.magnifierX))
                 .accessibilityHidden(true)
-            TextField(text: text, prompt: Text(verbatim: spec.placeholder)) { Text(verbatim: spec.placeholder) }
+            TextField(text: text, prompt: Text(verbatim: tr(spec.placeholder))) { Text(verbatim: tr(spec.placeholder)) }
                 .textFieldStyle(.plain)
                 .font(.system(size: CGFloat(InWindowPanel.fieldFontSize)))
                 .foregroundStyle(c.label)
@@ -523,7 +523,7 @@ struct QuickActionRowView: View {
                         .lineLimit(1)
                         .frame(height: 24, alignment: .leading)
                         .offset(y: CGFloat(m.titleCenterY) - 12)
-                    Text(verbatim: entry.subtitle).font(.system(size: CGFloat(m.subtitleFontSize)))
+                    Text(verbatim: tr(entry.subtitle)).font(.system(size: CGFloat(m.subtitleFontSize)))
                         .foregroundStyle(lit ? white : Color(popoverHex: m.subtitle(dark: dark)))
                         .lineLimit(1)
                         .frame(height: 20, alignment: .leading)
@@ -543,7 +543,7 @@ struct QuickActionRowView: View {
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(entry.displayTitle)
+        .accessibilityLabel(tr(entry.displayTitle))
     }
 
     /// The title, the matched part semibold.
@@ -655,11 +655,11 @@ struct PaletteRowLabel: View {
                 }
             } else {
                 // Columns as the macOS rows: the title, the menu from 55 %, the shortcut.
-                Text(verbatim: title).font(.system(size: 14)).foregroundStyle(ink).lineLimit(1)
+                Text(verbatim: tr(title)).font(.system(size: 14)).foregroundStyle(ink).lineLimit(1)
                     .frame(width: 260, alignment: .leading)
-                Text(verbatim: detail).font(.system(size: 12)).foregroundStyle(dim).lineLimit(1)
+                Text(verbatim: tr(detail)).font(.system(size: 12)).foregroundStyle(dim).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(verbatim: trailing).font(.system(size: 12)).foregroundStyle(dim).frame(width: 64, alignment: .trailing)
+                Text(verbatim: tr(trailing)).font(.system(size: 12)).foregroundStyle(dim).frame(width: 64, alignment: .trailing)
             }
             Spacer(minLength: 0)
         }
@@ -672,7 +672,7 @@ struct PaletteRowLabel: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
+        .accessibilityLabel(tr(title))
     }
 }
 
@@ -690,7 +690,7 @@ struct NewSchemeSheetView: View {
         let m = model.popovers.newScheme
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 5) {
-                Text(verbatim: NewSchemeModel.targetLabel + ":").frame(width: CGFloat(M.labelRight), alignment: .trailing)
+                Text(verbatim: tr(NewSchemeModel.targetLabel + ":")).frame(width: CGFloat(M.labelRight), alignment: .trailing)
                 Picker("", selection: Binding(get: { m?.selected ?? 0 }, set: { model.popovers.newScheme?.select($0) })) {
                     ForEach(Array((m?.targets ?? []).enumerated()), id: \.offset) { pair in
                         Text(verbatim: pair.element.name).tag(pair.offset)
@@ -703,8 +703,8 @@ struct NewSchemeSheetView: View {
             .frame(height: 22)
             .padding(.top, CGFloat(M.targetRowY))
             HStack(spacing: 5) {
-                Text(verbatim: NewSchemeModel.nameLabel + ":").frame(width: CGFloat(M.labelRight), alignment: .trailing)
-                TextField(NewSchemeModel.nameLabel, text: Binding(get: { m?.name ?? "" }, set: { model.popovers.newScheme?.name = $0 }))
+                Text(verbatim: tr(NewSchemeModel.nameLabel + ":")).frame(width: CGFloat(M.labelRight), alignment: .trailing)
+                TextField(tr(NewSchemeModel.nameLabel), text: Binding(get: { m?.name ?? "" }, set: { model.popovers.newScheme?.name = $0 }))
                     .textFieldStyle(.roundedBorder)
                     .frame(width: CGFloat(M.fieldWidth), height: CGFloat(M.fieldHeight))
                     .focused($nameFocused)

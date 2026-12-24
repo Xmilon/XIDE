@@ -101,7 +101,7 @@ struct DebugArea: View {
         return HStack(spacing: 6) {
             Text(verbatim: DebugAreaLook.prompt.trimmingCharacters(in: .whitespaces))
                 .font(.system(size: 11, weight: .bold, design: .monospaced)).foregroundStyle(text)
-            TextField(DebugAreaLook.promptPlaceholder, text: Binding(get: { d.consoleInput }, set: { d.consoleInput = $0 }))
+            TextField(tr(DebugAreaLook.promptPlaceholder), text: Binding(get: { d.consoleInput }, set: { d.consoleInput = $0 }))
                 .textFieldStyle(.plain)
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundStyle(paused ? text : c.label)

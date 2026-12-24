@@ -62,7 +62,7 @@ struct ShortcutsSettingsPane: View {
                 .background { RoundedRectangle(cornerRadius: 7, style: .continuous).fill(c.fieldFill) }
                 .overlay { RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(c.fieldStroke, lineWidth: 1) }
                 Spacer(minLength: 0)
-                Text(verbatim: "\(rows.count) commands").font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr("\(rows.count) commands")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
             }
             VStack(spacing: 0) {
                 header(c)
@@ -104,9 +104,9 @@ struct ShortcutsSettingsPane: View {
         let font = r.entry.customized ? ShellFonts.rowBold : ShellFonts.row
         return Button { choose(r) } label: {
             HStack(spacing: 0) {
-                Text(verbatim: r.entry.title).font(font).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: tr(r.entry.title)).font(font).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: r.shortcut).font(font).lineLimit(1).frame(width: Self.keyWidth, alignment: .leading)
-                Text(verbatim: r.entry.menu).font(ShellFonts.small).foregroundStyle(on ? c.label : c.secondaryLabel).lineLimit(1)
+                Text(verbatim: tr(r.entry.menu)).font(ShellFonts.small).foregroundStyle(on ? c.label : c.secondaryLabel).lineLimit(1)
                     .frame(width: Self.menuWidth, alignment: .leading)
             }
             .foregroundStyle(c.label)
@@ -162,7 +162,7 @@ struct ShortcutsSettingsPane: View {
                     .shellTarget("settings shortcuts restore all")
                 }
             }
-            Text(verbatim: message.isEmpty ? "Type modifiers and a key (\(Self.example)); an empty shortcut removes it." : message)
+            Text(verbatim: tr(message.isEmpty ? "Type modifiers and a key (\(Self.example)); an empty shortcut removes it." : message))
                 .font(ShellFonts.small)
                 .foregroundStyle(refused ? c.error : c.secondaryLabel)
                 .lineLimit(2)

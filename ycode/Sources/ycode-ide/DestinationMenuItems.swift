@@ -23,17 +23,17 @@ struct DestinationMenuItems: View {
         MenuSpecItems(app: app, items: parts.head)
         ForEach(Array(DestinationProductMenu.sections(groups: model.session.model.destinationGroups).enumerated()), id: \.offset) { pair in
             Divider()
-            Text(verbatim: pair.element.title).font(.system(size: 11, weight: .semibold)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(pair.element.title)).font(.system(size: 11, weight: .semibold)).foregroundStyle(c.secondaryLabel)
                 .padding(.horizontal, 12).padding(.top, 2)
                 .shellTarget("destination heading \(pair.element.title)")
             ForEach(Array(pair.element.destinations.enumerated()), id: \.offset) { _, d in
-                Toggle(DestinationProductMenu.title(d), isOn: Binding(get: { model.destination == d }, set: { if $0 { model.destination = d } }))
+                Toggle(d.kind == .generic ? tr(DestinationProductMenu.title(d)) : trMixed(DestinationProductMenu.title(d)), isOn: Binding(get: { model.destination == d }, set: { if $0 { model.destination = d } }))
             }
         }
         Divider()
         // The Linux IDE lists no destination it cannot run on (no Apple
         // platforms here), so the cascade is empty and disabled.
-        Menu(DestinationMenuModel.incompatibleTitle) { EmptyView() }.disabled(true)
+        Menu(tr(DestinationMenuModel.incompatibleTitle)) { EmptyView() }.disabled(true)
         Divider()
         MenuSpecItems(app: app, items: parts.tail)
     }

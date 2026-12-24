@@ -153,7 +153,7 @@ struct WindowButton: View {
             guard isEnabled else { return }
             state.pressedButton = p ? index : nil
         }, onAction: { trigger() }))
-        .accessibilityControl(.button, traits: .isButton, label: Self.labels[index],
+        .accessibilityControl(.button, traits: .isButton, label: InterfaceText.shown(Self.labels[index]),
                               actions: isEnabled ? ["default": { trigger() }] : [:])
         .accessibilityIdentifier(Self.identifiers[index])
     }

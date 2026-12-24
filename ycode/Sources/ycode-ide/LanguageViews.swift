@@ -96,7 +96,7 @@ struct QuickHelpContent: View {
             }
             ForEach(Array(d.callouts.enumerated()), id: \.offset) { pair in
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: pair.element.title).font(ShellFonts.smallBold).foregroundStyle(c.label)
+                    Text(verbatim: tr(pair.element.title)).font(ShellFonts.smallBold).foregroundStyle(c.label)
                     paragraph(pair.element.text, c)
                 }
                 .padding(.horizontal, 8)
@@ -113,7 +113,7 @@ struct QuickHelpContent: View {
             if !d.conformances.isEmpty {
                 section(QuickHelpDocument.relationshipsTitle, c)
                     .shellTarget("quickhelp relationships")
-                Text(QuickHelpDocument.conformsToTitle).font(ShellFonts.smallBold).foregroundStyle(c.label)
+                Text(tr(QuickHelpDocument.conformsToTitle)).font(ShellFonts.smallBold).foregroundStyle(c.label)
                 Text(verbatim: d.conformances.joined(separator: ", "))
                     .font(Font.system(size: CGFloat(QuickHelpPopoverMetrics.relationshipFontSize), design: .monospaced)).foregroundStyle(c.label)
                     .fixedSize(horizontal: false, vertical: true)
@@ -164,7 +164,7 @@ struct QuickHelpContent: View {
     }
 
     func section(_ name: String, _ c: ShellColors) -> some View {
-        Text(verbatim: name).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
+        Text(verbatim: tr(name)).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
             .padding(.top, 2)
     }
 
@@ -333,7 +333,7 @@ struct LanguageNotice: View {
         let c = ShellColors(scheme)
         VStack {
             if let n = model.languageFeatures.notice {
-                Text(verbatim: n).font(ShellFonts.small).foregroundStyle(c.label)
+                Text(verbatim: tr(n)).font(ShellFonts.small).foregroundStyle(c.label)
                     .padding(.horizontal, 12)
                     .frame(height: 24)
                     .background {
@@ -370,7 +370,7 @@ struct RenameSheet: View {
         let c = ShellColors(scheme)
         let f = model.languageFeatures
         VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: "Rename “\(request.oldName)”").font(ShellFonts.rowBold).foregroundStyle(c.label)
+            Text(verbatim: tr("Rename “\(request.oldName)”")).font(ShellFonts.rowBold).foregroundStyle(c.label)
             HStack(spacing: 8) {
                 Text("New name:").font(ShellFonts.row).foregroundStyle(c.secondaryLabel)
                 TextField("Name", text: $name)
@@ -382,7 +382,7 @@ struct RenameSheet: View {
                     .shellTarget("rename field")
             }
             if let p = f.renamePreview {
-                Text(verbatim: p.summary).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(p.summary)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                     .shellTarget("rename summary")
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -399,7 +399,7 @@ struct RenameSheet: View {
                 }
                 .shellTarget("rename preview")
             } else {
-                Text(verbatim: "Occurrences in this file are highlighted. A rename that changes several files shows them here first.")
+                Text(verbatim: tr("Occurrences in this file are highlighted. A rename that changes several files shows them here first."))
                     .font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -437,7 +437,7 @@ struct RenameSheet: View {
         HStack(spacing: 6) {
             Image(systemName: WorkspaceChrome.fileSymbol(file.name)).font(.system(size: 12)).foregroundStyle(c.accent)
             Text(verbatim: file.name).font(ShellFonts.rowBold).foregroundStyle(c.label)
-            Text(verbatim: file.countText).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(file.countText)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
             Spacer()
         }
         .padding(.horizontal, 10)
@@ -476,7 +476,7 @@ struct RenameModeOverlay: View {
             VStack(spacing: 0) {
                 // §5: the mode's jump bar; the name is typed in place in the excerpts.
                 HStack {
-                    Text(RenameModeMetrics.jumpBarTitle).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                    Text(tr(RenameModeMetrics.jumpBarTitle)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, CGFloat(m.sideInset))
@@ -528,7 +528,7 @@ struct RenameModeOverlay: View {
 
     private func scopeToggle(_ title: String, on: Bool, enabled: Bool, _ c: ShellColors, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(verbatim: title).font(ShellFonts.small).foregroundStyle(on ? c.label : c.secondaryLabel)
+            Text(verbatim: tr(title)).font(ShellFonts.small).foregroundStyle(on ? c.label : c.secondaryLabel)
                 .padding(.horizontal, 9)
                 .frame(height: CGFloat(RenameModeMetrics.toggleHeight))
                 .background {
@@ -567,7 +567,7 @@ struct RenameModeOverlay: View {
         .padding(.top, CGFloat(RenameModeMetrics.fileSpacing))
         .shellTarget("rename file \(e.name)")
         if mode.fileRenames.contains(where: { $0.from == e.path }) {
-            Text(verbatim: "Renames the file to \(mode.newName).\((e.path as NSString).pathExtension)").font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr("Renames the file to \(mode.newName).\((e.path as NSString).pathExtension)")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
         }
         ForEach(Array(e.lines.enumerated()), id: \.offset) { pair in
             let p = mode.preview(pair.element)
@@ -659,7 +659,7 @@ struct DocumentItemsMenu: View {
             // Plain text after the chevron, as the macOS jump bar: the
             // symbol's name, or "No Selection", in the path's colour
             // (`editor-area.md` H.4, row 145).
-            Text(verbatim: f.caretSymbol?.name ?? WorkspaceChrome.jumpBarNoSymbol).font(ShellFonts.small)
+            Text(verbatim: f.caretSymbol?.name ?? tr(WorkspaceChrome.jumpBarNoSymbol)).font(ShellFonts.small)
                 .foregroundStyle(isActive ? c.label : c.secondaryLabel).lineLimit(1)
         }
         .menuStyle(.borderlessButton)
