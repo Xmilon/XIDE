@@ -263,8 +263,6 @@ package final class TypesetTextMeasurer: TextMeasurer, @unchecked Sendable {
         let h: CGFloat?
     }
     private let cache = Mutex<[Key: TextMeasurement]>([:])
-    /// Text that is drawn again unchanged (a canvas redraws all of its texts) keeps its layout.
-    private let placed = Mutex<[Key: (layout: TextLayout, lines: [PlacedLine])]>([:])
 
     package init(fonts: any TextFontProvider) { self.fonts = fonts }
 
@@ -341,17 +339,6 @@ package final class TypesetTextMeasurer: TextMeasurer, @unchecked Sendable {
     /// The text's layout in a view of `size` and its placed lines (the
     /// renderer needs the clusters as well).
     package func placedLayout(_ text: ResolvedText, size: CGSize) -> (layout: TextLayout, lines: [PlacedLine]) {
-        let key = Key(text: text, w: size.width, h: size.height)
-        if let p = placed.withLock({ $0[key] }) { return p }
-        let p = place(text, size: size)
-        placed.withLock {
-            if $0.count > 1024 { $0.removeAll(keepingCapacity: true) }
-            $0[key] = p
-        }
-        return p
-    }
-
-    private func place(_ text: ResolvedText, size: CGSize) -> (layout: TextLayout, lines: [PlacedLine]) {
         let l = layout(text, width: size.width, height: size.height)
         let scale = text.paragraph.displayScale
         let rtl = text.paragraph.layoutDirection == .rightToLeft
