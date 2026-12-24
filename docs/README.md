@@ -1,6 +1,6 @@
 # Ycode documentation
 
-New here? Start with the [README](../README.md). It says what Ycode is, what works and how to install it.
+New here? Start with [Ycode's README](YCODE-README.md). It says what Ycode is, what works and how to install it.
 
 ## Guides
 

@@ -1,7 +1,7 @@
 # Parity audit: Ycode against Xcode 27.1 and its developer tools
 
 > This is a working audit, started on 2026-10-30 and updated as gaps closed. For what
-> works today, read the [README](../README.md#what-works-today) first. Names in capitals
+> works today, read the [README](YCODE-README.md#what-works-today) first. Names in capitals
 > (PIF-PKG, NAV-OPS, ...) are the development rounds that did the work, and their dates
 > are when each round landed. "The reference" means Xcode 27.1 and its simulator.
 

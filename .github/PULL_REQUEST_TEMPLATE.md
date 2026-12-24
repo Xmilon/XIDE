@@ -9,7 +9,7 @@
 - [ ] `swift build && swift test` on macOS
 - [ ] `swift build && swift test` on Linux (needed if this touches shared code)
 - [ ] `ycode/scripts/lint.sh` reports no violations
-- [ ] The README's feature table and `CHANGELOG.md` are updated, if what works has changed
+- [ ] The feature table in `docs/YCODE-README.md` and `CHANGELOG.md` are updated, if what works has changed
 
 ## Clean-room attestation
 
