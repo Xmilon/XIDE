@@ -427,7 +427,7 @@ public struct EditorTheme: Codable, Equatable, Sendable {
                     tokens: ["keyword": "#FF6FB5", "comment": "#B0B0B0", "docComment": "#7CFC7C", "string": "#FFB070", "number": "#7FD4FF",
                              "preprocessor": "#FFD75E", "attribute": "#E8C890", "typeName": "#C8A8FF"],
                     consoleFontName: "", consoleFontSize: 12, consoleBackground: "#000000", consoleText: "#FFFFFF"),
-    ]
+    ] + more
 }
 
 /// Every menu command and its effective shortcut (Settings ▸ Key Bindings).

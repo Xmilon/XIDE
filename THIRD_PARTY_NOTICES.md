@@ -5499,3 +5499,20 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Editor theme palettes (XIDE)
+
+Colour values only, in `ycode/Sources/YcodeIDECore/Model/EditorTheme+More.swift`. All are published under the MIT License (its text is above).
+
+| Palette | Copyright |
+|---|---|
+| [Catppuccin](https://github.com/catppuccin/catppuccin) | Copyright (c) 2021 Catppuccin |
+| [Dracula](https://github.com/dracula/dracula-theme) | Copyright (c) 2023 Dracula Theme |
+| [Everforest](https://github.com/sainnhe/everforest) | Copyright (c) 2019 sainnhe |
+| [Gruvbox](https://github.com/morhetz/gruvbox) | Pavel Pertsev (MIT/X11, stated in its README) |
+| [Kanagawa](https://github.com/rebelot/kanagawa.nvim) | Copyright (c) 2021 Tommaso Laurenzi |
+| [Nord](https://github.com/nordtheme/nord) | Copyright (c) 2016-present Sven Greb |
+| [One Dark](https://github.com/atom/one-dark-syntax) | Copyright (c) 2016 GitHub Inc. |
+| [Rosé Pine](https://github.com/rose-pine/rose-pine-theme) | Copyright (c) 2023 Rosé Pine |
+| [Solarized](https://github.com/altercation/solarized) | Copyright (c) 2011 Ethan Schoonover |
+| [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) | Copyright (c) 2018-present Enkia |
