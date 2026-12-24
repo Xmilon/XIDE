@@ -805,10 +805,14 @@ and device types), so a copied device goes there.
   / Generate a Preview, and the toolbar's New Conversation prompt (a
   pop-up under the button; sending starts a conversation in the pane).
   Choosing a navigator leaves the pane.
-- **Layout.** As §4: the header (New Conversation with its provider
-  chevron, New Group), the list (groups, conversations, Archive last; a
-  context menu renames, files, archives and deletes; double-click renames),
-  the status note, the transcript, then the message field. Above the field
+- **Layout.** In the left area as §4: the header (New Conversation with its
+  provider chevron, New Group), the list (groups, conversations, Archive
+  last; a context menu renames, files, archives and deletes; double-click
+  renames). XIDE shows the selected conversation in the editor area, as
+  Apple's public Xcode 27 release notes describe (level 1): a bar with Close
+  and the title, the status note, the transcript, then the message field. It
+  stays until a file is opened, Go Back or Forward is used, or Close is
+  pressed; showing the left area alone does not open it. Above the field
   a line says what the request carries ("Sends: Greeting.swift · lines 3–4
   selected · 2 issues · 1 other open file", following the Context
   settings); attachment chips; under it the attach menu (Current File,

@@ -5,6 +5,7 @@
 "%@ was installed, but does not work here." = "%@ è stato installato, ma qui non funziona.";
 "%@ was not found in PATH." = "%@ non è stato trovato nel PATH.";
 "A free one is enough: 3 apps, renewed every 7 days. xtool asks for the sign-in in the terminal and keeps it on this PC." = "Basta quello gratuito: 3 app, da rinnovare ogni 7 giorni. xtool chiede l’accesso nel terminale e lo conserva su questo PC.";
+"Close the conversation" = "Chiudi la conversazione";
 "Connect it with the cable and unlock it." = "Collegalo con il cavo e sbloccalo.";
 "Connected." = "Collegato.";
 "Downloading Swift" = "Download di Swift";

@@ -109,6 +109,9 @@ extension WorkspaceShellModel {
     /// is created and opened. Returns why it could not be applied, else
     /// nil. Nothing else is written.
     func applyAssistantChange(_ diff: AssistantChangeDiff, save: Bool) -> String? {
+        // Opening the file must not take the conversation away.
+        let conversation = assistant.isConversationShown
+        defer { if conversation { assistant.showConversation() } }
         let path = diff.path
         if diff.original == nil {
             let url = URL(fileURLWithPath: path)

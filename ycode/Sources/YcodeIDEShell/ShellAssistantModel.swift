@@ -18,6 +18,9 @@ public final class ShellAssistantModel {
 
     /// The left area shows the pane instead of the navigators.
     public var isShown = false
+    /// The editor area shows the selected conversation instead of the
+    /// file, until a file is opened or the conversation is closed.
+    public private(set) var isConversationShown = false
     /// The shared model, made the first time the pane is shown or used.
     public private(set) var core: CodingAssistantModel?
     /// Bumped on every change of the shared model (views read it).
@@ -178,11 +181,21 @@ public final class ShellAssistantModel {
         workspace?.isNavigatorShown = true
     }
 
+    func showConversation() {
+        workspace?.sourceControl.hidePane()
+        workspace?.testing.hideReport()
+        isConversationShown = true
+    }
+
+    /// Back to the file.
+    public func hideConversation() { isConversationShown = false }
+
     /// File ▸ New ▸ Conversation (⌃⌘H): the pane, a new conversation, the
     /// message field focused. An untouched new conversation is reused.
     public func newConversation() {
         show()
         core?.newConversation()
+        showConversation()
         focusCount &+= 1
     }
 
@@ -200,6 +213,7 @@ public final class ShellAssistantModel {
         isPromptShown = false
         promptDraft = ""
         show()
+        showConversation()
         let core = ensure()
         return core.send(text, in: core.newConversation().id)
     }
@@ -209,12 +223,14 @@ public final class ShellAssistantModel {
     public func jumpToNextActive() -> Bool {
         guard let core, core.selectNextActive() != nil else { return false }
         show()
+        showConversation()
         return true
     }
 
     public func select(_ id: UUID) {
         ensure().selectedID = id
         renamingID = nil
+        showConversation()
     }
 
     public func openSettings() { onOpenSettings?() }
@@ -244,7 +260,10 @@ public final class ShellAssistantModel {
         }
     }
 
-    public func delete(_ id: UUID) { core?.delete(id) }
+    public func delete(_ id: UUID) {
+        if id == selectedID { hideConversation() }
+        core?.delete(id)
+    }
     public func deleteGroup(_ id: UUID) { core?.deleteGroup(id) }
     public func setArchived(_ id: UUID, _ archived: Bool) { core?.setArchived(id, archived) }
     public func move(_ id: UUID, toGroup group: UUID?) { core?.move(id, toGroup: group) }
@@ -302,6 +321,7 @@ public final class ShellAssistantModel {
     public func run(_ tool: CodingTool) -> UUID? {
         guard canRun(tool) else { return nil }
         show()
+        showConversation()
         return core?.run(tool)
     }
 

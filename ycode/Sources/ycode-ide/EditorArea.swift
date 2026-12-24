@@ -29,7 +29,11 @@ struct EditorArea: View {
         VStack(spacing: 0) {
             // The capsule tab bar with two or more tabs, or when shown (EditorTabs.swift, P-063).
             if model.editorTabs.isBarVisible { EditorTabStrip(model: model) }
-            EditorPanesView(model: model)
+            if model.assistant.isConversationShown {
+                ConversationEditor(model: model, assistant: model.assistant)
+            } else {
+                EditorPanesView(model: model)
+            }
             DebugBar(model: model)
         }
         .shellTarget("editor")

@@ -396,6 +396,7 @@ public final class WorkspaceShellModel {
     public func open(_ path: String, line: Int? = nil) {
         sourceControl.hidePane()
         testing.hideReport()
+        assistant.hideConversation()
         if document?.path != path { showFile(path) }
         history.visit(path)
         updateHistoryState()
@@ -421,6 +422,7 @@ public final class WorkspaceShellModel {
     }
 
     private func showFromHistory(_ p: String) {
+        assistant.hideConversation()
         showFile(p)
         reveal(nil)
         updateHistoryState()

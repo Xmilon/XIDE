@@ -8,27 +8,55 @@ import YcodeIDEShell
 // `specs/ide/coding-assistant.md` §4, `reference-ui-6.md` §9.2), as the
 // macOS IDE lays it out: the toolbar band, the header with New
 // Conversation (and its chevron's provider menu) and New Group, the
-// conversation list with the Archive group last, then the selected
-// conversation: its status, transcript and message field.
+// conversation list with the Archive group last. The selected
+// conversation (its status, transcript and message field) is in the
+// editor area.
 
 /// The left area while the Coding Assistant pane is shown.
 struct AssistantColumn: View {
     var model: WorkspaceShellModel
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let c = ShellColors(scheme)
         let a = model.assistant
         VStack(spacing: 0) {
             NavigatorToolbar(model: model)
             AssistantHeader(assistant: a)
             ConversationList(assistant: a)
-                .frame(height: 150)
-            Hairline(color: c.separator)
-            ConversationPanel(model: model, assistant: a)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .shellTarget("assistant pane")
+    }
+}
+
+/// The selected conversation in the editor area, where Xcode 27 has it:
+/// a bar as high as the jump bar with Close and the title, then the
+/// conversation in a column that stays readable in a wide window.
+struct ConversationEditor: View {
+    var model: WorkspaceShellModel
+    var assistant: ShellAssistantModel
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let c = ShellColors(scheme)
+        VStack(spacing: 0) {
+            HStack(spacing: 6) {
+                Button { assistant.hideConversation() } label: {
+                    Image(systemName: "xmark").font(.system(size: 10)).foregroundStyle(c.secondaryLabel)
+                        .frame(width: 22, height: 22).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).help("Close the conversation")
+                .shellTarget("assistant close conversation")
+                Image(systemName: "text.bubble").font(.system(size: 11)).foregroundStyle(c.accent)
+                Text(verbatim: assistant.selected?.title ?? tr("New Conversation")).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .frame(height: 30)
+            Hairline(color: c.separator)
+            ConversationPanel(model: model, assistant: assistant)
+                .frame(maxWidth: 760, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
 }
 
@@ -260,6 +288,7 @@ struct ConversationPanel: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             Composer(model: model, assistant: assistant, openSettings: { open() })
         }
+        .font(ShellFonts.small)   // the buttons' titles, which are 17 points without it
     }
 
     func open() {

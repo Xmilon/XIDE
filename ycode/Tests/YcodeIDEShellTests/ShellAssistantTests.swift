@@ -330,6 +330,23 @@ final class StandInModelServer: @unchecked Sendable {
         #expect(a.selectedID == started && a.selected?.title == "Hello there")
     }
 
+    @Test func theConversationTakesTheEditorAreaUntilAFileOpens() throws {
+        let pkg = try TempPackage()
+        defer { pkg.remove() }
+        let m = try workspace(pkg) { $0.llamaCppURL = "http://127.0.0.1:9" }
+        m.open(pkg.path("README.md"))
+        m.showLeftPane(assistant: true)
+        #expect(!m.assistant.isConversationShown)   // the list alone leaves the file where it is
+        m.assistant.newConversation()
+        #expect(m.assistant.isConversationShown)
+        m.open(pkg.path("README.md"))               // also the file that was open
+        #expect(!m.assistant.isConversationShown && m.document?.path == pkg.path("README.md"))
+        m.assistant.select(try #require(m.assistant.selectedID))
+        #expect(m.assistant.isConversationShown)
+        m.assistant.hideConversation()
+        #expect(!m.assistant.isConversationShown)
+    }
+
     @Test func theContextARequestCarries() throws {
         let pkg = try TempPackage()
         defer { pkg.remove() }

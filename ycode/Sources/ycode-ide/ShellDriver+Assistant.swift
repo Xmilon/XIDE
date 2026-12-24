@@ -115,6 +115,9 @@ extension ShellDriver {
         check("the stand-in is ready", a.status == nil && a.sourceLabel == "llama.cpp · standin-coder")
 
         // Ask, with the pointer in the field and Return.
+        await click("assistant new conversation")
+        await pause(0.4)
+        check("the conversation is in the editor area", a.isConversationShown && (frame("assistant message")?.minX ?? 0) > (frame("assistant pane")?.maxX ?? .infinity) - 1)
         await click("assistant message")
         OpenViewsAutomation.type("Make the greeting warmer")
         await pause(0.3)
