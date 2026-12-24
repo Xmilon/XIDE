@@ -93,14 +93,22 @@ extension FocusState: GraphInputComparable {
 }
 
 /// One `focused(…)` binding as the focus system sees it.
-@MainActor
-package struct FocusBindingRef {
+package struct FocusBindingRef: GraphInputComparable {
+    /// The focus state and the value it names this target with: two refs with
+    /// the same ones do the same, although their closures are new.
+    let location: AnyObject?
+    let value: AnyHashable
     /// The binding currently names this target.
     package let matches: () -> Bool
     /// Makes the binding name this target.
     package let assign: () -> Void
     /// Clears the binding if it names this target.
     package let clear: () -> Void
+
+    package func _isGraphInputEqual(to other: Any) -> Bool {
+        guard let o = other as? FocusBindingRef, let location else { return false }
+        return location === o.location && value == o.value
+    }
 }
 
 private enum FocusBindingsKey: EnvironmentKey {
@@ -135,7 +143,7 @@ extension View {
     /// Binds the focus of the focusable view inside to `binding` (true while
     /// focused).
     public func focused(_ binding: FocusState<Bool>.Binding) -> some View {
-        let ref = FocusBindingRef(matches: { binding.peek }, assign: { binding.wrappedValue = true },
+        let ref = FocusBindingRef(location: binding.location, value: true, matches: { binding.peek }, assign: { binding.wrappedValue = true },
                                   clear: { if binding.peek { binding.wrappedValue = false } })
         return transformEnvironment(\._focusBindings) { $0.append(ref) }
     }
@@ -143,7 +151,7 @@ extension View {
     /// Binds the focus of the focusable view inside to `binding` having
     /// `value`.
     public func focused<V: Hashable>(_ binding: FocusState<V>.Binding, equals value: V) -> some View {
-        let ref = FocusBindingRef(matches: { binding.peek == value }, assign: { binding.wrappedValue = value },
+        let ref = FocusBindingRef(location: binding.location, value: value, matches: { binding.peek == value }, assign: { binding.wrappedValue = value },
                                   clear: { if binding.peek == value { binding.wrappedValue = binding.resetValue } })
         return transformEnvironment(\._focusBindings) { $0.append(ref) }
     }

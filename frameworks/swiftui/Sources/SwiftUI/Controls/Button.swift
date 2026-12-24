@@ -78,11 +78,18 @@ public protocol PrimitiveButtonStyle {
 }
 
 /// The button style in the environment.
-struct AnyPrimitiveButtonStyle {
+struct AnyPrimitiveButtonStyle: GraphInputComparable {
+    /// The style value `make` was built from: two of one style are equal
+    /// although their closures are not.
+    let style: Any
     let make: @MainActor (PrimitiveButtonStyleConfiguration) -> AnyView
+
+    func _isGraphInputEqual(to other: Any) -> Bool {
+        (other as? AnyPrimitiveButtonStyle).map { GraphComparison.valuesEqual(style, $0.style) } ?? false
+    }
 }
 
-private enum ButtonStyleKey: EnvironmentKey { static let defaultValue: AnyPrimitiveButtonStyle? = nil }
+private enum ButtonStyleKey: EnvironmentKey { static var defaultValue: AnyPrimitiveButtonStyle? { nil } }
 private enum ButtonBorderShapeKey: EnvironmentKey { static let defaultValue = ButtonBorderShape.automatic }
 
 extension EnvironmentValues {
@@ -100,12 +107,12 @@ extension EnvironmentValues {
 extension View {
     /// Draws the buttons inside with `style`.
     public func buttonStyle<S: PrimitiveButtonStyle>(_ style: S) -> some View {
-        environment(\._buttonStyle, AnyPrimitiveButtonStyle { AnyView(style.makeBody(configuration: $0)) })
+        environment(\._buttonStyle, AnyPrimitiveButtonStyle(style: style) { AnyView(style.makeBody(configuration: $0)) })
     }
 
     /// Draws the buttons inside with `style` and the standard press behaviour.
     public func buttonStyle<S: ButtonStyle>(_ style: S) -> some View {
-        environment(\._buttonStyle, AnyPrimitiveButtonStyle { c in
+        environment(\._buttonStyle, AnyPrimitiveButtonStyle(style: style) { c in
             AnyView(ButtonBehavior(configuration: c, ring: AnyShape(RoundedRectangle(cornerRadius: 6))) {
                 style.makeBody(configuration: $0)
             })

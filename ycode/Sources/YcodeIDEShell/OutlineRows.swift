@@ -68,6 +68,7 @@ public struct OutlineRow: Identifiable, Equatable, Sendable {
             && a.badge == b.badge && a.trailing == b.trailing && a.detailIsSecondary == b.detailIsSecondary
             && a.trailingSymbol == b.trailingSymbol && a.trailingTint == b.trailingTint && a.icon == b.icon
             && a.filterMatch == b.filterMatch && a.isFilterContext == b.isFilterContext
+            && a.isInterface == b.isInterface && a.detailIsInterface == b.detailIsInterface
     }
 }
 

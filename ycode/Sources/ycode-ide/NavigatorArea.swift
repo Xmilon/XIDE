@@ -211,9 +211,11 @@ struct NavigatorOutline: View {
     @State private var typed = ""
     @State private var typedAt = Date.distantPast
     @State private var modifiers = PointerModifierProbe()   // ProjectNavigatorViews.swift
+    @State private var actions = NavigatorOutlineActions()
 
     var body: some View {
         let c = ShellColors(scheme)
+        let _ = updateActions()
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -277,39 +279,28 @@ struct NavigatorOutline: View {
         .shellTarget(target)
     }
 
-    @ViewBuilder
     func rowView(_ r: OutlineRow, _ c: ShellColors) -> some View {
         let model = project?.model
-        let isSelected = model?.isProjectRowSelected(r.id) ?? (r.id == selection)
-        let isDragged = model?.navigatorState.drag?.rows.contains(r.id) ?? false
-        // The accent band only while the outline has the keyboard; grey once
-        // an editor has it (navigators.md round 3 §1); the dragged rows keep
-        // a grey band (P-042).
-        OutlineRowView(row: r, isSelected: isSelected || isDragged, colors: c, toggle: { animatedToggle($0, $1, byKey: false) },
-                       isFocused: hasKeyboard && !isDragged,
-                       rename: model.flatMap { m in m.navigatorState.renaming == r.id ? m : nil })
-            .contentShape(Rectangle())
-            // A click gives the outline the keyboard (its band turns accent).
-            .onTapGesture {
-                hasKeyboard = true
-                if let model {
-                    let m = modifiers.current
-                    model.clickProjectRow(r.id, rows: rows, extend: m.contains(.shift), toggle: m.contains(.control) || m.contains(.command))
-                } else {
-                    select(r.id)
-                }
-            }
-            .contextMenu {
-                if let model {
-                    ProjectRowContextMenu(model: model, row: r)   // ProjectNavigatorViews.swift
-                } else if let items = rowMenu?(r) {
-                    ForEach(Array(items.enumerated()), id: \.offset) { pair in
-                        Button(tr(pair.element.title)) { pair.element.action() }.disabled(!pair.element.isEnabled)
-                    }
-                }
-            }
+        let selected = model?.isProjectRowSelected(r.id) ?? (r.id == selection)
+        return NavigatorOutlineRow(row: r, isSelected: selected,
+                                   isDragged: model?.navigatorState.drag?.rows.contains(r.id) ?? false, colors: c, isFocused: hasKeyboard && selected,
+                                   project: model, isRenaming: model?.navigatorState.renaming == r.id, actions: actions, rowMenu: rowMenu)
             .id(r.id)
-            .shellTarget("row \(r.title)")
+    }
+
+    /// What the rows do, for the outline as it is now.
+    func updateActions() {
+        actions.toggle = { animatedToggle($0, $1, byKey: false) }
+        // A click gives the outline the keyboard (its band turns accent).
+        actions.click = { id in
+            hasKeyboard = true
+            if let model = project?.model {
+                let m = modifiers.current
+                model.clickProjectRow(id, rows: rows, extend: m.contains(.shift), toggle: m.contains(.control) || m.contains(.command))
+            } else {
+                select(id)
+            }
+        }
     }
 
     /// A row's name is being edited: its field has the keys.
@@ -371,6 +362,48 @@ struct NavigatorOutline: View {
                 m.navigatorState.drag = nil
                 ProjectDrag.drop(d, rows: rows, model: m)
             }
+    }
+}
+
+/// The outline's current closures, behind a reference: rows that did not
+/// change are not built again although the closures are new.
+@MainActor
+final class NavigatorOutlineActions {
+    var toggle: (String, Bool) -> Void = { _, _ in }
+    var click: (String) -> Void = { _ in }
+}
+
+/// A row of `NavigatorOutline`. Its body runs only when one of these
+/// inputs changes (a row menu's closure always counts as changed).
+struct NavigatorOutlineRow: View {
+    var row: OutlineRow
+    var isSelected: Bool
+    var isDragged: Bool
+    var colors: ShellColors
+    var isFocused: Bool
+    var project: WorkspaceShellModel?
+    var isRenaming: Bool
+    var actions: NavigatorOutlineActions
+    var rowMenu: ((OutlineRow) -> [NavigatorRowMenuItem])?
+
+    var body: some View {
+        // The accent band only while the outline has the keyboard; grey once
+        // an editor has it (navigators.md round 3 §1); the dragged rows keep
+        // a grey band (P-042).
+        OutlineRowView(row: row, isSelected: isSelected || isDragged, colors: colors, toggle: { actions.toggle($0, $1) },
+                       isFocused: isFocused && !isDragged, rename: isRenaming ? project : nil)
+            .contentShape(Rectangle())
+            .onTapGesture { actions.click(row.id) }
+            .contextMenu {
+                if let project {
+                    ProjectRowContextMenu(model: project, row: row)   // ProjectNavigatorViews.swift
+                } else if let items = rowMenu?(row) {
+                    ForEach(Array(items.enumerated()), id: \.offset) { pair in
+                        Button(tr(pair.element.title)) { pair.element.action() }.disabled(!pair.element.isEnabled)
+                    }
+                }
+            }
+            .shellTarget("row \(row.title)")
     }
 }
 

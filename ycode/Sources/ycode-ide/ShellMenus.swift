@@ -62,11 +62,8 @@ struct ShellMenus: Commands {
 struct MenuSpecItems: View {
     var app: ShellAppModel
     var items: [MenuItemSpec]
-    @Environment(\.openSettings) private var openSettings
     #if os(Linux)
-    /// The menu's window (OpenViews round 2): full screen, zoom, minimise, raise.
     @Environment(\.windowControls) private var windowControls
-    @Environment(\.openWindow) private var openWindow
     #endif
 
     var body: some View {
@@ -83,24 +80,6 @@ struct MenuSpecItems: View {
     /// glyph column, as AppKit lays the menu out.
     var reservesGlyph: Bool { ShellMenuModel.reservesGlyph(items) }
 
-    /// A row's title, after its glyph (OpenViews' own artwork) or an empty
-    /// glyph column.
-    @ViewBuilder
-    func label(_ title: String, symbol: String?) -> some View {
-        if reservesGlyph {
-            Label {
-                Text(tr(title))
-            } icon: {
-                if let symbol { Image(systemName: symbol).frame(width: Self.glyphWidth) } else { Color.clear.frame(width: Self.glyphWidth, height: 1) }
-            }
-        } else {
-            Text(tr(title))
-        }
-    }
-
-    /// The glyph column's width (AppKit's menu image size).
-    static let glyphWidth: CGFloat = 16
-
     func view(_ spec: MenuItemSpec, _ pass: ShellMenuModel.Pass) -> AnyView {
         switch spec {
         case .separator:
@@ -110,7 +89,7 @@ struct MenuSpecItems: View {
         case .submenu(let title, let sub):
             // Product ▸ Destination (P-014): headings, versions, Incompatible (DestinationMenuItems.swift).
             if title == "Destination", let w = app.workspace {
-                return AnyView(Menu { DestinationMenuItems(app: app, model: w, items: sub) } label: { label(title, symbol: nil) })
+                return AnyView(Menu { DestinationMenuItems(app: app, model: w, items: sub) } label: { MenuItemLabel(title: title, symbol: nil, reservesGlyph: reservesGlyph) })
             }
             return AnyView(Menu {
                 if title == "Scheme", let w = app.workspace {
@@ -127,21 +106,13 @@ struct MenuSpecItems: View {
                 }
                 MenuSpecItems(app: app, items: ShellMenuModel.submenuItems(title, sub, app: app))
             } label: {
-                label(title, symbol: nil)
+                MenuItemLabel(title: title, symbol: nil, reservesGlyph: reservesGlyph)
             }.disabled(sub.isEmpty))
         case .command(let c):
             let title = windowTitle(c) ?? ShellMenuModel.title(c, in: pass)
-            let shortcut = ShellShortcut(command: KeyBindings.effective(c))?.keyboardShortcut
-            let enabled = ShellMenuModel.isEnabled(c, in: pass)
-            let symbol = ShellMenuModel.symbol(c)
-            if let on = ShellMenuModel.checked(c, app: app) {
-                return AnyView(Toggle(isOn: Binding(get: { on }, set: { _ in perform(c) })) { label(title, symbol: symbol) }
-                    .keyboardShortcut(shortcut)
-                    .disabled(!enabled))
-            }
-            return AnyView(Button { perform(c) } label: { label(title, symbol: symbol) }
-                .keyboardShortcut(shortcut)
-                .disabled(!enabled))
+            return AnyView(MenuCommandRow(app: app, command: c, title: title, symbol: ShellMenuModel.symbol(c), reservesGlyph: reservesGlyph,
+                                          shortcut: ShellShortcut(command: KeyBindings.effective(c))?.keyboardShortcut,
+                                          isEnabled: ShellMenuModel.isEnabled(c, in: pass), isOn: ShellMenuModel.checked(c, app: app)))
         }
     }
 
@@ -154,6 +125,63 @@ struct MenuSpecItems: View {
         #else
         return nil
         #endif
+    }
+}
+
+/// A menu item's title, after its glyph (OpenViews' own artwork) or an empty
+/// glyph column.
+struct MenuItemLabel: View {
+    var title: String
+    var symbol: String?
+    var reservesGlyph: Bool
+
+    /// The glyph column's width (AppKit's menu image size).
+    static let glyphWidth: CGFloat = 16
+
+    var body: some View {
+        if reservesGlyph {
+            Label {
+                Text(tr(title))
+            } icon: {
+                if let symbol { Image(systemName: symbol).frame(width: Self.glyphWidth) } else { Color.clear.frame(width: Self.glyphWidth, height: 1) }
+            }
+        } else {
+            Text(tr(title))
+        }
+    }
+}
+
+/// One command's item. No stored closures: the toolkit never finds two
+/// closures equal, so with one, every item of the menu bar would be built
+/// again after each click in the window.
+struct MenuCommandRow: View {
+    var app: ShellAppModel
+    var command: MenuCommand
+    var title: String
+    var symbol: String?
+    var reservesGlyph: Bool
+    var shortcut: KeyboardShortcut?
+    var isEnabled: Bool
+    /// The checkmark; nil for items without one.
+    var isOn: Bool?
+    @Environment(\.openSettings) private var openSettings
+    #if os(Linux)
+    /// The menu's window (OpenViews round 2): full screen, zoom, minimise, raise.
+    @Environment(\.windowControls) private var windowControls
+    @Environment(\.openWindow) private var openWindow
+    #endif
+
+    var body: some View {
+        let label = MenuItemLabel(title: title, symbol: symbol, reservesGlyph: reservesGlyph)
+        if let isOn {
+            Toggle(isOn: Binding(get: { isOn }, set: { _ in perform(command) })) { label }
+                .keyboardShortcut(shortcut)
+                .disabled(!isEnabled)
+        } else {
+            Button { perform(command) } label: { label }
+                .keyboardShortcut(shortcut)
+                .disabled(!isEnabled)
+        }
     }
 
     /// The view layer's own actions (`ShellAppModel.viewLayerActions`),

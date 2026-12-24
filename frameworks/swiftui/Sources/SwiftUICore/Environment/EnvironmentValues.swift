@@ -18,7 +18,13 @@ public protocol EnvironmentKey {
 
 /// A collection of environment values, keyed by `EnvironmentKey` types.
 public struct EnvironmentValues: CustomStringConvertible {
-    private var storage: [ObjectIdentifier: Any] = [:]
+    private struct Entry {
+        var value: Any
+        /// The revision that wrote the entry: a copy that still has it holds
+        /// the same value, also when values of its type never compare equal.
+        var stamp: UInt64
+    }
+    private var storage: [ObjectIdentifier: Entry] = [:]
     /// Changes on every mutation (0 for an untouched value).
     package private(set) var revision: UInt64 = 0
 
@@ -28,13 +34,13 @@ public struct EnvironmentValues: CustomStringConvertible {
         get {
             // (Not `as? K.Value ?? default`: for an optional `Value` a missing
             // entry would cast to `.some(nil)`.)
-            guard let v = storage[ObjectIdentifier(key)] else { return K.defaultValue }
+            guard let v = storage[ObjectIdentifier(key)]?.value else { return K.defaultValue }
             // swiftlint:disable:next force_cast - storage is keyed by the key type, so the value has its Value type
             return v as! K.Value
         }
         set {
-            storage[ObjectIdentifier(key)] = newValue
             revision = environmentRevisionCounter.add(1, ordering: .relaxed).newValue
+            storage[ObjectIdentifier(key)] = Entry(value: newValue, stamp: revision)
         }
     }
 
@@ -49,7 +55,7 @@ public struct EnvironmentValues: CustomStringConvertible {
         if revision == other.revision { return true }
         guard storage.count == other.storage.count else { return false }
         for (k, v) in storage {
-            guard let w = other.storage[k], GraphComparison.valuesEqual(v, w) else { return false }
+            guard let w = other.storage[k], v.stamp == w.stamp || GraphComparison.valuesEqual(v.value, w.value) else { return false }
         }
         return true
     }

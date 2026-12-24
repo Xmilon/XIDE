@@ -10,7 +10,7 @@ import YcodeIDEShell
 // identity with the system's glass is a non-goal).
 
 /// The chrome's colors for an appearance.
-struct ShellColors {
+struct ShellColors: Equatable {
     let dark: Bool
     /// Text and icons on the accent selection band: white.
     var onAccent = false
@@ -134,38 +134,67 @@ struct GlassSegments: View {
     var dividers = true
     var symbolSize: CGFloat = 15
     @Environment(\.colorScheme) private var scheme
+    @State private var actions = GlassSegmentActions()
 
     var body: some View {
         let c = ShellColors(scheme)
+        let _ = actions.all = segments.map(\.action)
         HStack(spacing: 0) {
             ForEach(Array(segments.enumerated()), id: \.offset) { pair in
                 let s = pair.element
                 if pair.offset > 0 && dividers {
                     Rectangle().fill(c.capsuleStroke).frame(width: 1, height: 18)
                 }
-                Button(action: s.action) {
-                    ZStack {
-                        if s.isOn { Capsule(style: .continuous).fill(c.segmentPill).frame(width: segmentWidth + 6, height: 28) }
-                        Image(systemName: s.symbol)
-                            .font(.system(size: symbolSize))
-                            // The AppKit toolbar keeps a segment's glyph grey when
-                            // it is on; disabled, the state table's grey, dimmed
-                            // once (P-198, control-states.md §7).
-                            .foregroundStyle(ControlStates.toolbarGlyph(enabled: s.isEnabled, normal: c.toolbarIcon, scheme))
-                    }
-                    .frame(width: segmentWidth + 6, height: CGFloat(WorkspaceChrome.toolbarItemHeight))
-                    .contentShape(Rectangle())
-                }
-                // P-198: hover bezel, held tint and grow (ControlStateViews.swift).
-                .buttonStyle(ToolbarGlassStyle(kind: s.isOn ? .toolbarSelectedSegment : .toolbarSegment, bezelWidth: segmentWidth + 4))
-                .disabled(!s.isEnabled)
-                .help(tr(s.help))
-                .accessibilityLabel(tr(s.help))
-                .shellTarget(s.target)
+                GlassSegmentButton(symbol: s.symbol, help: s.help, isOn: s.isOn, isEnabled: s.isEnabled, target: s.target,
+                                   width: segmentWidth, symbolSize: symbolSize, index: pair.offset, actions: actions)
             }
         }
         .padding(.horizontal, 4)
         .background { GlassCapsule(fill: c.capsuleFill) }
+    }
+}
+
+/// The segments' current actions, behind a reference: a button is not built
+/// again because its action's closure is new.
+@MainActor
+final class GlassSegmentActions {
+    var all: [() -> Void] = []
+}
+
+/// One button of `GlassSegments`.
+struct GlassSegmentButton: View {
+    var symbol: String
+    var help: String
+    var isOn: Bool
+    var isEnabled: Bool
+    var target: String
+    var width: CGFloat
+    var symbolSize: CGFloat
+    var index: Int
+    var actions: GlassSegmentActions
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let c = ShellColors(scheme)
+        Button { if actions.all.indices.contains(index) { actions.all[index]() } } label: {
+            ZStack {
+                if isOn { Capsule(style: .continuous).fill(c.segmentPill).frame(width: width + 6, height: 28) }
+                Image(systemName: symbol)
+                    .font(.system(size: symbolSize))
+                    // The AppKit toolbar keeps a segment's glyph grey when
+                    // it is on; disabled, the state table's grey, dimmed
+                    // once (P-198, control-states.md §7).
+                    .foregroundStyle(ControlStates.toolbarGlyph(enabled: isEnabled, normal: c.toolbarIcon, scheme))
+            }
+            .frame(width: width + 6, height: CGFloat(WorkspaceChrome.toolbarItemHeight))
+            .contentShape(Rectangle())
+        }
+        // P-198: hover bezel, held tint and grow (ControlStateViews.swift).
+        .buttonStyle(ToolbarGlassStyle(kind: isOn ? .toolbarSelectedSegment : .toolbarSegment, bezelWidth: width + 4))
+        .disabled(!isEnabled)
+        .help(tr(help))
+        .accessibilityLabel(tr(help))
+        .shellTarget(target)
     }
 }
 
