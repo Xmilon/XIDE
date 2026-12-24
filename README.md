@@ -35,7 +35,7 @@ XIDE adds to Ycode:
 | Build `.xcodeproj` apps with the xtool 2 beta (no storyboards) | Tried on one project, unsigned |
 | Run on iPhone: sign, install, open, show what the app prints, stop | Works, tried on one iPhone with iOS 27 over the cable |
 | One-time setup: XIDE downloads xtool and Swift, prepares the iOS SDK, and puts XLauncher on the iPhone | New: downloads tried here, system packages tried on bare Arch, Fedora 43 and Ubuntu 24.04 |
-| Live iPhone beside the editor, with touch and typing, through [XLauncher](https://github.com/Xmilon/XLauncher) | New |
+| Live iPhone beside the editor, with touch and typing | New |
 | Terminal beside the console, and agent mode for Claude Code, Codex and others | New |
 | Convert a package or Xcode project into an xtool project, and back | New |
 | 13 more editor themes; the interface in English and Italian | Works |

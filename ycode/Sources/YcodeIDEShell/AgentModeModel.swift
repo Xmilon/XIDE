@@ -73,7 +73,7 @@ public final class AgentModeModel {
     @ObservationIgnored public weak var phoneRun: AgentPhoneRun?
     /// Makes the server; the app sets it.
     @ObservationIgnored public var connect: (@MainActor (AgentModeModel) throws -> AgentConnection)?
-    /// Runs XLauncher's phone tool; tests replace it. Cancelling the task ends the tool.
+    /// Runs xide-phone; tests replace it. Cancelling the task ends the tool.
     @ObservationIgnored public var runPhone: @Sendable ([String]) async -> PhoneOutput = AgentModeModel.phoneTool
     /// The question must be seen: called when one appears.
     @ObservationIgnored public var onQuestion: () -> Void = {}
@@ -312,12 +312,18 @@ public final class AgentModeModel {
         return a
     }
 
-    /// XLauncher's tools/phone, which waits for its turn at the iPhone.
+    /// `xide-phone do`, which waits for its turn at the iPhone: the first one on the cable, as everywhere in XIDE.
     static let phoneTool: @Sendable ([String]) async -> PhoneOutput = { commands in
-        let tool = URL(fileURLWithPath: PhoneSetup.xlauncherFolder() + "/tools/phone")
+        guard let path = PhoneRun.phoneTool(ProcessInfo.processInfo.environment) else {
+            return PhoneOutput(succeeded: false, text: "XIDE's phone helper, xide-phone, is missing.")
+        }
+        guard let udid = PackageBuildEngine.run([path, "devices"])?.split(separator: "\n").first?.split(separator: "\t").last else {
+            return PhoneOutput(succeeded: false, text: "No iPhone is connected with the cable.")
+        }
+        let tool = URL(fileURLWithPath: path)
         var said: [String] = []
         do {
-            for try await line in StreamingSubprocess.lines(tool, ["do"] + commands) { said.append(line) }
+            for try await line in StreamingSubprocess.lines(tool, ["do", String(udid)] + commands) { said.append(line) }
             return PhoneOutput(succeeded: !Task.isCancelled, text: said.joined(separator: "\n"))
         } catch let e as StreamingSubprocess.ExitError {
             said.append(e.stderrTail.trimmingCharacters(in: .whitespacesAndNewlines))

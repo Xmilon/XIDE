@@ -1,15 +1,14 @@
-// XIDE: the iPhone's live picture from XLauncher's `tools/phone serve`
-// (its docs/device-protocol.md): H.264 over a WebSocket on 127.0.0.1, decoded
-// by an ffmpeg process at the size the panel shows, so a decoder crash cannot
+// XIDE: the iPhone's live picture from `xide-phone serve`: H.264 over a
+// WebSocket on 127.0.0.1, decoded by `xide-phone decode` at the size the panel shows, so a decoder crash cannot
 // take XIDE down and no large picture is copied or scaled here.
 
 import Foundation
 import YcodeAppleID
 
-/// H.264 as the server sends it (AVCC) turned into what ffmpeg reads (Annex B).
+/// H.264 as the server sends it (AVCC) turned into what the decoder reads (Annex B).
 enum PhoneVideo {
     static let start: [UInt8] = [0, 0, 0, 1]
-    /// An access unit delimiter: ends the frame, so the decoder need not wait for the next one.
+    /// An access unit delimiter: ends the frame; the decoder goes by it.
     static let delimiter: [UInt8] = [0, 0, 0, 1, 0x09, 0xF0]
 
     /// The SPS and PPS of an avcC record; nil when it is damaged.
@@ -66,15 +65,12 @@ final class PhoneStream: @unchecked Sendable {
     private var latest: DeviceScreenPicture?
 
     /// `onPicture` says that `take()` has a new picture; `onEnd` comes once, unless stopped.
-    func start(server: URL, ffmpeg: String, info: PhoneInfo, width: Int, height: Int,
+    func start(server: URL, tool: String, info: PhoneInfo, width: Int, height: Int,
                onPicture: @escaping @Sendable () -> Void, onEnd: @escaping @Sendable (String) -> Void) throws {
         signal(SIGPIPE, SIG_IGN)   // a decoder that ended must be an error here, not the end of XIDE
-        decoder.executableURL = URL(fileURLWithPath: ffmpeg)
-        // One thread: more of them hold frames back. The video has rows below the screen: cropped.
-        decoder.arguments = ["-hide_banner", "-loglevel", "error", "-probesize", "32", "-analyzeduration", "0", "-fflags", "nobuffer", "-flags", "low_delay",
-                             "-threads", "1", "-f", "h264", "-i", "pipe:0",
-                             "-vf", "crop=\(info.width):\(info.height):0:0,scale=\(width):\(height):flags=area",
-                             "-fps_mode", "passthrough", "-pix_fmt", "rgba", "-f", "rawvideo", "pipe:1"]
+        decoder.executableURL = URL(fileURLWithPath: tool)
+        // The video has rows below the screen: the decoder leaves them out.
+        decoder.arguments = ["decode"] + [info.width, info.height, width, height].map(String.init)
         decoder.standardInput = input
         decoder.standardOutput = output
         decoder.standardError = FileHandle.nullDevice

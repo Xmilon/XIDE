@@ -37,6 +37,7 @@
 "Waiting for the iPhone" = "In attesa dell’iPhone";
 "Waiting for your sign-in in the terminal" = "In attesa del tuo accesso nel terminale";
 "XIDE does not know this system's package manager. Install usbmuxd, a C++ compiler and git with it, then try again." = "XIDE non conosce il gestore di pacchetti di questo sistema. Usalo per installare usbmuxd, un compilatore C++ e git, poi riprova.";
+"XIDE's phone helper, xide-phone, is missing." = "Manca xide-phone, lo strumento di XIDE per l’iPhone.";
 "XIDE's phone helper, xide-phone, is missing. Build it with: cargo build --release --manifest-path phone/Cargo.toml" = "Manca xide-phone, lo strumento di XIDE per l’iPhone. Compilalo con: cargo build --release --manifest-path phone/Cargo.toml";
 "\n\n(Showing the first %@ of %@.)" = "\n\n(Mostrati i primi %@ di %@.)";
 "    Name" = "    Nome";
@@ -1695,8 +1696,6 @@
 "Extract to Function" = "Estrai in una funzione";
 "Extract to Method" = "Estrai in un metodo";
 "Extract to Variable" = "Estrai in una variabile";
-"FFmpeg did not start: %@" = "FFmpeg non si è avviato: %@";
-"FFmpeg was not found in PATH." = "FFmpeg non è stato trovato nel PATH.";
 "FSKit Module" = "FSKit Module";
 "FSKit Mounter" = "FSKit Mounter";
 "Face ID" = "Face ID";
@@ -4408,7 +4407,7 @@
 "XIDE added %@ and changed nothing else. Build with ⌘B." = "XIDE ha aggiunto %@ e non ha cambiato altro. Compila con ⌘B.";
 "XIDE builds Xcode projects with xtool 2, which was not found in PATH as “xtool2”. Get the 2.0 beta from https://github.com/xtool-org/xtool/releases, then build again." = "XIDE compila i progetti Xcode con xtool 2, che non è stato trovato nel PATH come “xtool2”. Scarica la beta 2.0 da https://github.com/xtool-org/xtool/releases, poi compila di nuovo.";
 "XIDE builds iPhone apps with xtool, which was not found in PATH. Install it from https://xtool.sh, then build again." = "XIDE compila le app per iPhone con xtool, che non è stato trovato nel PATH. Installalo da https://xtool.sh, poi compila di nuovo.";
-"XLauncher's phone tool did not start: %@" = "Lo strumento per iPhone di XLauncher non si è avviato: %@";
+"XIDE's phone helper did not start: %@" = "Lo strumento di XIDE per l’iPhone non si è avviato: %@";
 "XML Property List" = "Property list XML";
 "XML syntax error at byte %@" = "Errore di sintassi XML al byte %@";
 "XPC Service" = "Servizio XPC";

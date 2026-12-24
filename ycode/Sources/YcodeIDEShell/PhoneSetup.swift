@@ -80,11 +80,6 @@ public struct PhoneSetup: Equatable, Sendable {
         return PhoneSetup(facts: f)
     }
 
-    /// XLauncher's folder with its phone tool: `XIDE_XLAUNCHER`, else ~/Projects/XLauncher.
-    public static func xlauncherFolder(environment: [String: String] = ProcessInfo.processInfo.environment) -> String {
-        environment["XIDE_XLAUNCHER"].flatMap { $0.isEmpty ? nil : $0 } ?? NSHomeDirectory() + "/Projects/XLauncher"
-    }
-
     static let launcherID = "com.example.XLauncher"
 
     /// "xtool 1.26.0": older ones ask a server for Apple's sign-in headers that is gone.

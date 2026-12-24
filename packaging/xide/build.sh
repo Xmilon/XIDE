@@ -15,7 +15,7 @@ stage=$work/XIDE
 install -d "$stage/bin" "$stage/lib" "$stage/libexec/ycode-host" "$stage/share" "$out"
 
 apt-get update -q
-apt-get install -yq cmake curl ninja-build patchelf python3 binutils pkg-config \
+apt-get install -yq cmake curl nasm ninja-build patchelf python3 binutils pkg-config \
     libwayland-dev libxkbcommon-dev wayland-protocols libegl1-mesa-dev libdecor-0-dev \
     libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev libxtst-dev libdbus-1-dev
 

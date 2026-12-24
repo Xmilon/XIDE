@@ -59,14 +59,15 @@ public enum SetupTools {
         return URL(string: "https://download.swift.org/swift-\(swiftVersion)-release/\(folder)/\(version)/\(version)-\(platform)\(suffix).tar.gz")
     }
 
-    /// The command that installs usbmuxd and what Swift needs, as the
+    /// The command that installs usbmuxd, tesseract (reads the iPhone's screen
+    /// for the agent) and what Swift needs, as the
     /// administrator, by the package manager there is. Tried on bare Arch,
     /// Fedora 43 and Ubuntu 24.04; zypper's list is not tried.
     static func systemInstall(_ has: (String) -> Bool) -> [String]? {
-        if has("pacman") { return ["pacman", "-S", "--needed", "--noconfirm", "usbmuxd", "gcc", "git", "ncurses", "libxml2-legacy", "sqlite", "curl"] }
-        if has("apt-get") { return ["apt-get", "install", "-y", "usbmuxd", "g++", "git", "libncurses-dev", "libxml2-dev", "libsqlite3-dev", "libcurl4-openssl-dev"] }
-        if has("dnf") { return ["dnf", "install", "-y", "usbmuxd", "gcc-c++", "git-core", "ncurses-libs", "libxml2", "sqlite-libs", "libcurl"] }
-        if has("zypper") { return ["zypper", "--non-interactive", "install", "usbmuxd", "gcc-c++", "git-core", "libncurses6", "libxml2-2", "libsqlite3-0", "libcurl4"] }
+        if has("pacman") { return ["pacman", "-S", "--needed", "--noconfirm", "usbmuxd", "gcc", "git", "ncurses", "libxml2-legacy", "sqlite", "curl", "tesseract", "tesseract-data-eng"] }
+        if has("apt-get") { return ["apt-get", "install", "-y", "usbmuxd", "g++", "git", "libncurses-dev", "libxml2-dev", "libsqlite3-dev", "libcurl4-openssl-dev", "tesseract-ocr"] }
+        if has("dnf") { return ["dnf", "install", "-y", "usbmuxd", "gcc-c++", "git-core", "ncurses-libs", "libxml2", "sqlite-libs", "libcurl", "tesseract"] }
+        if has("zypper") { return ["zypper", "--non-interactive", "install", "usbmuxd", "gcc-c++", "git-core", "libncurses6", "libxml2-2", "libsqlite3-0", "libcurl4", "tesseract-ocr", "tesseract-ocr-traineddata-english"] }
         return nil
     }
 
@@ -79,6 +80,7 @@ public enum SetupTools {
     static func hasSystemPackages(hasSwift: Bool, environment: [String: String]) -> Bool {
         // (Distributions put daemons in sbin, which is not always in PATH.)
         guard ["/usr/bin", "/usr/sbin", "/usr/local/sbin", "/sbin"].contains(where: { FileManager.default.isExecutableFile(atPath: $0 + "/usbmuxd") }) else { return false }
+        guard ShellToolchain.locate("tesseract", environment: environment) != nil else { return false }
         return hasSwift || (["gcc", "git"].allSatisfy { ShellToolchain.locate($0, environment: environment) != nil }
             && ["libncursesw.so.6", "libsqlite3.so.0"].allSatisfy { library($0) != nil }
             && ["libxml2.so.2", "libxml2.so.16"].contains { library($0) != nil })
