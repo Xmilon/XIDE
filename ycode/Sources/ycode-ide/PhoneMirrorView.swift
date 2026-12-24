@@ -1,0 +1,147 @@
+// XIDE: the live iPhone beside the editor (PhoneMirrorModel).
+#if os(Linux)
+import SwiftUI
+import YcodeIDEShell
+
+struct PhoneMirrorView: View {
+    var phone: PhoneMirrorModel
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let c = ShellColors(scheme)
+        VStack(spacing: 0) {
+            HStack(spacing: 6) {
+                Image(systemName: "iphone").font(.system(size: 11)).foregroundStyle(c.accent)
+                Text(verbatim: phone.info?.device ?? "iPhone").font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1)
+                Spacer(minLength: 8)
+                Text(verbatim: status).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1).shellTarget("phone status")
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 28)
+            Hairline(color: c.separator)
+            Group {
+                switch phone.state {
+                case .needsSetup(let setup): PhoneSetupView(phone: phone, setup: setup)
+                case .failed(let why): message(why, c)
+                default: PhoneScreenView(phone: phone)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Hairline(color: c.separator)
+            HStack(spacing: 6) {
+                button("Home", "house", c) { phone.press("home") }.disabled(phone.state != .live)
+                button("Lock", "lock.doc", c) { phone.press("lock") }.disabled(phone.state != .live)
+                Spacer(minLength: 8)
+                button("Reconnect", "arrow.clockwise", c) { phone.connect() }
+                button("Close", "xmark", c) { phone.hide() }
+            }
+            .padding(.horizontal, 8)
+            .frame(height: 28)
+        }
+        .background(PreviewCanvasView.background(scheme))
+        .shellTarget("phone")
+    }
+
+    var status: String {
+        switch phone.state {
+        case .off: ""
+        case .checking: "Checking setup"
+        case .connecting: "Connecting"
+        case .live: "Live"
+        case .needsSetup: "Setup"
+        case .failed: "Not connected"
+        }
+    }
+
+    func message(_ text: String, _ c: ShellColors) -> some View {
+        VStack(spacing: 10) {
+            Image(systemName: "iphone").font(.system(size: 30)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: text).font(.system(size: 12)).foregroundStyle(c.label).multilineTextAlignment(.center).frame(maxWidth: 280)
+            Button("Try Again") { phone.connect() }.buttonStyle(.bordered).controlSize(.small).shellTarget("phone try again")
+        }
+        .padding(18)
+    }
+
+    func button(_ name: String, _ symbol: String, _ c: ShellColors, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 12)).foregroundStyle(c.secondaryLabel).frame(width: 24, height: 22).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(name)
+        .accessibilityLabel(name)
+        .shellTarget("phone \(name)")
+    }
+}
+
+/// The phone's frame and picture; the pointer is a finger.
+struct PhoneScreenView: View {
+    var phone: PhoneMirrorModel
+    @State private var touching = false
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        GeometryReader { geo in
+            DeviceHubFrameDrawing(layout: phone.layout, picture: phone.picture, problem: phone.picture == nil ? "Connecting…" : nil)
+                .frame(width: geo.size.width, height: geo.size.height)
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                    .onChanged { v in
+                        if touching {
+                            phone.touch(.move, x: Double(v.location.x), y: Double(v.location.y))
+                        } else {
+                            touching = phone.touch(.down, x: Double(v.startLocation.x), y: Double(v.startLocation.y))
+                        }
+                    }
+                    .onEnded { v in
+                        if !touching { touching = phone.touch(.down, x: Double(v.startLocation.x), y: Double(v.startLocation.y)) }
+                        if touching { phone.touch(.up, x: Double(v.location.x), y: Double(v.location.y)) }
+                        touching = false
+                    })
+                .shellTarget("phone screen")
+                .onAppear { phone.setCanvas(width: Double(geo.size.width), height: Double(geo.size.height), density: Double(displayScale)) }
+                .onChange(of: geo.size) { _, s in phone.setCanvas(width: Double(s.width), height: Double(s.height), density: Double(displayScale)) }
+        }
+    }
+}
+
+/// First setup: one step at a time, each checked before the next.
+struct PhoneSetupView: View {
+    var phone: PhoneMirrorModel
+    var setup: PhoneSetup
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let c = ShellColors(scheme)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Set Up Your iPhone").font(.system(size: 15, weight: .semibold)).foregroundStyle(c.label)
+                ForEach(PhoneSetup.Step.allCases, id: \.self) { step in
+                    let done = setup.isDone(step), current = setup.current == step
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: 13))
+                            .foregroundStyle(done ? Color.green : (current ? c.accent : c.secondaryLabel))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(verbatim: PhoneSetup.title(step)).font(.system(size: 12, weight: current ? .semibold : .regular))
+                                .foregroundStyle(done || current ? c.label : c.secondaryLabel)
+                            if current {
+                                Text(verbatim: PhoneSetup.detail(step)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                                if let command = PhoneSetup.command(step, xlauncher: PhoneSetup.xlauncherFolder()) {
+                                    Text("Run this in a terminal:").font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                                    Text(verbatim: command).font(.system(size: 11, design: .monospaced)).foregroundStyle(c.label)
+                                        .padding(6)
+                                        .background { RoundedRectangle(cornerRadius: 5).fill(c.content) }
+                                    Button("Copy Command") { ShellPasteboard.copy(command) }.buttonStyle(.bordered).controlSize(.small).shellTarget("phone copy command")
+                                }
+                            }
+                        }
+                    }
+                    .shellTarget("phone step \(step.rawValue)")
+                }
+                Button("Check Again") { phone.connect() }.buttonStyle(.bordered).controlSize(.small).shellTarget("phone check again")
+            }
+            .padding(18)
+            .frame(maxWidth: 360, alignment: .leading)
+        }
+    }
+}
+#endif

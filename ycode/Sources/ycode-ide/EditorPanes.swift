@@ -111,7 +111,7 @@ struct EditorPaneView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let editor = model.editor {
                 let controller = PaneControllers.controller(pane: pane.id, document: editor, focused: true)
-                PreviewEditorSplit(canvas: model.previewCanvas) {   // PreviewCanvasView.swift
+                PreviewEditorSplit(canvas: model.previewCanvas, phone: model.phone) {   // PreviewCanvasView.swift
                     SourcePaneText(model: model, pane: pane, controller: controller, palette: palette, prefs: prefs, focused: true)
                         .overlay { InlineRenameLayer(model: model, controller: controller, palette: palette) }   // P-084
                         .overlay { QuickHelpPopoverLayer(model: model, controller: controller) }

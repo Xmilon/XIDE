@@ -43,6 +43,7 @@ struct EditorOptionsMenuItems: View {
             layout("Canvas on Right", .canvasLayoutRight)
             layout("Canvas on Bottom", .canvasLayoutBottom)
         }
+        Toggle("Live iPhone", isOn: Binding(get: { model.phone.isShown }, set: { _ in model.phone.toggle() }))
         Divider()
         // P-067: Code Review is inline on Linux (side by side: B7-SCM candidate).
         Toggle("Inline Comparison", isOn: Binding(get: { true }, set: { _ in if !model.codeReview.isOn { model.toggleCodeReview() } }))

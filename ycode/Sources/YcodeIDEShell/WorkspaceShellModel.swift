@@ -181,6 +181,8 @@ public final class WorkspaceShellModel {
     public let assistant = ShellAssistantModel()
     /// The preview canvas (PreviewCanvasShellModel.swift).
     public let previewCanvas = PreviewCanvasShellModel()
+    /// XIDE: the live iPhone beside the editor.
+    public let phone = PhoneMirrorModel()
 
     // MARK: Language features (WorkspaceShellModel+Language.swift)
 

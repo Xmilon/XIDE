@@ -397,4 +397,4 @@ for name in ["ycode", "YcodeXcodebuild", "YcodeIDECore", "YcodeIDECoreTests", "Y
 package.targets += [.target(name: "YcodeAppleID", dependencies: ["YcodeCodeSigner", "YcodeSigning", "YcodeProvisioning", "CYcodeCurl", .product(name: "Crypto", package: "swift-crypto"), .product(name: "_CryptoExtras", package: "swift-crypto")]), .testTarget(name: "YcodeAppleIDTests", dependencies: ["YcodeAppleID", "YcodeCodeSigner", "YcodeSigning", "YcodeProvisioning"])]
 // B7-ANISETTE: libcurl through dlopen, for Apple hosts on Linux with Apple's root (AppleHostsTLS.swift).
 package.targets += [.target(name: "CYcodeCurl", linkerSettings: [.linkedLibrary("dl", .when(platforms: [.linux]))])]
-for t in ["YcodeUI", "ycode-ide", "YcodeUITests", "ycode", "ycodebuild-cli"] { if let i = package.targets.firstIndex(where: { $0.name == t }) { package.targets[i].dependencies.append("YcodeAppleID") } }
+for t in ["YcodeUI", "YcodeIDEShell", "ycode-ide", "YcodeUITests", "ycode", "ycodebuild-cli"] { if let i = package.targets.firstIndex(where: { $0.name == t }) { package.targets[i].dependencies.append("YcodeAppleID") } }

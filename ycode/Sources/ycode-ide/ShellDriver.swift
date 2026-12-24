@@ -112,7 +112,7 @@ enum ShellDriver {
         guard !started else { return }
         started = true
         // A normal launch prints nothing: everything below is for drivers.
-        let switches = ["OV_PRINT_TARGETS", "OV_QUIT_AFTER", "YCODE_IDE_SCRIPT", "YCODE_IDE_PARITY", "YCODE_IDE_REMOTE_RUN", "YCODE_IDE_WALK",
+        let switches = ["XIDE_PHONE", "OV_PRINT_TARGETS", "OV_QUIT_AFTER", "YCODE_IDE_SCRIPT", "YCODE_IDE_PARITY", "YCODE_IDE_REMOTE_RUN", "YCODE_IDE_WALK",
                         "YCODE_IDE_DEBUG", "YCODE_IDE_SCM", "YCODE_IDE_TESTS", "YCODE_IDE_RUNTIME_WALK", "YCODE_IDE_SETTINGS",
                         "YCODE_IDE_SETTINGS_VERIFY", "YCODE_IDE_EDITORS", "YCODE_IDE_LSP",
                         "YCODE_IDE_IME", "YCODE_IDE_POLISH", "YCODE_IDE_DEBUG2", "YCODE_IDE_ASSISTANT",
@@ -143,6 +143,9 @@ enum ShellDriver {
         say(state(app))
         if env["OV_PRINT_TARGETS"] != nil { printTargets() }
         if env["YCODE_IDE_SCRIPT"] != nil { await script(app) }
+        #if os(Linux)
+        if let prefix = env["XIDE_PHONE"] { await phoneWalk(app, prefix: prefix); OpenViewsAutomation.terminate() }   // ShellDriver+Phone.swift
+        #endif
         if let prefix = env["YCODE_IDE_PARITY"] { await parity(app, prefix: prefix) }
         if let file = env["YCODE_IDE_EDITOR_BENCH"] { await EditorBench.run(app, file: file) }
         if let name = env["YCODE_IDE_REMOTE_RUN"] { await remoteRun(app, destination: name) }

@@ -15,26 +15,36 @@ import YcodePreviews
 /// editor area is narrow (Editor ▸ Layout).
 struct PreviewEditorSplit<Content: View>: View {
     var canvas: PreviewCanvasShellModel
+    var phone: PhoneMirrorModel
     @ViewBuilder var content: Content
 
     var body: some View {
-        if canvas.isShown {
+        if canvas.isShown || phone.isShown {
             GeometryReader { geo in
                 if canvas.placement(forWidth: geo.size.width) == .below {
                     VSplitView {
                         content.frame(minHeight: 120, maxHeight: .infinity)
-                        PreviewCanvasView(canvas: canvas).frame(minHeight: 200, idealHeight: geo.size.height / 2, maxHeight: .infinity)
+                        side.frame(minHeight: 200, idealHeight: geo.size.height / 2, maxHeight: .infinity)
                     }
                 } else {
                     HSplitView {
                         content.frame(minWidth: 240, maxWidth: .infinity)
-                        PreviewCanvasView(canvas: canvas).frame(minWidth: 260, idealWidth: max(260, geo.size.width * 0.45), maxWidth: .infinity)
+                        side.frame(minWidth: 260, idealWidth: max(260, geo.size.width * 0.45), maxWidth: .infinity)
                     }
                 }
             }
         } else {
             content
         }
+    }
+
+    /// The live iPhone takes the previews' place while it is on.
+    @ViewBuilder var side: some View {
+        #if os(Linux)
+        if phone.isShown { PhoneMirrorView(phone: phone) } else { PreviewCanvasView(canvas: canvas) }
+        #else
+        PreviewCanvasView(canvas: canvas)
+        #endif
     }
 }
 
