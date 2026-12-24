@@ -201,11 +201,17 @@ public final class PhoneMirrorModel {
 
     @discardableResult
     public func touch(_ t: Touch, x: Double, y: Double) -> Bool {
+        if t == .down { onUserTouch?(false) }
         guard state == .live, let p = Self.position(x: x, y: y, in: layout.screen, clamped: t != .down) else { return false }
         touches?.yield(String(format: "{\"t\":\"%@\",\"x\":%.4f,\"y\":%.4f}", t.rawValue, p.x, p.y))
         return true
     }
 
+    /// Called when the user touches the panel (true: a key button), before
+    /// anything is sent: agent mode pauses here, also when the server would
+    /// drop the touch.
+    @ObservationIgnored public var onUserTouch: ((_ isKey: Bool) -> Void)?
+
     /// "home", "lock", "volup" or "voldown".
-    public func press(_ key: String) { if state == .live { touches?.yield("{\"t\":\"key\",\"k\":\"\(key)\"}") } }
+    public func press(_ key: String) { onUserTouch?(true); if state == .live { touches?.yield("{\"t\":\"key\",\"k\":\"\(key)\"}") } }
 }
