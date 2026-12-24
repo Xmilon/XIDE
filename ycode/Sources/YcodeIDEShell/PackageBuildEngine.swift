@@ -159,7 +159,7 @@ enum SwiftPMRun {
                 }
             }
             func handle(_ raw: String) {
-                let line = stripANSI(raw)
+                let line = XtoolBuild.compilerLine(stripANSI(raw))
                 log.append(line)
                 continuation.yield(.output(line))
                 if let p = counter.feed(line) { continuation.yield(.progress(done: p.done, total: p.total)) }
@@ -308,7 +308,7 @@ public enum ShellBuildSetup {
     public static func destinationGroups(for model: WorkspaceModel) -> [DestinationGroup] {
         #if os(Linux)
         [DestinationGroup(title: "My Computer", destinations: [hostDestination])]
-            + (model.kind == .package ? XtoolBuild.destinationGroups(packageFolder: model.url.path) : [])
+            + XtoolBuild.destinationGroups(BuildRequest.Container(path: model.url.path))
         #else
         model.destinationGroups
         #endif
@@ -323,10 +323,10 @@ public enum ShellBuildSetup {
         let ycodebuild: BuildEngine = TestRunnerSelection.locateYcodebuild(environment: environment).map { LinuxProjectEngine(inner: XcodebuildEngine(command: [$0])) }
             ?? MissingToolEngine(message: ShellToolchain.noBuildTool)
         if environment["YCODE_IDE_ENGINE"] == "ycodebuild" { return ycodebuild }
-        return ShellIOSSimulatorEngine(fallback: FallbackEngine(primary: XtoolEngine(fallback: PackageBuildEngine(), environment: environment), fallback: ycodebuild) { r in
+        return ShellIOSSimulatorEngine(fallback: XtoolEngine(fallback: FallbackEngine(primary: PackageBuildEngine(), fallback: ycodebuild) { r in
             if case .package = r.container { return true }
             return false
-        })   // ShellRunIOS.swift: iOS Simulator builds with the user's SDK
+        }, environment: environment))   // ShellRunIOS.swift: iOS Simulator builds with the user's SDK
         #else
         _ = environment
         return BuildSystemPreference.current().makeEngine()

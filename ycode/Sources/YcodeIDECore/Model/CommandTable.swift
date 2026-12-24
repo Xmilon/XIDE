@@ -666,6 +666,9 @@ public enum CommandTable {
             c("Export Localizations…", "", "exportLocalizations:"),
             c("Import Localizations…", "", "importLocalizations:"),
             sep,
+            c("Make iOS Project", "", "makeIOSProject:"),   // XIDE: XtoolConvert.swift
+            c("Create Xcode Project", "", "createXcodeProject:"),
+            sep,
             // reference-ui-2.md §7.8; the scheme rows follow, filled at display.
             .submenu("Scheme", [
                 c("Choose Scheme", "⌃0", "chooseScheme:"),

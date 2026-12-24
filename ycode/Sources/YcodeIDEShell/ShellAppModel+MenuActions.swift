@@ -1,4 +1,5 @@
 import Foundation
+import YcodeBuild
 import YcodeIDECore
 
 /// Menu-bar items the Linux shell performs by their `CommandTable` action
@@ -39,6 +40,8 @@ extension ShellAppModel {
         case "moveFocusToNextEditorPane:", "moveFocusToPreviousEditorPane:": return (true, false)
         // File and View (P-008, P-011).
         case "openTerminalAtLocation:", "changeEditorOrientation:": return (true, false)
+        case "makeIOSProject:": return (true, false)   // XtoolConvert.swift
+        case "createXcodeProject:": return (workspace?.session.model.kind == .package && workspace.map { XtoolBuild.isProject(BuildRequest.Container(path: $0.session.model.url.path)) } == true, false)
         case "archiveProduct:": return (workspace?.session.model.kind != .package && workspace?.scheme != nil, false)   // B7-ARCHIVE
         // Debug ▸ Simulate Location (P-015): the current choice, listed
         // disabled until a run on the Ycode simulator takes locations.
@@ -78,6 +81,8 @@ extension ShellAppModel {
         case "performClose:": closeWorkspace()
         case "editScheme:": workspace?.showSchemeEditor()   // B7-SCHEMES
         case "manageSchemes:": workspace?.showManageSchemes()   // B7-SCHEMES
+        case "makeIOSProject:": makeIOSProject()   // XtoolConvert.swift
+        case "createXcodeProject:": createXcodeProject()
         case "archiveProduct:": archiveProduct()   // B7-ARCHIVE (+Archive.swift)
         case "clearRecentProjects:": clearRecent()
         case "showDevices:": showDevices()

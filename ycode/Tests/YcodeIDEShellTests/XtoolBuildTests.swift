@@ -28,8 +28,48 @@ struct XtoolBuildTests {
         r.destination = XtoolBuild.anyDevice.specifier
         r.container = .package(plain)
         #expect(XtoolEngine.arguments(for: r) == nil)
-        #expect(XtoolBuild.destinationGroups(packageFolder: app).count == 1)
-        #expect(XtoolBuild.destinationGroups(packageFolder: plain).isEmpty)
+        #expect(XtoolBuild.destinationGroups(.package(app)).count == 1)
+        #expect(XtoolBuild.destinationGroups(.package(plain)).isEmpty)
+    }
+
+    @Test func projectsGoToXtool2WithTheirScheme() throws {
+        let app = try folder(xtool: true)
+        defer { try? FileManager.default.removeItem(atPath: app) }
+        var r = BuildRequest(container: .project(app + "/My App.xcodeproj"), action: .build)
+        r.scheme = "My App"
+        r.destination = XtoolBuild.anyDevice.specifier
+        #expect(XtoolEngine.arguments(for: r) == ["dev", "build", "--configuration", "debug", "--scheme", "My App"])
+        r.destination = XtoolBuild.anyMac.specifier
+        #expect(XtoolEngine.arguments(for: r)?.suffix(2) == ["--triple", "arm64-apple-macosx14.0"])
+        #expect(XtoolBuild.command(for: r.container) == "xtool2" && XtoolBuild.command(for: .package(app)) == "xtool")
+        #expect(XtoolBuild.folder(of: r.container) == app)
+    }
+
+    @Test func xtool2ErrorsAreReadAsTheCompilers() {
+        #expect(XtoolBuild.compilerLine("error: /a b/App.swift:21:19: cannot: convert") == "/a b/App.swift:21:19: error: cannot: convert")
+        for same in ["/a/App.swift:1:2: error: x", "error: Build failed", "error: /a/Assets.xcassets:: Could not parse"] { #expect(XtoolBuild.compilerLine(same) == same) }
+    }
+
+    @Test func makingAnIOSProjectAddsOneFileAndReplacesNothing() throws {
+        let dir = try folder(xtool: false), file = dir + "/xtool.yml"
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        func text() throws -> String { try String(contentsOfFile: file, encoding: .utf8) }
+        // A package without a library product is refused, and nothing is written.
+        try "// no products".write(toFile: dir + "/Package.swift", atomically: true, encoding: .utf8)
+        guard case .refused = XtoolConvert.makeIOSProject(.package(dir), scheme: nil) else { Issue.record("not refused"); return }
+        #expect(!FileManager.default.fileExists(atPath: file))
+        try "products: [.library(name: \"A\")]".write(toFile: dir + "/Package.swift", atomically: true, encoding: .utf8)
+        #expect(XtoolConvert.makeIOSProject(.package(dir), scheme: nil, user: "me_1") == .made(file, warnings: []))
+        #expect(try text().contains("bundleID: \"com.me-1.xtool-"))
+        // An existing file stays as it is.
+        guard case .refused = XtoolConvert.makeIOSProject(.package(dir), scheme: nil) else { Issue.record("not refused"); return }
+        try FileManager.default.removeItem(atPath: file)
+        // A project: its name and scheme, and what cannot be built.
+        try "".write(toFile: dir + "/Podfile", atomically: true, encoding: .utf8)
+        try "".write(toFile: dir + "/Main.storyboard", atomically: true, encoding: .utf8)
+        guard case .made(_, let warnings) = XtoolConvert.makeIOSProject(.project(dir + "/My \"App\".xcodeproj"), scheme: "S: 1") else { Issue.record("not made"); return }
+        #expect(warnings.count == 2)
+        #expect(try text() == "version: 1\nproject: \"My \\\"App\\\".xcodeproj\"\nscheme: \"S: 1\"\n")
     }
 
     /// Live: `XIDE_XTOOL_PROJECT=<xtool project>` builds it as the IDE does.
