@@ -5,13 +5,13 @@ import YcodeRelease
 /// Help ▸ Report a Bug… on macOS and Linux read it from here.
 public enum ProductIdentity {
     public static let name = "XIDE"
-    public static let version = YcodeRelease.version
-    public static let marketingVersion = YcodeRelease.marketingVersion
+    public static let version = "0.1.0"
+    public static let marketingVersion = version
 
     /// The Welcome screen's line.
     public static var versionText: String { "Version \(marketingVersion)" }
     /// The About window's line.
-    public static var fullVersionText: String { "Version \(marketingVersion) (\(version))" }
+    public static var fullVersionText: String { "Version \(marketingVersion) (Ycode \(YcodeRelease.version))" }
 
     public static let copyright = "Copyright © 2026 Xmilon, MarcoDotIO and the Ycode contributors"
     public static let license = "MIT License"

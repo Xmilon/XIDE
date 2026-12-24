@@ -78,6 +78,18 @@ public final class PhoneMirrorModel {
         work = Task { [weak self] in await self?.run() }
     }
 
+    /// The first project ever opened shows the setup, unless nothing is missing.
+    public func offerSetup(defaults: UserDefaults) {
+        let key = "XIDE.offeredPhoneSetup"
+        guard !defaults.bool(forKey: key), environment["OV_PLATFORM"] != "headless" else { return }
+        defaults.set(true, forKey: key)
+        let environment = environment
+        Task { [weak self] in
+            let s = await Task.detached { PhoneSetup.check(environment: environment) }.value
+            if s.current != nil { self?.show() }
+        }
+    }
+
     private func disconnect() {
         work?.cancel()
         resize?.cancel()

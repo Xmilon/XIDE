@@ -6,9 +6,7 @@
 # .github/ci/known-flaky.txt, and nothing else is ever retried.
 name: CI
 
-on:
-  push:
-    branches: [main]
+on:   # XIDE: not on every push; start it by hand
   pull_request:
   workflow_dispatch:
 

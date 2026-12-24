@@ -4301,7 +4301,7 @@
 "Verifying…" = "Verifica…";
 "Version" = "Versione";
 "Version %@" = "Versione %@";
-"Version %@ (%@)" = "Versione %@ (%@)";
+"Version %@ (Ycode %@)" = "Versione %@ (Ycode %@)";
 "Version:" = "Versione:";
 "Versioned Core Data models" = "Modelli Core Data con versioni";
 "Vertical Bar" = "Barra verticale";

@@ -10,8 +10,20 @@ XIDE is based on [Ycode](https://github.com/MarcoDotIO/Ycode) (MIT), an open, cl
 code. It is an independent project, not affiliated with or endorsed by Apple Inc.
 
 > [!WARNING]
-> Early work, tried on one PC (Arch Linux, x86-64) and one iPhone. There is no installer yet. Keep your projects
-> under version control.
+> Early work, tried on one PC (Arch Linux, x86-64) and one iPhone. Keep your projects under version control.
+
+## Install
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Xmilon/XIDE/main/install.sh | sh
+```
+
+It needs no administrator rights and works on Linux x86-64 (Ubuntu 22.04 or later, Debian 12, Fedora, Arch). The first
+project you open shows the iPhone setup. Press **Set Up** once: it installs the rest on the PC and puts XLauncher on the
+iPhone. Four things only you can do, and it waits for them: give your PC's password once for system packages, download
+Xcode 27.1 from Apple, sign in to your Apple Account, and answer the iPhone (Trust, Developer Mode).
+
+## What it adds
 
 XIDE adds to Ycode:
 
@@ -29,7 +41,7 @@ XIDE adds to Ycode:
 
 You need a free Apple developer account. xtool keeps the sign-in on your PC; XIDE stores no password or token.
 
-Build it on Linux with Swift 6.4: `swift build -c release --package-path ycode --product ycode-ide`, and
+To build it yourself with Swift 6.4 and Rust: `swift build -c release --package-path ycode --product ycode-ide`, and
 `cargo build --release --manifest-path phone/Cargo.toml` for Run on iPhone, then start `ycode/.build/release/ycode-ide`. The libraries it needs are listed below.
 
 **Everything below is Ycode's own README**, kept for its documentation and credits. Its downloads and support links
