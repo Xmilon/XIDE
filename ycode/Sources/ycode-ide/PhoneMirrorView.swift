@@ -5,6 +5,7 @@ import YcodeIDEShell
 
 struct PhoneMirrorView: View {
     var phone: PhoneMirrorModel
+    var model: WorkspaceShellModel
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -19,6 +20,7 @@ struct PhoneMirrorView: View {
             .padding(.horizontal, 10)
             .frame(height: 28)
             Hairline(color: c.separator)
+            AgentBar(model: model)
             Group {
                 switch phone.state {
                 case .needsSetup(let setup): PhoneSetupView(phone: phone, setup: setup)

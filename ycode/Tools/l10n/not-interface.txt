@@ -609,3 +609,9 @@
 "Cartfile"
 "Carthage"
 "End"
+# PhoneRun.swift
+"Foundation"
+"The build failed."
+"A build is already in progress. Try again when it ends."
+"The run was stopped."
+"%@ runs on %@."

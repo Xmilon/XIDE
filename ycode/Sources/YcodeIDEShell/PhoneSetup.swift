@@ -44,7 +44,7 @@ public struct PhoneSetup: Equatable, Sendable {
 
     public static func detail(_ s: Step) -> String {
         switch s {
-        case .xtool: "xtool builds, signs and installs your apps. Get it from xtool.sh and put it in your PATH."
+        case .xtool: "xtool builds, signs and installs your apps. Get version 1.26 or later from xtool.sh and put it in your PATH."
         case .sdk: "xtool makes it from the Xcode.xip that you download from Apple."
         case .account: "A free Apple developer account is enough: 3 apps, renewed every 7 days. xtool asks for the sign-in and keeps it on this PC."
         case .xlauncher: "XLauncher shows and controls the iPhone, and runs your apps without using more app slots. Its setup asks for the iPhone and your team."

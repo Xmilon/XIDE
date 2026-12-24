@@ -87,7 +87,7 @@ public final class PhoneRun {
         guard let xtool = ShellToolchain.locate("xtool", environment: environment) else { throw Failure.message(XtoolBuild.missing("xtool")) }
         let tools = PhoneSetup.xlauncherFolder(environment: environment) + "/tools"
         guard FileManager.default.isExecutableFile(atPath: tools + "/phone") else {
-            throw Failure.message("XLauncher is not set up on this PC. Editor \u{25B8} Live iPhone shows the steps.")
+            throw Failure.message("XLauncher is not set up on this PC. Live iPhone in the editor options menu shows the steps.")
         }
         // Its input is /dev/null, so xtool can never get a yes to a question,
         // such as whether it may delete certificates.
@@ -157,6 +157,10 @@ public final class PhoneRun {
         let status = await run.status()
         guard !isStopped else { throw Failure.stopped }
         // (xtool's errors carry whole web requests: the start says what is wrong.)
+        // xtool before 1.26 asks a server that is gone for Apple's sign-in headers.
+        if status != 0, errors.contains(where: { $0.contains("X-Apple-I-MD") }) {
+            throw Failure.message("This xtool is too old to sign apps. Get xtool 1.26 or later from xtool.sh.")
+        }
         guard status == 0 else { throw Failure.message(([failure] + errors.map { String($0.prefix(400)) }).joined(separator: "\n")) }
     }
 
@@ -215,11 +219,15 @@ extension WorkspaceShellModel {
         func fail(_ why: String) -> (Bool, String) {
             isDebugAreaShown = true
             debugPane = .console
-            session.appendConsole(L10n.text(why) + "\n", kind: .debugger)
+            // (The first line is XIDE's own; a tool's error follows it.)
+            session.appendConsole(why.split(separator: "\n").map { L10n.text(String($0)) }.joined(separator: "\n") + "\n", kind: .debugger)
             session.noteToolActivity(.finished("Run Failed"))
             return (false, why)
         }
-        if destination == XtoolBuild.anyDevice { await findPhones() }
+        if destination.flatMap(XtoolBuild.udid) == nil {
+            await findPhones()
+            if let phone = destinations.first(where: { XtoolBuild.udid(of: $0) != nil }) { destination = phone }
+        }
         guard let d = destination, let udid = XtoolBuild.udid(of: d) else {
             return fail("No iPhone is connected. Plug it in, unlock it, tap Trust, then run again.")
         }
@@ -245,5 +253,17 @@ extension WorkspaceShellModel {
             remoteRunPhase(.ended, product: name, device: d.name)
         }
         return (true, "\(name) runs on \(d.name).")
+    }
+}
+
+extension WorkspaceShellModel: AgentPhoneRun {
+    public var lastInstalledBundleID: String? { phoneRun.lastInstalledBundleID }
+    public func consoleLines(since position: Int) -> (lines: [String], next: Int) { phoneRun.consoleLines(since: position) }
+
+    /// The agent's Run ends the app it started before; a build of the user's goes on.
+    public func agentRun() async -> (succeeded: Bool, text: String) {
+        if case .building = session.activity { return (false, "A build is already in progress. Try again when it ends.") }
+        if isBusy { stop() }
+        return await runOnPhone()
     }
 }

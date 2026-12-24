@@ -70,6 +70,14 @@ struct PhoneRunTests {
         #expect(t.calls.isEmpty && run.lastInstalledBundleID == nil)
     }
 
+    @Test func anOldXtoolIsNamed() async throws {
+        let t = try Tools(install: "echo 'Error: keyNotFound X-Apple-I-MD-M'; exit 1")
+        defer { try? FileManager.default.removeItem(at: t.root) }
+        await #expect(throws: PhoneRun.Failure.message("This xtool is too old to sign apps. Get xtool 1.26 or later from xtool.sh.")) {
+            try await PhoneRun(environment: t.environment).start(t.app, udid: "U1") { _ in }
+        }
+    }
+
     @Test func aWaitingInstallAsksTheUserAndStops() async throws {
         let t = try Tools(install: "echo '[Verifying] 40%'; exec sleep 60")
         defer { try? FileManager.default.removeItem(at: t.root) }

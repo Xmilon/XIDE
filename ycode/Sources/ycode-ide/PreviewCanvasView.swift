@@ -15,11 +15,11 @@ import YcodePreviews
 /// editor area is narrow (Editor ▸ Layout).
 struct PreviewEditorSplit<Content: View>: View {
     var canvas: PreviewCanvasShellModel
-    var phone: PhoneMirrorModel
+    var model: WorkspaceShellModel
     @ViewBuilder var content: Content
 
     var body: some View {
-        if canvas.isShown || phone.isShown {
+        if canvas.isShown || model.phone.isShown {
             GeometryReader { geo in
                 if canvas.placement(forWidth: geo.size.width) == .below {
                     VSplitView {
@@ -41,7 +41,7 @@ struct PreviewEditorSplit<Content: View>: View {
     /// The live iPhone takes the previews' place while it is on.
     @ViewBuilder var side: some View {
         #if os(Linux)
-        if phone.isShown { PhoneMirrorView(phone: phone) } else { PreviewCanvasView(canvas: canvas) }
+        if model.phone.isShown { PhoneMirrorView(phone: model.phone, model: model) } else { PreviewCanvasView(canvas: canvas) }
         #else
         PreviewCanvasView(canvas: canvas)
         #endif

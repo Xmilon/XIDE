@@ -1,6 +1,13 @@
 /* The Italian interface: English text = Italian text. %@ is a part filled in at
    run time, %^@ one that is itself translated, %1$@ a part by its position.
    ycode/Tools/l10n/check-italian.py checks this file against the sources. */
+"No iPhone is connected. Plug it in, unlock it, tap Trust, then run again." = "Nessun iPhone collegato. Collegalo, sbloccalo, tocca Autorizza, poi esegui di nuovo.";
+"The app is on the iPhone, but did not open." = "L’app è sull’iPhone, ma non si è aperta.";
+"The app was not installed on the iPhone." = "L’app non è stata installata sull’iPhone.";
+"The iPhone has not answered for a while. Unlock it, and answer any question on its screen." = "L’iPhone non risponde da un po’. Sbloccalo e rispondi alle eventuali domande sul suo schermo.";
+"There is no readable Info.plist in %@." = "Non c’è un Info.plist leggibile in %@.";
+"This xtool is too old to sign apps. Get xtool 1.26 or later from xtool.sh." = "Questo xtool è troppo vecchio per firmare le app. Scarica xtool 1.26 o successivo da xtool.sh.";
+"XLauncher is not set up on this PC. Live iPhone in the editor options menu shows the steps." = "XLauncher non è configurato su questo PC. iPhone dal vivo, nel menu delle opzioni dell’editor, mostra i passaggi.";
 "\n\n(Showing the first %@ of %@.)" = "\n\n(Mostrati i primi %@ di %@.)";
 "    Name" = "    Nome";
 "  (%@ calls)" = "  (%@ chiamate)";
@@ -4554,7 +4561,8 @@
 "tvOS Launch Image (Deprecated)" = "Immagine di avvio tvOS (deprecata)";
 "xcodebuild from %@ downloads runtimes from Apple and installs them on this Mac." = "xcodebuild di %@ scarica i runtime da Apple e li installa su questo Mac.";
 "xcodebuild stopped with status %@" = "xcodebuild si è fermato con stato %@";
-"xtool builds, signs and installs your apps. Get it from xtool.sh and put it in your PATH." = "xtool compila, firma e installa le tue app. Scaricalo da xtool.sh e mettilo nel PATH.";
+"xtool builds, signs and installs your apps. Get version 1.26 or later from xtool.sh and put it in your PATH." = "xtool compila, firma e installa le tue app. Scarica la versione 1.26 o successiva da xtool.sh e mettila nel PATH.";
+"xtool built no app in %@/xtool." = "xtool non ha creato nessuna app in %@/xtool.";
 "xtool makes it from the Xcode.xip that you download from Apple." = "xtool lo ricava dal file Xcode.xip che scarichi da Apple.";
 "ycode-simd path" = "Percorso di ycode-simd";
 "“%@” already exists" = "“%@” esiste già";
