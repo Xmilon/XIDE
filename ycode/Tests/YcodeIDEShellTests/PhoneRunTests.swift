@@ -19,8 +19,12 @@ struct PhoneRunTests {
             try script("bin/xtool", install)
             try script("bin/xide-phone", """
             echo "xide-phone $*" >> "$CALLS"
-            [ "$1" = run ] || exit 0
-            echo "opened XTL-ABCD1234.$3"
+            if [ "$1" = launcher-run ]; then
+              if [ -n "$OFF" ]; then echo "Debug mode is off in XLauncher." >&2; exit 1; fi
+              echo '[Installing]'
+              echo 'opened XLauncher:My Hello'
+            elif [ "$1" = run ]; then echo "opened XTL-ABCD1234.$3"
+            else exit 0; fi
             echo 'hello: world'
             [ -n "$ENDS" ] || exec sleep 60
             """)
@@ -61,6 +65,31 @@ struct PhoneRunTests {
             run.stop()
             try await Task.sleep(nanoseconds: 100_000_000)
             #expect(hasEnded == ends, "Stop is not the app ending by itself")
+        }
+    }
+
+    @Test func xlauncherIsASecondPlaceOnlyWhereItIsInstalled() {
+        let phones = XtoolBuild.phones(fromDevices: "One [usb]: 00008130-0011223344556677\nTwo [usb]: 00008130-0011223344556688\n")
+        let all = XtoolBuild.withLaunchers(phones, check: "00008130-0011223344556677\tready\tXTL-A.com.example.XLauncher\n00008130-0011223344556688\tready\t-\n")
+        #expect(all.map(\.name) == ["One", "One (in XLauncher)", "Two"], "the iPhone itself stays first, the default")
+        #expect(all.map(XtoolBuild.isInLauncher) == [false, true, false])
+        #expect(all.prefix(2).allSatisfy { XtoolBuild.udid(of: $0) == "00008130-0011223344556677" && $0.specifier == XtoolBuild.anyDevice.specifier })
+    }
+
+    @Test func runsInsideXLauncherWithoutInstalling() async throws {
+        let t = try Tools(install: "echo xtool >> \"$CALLS\"")
+        defer { try? FileManager.default.removeItem(at: t.root) }
+        let run = PhoneRun(environment: t.environment)
+        var said: [String] = [], printed: [String] = []
+        try await run.start(t.app, udid: "U1", inLauncher: true) { said.append($0) } line: { printed.append($0) } ended: {}
+        for _ in 0..<100 where printed.isEmpty { try await Task.sleep(nanoseconds: 20_000_000) }
+        run.stop()
+        #expect(t.calls == ["xide-phone launcher-run U1 \(t.app.path)"], "xtool installs nothing, so no place is used")
+        #expect(said.count == 2 && said[0].contains("other apps open in it close") && said[1] == "XLauncher installs the app" && printed == ["hello: world"])
+        #expect(run.lastInstalledBundleID == "XLauncher:MyHello")
+        let off = PhoneRun(environment: t.environment.merging(["OFF": "1"]) { $1 })
+        await #expect(throws: PhoneRun.Failure.message("The app did not open in XLauncher.\nDebug mode is off in XLauncher.")) {
+            try await off.start(t.app, udid: "U1", inLauncher: true, say: { _ in }, line: { _ in }, ended: {})
         }
     }
 

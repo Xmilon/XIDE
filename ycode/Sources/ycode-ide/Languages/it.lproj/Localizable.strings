@@ -81,6 +81,12 @@
 "Tap Trust when the iPhone asks, and enter its passcode." = "Tocca Autorizza quando l’iPhone lo chiede e inserisci il codice.";
 "Tap your Apple Account under Developer App, then Trust." = "Tocca il tuo account Apple sotto App sviluppatore, poi Autorizza.";
 "The Swift compiler, from swift.org. The download is about 1.1 GB." = "Il compilatore Swift, da swift.org. Il download è di circa 1,1 GB.";
+"%@ (in XLauncher)" = "%@ (in XLauncher)";
+"Copying the app to XLauncher" = "Copia dell’app in XLauncher";
+"XLauncher installs the app" = "XLauncher installa l’app";
+"The app did not open in XLauncher." = "L’app non si è aperta in XLauncher.";
+"XLauncher starts again: other apps open in it close. Stop closes XLauncher too." = "XLauncher si riavvia: le altre app aperte al suo interno si chiudono. Interrompi chiude anche XLauncher.";
+"To use none of the 3 places, choose your iPhone “(in XLauncher)” at the top of the window: the app then runs inside XLauncher. Widgets and extensions do not work there. In XLauncher, turn on Settings, Developer, and then Debug mode in Developer tools." = "Per non occupare nessuno dei 3 posti, scegli in alto nella finestra il tuo iPhone “(in XLauncher)”: l’app gira allora dentro XLauncher. Widget ed estensioni lì non funzionano. In XLauncher attiva Settings, Developer, e poi Debug mode in Developer tools.";
 "The app is on the iPhone, but did not open." = "L’app è sull’iPhone, ma non si è aperta.";
 "The app was not installed on the iPhone." = "L’app non è stata installata sull’iPhone.";
 "The download failed (%@, %@). Try again later." = "Il download non è riuscito (%@, %@). Riprova più tardi.";

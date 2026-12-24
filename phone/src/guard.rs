@@ -63,6 +63,9 @@ fn permits(guard: &Guard, id: &str) -> bool {
 
 fn refuse(id: &str) -> Any { format!("guard: ask {id}").into() }
 
+/// What allows an app inside XLauncher: iOS knows only its name. Without spaces, because they separate the names in "only".
+fn inside(name: &str) -> String { format!("XLauncher:{}", name.split_whitespace().collect::<String>()) }
+
 /// After a command.
 pub fn ran(guard: &mut Guard, leaves: bool) { guard.left = leaves.then(Instant::now).or(guard.left); }
 
@@ -87,7 +90,7 @@ async fn allow(guard: &mut Guard, phone: &mut Phone, command: &Command) -> Resul
         // A system alert asks the user something, such as access to the camera.
         return page.map(|_| ()).ok_or("guard: a system screen or alert is in front; only the user may answer it".into());
     }
-    if front.inside { return Err(refuse(&format!("XLauncher:{}", front.name))); }
+    if front.inside { return permit(guard, &inside(&front.name)); }
     if guard.apps.is_empty() {
         let mut service = InstallationProxyClient::connect_rsd(&mut phone.adapter, &mut phone.services).await?;
         let path = |app: &plist::Value| Some(plain(app.as_dictionary()?.get("Path")?.as_string()?).to_string());
@@ -133,6 +136,13 @@ mod tests {
         for id in [SETTINGS, "com.apple.MobileSMS", "x.other"] { assert!(!permits(&only, id) && !permits(&careful, id), "{id}"); }
         assert!(permits(&only, "x.mine") && permits(&careful, "x.mine"));
         assert!(!permits(&only, "com.apple.calculator") && permits(&careful, "com.apple.calculator"));
+    }
+
+    #[test]
+    fn allows_only_the_named_app_inside_xlauncher() {
+        let guard = Guard::new(false, vec!["XLauncher:MyApp".into()]);
+        assert!(permits(&guard, &inside("My App")) && !permits(&guard, &inside("My Bank")));
+        assert!(!permits(&Guard::new(true, vec![]), &inside("com.apple.calculator")));
     }
 
     #[test]

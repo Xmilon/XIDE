@@ -91,6 +91,7 @@ public enum PhoneGuide: String, CaseIterable, Sendable {
         case .weekly: [
             "With a free account, an app stops opening after 7 days. Press Run again to renew it.",
             "The iPhone keeps up to 3 of your own apps at a time. XLauncher is one of them.",
+            "To use none of the 3 places, choose your iPhone “(in XLauncher)” at the top of the window: the app then runs inside XLauncher. Widgets and extensions do not work there. In XLauncher, turn on Settings, Developer, and then Debug mode in Developer tools.",
             "Do not delete an app to fix this: that also deletes its data.",
         ]
         case .problems: [

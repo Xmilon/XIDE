@@ -11,10 +11,27 @@ import YcodeSubprocess
 extension XtoolBuild {
     /// Destination identifiers: "xide-iphone:<udid>".
     static let phonePrefix = "xide-iphone:"
+    /// The same iPhone, with the app opened inside XLauncher, where it takes
+    /// none of a free account's 3 places (specs/tools/xlauncher-device.md).
+    static let launcherPrefix = "xide-launcher:"
 
     /// The device ID of an iPhone destination.
     public static func udid(of d: Destination) -> String? {
-        d.identifier.flatMap { $0.hasPrefix(phonePrefix) ? String($0.dropFirst(phonePrefix.count)) : nil }
+        [phonePrefix, launcherPrefix].lazy.compactMap { p in d.identifier.flatMap { $0.hasPrefix(p) ? String($0.dropFirst(p.count)) : nil } }.first
+    }
+
+    static func isInLauncher(_ d: Destination) -> Bool { d.identifier?.hasPrefix(launcherPrefix) ?? false }
+
+    /// The iPhones, each followed by its XLauncher when `check` (`xide-phone check`) found one there.
+    static func withLaunchers(_ phones: [Destination], check: String) -> [Destination] {
+        let ready = check.split(separator: "\n").compactMap { line -> String? in
+            let part = line.split(separator: "\t")
+            return part.count == 3 && part[1] == "ready" && part[2] != "-" ? String(part[0]) : nil
+        }
+        return phones.flatMap { d -> [Destination] in
+            guard let id = udid(of: d), ready.contains(id) else { return [d] }
+            return [d, Destination(name: "\(d.name) (in XLauncher)", specifier: d.specifier, platform: d.platform, kind: .device, identifier: launcherPrefix + id)]
+        }
     }
 
     /// The destinations of `xtool devices`: "<name> [usb]: <udid>" per line;
@@ -73,15 +90,20 @@ public final class PhoneRun {
 
     /// Installs `app` on the iPhone and opens it. `say` gets what to show,
     /// `line` what the app prints, `ended` whether it ended by itself (not by `stop`).
-    func start(_ app: URL, udid: String, say: @escaping (String) -> Void, line: @escaping (String) -> Void, ended: @escaping () -> Void) async throws {
+    func start(_ app: URL, udid: String, inLauncher: Bool = false, say: @escaping (String) -> Void, line: @escaping (String) -> Void, ended: @escaping () -> Void) async throws {
         isStopped = false
         generation += 1
         let mine = generation
         guard let plist = NSDictionary(contentsOf: app.appendingPathComponent("Info.plist")), let id = plist["CFBundleIdentifier"] as? String else {
             throw Failure.message("There is no readable Info.plist in \(app.path).")
         }
-        guard let xtool = ShellToolchain.locate("xtool", environment: environment) else { throw Failure.message(XtoolBuild.missing("xtool")) }
         guard let phone = Self.phoneTool(environment) else { throw Failure.message("XIDE's phone helper, xide-phone, is missing. Build it with: cargo build --release --manifest-path phone/Cargo.toml") }
+        if inLauncher {
+            say("XLauncher starts again: other apps open in it close. Stop closes XLauncher too.")
+            try await follow([phone, "launcher-run", udid, app.path], mine, failure: "The app did not open in XLauncher.", say: say, line: line, ended: ended)
+            return
+        }
+        guard let xtool = ShellToolchain.locate("xtool", environment: environment) else { throw Failure.message(XtoolBuild.missing("xtool")) }
         // An installation can wait for ever while the app is in front. (No
         // failure of its own: an app that was never installed cannot be open.)
         try? await step([phone, "stop", udid, id], failure: "", say: { _ in })
@@ -89,17 +111,29 @@ public final class PhoneRun {
         // such as whether it may delete certificates.
         try await step([xtool, "install", "--udid", udid, app.path], failure: "The app was not installed on the iPhone.", say: say)
         guard !isStopped else { throw Failure.stopped }
-        let failure = "The app is on the iPhone, but did not open."
+        try await follow([phone, "run", udid, id], mine, failure: "The app is on the iPhone, but did not open.", say: say, line: line, ended: ended)
+    }
+
+    /// What `launcher-run` prints before the app opens.
+    private static let launcherStages = ["[Copying]": "Copying the app to XLauncher", "[Installing]": "XLauncher installs the app"]
+
+    /// Starts xide-phone and returns when it says "opened <app>"; what comes after is the app's output.
+    private func follow(_ command: [String], _ mine: Int, failure: String, say: (String) -> Void, line: @escaping (String) -> Void, ended: @escaping () -> Void) async throws {
         let out: (lines: AsyncStream<String>, status: () -> Int32)
-        do { out = try spawn([phone, "run", udid, id]) } catch { throw Failure.message(failure + " " + error.localizedDescription) }
+        do { out = try spawn(command) } catch { throw Failure.message(failure + " " + error.localizedDescription) }
         var first = ""
-        for await l in out.lines { first = l; break }
+        for await l in out.lines {
+            if let stage = Self.launcherStages[l] { say(stage); continue }
+            first = l
+            break
+        }
         guard first.hasPrefix("opened ") else {
             var said = [first]
             for await l in out.lines { said.append(l) }
             throw isStopped ? Failure.stopped : Failure.message(([failure] + said).joined(separator: "\n"))
         }
-        lastInstalledBundleID = String(first.dropFirst("opened ".count))
+        // (An app in XLauncher goes by its name, which the guard compares without spaces.)
+        lastInstalledBundleID = first.dropFirst("opened ".count).filter { !$0.isWhitespace }
         Task {
             for await l in out.lines where generation == mine {
                 note(l)
@@ -201,7 +235,11 @@ extension WorkspaceShellModel {
         guard XtoolBuild.isProject(BuildRequest.Container(path: session.model.url.path)),
               let xtool = ShellToolchain.locate("xtool", environment: phoneRun.environment) else { return }
         let list = await Task.detached { PackageBuildEngine.run([xtool, "devices", "--no-wait"]) }.value
-        let phones = XtoolBuild.phones(fromDevices: list ?? "")
+        var phones = XtoolBuild.phones(fromDevices: list ?? "")
+        if !phones.isEmpty, let tool = PhoneRun.phoneTool(phoneRun.environment) {
+            let found = await Task.detached { PackageBuildEngine.run([tool, "check", PhoneSetup.launcherID]) }.value
+            phones = XtoolBuild.withLaunchers(phones, check: found ?? "")
+        }
         guard let i = session.model.destinationGroups.firstIndex(where: { $0.destinations.contains(XtoolBuild.anyDevice) }) else { return }
         let all = phones + [XtoolBuild.anyDevice]
         guard session.model.destinationGroups[i].destinations != all else { return }
@@ -236,7 +274,7 @@ extension WorkspaceShellModel {
         debugPane = .console
         session.noteToolActivity(.running(WorkspaceSession.RunActivityText.launching(name)))
         do {
-            try await run.start(app, udid: udid) { [session] in
+            try await run.start(app, udid: udid, inLauncher: XtoolBuild.isInLauncher(d)) { [session] in
                 session.appendConsole(L10n.text($0) + "\n", kind: .debugger)
             } line: { [session] in
                 session.appendConsole($0 + "\n", kind: .target)

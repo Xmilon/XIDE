@@ -641,3 +641,6 @@
 "Sources/%@/include/%@.h"
 "// Nothing outside the tweak uses it; SwiftPM needs the file.\n"
 "Sources/%@/Start.c"
+# PhoneRun.swift
+"[Copying]"
+"[Installing]"

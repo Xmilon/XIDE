@@ -6,6 +6,7 @@ license = "MIT"
 description = "XIDE's iPhone helper: opens apps, shows the screen and touches it"
 
 [dependencies]
+async_zip = "0.0.18"
 base64 = "0.22"
 flate2 = "1.1"
 idevice = { git = "https://github.com/jkcoxson/idevice", rev = "49e95846aede47a819177fcd51fcfbf92f1087a1", default-features = false, features = [

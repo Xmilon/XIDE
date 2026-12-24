@@ -1,0 +1,425 @@
+//! Runs an app inside XLauncher, which needs none of the app places of a free Apple account. Written only from
+//! specs/tools/xlauncher-device.md: XLauncher's own source has another licence and must not be read for this.
+
+use crate::{answered, control::{Any, Phone}, end, is_app, processes, program_folder, provider};
+use async_zip::{Compression, ZipDateTimeBuilder, ZipEntryBuilder, base::write::ZipFileWriter};
+use idevice::{Idevice, IdeviceError, IdeviceService, ReadWrite, RsdService, core_device::AppServiceClient, installation_proxy::InstallationProxyClient, provider::IdeviceProvider};
+use std::{borrow::Cow, collections::HashMap, os::unix::fs::MetadataExt, path::{Path, PathBuf}, pin::pin, time::Duration};
+use tokio::{io::{AsyncWriteExt, stdout}, time::{Instant, sleep, timeout}};
+
+const XLAUNCHER: &str = "com.example.XLauncher";
+const DEVELOPER: &str = "/Library/XLauncher/developer";
+const DEBUG: &str = "/Library/XLauncher/debug";
+const INBOX: &str = "/Documents/Debug";
+const PART: &str = "/Documents/Debug/xide.part";
+const IPA: &str = "/Documents/Debug/xide.ipa";
+const OPEN: &str = "/Documents/Debug/open";
+const APPS: &str = "/Documents/Applications";
+
+const POLL: Duration = Duration::from_millis(400);
+/// The memory file is written every 2 seconds; quiet for this long, the app is paused or gone.
+const QUIET: Duration = Duration::from_secs(8);
+const ASK_AGAIN: Duration = Duration::from_secs(10);
+
+// The operations of AFC, Apple's file service. idevice's own client needs a crate more, and prints to stdout when a run is cut short.
+const MAGIC: u64 = u64::from_le_bytes(*b"CFA6LPAA");
+const PIECE: usize = 1 << 20;
+const STATUS: u64 = 0x01;
+const LIST: u64 = 0x03;
+const REMOVE: u64 = 0x08;
+const MAKE_FOLDER: u64 = 0x09;
+const INFO: u64 = 0x0A;
+const FILE_OPEN: u64 = 0x0D;
+const FILE_READ: u64 = 0x0F;
+const FILE_WRITE: u64 = 0x10;
+const FILE_SEEK: u64 = 0x11;
+const FILE_CLOSE: u64 = 0x14;
+const RENAME: u64 = 0x18;
+
+/// XLauncher's container.
+struct Files { device: Idevice, sent: u64 }
+
+impl IdeviceService for Files {
+    fn service_name() -> Cow<'static, str> { "com.apple.mobile.house_arrest".into() }
+    async fn from_stream(device: Idevice) -> Result<Self, IdeviceError> { Ok(Self { device, sent: 0 }) }
+    fn get_socket(&mut self) -> Option<&mut Box<dyn ReadWrite>> { None }
+}
+
+fn number(bytes: &[u8], at: usize) -> Result<u64, Any> {
+    Ok(u64::from_le_bytes(bytes.get(at * 8..at * 8 + 8).ok_or("The iPhone's file service gave a wrong answer.")?.try_into()?))
+}
+
+impl Files {
+    async fn of(provider: &dyn IdeviceProvider, app: &str) -> Result<Self, Any> {
+        timeout(Duration::from_secs(20), async {
+            let mut files = Self::connect(provider).await?;
+            let request = plist::Dictionary::from_iter([("Command", "VendContainer"), ("Identifier", app)].map(|(k, v)| (k.to_string(), plist::Value::from(v))));
+            let mut xml = Vec::new();
+            plist::to_writer_xml(&mut xml, &request)?;
+            files.device.send_raw(&[&(xml.len() as u32).to_be_bytes()[..], &xml].concat()).await?;
+            let size = u32::from_be_bytes(files.device.read_raw(4).await?[..].try_into()?) as usize;
+            if size > PIECE { return Err("The iPhone's file service gave a wrong answer.".into()); }
+            let answer: plist::Dictionary = plist::from_bytes(&files.device.read_raw(size).await?)?;
+            if let Some(e) = answer.get("Error") { return Err(format!("The iPhone does not give access to XLauncher's files ({}).", e.as_string().unwrap_or("no reason given")).into()); }
+            Ok(files)
+        }).await.map_err(|_| "The iPhone's file service does not answer.")?
+    }
+
+    /// The two parts of the answer, or None when there is no such file.
+    async fn ask(&mut self, operation: u64, head: &[u8], body: &[u8]) -> Result<Option<(Vec<u8>, Vec<u8>)>, Any> {
+        let start = 40 + head.len() as u64;
+        let numbers = [MAGIC, start + body.len() as u64, start, self.sent, operation].map(u64::to_le_bytes).concat();
+        self.sent += 1;
+        let request = [&numbers[..], head, body].concat();
+        timeout(Duration::from_secs(20), async {
+            self.device.send_raw(&request).await?;
+            let answer = self.device.read_raw(40).await?;
+            let (whole, start) = (number(&answer, 1)?, number(&answer, 2)?);
+            if number(&answer, 0)? != MAGIC || start < 40 || whole < start || whole > 16 << 20 { return Err("The iPhone's file service gave a wrong answer.".into()); }
+            let head = self.device.read_raw(start as usize - 40).await?;
+            let body = self.device.read_raw((whole - start) as usize).await?;
+            match if number(&answer, 4)? == STATUS { number(&head, 0)? } else { 0 } {
+                0 => Ok(Some((head, body))),
+                8 => Ok(None),
+                code => Err(format!("The iPhone's file service refused a request (error {code}).").into()),
+            }
+        }).await.map_err(|_| "The iPhone's file service does not answer.")?
+    }
+
+    /// Size and modification time.
+    async fn info(&mut self, path: &str) -> Result<Option<(u64, String)>, Any> {
+        let Some((_, body)) = self.ask(INFO, path.as_bytes(), &[]).await? else { return Ok(None) };
+        let words = words(&body);
+        let value = |key| words.chunks_exact(2).find(|pair| pair[0] == key).map(|pair| pair[1].clone()).ok_or("The iPhone's file service gave a wrong answer.");
+        Ok(Some((value("st_size")?.parse()?, value("st_mtime")?)))
+    }
+
+    async fn open(&mut self, path: &str, mode: u64) -> Result<Option<[u8; 8]>, Any> {
+        let answer = self.ask(FILE_OPEN, &[&mode.to_le_bytes(), path.as_bytes()].concat(), &[]).await?;
+        answer.map(|(head, _)| number(&head, 0).map(u64::to_le_bytes)).transpose()
+    }
+
+    /// Up to 1 MB from this position on; nothing at the end of the file.
+    async fn read(&mut self, path: &str, from: u64) -> Result<Vec<u8>, Any> {
+        let Some(file) = self.open(path, 1).await? else { return Ok(Vec::new()) };
+        if from > 0 { self.ask(FILE_SEEK, &[file, [0; 8], from.to_le_bytes()].concat(), &[]).await?; }
+        let piece = self.ask(FILE_READ, &[file, (PIECE as u64).to_le_bytes()].concat(), &[]).await?;
+        self.ask(FILE_CLOSE, &file, &[]).await?;
+        Ok(piece.map_or(Vec::new(), |(_, body)| body))
+    }
+
+    async fn plist(&mut self, path: &str) -> Result<Option<plist::Dictionary>, Any> { Ok(plist::from_bytes(&self.read(path, 0).await?).ok()) }
+
+    async fn write(&mut self, path: &str, bytes: &[u8]) -> Result<(), Any> {
+        let file = self.open(path, 3).await?.ok_or("The app could not be copied to XLauncher.")?;
+        for piece in bytes.chunks(PIECE) { self.ask(FILE_WRITE, &file, piece).await?; }
+        self.ask(FILE_CLOSE, &file, &[]).await?;
+        Ok(())
+    }
+
+    /// Takes back what a run left for XLauncher, so that nothing is installed later.
+    async fn clear(&mut self) -> Result<(), Any> {
+        for path in [OPEN, IPA, PART] { self.ask(REMOVE, path.as_bytes(), &[]).await?; }
+        Ok(())
+    }
+
+    /// When the output and memory files of the app with this bundle ID changed, by its data folder.
+    async fn times(&mut self, id: &str) -> Result<Times, Any> {
+        let mut times = Times::new();
+        let apps = self.ask(LIST, APPS.as_bytes(), &[]).await?.map_or(Vec::new(), |(_, body)| words(&body));
+        for app in apps.iter().filter(|a| a.ends_with(".app")) {
+            let info = self.plist(&format!("{APPS}/{app}/Info.plist")).await?;
+            if info.is_none_or(|i| i.get("CFBundleIdentifier").and_then(|v| v.as_string()) != Some(id)) { continue; }
+            let Some(data) = self.plist(&format!("{APPS}/{app}/LCAppInfo.plist")).await?.as_ref().and_then(data_folder) else { continue };
+            let output = self.info(&output_file(&data)).await?.map(|(_, time)| time);
+            let memory = self.info(&memory_file(&data)).await?.map(|(_, time)| time);
+            times.insert(data, [output, memory]);
+        }
+        Ok(times)
+    }
+
+    /// Asked once the .ipa is gone: whether the app opened, but XLauncher had not turned its two files on yet.
+    async fn silent(&mut self, data: &str) -> Result<bool, Any> {
+        let library = format!("/Documents/Data/Application/{data}/Library");
+        Ok(self.info(&library).await?.is_some() && self.info(&format!("{library}/XLauncher-developer.plist")).await?.is_none())
+    }
+}
+
+type Times = HashMap<String, [Option<String>; 2]>;
+
+fn words(body: &[u8]) -> Vec<String> { body.split(|b| *b == 0).filter(|w| !w.is_empty()).map(|w| String::from_utf8_lossy(w).into_owned()).collect() }
+fn output_file(data: &str) -> String { format!("/Documents/Data/Application/{data}/Library/XLauncher-output.log") }
+fn memory_file(data: &str) -> String { format!("/Documents/Data/Application/{data}/Library/XLauncher-memory.txt") }
+
+fn data_folder(settings: &plist::Dictionary) -> Option<String> {
+    Some(settings.get("LCContainers")?.as_array()?.first()?.as_dictionary()?.get("folderName")?.as_string()?.to_string())
+}
+
+/// The data folder of the app that opened: one of its two files is new or has another time.
+fn opened(before: &Times, now: &Times) -> Option<String> {
+    now.iter().find(|(data, times)| (0..2).any(|i| times[i].is_some() && before.get(*data).is_none_or(|b| b[i] != times[i]))).map(|(data, _)| data.clone())
+}
+
+/// Why to stop waiting for the app: the time since XLauncher started, and since it deleted the .ipa.
+fn gave_up(waited: Duration, gone: Option<Duration>) -> Option<&'static str> {
+    match gone {
+        Some(gone) if gone >= Duration::from_secs(20) => Some("XLauncher could not install or open the app; look at XLauncher on the iPhone, which shows why."),
+        None if waited >= Duration::from_secs(120) => Some("XLauncher did not install the app, because it is waiting for something, such as its certificate; look at XLauncher on the iPhone."),
+        _ => None,
+    }
+}
+
+/// Where to read the output on: from the start when the file shrank, because the app opened again.
+fn read_from(position: u64, size: u64) -> Option<u64> {
+    if size < position { Some(0) } else { (size > position).then_some(position) }
+}
+
+/// The helpers that apps run in, or XLauncher's main process when there is none.
+fn app_processes(running: &[(u32, String)]) -> Vec<u32> {
+    let pids = |wanted: fn(&str) -> bool| running.iter().filter(|(_, program)| wanted(program)).map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let helpers = pids(|p| p.ends_with("/LiveProcess"));
+    if helpers.is_empty() { pids(|p| !p.contains("/PlugIns/")) } else { helpers }
+}
+
+/// Without noted processes nothing is known, so the app counts as open.
+fn ended(noted: &[u32], running: &[(u32, String)]) -> bool { !noted.is_empty() && !running.iter().any(|(pid, _)| noted.contains(pid)) }
+
+/// The app folder as an .ipa. Not compressed: the cable is fast.
+async fn pack(app: &Path) -> Result<Vec<u8>, Any> {
+    // Without a date the entries would have month 0, which not every reader takes.
+    let date = ZipDateTimeBuilder::new().year(1980).month(1).day(1).build();
+    let entry = |name: String, mode: u32| ZipEntryBuilder::new(name.into(), Compression::Stored).last_modification_date(date).unix_permissions(mode as u16);
+    let unreadable = "A file name in the app is not UTF-8.";
+    let mut zip = ZipFileWriter::new(Vec::new());
+    let mut folders = vec![(app.to_path_buf(), format!("Payload/{}/", app.file_name().and_then(|n| n.to_str()).ok_or(unreadable)?))];
+    while let Some((folder, inside)) = folders.pop() {
+        zip.write_entry_whole(entry(inside.clone(), 0o40755), &[]).await?;
+        for item in std::fs::read_dir(folder)? {
+            let item = item?;
+            let (path, name) = (item.path(), format!("{inside}{}", item.file_name().to_str().ok_or(unreadable)?));
+            let about = std::fs::metadata(&path)?;
+            if about.is_dir() { folders.push((path, name + "/")); } else { zip.write_entry_whole(entry(name, about.mode()), &std::fs::read(&path)?).await?; }
+        }
+    }
+    Ok(zip.close().await?)
+}
+
+struct App { folder: PathBuf, id: String, name: String }
+
+impl App {
+    fn at(folder: &str) -> Result<Self, Any> {
+        let folder = PathBuf::from(folder);
+        let short = folder.file_name().and_then(|n| n.to_str()).and_then(|n| n.strip_suffix(".app")).ok_or(format!("{} is not an .app folder.", folder.display()))?.to_string();
+        let info: plist::Dictionary = plist::from_file(folder.join("Info.plist")).map_err(|_| format!("{} has no readable Info.plist.", folder.display()))?;
+        let text = |key| info.get(key).and_then(|v| v.as_string()).filter(|v| !v.is_empty()).map(str::to_string);
+        let id = text("CFBundleIdentifier").ok_or("The app's Info.plist has no bundle ID.")?;
+        Ok(Self { id, name: text("CFBundleDisplayName").or_else(|| text("CFBundleName")).unwrap_or(short), folder })
+    }
+}
+
+async fn say(bytes: &[u8]) -> Result<(), Any> {
+    let mut out = stdout();
+    out.write_all(bytes).await?;
+    Ok(out.flush().await?)
+}
+
+struct Launcher { id: String, folder: String, files: Files, phone: Phone }
+
+impl Launcher {
+    async fn connect(provider: &dyn IdeviceProvider) -> Result<Self, Any> {
+        let apps = InstallationProxyClient::connect(provider).await?.get_apps(Some("User"), None).await?;
+        let (id, details) = apps.iter().find(|(id, _)| is_app(id, XLAUNCHER)).ok_or("XLauncher is not installed on the iPhone.")?;
+        let mut files = Files::of(provider, id).await?;
+        if files.info(DEVELOPER).await?.is_none() { return Err("Developer is off in XLauncher. Turn it on: Settings, Developer.".into()); }
+        if files.info(DEBUG).await?.is_none() { return Err("Debug mode is off in XLauncher. Turn it on: Settings, Developer tools, Debug mode.".into()); }
+        Ok(Self { id: id.clone(), folder: program_folder(details)?, files, phone: Phone::connect(provider).await? })
+    }
+
+    /// Returns the app's data folder, and when its output file had changed before it opened. A new app needs a second time.
+    async fn install(&mut self, app: &App, first: bool) -> Result<(String, Option<String>), Any> {
+        if first { say(b"[Copying]\n").await?; }
+        self.files.clear().await?;
+        if self.files.info(INBOX).await?.is_none() { self.files.ask(MAKE_FOLDER, INBOX.as_bytes(), &[]).await?; }
+        // Under another name first, so that XLauncher never sees half a file.
+        self.files.write(PART, &pack(&app.folder).await?).await?;
+        self.files.ask(RENAME, format!("{PART}\0{IPA}\0").as_bytes(), &[]).await?.ok_or("The app could not be copied to XLauncher.")?;
+        self.files.write(OPEN, IPA.rsplit('/').next().unwrap_or(IPA).as_bytes()).await?;
+
+        if first { say(b"[Installing]\n").await?; }
+        // First, or an app that is still open writes its memory file once more and looks like the new one.
+        end(&mut self.phone.adapter, &mut self.phone.services, &self.folder).await?;
+        let before = self.files.times(&app.id).await?;
+        let launch = answered(async {
+            AppServiceClient::connect_rsd(&mut self.phone.adapter, &mut self.phone.services).await?.launch_application(&self.id, &[], true, false, None, None, None).await
+        }).await?;
+        // 10004: XLauncher started itself again at once.
+        if let Err(e) = launch && !format!("{e:?}").contains("10004") { return Err(format!("XLauncher did not open; unlock the iPhone and look at XLauncher on it ({e}).").into()); }
+        let (start, mut gone) = (Instant::now(), None);
+        loop {
+            sleep(POLL).await;
+            let now = self.files.times(&app.id).await?;
+            if let Some(data) = opened(&before, &now) {
+                let old = before.get(&data).and_then(|b| b[0].clone());
+                return Ok((data, old));
+            }
+            if gone.is_none() && self.files.info(IPA).await?.is_none() { gone = Some(Instant::now()); }
+            if first && gone.is_some() {
+                for data in now.keys() { if self.files.silent(data).await? { return Box::pin(self.install(app, false)).await; } }
+            }
+            if let Some(why) = gave_up(start.elapsed(), gone.map(|g| g.elapsed())) { return Err(why.into()); }
+        }
+    }
+
+    /// Prints what the app writes until it ends.
+    async fn follow(&mut self, app: &App, (data, old): (String, Option<String>)) -> Result<(), Any> {
+        say(format!("opened XLauncher:{}\n", app.name).as_bytes()).await?;
+        let noted = processes(&mut self.phone.adapter, &mut self.phone.services, &self.folder).await.map_or(Vec::new(), |(_, running)| app_processes(&running));
+        let (memory, mut last, mut position) = (memory_file(&data), None, 0);
+        let (mut changed, mut asked) = (Instant::now(), Instant::now());
+        loop {
+            self.print_new(&data, &old, &mut position).await?;
+            let now = self.files.info(&memory).await?;
+            if now != last { (last, changed) = (now, Instant::now()); }
+            if changed.elapsed() >= QUIET && asked.elapsed() >= ASK_AGAIN {
+                let running = processes(&mut self.phone.adapter, &mut self.phone.services, &self.folder).await;
+                asked = Instant::now();
+                if running.is_ok_and(|(_, running)| ended(&noted, &running)) { return self.print_new(&data, &old, &mut position).await; }
+            }
+            sleep(POLL).await;
+        }
+    }
+
+    async fn print_new(&mut self, data: &str, old: &Option<String>, position: &mut u64) -> Result<(), Any> {
+        let path = output_file(data);
+        let Some((size, time)) = self.files.info(&path).await? else { return Ok(()) };
+        // Still the output of the time before.
+        if old.as_ref() == Some(&time) { return Ok(()); }
+        let Some(from) = read_from(*position, size) else { return Ok(()) };
+        *position = from;
+        loop {
+            let piece = self.files.read(&path, *position).await?;
+            if piece.is_empty() { return Ok(()); }
+            say(&piece).await?;
+            *position += piece.len() as u64;
+        }
+    }
+}
+
+pub async fn run(udid: &str, folder: &str, stop: impl Future<Output = ()>) -> Result<(), Any> {
+    let mut stop = pin!(stop);
+    let stopped = || -> Any { "The run was stopped.".into() };
+    let app = App::at(folder)?;
+    let provider = provider(udid).await?;
+    let mut launcher = tokio::select! { launcher = Launcher::connect(&provider) => launcher?, _ = &mut stop => return Err(stopped()) };
+    let result = tokio::select! { result = launcher.install(&app, true) => result, _ = &mut stop => Err(stopped()) };
+    let place = match result {
+        Ok(place) => place,
+        Err(e) => {
+            // Over a new connection: the old one may wait for the answer to a request that was cut short.
+            let cleared = timeout(Duration::from_secs(10), async { Files::of(&provider, &launcher.id).await?.clear().await }).await;
+            if !matches!(cleared, Ok(Ok(()))) { return Err(format!("{e} The copied app could not be deleted, so XLauncher may still install it.").into()); }
+            return Err(e);
+        }
+    };
+    tokio::select! {
+        result = launcher.follow(&app, place) => result,
+        _ = &mut stop => timeout(Duration::from_secs(3), end(&mut launcher.phone.adapter, &mut launcher.phone.services, &launcher.folder)).await
+            .map_err(|_| "XLauncher did not end in time; close it on the iPhone.")?,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::AsyncReadExt;
+
+    fn times(output: Option<&str>, memory: Option<&str>) -> Times { Times::from([("A".to_string(), [output, memory].map(|t| t.map(str::to_string)))]) }
+
+    #[test]
+    fn sees_when_the_app_opened() {
+        let before = times(Some("1"), Some("1"));
+        assert_eq!(opened(&before, &before), None);
+        assert_eq!(opened(&before, &times(None, None)), None);
+        assert_eq!(opened(&before, &times(Some("1"), Some("2"))), Some("A".into()));
+        assert_eq!(opened(&Times::new(), &times(Some("1"), None)), Some("A".into()));
+        assert_eq!(opened(&Times::new(), &times(None, None)), None);
+    }
+
+    #[test]
+    fn says_why_the_app_did_not_open() {
+        let s = Duration::from_secs;
+        assert!(gave_up(s(119), None).is_none() && gave_up(s(125), Some(s(19))).is_none());
+        assert!(gave_up(s(120), None).unwrap().contains("certificate"));
+        assert!(gave_up(s(30), Some(s(20))).unwrap().contains("could not install"));
+    }
+
+    #[test]
+    fn follows_the_output() {
+        assert_eq!(read_from(0, 5), Some(0));
+        assert_eq!(read_from(5, 5), None);
+        assert_eq!(read_from(5, 9), Some(5));
+        assert_eq!(read_from(5, 2), Some(0));
+    }
+
+    #[test]
+    fn knows_when_the_app_ended() {
+        let main = (1, "/a/X.app/X".to_string());
+        let (helper, other) = ((2, "/a/X.app/PlugIns/L.appex/LiveProcess".to_string()), (3, "/a/X.app/PlugIns/W.appex/W".to_string()));
+        assert_eq!(app_processes(&[main.clone(), helper.clone(), other.clone()]), [2]);
+        assert_eq!(app_processes(&[main.clone(), other.clone()]), [1]);
+        assert!(ended(&[2], &[main.clone(), other]) && !ended(&[2], &[main.clone(), helper]) && !ended(&[], &[main]));
+    }
+
+    #[tokio::test]
+    async fn packs_an_app_and_reads_its_names() {
+        use std::os::unix::fs::PermissionsExt;
+        let top = std::env::temp_dir().join(format!("xide-pack-{}", uuid::Uuid::new_v4()));
+        let app = top.join("My App.app");
+        std::fs::create_dir_all(app.join("Sub")).unwrap();
+        std::fs::write(app.join("Info.plist"), "<plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>com.me.a</string><key>CFBundleName</key><string>Mine</string></dict></plist>").unwrap();
+        for (name, mode) in [("My App", 0o755), ("Sub/data", 0o644)] {
+            std::fs::write(app.join(name), name).unwrap();
+            std::fs::set_permissions(app.join(name), PermissionsExt::from_mode(mode)).unwrap();
+        }
+        let (read, ipa) = (App::at(&format!("{}/", app.display())), pack(&app).await);
+        std::fs::remove_dir_all(top).unwrap();
+        let read = read.unwrap();
+        assert_eq!((read.id.as_str(), read.name.as_str()), ("com.me.a", "Mine"));
+        let zip = async_zip::base::read::mem::ZipFileReader::new(ipa.unwrap()).await.unwrap();
+        let mode = |name: &str| zip.file().entries().iter().find(|e| e.filename().as_str().unwrap() == name).and_then(|e| e.unix_permissions());
+        assert_eq!(mode("Payload/My App.app/My App"), Some(0o100755));
+        assert_eq!(mode("Payload/My App.app/Sub/data"), Some(0o100644));
+        assert_eq!(mode("Payload/My App.app/Sub/"), Some(0o40755));
+        let mut text = String::new();
+        let at = zip.file().entries().iter().position(|e| e.filename().as_str().unwrap().ends_with("data")).unwrap();
+        zip.reader_with_entry(at).await.unwrap().read_to_string_checked(&mut text).await.unwrap();
+        assert_eq!(text, "Sub/data");
+    }
+
+    #[tokio::test]
+    async fn asks_the_file_service() {
+        let (here, mut iphone) = tokio::io::duplex(4096);
+        let mut files = Files { device: Idevice::new(Box::new(here), "test"), sent: 0 };
+        let answer = |operation: u64, head: &[u8], body: &[u8]| {
+            let start = 40 + head.len() as u64;
+            [&[MAGIC, start + body.len() as u64, start, 0, operation].map(u64::to_le_bytes).concat()[..], head, body].concat()
+        };
+        iphone.write_all(&answer(2, &[], b"st_size\x005\0st_mtime\x0077\0")).await.unwrap();
+        assert_eq!(files.info("/a").await.unwrap(), Some((5, "77".into())));
+        let mut request = [0; 42];
+        iphone.read_exact(&mut request).await.unwrap();
+        assert_eq!(request, answer(INFO, b"/a", &[])[..]);
+        for (code, there) in [(0u64, true), (8, false)] {
+            iphone.write_all(&answer(STATUS, &code.to_le_bytes(), &[])).await.unwrap();
+            assert_eq!(files.ask(REMOVE, b"/a", &[]).await.unwrap().is_some(), there);
+        }
+        iphone.write_all(&answer(STATUS, &10u64.to_le_bytes(), &[])).await.unwrap();
+        assert!(files.ask(REMOVE, b"/a", &[]).await.is_err());
+
+        let (there, missing) = (answer(2, &[], b"st_size\x005\0st_mtime\x0077\0"), answer(STATUS, &8u64.to_le_bytes(), &[]));
+        for (answers, silent) in [(vec![&there, &missing], true), (vec![&there, &there], false), (vec![&missing], false)] {
+            for a in answers { iphone.write_all(a).await.unwrap(); }
+            assert_eq!(files.silent("A").await.unwrap(), silent);
+        }
+    }
+}
