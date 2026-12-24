@@ -185,6 +185,8 @@ public final class WorkspaceShellModel {
     public let phone = PhoneMirrorModel()
     /// XIDE: the terminal beside the console.
     public let terminal = TerminalShellModel()
+    /// XIDE: an AI agent's use of this window and the iPhone (AgentModeModel.swift).
+    @ObservationIgnored public private(set) lazy var agent = AgentModeModel(project: assistantFolder, defaults: Preferences.shared.defaults)
 
     // MARK: Language features (WorkspaceShellModel+Language.swift)
 

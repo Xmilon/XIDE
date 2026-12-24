@@ -189,6 +189,12 @@ public final class TerminalSession {
         return used
     }
 
+    /// Types a line and presses Return.
+    public func run(_ line: String) {
+        type(line)
+        _ = press(.named("Enter"), modifiers: [])
+    }
+
     public func paste(_ text: String) {
         // allowUnsafe: the user asked for this paste. Control characters are still taken out.
         input { terminal.sendHostTextPaste(text, allowUnsafe: true) }

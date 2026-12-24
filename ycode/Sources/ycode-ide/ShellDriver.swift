@@ -144,7 +144,7 @@ enum ShellDriver {
         if env["OV_PRINT_TARGETS"] != nil { printTargets() }
         if env["YCODE_IDE_SCRIPT"] != nil { await script(app) }
         #if os(Linux)
-        if let prefix = env["XIDE_TERMINAL"] { await terminalWalk(app, prefix: prefix); OpenViewsAutomation.terminate() }   // ShellDriver+Terminal.swift
+        if let prefix = env["XIDE_TERMINAL"] { await terminalWalk(app, prefix: prefix); app.workspace?.agent.turnOff(); OpenViewsAutomation.terminate() }   // ShellDriver+Terminal.swift
         if let prefix = env["XIDE_PHONE"] { await phoneWalk(app, prefix: prefix); OpenViewsAutomation.terminate() }   // ShellDriver+Phone.swift
         #endif
         if let prefix = env["YCODE_IDE_PARITY"] { await parity(app, prefix: prefix) }

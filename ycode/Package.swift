@@ -315,7 +315,7 @@ if FileManager.default.fileExists(atPath: Context.packageDirectory + "/../framew
         .target(name: "YcodeDeviceViews", dependencies: ["YcodeDeviceModel", "YcodeRemoteViewer", .product(name: "SwiftUI", package: "swiftui")]),
     ]
     if let i = package.targets.firstIndex(where: { $0.name == "ycode-ide" }) {
-        package.targets[i].dependencies += ["YcodeTerminal", "YcodeDeviceViews", "YcodeRemoteViewer", "YcodeDeviceModel", "YcodeSimLink"]
+        package.targets[i].dependencies += ["YcodeTerminal", "YcodeMCP", "YcodeDeviceViews", "YcodeRemoteViewer", "YcodeDeviceModel", "YcodeSimLink"]
     }
     // The device window's toolbar and inspector are drawn by OpenViews (cross-platform-parity.md §13).
     if let i = package.targets.firstIndex(where: { $0.name == "ycode-sim-viewer" }) {

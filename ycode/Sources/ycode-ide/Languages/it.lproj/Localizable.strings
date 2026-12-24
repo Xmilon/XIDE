@@ -468,9 +468,15 @@
 "Adjustable" = "Regolabile";
 "Adjustable element can't be adjusted" = "L’elemento regolabile non si può regolare";
 "Advanced" = "Avanzate";
+"Agent" = "Agente";
 "Agent Mode" = "Modalità agente";
 "Agent Tools" = "Strumenti agente";
+"Agent is controlling iPhone" = "L'agente controlla l'iPhone";
+"Agent is paused" = "Agente in pausa";
+"Agent mode did not start" = "La modalità agente non si è avviata";
+"Agent mode for this project" = "Modalità agente per questo progetto";
 "Agent mode: Ycode's tools are attached; each change is a proposal you review" = "Modalità agente: gli strumenti di Ycode sono collegati; ogni modifica è una proposta che rivedi tu";
+"Agent stopped" = "Agente fermato";
 "Align" = "Allinea";
 "Align Left" = "Allinea a sinistra";
 "Align Right" = "Allinea a destra";
@@ -498,6 +504,7 @@
 "All conflicts resolved" = "Tutti i conflitti risolti";
 "All processes" = "Tutti i processi";
 "All products and intermediate files in the build folder are deleted. The next build builds everything again." = "Tutti i prodotti e i file intermedi nella cartella di build vengono eliminati. La prossima build ricompila tutto.";
+"Allow" = "Consenti";
 "Allow Archiving for Simulator" = "Consenti l’archiviazione per il simulatore";
 "Allow Location Simulation" = "Consenti la simulazione della posizione";
 "Allow debugging when browsing versions" = "Consenti il debug durante la navigazione tra le versioni";
@@ -1083,6 +1090,7 @@
 "Conflicts in %@" = "Conflitti in %@";
 "Conforming Types" = "Tipi conformi";
 "Conforms To" = "Conforme a";
+"Connect another command" = "Collega un altro comando";
 "Connect your iPhone" = "Collega il tuo iPhone";
 "Connected" = "Connessi";
 "Connecting" = "Connessione in corso";
@@ -1441,6 +1449,7 @@
 "Documentation Preview" = "Anteprima della documentazione";
 "Documentation catalogs" = "Cataloghi di documentazione";
 "Documents Folder" = "Documents Folder";
+"Don't Allow" = "Non consentire";
 "Don't Save" = "Non salvare";
 "Don't Simulate Location" = "Non simulare la posizione";
 "Don't Translate" = "Non tradurre";
@@ -1900,6 +1909,7 @@
 "Hidden" = "Nascosto";
 "Hide" = "Nascondi";
 "Hide %@" = "Nascondi %^@";
+"Hide Actions" = "Nascondi azioni";
 "Hide All" = "Nascondi tutto";
 "Hide All Macro Expansions" = "Nascondi tutte le espansioni di macro";
 "Hide Bezels" = "Nascondi cornici";
@@ -2200,6 +2210,7 @@
 "Left ↔ Right" = "Sinistra ↔ Destra";
 "Left: " = "Sinistra: ";
 "Let agents use Ycode's tools and change files" = "Consenti agli agenti di usare gli strumenti di Ycode e di modificare i file";
+"Let the agent change files" = "Consenti all'agente di modificare i file";
 "Let the text wrap (numberOfLines = 0, lineLimit(nil)) and let its container grow with it instead of fixing its height." = "Lascia andare a capo il testo (numberOfLines = 0, lineLimit(nil)) e fai crescere il contenitore con lui invece di fissarne l’altezza.";
 "Lets a sandboxed app listen for incoming network connections." = "Permette a un’app in sandbox di ricevere connessioni di rete in entrata.";
 "Lets a sandboxed app open outgoing network connections." = "Permette a un’app in sandbox di aprire connessioni di rete in uscita.";
@@ -2832,6 +2843,7 @@
 "Photography" = "Fotografia";
 "Physical Devices" = "Dispositivi fisici";
 "Physical Size" = "Dimensione fisica";
+"Pictures of the iPhone's screen go to the agent's AI company. An agent in a terminal can run any command on this PC, so these limits stop mistakes, not a malicious agent. Text on the iPhone's screen could try to trick it." = "Le immagini dello schermo dell'iPhone arrivano all'azienda di IA dell'agente. Un agente in un terminale può eseguire qualsiasi comando su questo PC: questi limiti fermano gli errori, non un agente malevolo. Il testo sullo schermo dell'iPhone potrebbe cercare di ingannarlo.";
 "Pin Editor Tab" = "Fissa scheda dell’editor";
 "Pin Editor Tabs" = "Fissa le schede dell’editor";
 "Pinned" = "Fissata";
@@ -3010,6 +3022,7 @@
 "Refresh File Status" = "Aggiorna stato dei file";
 "Refresh from Source" = "Aggiorna dal codice";
 "Refund Purchase" = "Rimborsa acquisto";
+"Refused" = "Rifiutato";
 "Registering bundle identifier \"%@\"…" = "Registrazione dell’identificatore del bundle \"%@\"…";
 "Registering device \"%@\"…" = "Registrazione del dispositivo \"%@\"…";
 "Regular" = "Normale";
@@ -3385,6 +3398,7 @@
 "Show" = "Mostra";
 "Show %@" = "Mostra %^@";
 "Show %@ in Build Settings" = "Mostra %@ in Impostazioni di build";
+"Show Actions" = "Mostra azioni";
 "Show Alignment Rectangles" = "Mostra rettangoli di allineamento";
 "Show All" = "Mostra tutte";
 "Show All Issues" = "Mostra tutti i problemi";
@@ -3654,10 +3668,13 @@
 "Staged change" = "Modifica in stage";
 "Stale" = "Obsoleta";
 "Start" = "Avvia";
+"Start Claude Code" = "Avvia Claude Code";
+"Start Codex" = "Avvia Codex";
 "Start Page" = "Pagina iniziale";
 "Start Speaking" = "Avvia lettura";
 "Start a conversation with the coding assistant" = "Avvia una conversazione con l’assistente di programmazione";
 "Start of Line" = "Inizio riga";
+"Start opencode" = "Avvia opencode";
 "Start the device to share it." = "Avvia il dispositivo per condividerlo.";
 "Start the simulator to customize behavior and appearance." = "Avvia il simulatore per personalizzarne comportamento e aspetto.";
 "Start the simulator to use its controls." = "Avvia il simulatore per usarne i controlli.";
@@ -3714,6 +3731,7 @@
 "Stop the response" = "Interrompi la risposta";
 "Stop the run on %@ before erasing it." = "Interrompi l’esecuzione su %@ prima di inizializzarlo.";
 "Stop the running scheme or application" = "Interrompi lo schema o l’applicazione in esecuzione";
+"Stopped" = "Fermato";
 "Stopped as asked; the result is at %@." = "Interrotto come richiesto; il risultato è in %@.";
 "Stopped at %@. %@" = "Interrotto a %@. %@";
 "Stopped." = "Interrotto.";
@@ -3895,6 +3913,7 @@
 "The account is not allowed to manage signing for this team%@. " = "L’account non è autorizzato a gestire la firma per questo team%@. ";
 "The account's token is kept in %@. The password is not stored." = "Il token dell’account è conservato in %@. La password non viene salvata.";
 "The address of %@ isn't valid." = "L’indirizzo di %@ non è valido.";
+"The agent wants to use %@. Allow it until agent mode ends?" = "L'agente vuole usare %@. Consentirlo fino alla fine della modalità agente?";
 "The anisette device profile or saved state may be incompatible. A freshly provisioned server with a current macOS client profile may help." = "Il profilo del dispositivo anisette o lo stato salvato può essere incompatibile. Può aiutare un server appena configurato con un profilo client macOS attuale.";
 "The archive could not be moved to the Trash: %@" = "Impossibile spostare l’archivio nel Cestino: %@";
 "The archive could not be unpacked: %@." = "Impossibile estrarre l’archivio: %@.";
@@ -4325,6 +4344,7 @@
 "Whether the library is linked dynamically or statically." = "Se la libreria viene collegata in modo dinamico o statico.";
 "Whether the watch app stands alone or comes with a phone app." = "Se l’app per Watch è autonoma o arriva con un’app per iPhone.";
 "Whitespace" = "Spazio vuoto";
+"Whole iPhone, not only the app being built" = "Tutto l'iPhone, non solo l'app in sviluppo";
 "Width" = "Larghezza";
 "Widths" = "Larghezze";
 "Window" = "Finestra";
@@ -4340,6 +4360,7 @@
 "With Double-click" = "Con doppio clic";
 "With Xcode (recommended on a Mac)" = "Con Xcode (consigliato su Mac)";
 "With Xcode on a Mac" = "Con Xcode su un Mac";
+"With the whole iPhone, private apps and apps that are not Apple's ask you first. iOS updates are always blocked." = "Con tutto l'iPhone, le app private e quelle non di Apple richiedono prima il tuo consenso. Gli aggiornamenti di iOS sono sempre bloccati.";
 "Word Character" = "Carattere di parola";
 "Working Copy" = "Copia di lavoro";
 "Working Directory" = "Cartella di lavoro";
