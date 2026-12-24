@@ -50,8 +50,7 @@ struct YcodeIDEApp: App {
         signal(SIGPIPE, SIG_IGN)
         // Live issues from sourcekit-lsp; YCODE_IDE_LSP=0 leaves it off.
         ShellApp.model.startsLanguageService = ProcessInfo.processInfo.environment["YCODE_IDE_LSP"] != "0"
-        // The simulator runtime wizard, once, when this computer has none (runtime-onboarding.md §3).
-        ShellApp.model.offerRuntimeSetupAtFirstLaunch()
+        // XIDE: the simulator wizard does not open by itself: apps run on the user's iPhone.
         if let path = ShellAppModel.launchPath() {
             if !ShellApp.model.open(path: path) {
                 FileHandle.standardError.write(Data("ycode-ide: \(ShellApp.model.openError ?? "cannot open \(path)")\n".utf8))
