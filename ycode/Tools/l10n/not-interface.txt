@@ -631,3 +631,13 @@
 "rust_add(2, 3)"
 "// SwiftPM needs one source file here; the code is in rust/src.\n"
 ", linkerSettings: [.linkedLibrary(\"c++\")]"
+# ProjectGenerator+Phone.swift
+"version: 1\nbundleID: %@\n"
+"%@Start"
+"linkerSettings: [.unsafeFlags([\"-Xlinker\", \"-headerpad\", \"-Xlinker\", \"0x1000\", \"-Xlinker\", \"-adhoc_codesign\"])]"
+".target(name: \"%@\", %@),"
+".target(name: \"%@\", swiftSettings: [.swiftLanguageMode(.v5)]),\n        // Runs the tweak when it is loaded: Swift has no code that starts by itself.\n        .target(name: \"%@\", dependencies: [\"%@\"], %@),"
+"Sources/%@/Tweak.m"
+"Sources/%@/include/%@.h"
+"// Nothing outside the tweak uses it; SwiftPM needs the file.\n"
+"Sources/%@/Start.c"

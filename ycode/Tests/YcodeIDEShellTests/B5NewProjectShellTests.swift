@@ -48,6 +48,10 @@ import Testing
         // Choose Template…: the template step.
         app.chooseNewProjectRow(NewProjectPicker.chooseTemplateIndex)
         #expect(m.step == .template)
+        // App: the iPhone app's options.
+        app.showNewProjectPicker()
+        app.chooseNewProjectRow(0)
+        #expect(app.newProject?.step == .options && app.newProject?.flow.selected?.id == "ios.iphone-app")
         // Command Line Tool: its options; Package…: the package chooser.
         app.showNewProjectPicker()
         app.chooseNewProjectRow(1)

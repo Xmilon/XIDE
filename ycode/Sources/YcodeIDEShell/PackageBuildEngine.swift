@@ -159,6 +159,8 @@ enum SwiftPMRun {
                 }
             }
             func handle(_ raw: String) {
+                // One line for each library of the iOS SDK, about nothing that matters here.
+                if raw.contains("This version of lld does not support linking for platform") { return }
                 let line = CodeLibrary.rustLine(XtoolBuild.compilerLine(stripANSI(raw)), in: currentDirectory)
                 log.append(line)
                 continuation.yield(.output(line))

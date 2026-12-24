@@ -435,7 +435,7 @@ public enum NewProjectPicker {
     }
     /// The picker rows, in order; see `template(forRow:)`.
     public static let rows: [Row] = [
-        Row(title: "App", subtitle: "SwiftUI app for iPhone, iPad, Mac & Vision Pro"),
+        Row(title: "App", subtitle: "SwiftUI app for your iPhone"),
         Row(title: "Command Line Tool", subtitle: "Terminal program for macOS"),
         Row(title: "Package…", subtitle: "Swift package library"),
         Row(title: "Playground", subtitle: "Explore previews & playgrounds in a Swift file"),

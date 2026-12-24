@@ -1,0 +1,67 @@
+// XIDE: builds an iPhone tweak (File ▸ New ▸ Project… ▸ iPhone Tweak) into a
+// .deb. SwiftPM makes the library with xtool's SDK; a .deb is an ar archive of
+// two tar files. The project's `control` file names and places the package.
+
+import Foundation
+
+public enum TweakBuild {
+    /// A tweak project has Debian's `control` file beside Package.swift.
+    static func isProject(_ folder: String) -> Bool {
+        FileManager.default.fileExists(atPath: folder + "/control") && FileManager.default.fileExists(atPath: folder + "/Package.swift")
+    }
+
+    // shortcut: SwiftPM's default build system does not find xtool's iOS SDK ("unable to find platform"), and "native" is deprecated;
+    // drop the option when the default works.
+    /// Arguments: swift, "debug" or "release".
+    static let script = #"""
+        set -e
+        field() { sed -n "s/^$1: *//p" control | head -n 1; }
+        fail() { echo "$PWD/control:1:1: error: $1"; exit 1; }
+        package=$(field Package) version=$(field Version) arch=$(field Architecture)
+        case $package in ''|*[!a-z0-9.+-]*) fail "Package must have only lowercase letters, digits, dots and hyphens." ;; esac
+        case $version in ''|*[!A-Za-z0-9.+~-]*) fail "Version is missing or has a character that is not allowed." ;; esac
+        case $arch in
+            iphoneos-arm64) root=/var/jb ;;
+            iphoneos-arm) root= ;;
+            *) fail "Architecture must be iphoneos-arm64 or iphoneos-arm." ;;
+        esac
+        set -- "$1" "$2" *.plist
+        [ $# = 3 ] && [ -f "$3" ] || fail "The project needs exactly one .plist beside this file: the list of apps to change."
+        name=${3%.plist}
+        build() { "$1" build --build-system native --swift-sdk arm64-apple-ios -c "$2" --product "$name" "$3"; }
+        build "$1" "$2" --quiet
+        library=$(build "$1" "$2" --show-bin-path 2>/dev/null)/lib$name.dylib
+
+        work=build/work place=build/work/data$root/Library/MobileSubstrate/DynamicLibraries
+        rm -rf "$work"
+        mkdir -p "$place" "$work/control"
+        cp "$library" "$place/$name.dylib"
+        cp "$3" "$place/"
+        cp control "$work/control/"
+        cd "$work"
+        echo 2.0 > debian-binary
+        for part in control data; do tar -C $part --owner=0 --group=0 --numeric-owner -czf $part.tar.gz .; done
+        deb=${package}_${version}_$arch.deb
+        {
+            printf '!<arch>\n'
+            for part in debian-binary control.tar.gz data.tar.gz; do
+                size=$(wc -c < $part)
+                printf '%-16s%-12s%-6s%-6s%-8s%-10s`\n' $part 0 0 0 100644 $((size))
+                cat $part
+                [ $((size % 2)) = 0 ] || echo
+            done
+        } > "../$deb"
+        cd ../..
+        rm -rf "$work"
+        echo "Built $PWD/build/$deb"
+        """#
+
+    static func command(swift: String, configuration: String) -> [String] { ["/bin/sh", "-c", script, "sh", swift, configuration] }
+
+    /// The newest package in a project's folder.
+    static func builtPackage(in folder: String) -> URL? {
+        let all = (try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: folder + "/build"), includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        func date(_ u: URL) -> Date { (try? u.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast }
+        return all.filter { $0.pathExtension == "deb" }.max { date($0) < date($1) }
+    }
+}

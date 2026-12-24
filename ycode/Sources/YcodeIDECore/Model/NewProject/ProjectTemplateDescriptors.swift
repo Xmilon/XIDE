@@ -112,6 +112,7 @@ public enum ProjectTemplates {
     typealias ID = TemplateOptionID
     static let appSection = "Application"
     static let lib = "Framework & Library"
+    static let phone = "iPhone with XIDE"
 
     static func slug(_ s: String) -> String {
         var out = String(s.lowercased().map { $0.isLetter || $0.isNumber ? $0 : "-" })
@@ -229,6 +230,10 @@ public enum ProjectTemplates {
             d(ios, appSection, "App Playground", 12, "A Swift Playgrounds app package (.swiftpm)", "play.rectangle",
               [TemplateFields.productName.with(label: "App Name"), TemplateFields.team, TemplateFields.organization, TemplateFields.bundleIdentifier],
               "appPlayground", save: "My App"),
+            // XIDE: ProjectGenerator+Phone.swift
+            d(ios, phone, "iPhone App", 1, "A SwiftUI app that XIDE builds here and runs on your iPhone", "iphone", id, "phoneApp"),
+            d(ios, phone, "iPhone Tweak", 2, "A change to another app, built as a .deb for XLauncher", "puzzlepiece.extension",
+              id + [TemplateFields.language], "phoneTweak"),
             d(ios, appSection, "Sticker Pack App", 30, "A Messages sticker pack with no code", "face.smiling", id, "stickerPackApp"),
             d(ios, appSection, "iMessage App", 31, "A Messages-only app with an iMessage extension", "message", id + [swiftOnlyLanguage], "iMessageApp"),
             d(ios, appSection, "Safari Extension App", nil, "An iOS app with a Safari web extension", "globe",

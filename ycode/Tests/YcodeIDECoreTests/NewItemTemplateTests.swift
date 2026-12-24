@@ -39,7 +39,7 @@ import Testing
 
     @Test func newProjectPickerAndCatalog() {
         #expect(NewProjectPicker.rows.map(\.title) == ["App", "Command Line Tool", "Package…", "Playground", "Choose Template…"])
-        #expect(NewProjectPicker.rows[0].subtitle == "SwiftUI app for iPhone, iPad, Mac & Vision Pro")
+        #expect(NewProjectPicker.rows[0].subtitle == "SwiftUI app for your iPhone")
         #expect(ProjectTemplateCatalog.platforms == ["Multiplatform", "iOS", "macOS", "watchOS", "tvOS", "visionOS", "DriverKit", "Other"])
         #expect(ProjectTemplateCatalog.sections(platform: "iOS")[0].entries.map(\.title)
                 == ["App", "Document App", "Game", "Augmented Reality App", "App Playground", "Sticker Pack App", "iMessage App", "Safari Extension App"])

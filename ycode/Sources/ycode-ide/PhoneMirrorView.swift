@@ -64,7 +64,7 @@ struct PhoneMirrorView: View {
         VStack(spacing: 10) {
             Image(systemName: "iphone").font(.system(size: 30)).foregroundStyle(c.secondaryLabel)
             Text(verbatim: tr(text)).font(.system(size: 12)).foregroundStyle(c.label).multilineTextAlignment(.center).frame(maxWidth: 280)
-            Button("Try Again") { phone.connect() }.buttonStyle(.bordered).controlSize(.small).shellTarget("phone try again")
+            Button("Try Again") { phone.connect() }.buttonStyle(.bordered).controlSize(.small).font(.system(size: 11)).shellTarget("phone try again")
         }
         .padding(18)
     }
@@ -149,9 +149,9 @@ struct PhoneSetupView: View {
                     Button(runner.isRunning ? "Stop" : (runner.hasFailed ? "Try Again" : "Set Up")) {
                         if runner.isRunning { runner.stop() } else { start() }
                     }
-                    .buttonStyle(.bordered).controlSize(.small).shellTarget("phone set up")
+                    .buttonStyle(.bordered).controlSize(.small).font(.system(size: 11)).shellTarget("phone set up")
                     Button("Show Me How", action: showGuide)
-                        .buttonStyle(.bordered).controlSize(.small).shellTarget("phone show guide")
+                        .buttonStyle(.bordered).controlSize(.small).font(.system(size: 11)).shellTarget("phone show guide")
                 }
             }
             .padding(18)
@@ -184,6 +184,9 @@ struct PhoneGuideView: View {
                 Text("What to do on your iPhone and with your Apple Account.").font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                 ForEach(PhoneGuide.allCases, id: \.self) { step in
                     let isOpen = phone.guide == step
+                    if step == .firstExtra {
+                        Text("Beyond a first app").font(.system(size: 11, weight: .semibold)).foregroundStyle(c.secondaryLabel).padding(.top, 8)
+                    }
                     VStack(alignment: .leading, spacing: 8) {
                         Button { phone.guide = step } label: { header(step, isOpen, c) }
                             .buttonStyle(.plain).shellTarget("guide \(step.rawValue)")
@@ -191,7 +194,7 @@ struct PhoneGuideView: View {
                     }
                 }
                 Button("Done") { phone.guide = nil }
-                    .buttonStyle(.bordered).controlSize(.small).shellTarget("guide done")
+                    .buttonStyle(.bordered).controlSize(.small).font(.system(size: 11)).shellTarget("guide done")
             }
             .padding(18)
             .frame(maxWidth: 360, alignment: .leading)
@@ -220,7 +223,7 @@ struct PhoneGuideView: View {
             }
             HStack(spacing: 8) {
                 ForEach(step.links, id: \.title) { link in
-                    Button(tr(link.title)) { ShellApp.model.openLink(link.url) }.buttonStyle(.bordered).controlSize(.small)
+                    Button(tr(link.title)) { ShellApp.model.openLink(link.url) }.buttonStyle(.bordered).controlSize(.small).font(.system(size: 11))
                 }
             }
             .padding(.leading, 20)

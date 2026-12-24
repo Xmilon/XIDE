@@ -102,11 +102,15 @@ public struct XtoolEngine: BuildEngine {
 
     public func start(_ r: BuildRequest) -> BuildOperation {
         guard let args = Self.arguments(for: r) else { return fallback.start(r) }
+        let folder = XtoolBuild.folder(of: r.container)
+        if TweakBuild.isProject(folder) {
+            guard let swift = ShellToolchain.locate("swift", environment: environment) else { return PackageBuildEngine.failed(issue: ShellToolchain.noSwift) }
+            return SwiftPMRun.start(TweakBuild.command(swift: swift, configuration: args[3]), currentDirectory: folder)
+        }
         let command = XtoolBuild.command(for: r.container)
         guard let xtool = ShellToolchain.locate(command, environment: environment) else { return PackageBuildEngine.failed(issue: XtoolBuild.missing(command)) }
         // Its input is /dev/null, so xtool can never get a yes to a question,
         // such as whether it may delete certificates.
-        let folder = XtoolBuild.folder(of: r.container)
         if case .package = r.container, CodeLibrary.hasRust(folder) {
             guard ShellToolchain.locate("cargo", environment: environment) != nil else { return PackageBuildEngine.failed(issue: CodeLibrary.noRust) }
             return SwiftPMRun.start(["/bin/sh", "-c", CodeLibrary.rustThenXtool, "sh", xtool] + args, currentDirectory: folder)

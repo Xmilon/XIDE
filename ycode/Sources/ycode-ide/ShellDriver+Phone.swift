@@ -35,6 +35,9 @@ extension ShellDriver {
         w.phone.showGuide()
         await pause(0.5)
         say(OpenViewsAutomation.screenshot(to: "\(prefix)-guide.png"))
+        w.phone.guide = .tweak
+        await pause(0.3)
+        say(OpenViewsAutomation.screenshot(to: "\(prefix)-tweak.png"))
         w.phone.hide()
         await pause(0.3)
     }

@@ -50,7 +50,7 @@ public final class NewProjectShellModel {
         createGitRepository = defaults.object(forKey: NewProjectFlowModel.gitKey) as? Bool ?? true
         self.openContainer = openContainer.flatMap { ["xcodeproj", "xcworkspace"].contains($0.pathExtension) ? $0 : nil }
         if let row { NewProjectPicker.remember(row: row, in: defaults) }
-        if let row, let id = NewProjectPicker.templateID(forRow: row) {
+        if let row, let id = Self.templateID(forRow: row) {
             flow.jump(to: id)
             step = .options
         } else if row == nil, picker {
@@ -58,15 +58,19 @@ public final class NewProjectShellModel {
         }
     }
 
-    /// A compact-picker row (P-187): Command Line Tool and Playground jump
-    /// to their options, Package… to the package chooser, Choose
-    /// Template… to the template step. App (row 0) is the app's (the
-    /// untitled project, no sheet).
+    /// XIDE: App is the iPhone app that this computer can build and run.
+    static func templateID(forRow row: Int) -> String? {
+        row == 0 ? "ios.iphone-app" : NewProjectPicker.templateID(forRow: row)
+    }
+
+    /// A compact-picker row (P-187): App, Command Line Tool and Playground
+    /// jump to their options, Package… to the package chooser, Choose
+    /// Template… to the template step.
     public func choose(row: Int) {
         guard step == .picker else { return }
         NewProjectPicker.remember(row: row, in: defaults)
         if row == 2 { flow = NewProjectFlowModel(defaults: defaults, chooser: .package) }
-        if let id = NewProjectPicker.templateID(forRow: row) {
+        if let id = Self.templateID(forRow: row) {
             flow.jump(to: id)
             step = .options
         } else {
@@ -160,18 +164,8 @@ public final class NewProjectShellModel {
 
 extension ShellAppModel {
     /// File ▸ New ▸ Project… (and the Welcome screen's New Project rows):
-    /// row 0 makes the untitled app at once; the others show the sheet.
+    /// a row of the picker goes on at its own step.
     public func showNewProject(row: Int? = nil) {
-        if row == 0 {
-            do {
-                let created = try UntitledAppProject.create()
-                open(path: created.project.path)
-            } catch {
-                newProject = nil
-                notice = ShellNotice("Could Not Create the Project", error.localizedDescription)
-            }
-            return
-        }
         newProject = NewProjectShellModel(defaults: newProjectDefaults, row: row, openContainer: workspace?.session.model.url)
     }
 
@@ -181,15 +175,8 @@ extension ShellAppModel {
         newProject = NewProjectShellModel(defaults: newProjectDefaults, openContainer: workspace?.session.model.url, picker: true)
     }
 
-    /// A compact-picker row chosen in the sheet (P-187): App closes the
-    /// sheet and makes the untitled project; the others go on in the sheet.
+    /// A compact-picker row chosen in the sheet (P-187).
     public func chooseNewProjectRow(_ row: Int) {
-        if NewProjectPicker.template(forRow: row) == .app {
-            NewProjectPicker.remember(row: row, in: newProjectDefaults)
-            newProject = nil
-            showNewProject(row: 0)
-            return
-        }
         newProject?.choose(row: row)
     }
 

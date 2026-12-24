@@ -150,6 +150,8 @@ public enum ProjectGenerator {
         case "stickerPackApp": return try stickerPackApp(c)
         case "driver": return try driver(c)
         case "appPlayground": return appPlayground(c)
+        case "phoneApp": return phoneApp(c)   // XIDE: ProjectGenerator+Phone.swift
+        case "phoneTweak": return phoneTweak(c)
         case "empty": return try recipe(c, [], [])
         case "externalBuildSystem": return try externalBuildSystem(c)
         default: throw ProjectGeneratorError.unavailable(d.title)
