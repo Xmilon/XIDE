@@ -6,7 +6,7 @@ license = "MIT"
 description = "Opens an app on the connected iPhone and carries its output"
 
 [dependencies]
-idevice = { git = "https://github.com/jkcoxson/idevice", rev = "49e95846aede47a819177fcd51fcfbf92f1087a1", default-features = false, features = ["aws-lc", "usbmuxd", "core_device", "core_device_proxy", "installation_proxy", "rsd", "tunnel_tcp_stack"] }
+idevice = { git = "https://github.com/jkcoxson/idevice", rev = "49e95846aede47a819177fcd51fcfbf92f1087a1", default-features = false, features = ["amfi", "aws-lc", "usbmuxd", "core_device", "core_device_proxy", "installation_proxy", "rsd", "tunnel_tcp_stack"] }
 plist = "1.7"
 tokio = { version = "1.43", features = ["io-std", "io-util", "macros", "rt", "signal", "time"] }
 

@@ -1,12 +1,41 @@
 /* The Italian interface: English text = Italian text. %@ is a part filled in at
    run time, %^@ one that is itself translated, %1$@ a part by its position.
    ycode/Tools/l10n/check-italian.py checks this file against the sources. */
+"%@ cannot be written." = "Impossibile scrivere %@.";
+"%@ was installed, but does not work here." = "%@ è stato installato, ma qui non funziona.";
+"%@ was not found in PATH." = "%@ non è stato trovato nel PATH.";
+"A free one is enough: 3 apps, renewed every 7 days. xtool asks for the sign-in in the terminal and keeps it on this PC." = "Basta quello gratuito: 3 app, da rinnovare ogni 7 giorni. xtool chiede l’accesso nel terminale e lo conserva su questo PC.";
+"Connect it with the cable and unlock it." = "Collegalo con il cavo e sbloccalo.";
+"Connected." = "Collegato.";
+"Downloading Swift" = "Download di Swift";
+"Downloading XLauncher" = "Download di XLauncher";
+"Downloading xtool" = "Download di xtool";
+"Installing XLauncher on the iPhone" = "Installazione di XLauncher sull’iPhone";
+"Installing system packages" = "Installazione dei pacchetti di sistema";
+"It builds, signs and installs your apps." = "Compila, firma e installa le tue app.";
+"It is part of Xcode, which only you can download, with your Apple Account. Save Xcode 27.1 in your Downloads folder and leave it there: XIDE finds it and does the rest." = "Fa parte di Xcode, che solo tu puoi scaricare, con il tuo account Apple. Salva Xcode 27.1 nella cartella Download e lascialo lì: XIDE lo trova e fa il resto.";
+"It runs your apps without using more of the 3 app slots. If the iPhone asks, allow the app in Settings, General, VPN & Device Management." = "Esegue le tue app senza occupare altri dei 3 posti. Se l’iPhone lo chiede, autorizza l’app in Impostazioni, Generali, VPN e gestione dispositivi.";
 "No iPhone is connected. Plug it in, unlock it, tap Trust, then run again." = "Nessun iPhone collegato. Collegalo, sbloccalo, tocca Autorizza, poi esegui di nuovo.";
+"On the iPhone, open Settings, Privacy & Security, Developer Mode, and turn it on. The iPhone restarts." = "Sull’iPhone apri Impostazioni, Privacy e sicurezza, Modalità sviluppatore e attivala. L’iPhone si riavvia.";
+"Once only. XIDE downloads and installs everything, here and on the iPhone." = "Una volta sola. XIDE scarica e installa tutto, qui e sull’iPhone.";
+"Preparing the iOS SDK. This takes a while." = "Preparazione dell’SDK di iOS. Ci vuole un po’.";
+"System packages" = "Pacchetti di sistema";
+"The Swift compiler, from swift.org. The download is about 1.1 GB." = "Il compilatore Swift, da swift.org. Il download è di circa 1,1 GB.";
 "The app is on the iPhone, but did not open." = "L’app è sull’iPhone, ma non si è aperta.";
 "The app was not installed on the iPhone." = "L’app non è stata installata sull’iPhone.";
+"The download failed (%@, %@). Try again later." = "Il download non è riuscito (%@, %@). Riprova più tardi.";
+"The download of xtool is damaged or was changed. Nothing was installed. Try again." = "Il download di xtool è danneggiato o è stato modificato. Non è stato installato nulla. Riprova.";
 "The iPhone has not answered for a while. Unlock it, and answer any question on its screen." = "L’iPhone non risponde da un po’. Sbloccalo e rispondi alle eventuali domande sul suo schermo.";
+"The service that talks to iPhones over the cable, a C compiler and a few libraries, from your system's own packages. Your PC asks for your password." = "Il servizio che parla con gli iPhone via cavo, un compilatore C e alcune librerie, dai pacchetti del tuo sistema. Il PC ti chiede la password.";
 "There is no readable Info.plist in %@." = "Non c’è un Info.plist leggibile in %@.";
+"This step did not work:" = "Questo passaggio non è riuscito:";
 "This xtool is too old to sign apps. Get xtool 1.26 or later from xtool.sh." = "Questo xtool è troppo vecchio per firmare le app. Scarica xtool 1.26 o successivo da xtool.sh.";
+"Unlock it and tap Trust." = "Sbloccalo e tocca Autorizza.";
+"Unpacking Swift" = "Estrazione di Swift";
+"Waiting for Xcode in your Downloads folder" = "In attesa di Xcode nella cartella Download";
+"Waiting for the iPhone" = "In attesa dell’iPhone";
+"Waiting for your sign-in in the terminal" = "In attesa del tuo accesso nel terminale";
+"XIDE does not know this system's package manager. Install usbmuxd, a C++ compiler and git with it, then try again." = "XIDE non conosce il gestore di pacchetti di questo sistema. Usalo per installare usbmuxd, un compilatore C++ e git, poi riprova.";
 "XIDE's phone helper, xide-phone, is missing. Build it with: cargo build --release --manifest-path phone/Cargo.toml" = "Manca xide-phone, lo strumento di XIDE per l’iPhone. Compilalo con: cargo build --release --manifest-path phone/Cargo.toml";
 "\n\n(Showing the first %@ of %@.)" = "\n\n(Mostrati i primi %@ di %@.)";
 "    Name" = "    Nome";
@@ -297,7 +326,6 @@
 "A four-character code that identifies the audio unit." = "Un codice di quattro caratteri che identifica l’Audio Unit.";
 "A four-character code that identifies the maker; at least one letter is upper-case." = "Un codice di quattro caratteri che identifica il produttore; almeno una lettera è maiuscola.";
 "A framework built for every Apple platform" = "Un framework compilato per tutte le piattaforme Apple";
-"A free Apple developer account is enough: 3 apps, renewed every 7 days. xtool asks for the sign-in and keeps it on this PC." = "Basta un account sviluppatore Apple gratuito: 3 app, da rinnovare ogni 7 giorni. xtool chiede l’accesso e lo conserva su questo PC.";
 "A game for iOS, tvOS, macOS and visionOS in the chosen game technology" = "Un gioco per iOS, tvOS, macOS e visionOS con la tecnologia di gioco scelta";
 "A group cannot move into itself" = "Un gruppo non può essere spostato dentro sé stesso";
 "A host app with an Audio Unit extension" = "Un’app host con un’estensione Audio Unit";
@@ -455,7 +483,6 @@
 "Add supported intent" = "Aggiungi intent supportato";
 "Add target" = "Aggiungi target";
 "Add the button trait (accessibilityTraits.insert(.button), or accessibilityAddTraits(.isButton) in SwiftUI)." = "Aggiungi il tratto pulsante (accessibilityTraits.insert(.button), o accessibilityAddTraits(.isButton) in SwiftUI).";
-"Add the iOS SDK" = "Aggiungi l’SDK iOS";
 "Add to Target:" = "Aggiungi al target:";
 "Add to This Mac…" = "Aggiungi a questo Mac…";
 "Add to:" = "Aggiungi a:";
@@ -1098,7 +1125,6 @@
 "Conforming Types" = "Tipi conformi";
 "Conforms To" = "Conforme a";
 "Connect another command" = "Collega un altro comando";
-"Connect your iPhone" = "Collega il tuo iPhone";
 "Connected" = "Connessi";
 "Connecting" = "Connessione in corso";
 "Connecting…" = "Connessione…";
@@ -1158,7 +1184,6 @@
 "Copy %@ to %@" = "Copia %@ su %@";
 "Copy Build Folder Path" = "Copia percorso della cartella di build";
 "Copy Bundle Resources" = "Copia risorse del bundle";
-"Copy Command" = "Copia comando";
 "Copy File and Line" = "Copia file e riga";
 "Copy Files" = "Copia file";
 "Copy Link" = "Copia link";
@@ -2070,9 +2095,7 @@
 "Inspector" = "Ispettore";
 "Inspectors" = "Ispettori";
 "Install 7-Zip 23 or later (it reads UDIF and APFS): sudo apt install 7zip, or your distribution's 7zip package." = "Installa 7-Zip 23 o successivo (legge UDIF e APFS): sudo apt install 7zip, o il pacchetto 7zip della tua distribuzione.";
-"Install FFmpeg" = "Installa FFmpeg";
 "Install a profile (in Settings ▸ Accounts or the profiles folder) or specify a different profile in your Export Options property list." = "Installa un profilo (in Impostazioni ▸ Account o nella cartella dei profili) o indica un altro profilo nella property list delle opzioni di esportazione.";
-"Install xtool" = "Installa xtool";
 "Installed" = "Installato";
 "Installed %@ profiles." = "%@ profili installati.";
 "Installed provisioning profile \"%@\"." = "Profilo di provisioning \"%@\" installato.";
@@ -2109,7 +2132,6 @@
 "Issue:" = "Problema:";
 "Issuer ID:" = "ID emittente:";
 "Issues" = "Problemi";
-"It decodes the iPhone's live picture." = "Decodifica l’immagine dal vivo dell’iPhone.";
 "It has %@ storyboard or XIB file. No Linux tool compiles them: the screens must move to SwiftUI or code." = "Contiene %@ file storyboard o XIB. Nessuno strumento per Linux li compila: le schermate vanno riscritte in SwiftUI o nel codice.";
 "It has %@ storyboard or XIB files. No Linux tool compiles them: the screens must move to SwiftUI or code." = "Contiene %@ file storyboard o XIB. Nessuno strumento per Linux li compila: le schermate vanno riscritte in SwiftUI o nel codice.";
 "It uses %@, which xtool does not run." = "Usa %@, che xtool non esegue.";
@@ -2869,7 +2891,6 @@
 "Playgrounds" = "Playground";
 "Plays Sound" = "Riproduce un suono";
 "Plays live streams with low latency." = "Riproduce streaming in diretta a bassa latenza.";
-"Plug it in, unlock it, tap Trust, and turn on Developer Mode in Settings, Privacy & Security." = "Collegalo, sbloccalo, tocca Autorizza e attiva la Modalità sviluppatore in Impostazioni, Privacy e sicurezza.";
 "Pools" = "Pool";
 "Portrait" = "Verticale";
 "Ports (TCP/UDP)" = "Porte (TCP/UDP)";
@@ -3214,7 +3235,6 @@
 "Run failed" = "Esecuzione non riuscita";
 "Run once per architecture" = "Esegui una volta per architettura";
 "Run the command below in your terminal; sudo asks for your password there." = "Esegui il comando qui sotto nel tuo terminale; sudo chiede lì la password.";
-"Run this in a terminal:" = "Esegui questo comando in un terminale:";
 "Run this yourself in your terminal." = "Eseguilo tu nel terminale.";
 "Run ‘%@’ Repeatedly" = "Esegui ‘%@’ ripetutamente";
 "Running" = "Esecuzione";
@@ -3363,7 +3383,6 @@
 "Set Up…" = "Configura…";
 "Set an accessibility label that describes the element's purpose in a few words, for example accessibilityLabel(\"Play\")." = "Imposta un’etichetta di accessibilità che descriva in poche parole lo scopo dell’elemento, per esempio accessibilityLabel(\"Riproduci\").";
 "Set the remote simulator in Settings ▸ Components ▸ Simulator Host first." = "Prima imposta il simulatore remoto in Impostazioni ▸ Componenti ▸ Host del simulatore.";
-"Set up XLauncher" = "Configura XLauncher";
 "Set up a Ycode simulator host with “ycrun remote setup”, pair one with “ycode sim remote pair”, or set one up from Window ▸ Downloads, then create a device by running an app on it." = "Configura un host per simulatori Ycode con “ycrun remote setup”, abbinane uno con “ycode sim remote pair” o configurane uno da Finestra ▸ Download, poi crea un dispositivo eseguendovi un’app.";
 "Sets up Wi-Fi accessories." = "Configura accessori Wi-Fi.";
 "Setting" = "Impostazione";
@@ -3579,7 +3598,6 @@
 "Sign and export without uploading." = "Firma ed esporta senza caricare.";
 "Sign in again and allow plan usage, or choose API key in Settings ▸ Coding Assistant." = "Accedi di nuovo e consenti l’uso del piano, oppure scegli la chiave API in Impostazioni ▸ Assistente.";
 "Sign in to use your teams for automatic signing." = "Accedi per usare i tuoi team per la firma automatica.";
-"Sign in to your Apple Account" = "Accedi al tuo account Apple";
 "Sign in with ChatGPT" = "Accedi con ChatGPT";
 "Sign in with your Apple Account" = "Accedi con il tuo account Apple";
 "Sign to Run Locally" = "Firma per l’esecuzione locale";
@@ -4389,7 +4407,6 @@
 "XIDE added %@ and changed nothing else. Build with ⌘B." = "XIDE ha aggiunto %@ e non ha cambiato altro. Compila con ⌘B.";
 "XIDE builds Xcode projects with xtool 2, which was not found in PATH as “xtool2”. Get the 2.0 beta from https://github.com/xtool-org/xtool/releases, then build again." = "XIDE compila i progetti Xcode con xtool 2, che non è stato trovato nel PATH come “xtool2”. Scarica la beta 2.0 da https://github.com/xtool-org/xtool/releases, poi compila di nuovo.";
 "XIDE builds iPhone apps with xtool, which was not found in PATH. Install it from https://xtool.sh, then build again." = "XIDE compila le app per iPhone con xtool, che non è stato trovato nel PATH. Installalo da https://xtool.sh, poi compila di nuovo.";
-"XLauncher shows and controls the iPhone, and runs your apps without using more app slots. Its setup asks for the iPhone and your team." = "XLauncher mostra e controlla l’iPhone ed esegue le tue app senza occupare altri posti. La sua configurazione chiede l’iPhone e il tuo team.";
 "XLauncher's phone tool did not start: %@" = "Lo strumento per iPhone di XLauncher non si è avviato: %@";
 "XML Property List" = "Property list XML";
 "XML syntax error at byte %@" = "Errore di sintassi XML al byte %@";
@@ -4561,9 +4578,7 @@
 "tvOS Launch Image (Deprecated)" = "Immagine di avvio tvOS (deprecata)";
 "xcodebuild from %@ downloads runtimes from Apple and installs them on this Mac." = "xcodebuild di %@ scarica i runtime da Apple e li installa su questo Mac.";
 "xcodebuild stopped with status %@" = "xcodebuild si è fermato con stato %@";
-"xtool builds, signs and installs your apps. Get version 1.26 or later from xtool.sh and put it in your PATH." = "xtool compila, firma e installa le tue app. Scarica la versione 1.26 o successiva da xtool.sh e mettila nel PATH.";
 "xtool built no app in %@/xtool." = "xtool non ha creato nessuna app in %@/xtool.";
-"xtool makes it from the Xcode.xip that you download from Apple." = "xtool lo ricava dal file Xcode.xip che scarichi da Apple.";
 "ycode-simd path" = "Percorso di ycode-simd";
 "“%@” already exists" = "“%@” esiste già";
 "“%@” already exists in “%@”." = "“%@” esiste già in “%@”.";

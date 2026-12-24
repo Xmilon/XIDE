@@ -31,6 +31,7 @@ struct YcodeIDEApp: App {
     init() {
         YcodeRelease.handleVersionFlag(tool: "ycode-ide")
         YcodeRelease.adoptBundledHelpers()
+        SetupTools.adopt()     // before anything looks for a tool
         Localization.start()   // before any view or window title
         ShellLook.apply()
         ShellNetInspectorModel.shared.openWindow = { ShellApp.model.openWindow($0) }   // B7-NETINSPECT

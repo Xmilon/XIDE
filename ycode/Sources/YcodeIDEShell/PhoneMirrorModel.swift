@@ -16,7 +16,7 @@ import YcodeSubprocess
 public final class PhoneMirrorModel {
     public enum State: Equatable, Sendable {
         case off, checking, connecting, live
-        case needsSetup(PhoneSetup)
+        case needsSetup
         case failed(String)
     }
 
@@ -37,7 +37,14 @@ public final class PhoneMirrorModel {
     @ObservationIgnored private var pictureScheduled = false
     @ObservationIgnored private var lastPicture: UInt64 = 0
 
-    public init(environment: [String: String] = ProcessInfo.processInfo.environment) { self.environment = environment }
+    /// The one-time setup, shown in the panel until it is done.
+    public let setup: PhoneSetupRunner
+
+    public init(environment: [String: String] = ProcessInfo.processInfo.environment) {
+        self.environment = environment
+        setup = PhoneSetupRunner(environment: environment)
+        setup.onFinish = { [weak self] in if self?.isShown == true { self?.connect() } }
+    }
 
     /// `XIDE_PHONE_URL` names a server that already runs (tests); else XLauncher's on its own port.
     var address: URL { environment["XIDE_PHONE_URL"].flatMap(URL.init(string:)) ?? URL(string: "http://127.0.0.1:7310")! }
@@ -86,7 +93,11 @@ public final class PhoneMirrorModel {
         if !usesGivenServer {
             let setup = await Task.detached { PhoneSetup.check(environment: env) }.value
             guard !Task.isCancelled else { return }
-            if setup.current != nil { state = .needsSetup(setup); return }
+            if setup.current != nil {
+                self.setup.show(setup)
+                state = .needsSetup
+                return
+            }
         }
         state = .connecting
         if await fetchInfo() == nil, !usesGivenServer, server?.isRunning != true { startServer() }

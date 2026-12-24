@@ -5,9 +5,13 @@
 //!   SIGTERM or SIGINT ends the app, as Stop in the IDE does.
 //! xide-phone stop <udid> <bundle id>: ends the app if it is open. An
 //!   installation can wait for ever for an app that is in front.
+//! xide-phone check <bundle id>: one line per iPhone: "<udid>\t<state>\t<the
+//!   app's ID there, or ->". The states: untrusted, developer-off, ready. With
+//!   Developer Mode off it also makes iOS show that switch in Settings.
 
 use idevice::{
     IdeviceService, RsdService,
+    amfi::AmfiClient,
     core_device::{AppServiceClient, OpenStdioSocketClient},
     core_device_proxy::CoreDeviceProxy,
     installation_proxy::InstallationProxyClient,
@@ -23,6 +27,25 @@ const SIGKILL: u32 = 9;
 /// xtool puts "XTL-<account>." before the bundle ID it was given.
 fn is_app(installed: &str, wanted: &str) -> bool {
     installed == wanted || installed.strip_prefix("XTL-").and_then(|r| r.split_once('.')).is_some_and(|(_, id)| id == wanted)
+}
+
+async fn check(wanted: &str) -> Result<(), Box<dyn Error>> {
+    let mut usb = UsbmuxdConnection::default().await?;
+    for d in usb.get_devices().await?.into_iter().filter(|d| d.connection_type == idevice::usbmuxd::Connection::Usb) {
+        let provider = d.to_provider(UsbmuxdAddr::from_env_var()?, "xide-phone");
+        // Every service needs the pairing that "Trust" makes.
+        let (state, app) = match InstallationProxyClient::connect(&provider).await {
+            Err(_) => ("untrusted", None),
+            Ok(mut apps) => {
+                let app = apps.get_apps(Some("User"), None).await?.keys().find(|id| is_app(id, wanted)).cloned();
+                let on = AmfiClient::connect(&provider).await?.get_developer_mode_status().await?;
+                if !on { let _ = AmfiClient::connect(&provider).await?.reveal_developer_mode_option_in_ui().await; }
+                (if on { "ready" } else { "developer-off" }, app)
+            }
+        };
+        println!("{}\t{state}\t{}", d.udid, app.unwrap_or("-".into()));
+    }
+    Ok(())
 }
 
 async fn run(command: &str, udid: &str, wanted: &str) -> Result<(), Box<dyn Error>> {
@@ -77,8 +100,12 @@ async fn run(command: &str, udid: &str, wanted: &str) -> Result<(), Box<dyn Erro
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let [command, udid, app] = args.as_slice() else { eprintln!("usage: xide-phone run|stop <udid> <bundle id>"); exit(2) };
-    if let Err(e) = run(command, udid, app).await {
+    let done = match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        ["check", app] => check(app).await,
+        [command @ ("run" | "stop"), udid, app] => run(command, udid, app).await,
+        _ => { eprintln!("usage: xide-phone run|stop <udid> <bundle id>, or check <bundle id>"); exit(2) }
+    };
+    if let Err(e) = done {
         eprintln!("{e}");
         exit(1);
     }

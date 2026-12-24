@@ -110,7 +110,7 @@ public final class PhoneRun {
     }
 
     /// xide-phone: in PATH, beside the app, or where Cargo builds it in this repository.
-    static func phoneTool(_ environment: [String: String], beside app: URL = Bundle.main.bundleURL) -> String? {
+    nonisolated static func phoneTool(_ environment: [String: String], beside app: URL = Bundle.main.bundleURL) -> String? {
         if let found = ShellToolchain.locate("xide-phone", environment: environment) { return found }
         var folder = app.resolvingSymlinksInPath()
         var places = [folder.path + "/xide-phone"]
@@ -119,6 +119,12 @@ public final class PhoneRun {
             places.append(folder.path + "/phone/target/release/xide-phone")
         }
         return places.first { FileManager.default.isExecutableFile(atPath: $0) }
+    }
+
+    /// One command to its end, for the setup.
+    func once(_ args: [String], failure: String, say: @escaping (String) -> Void) async throws {
+        isStopped = false
+        try await step(args, failure: failure, say: say)
     }
 
     /// One command to its end. xtool rewrites its progress in place: each

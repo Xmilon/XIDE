@@ -23,7 +23,7 @@ struct PhoneMirrorView: View {
             AgentBar(model: model)
             Group {
                 switch phone.state {
-                case .needsSetup(let setup): PhoneSetupView(phone: phone, setup: setup)
+                case .needsSetup: PhoneSetupView(runner: phone.setup, model: model)
                 case .failed(let why): message(why, c)
                 default: PhoneScreenView(phone: phone)
                 }
@@ -108,42 +108,56 @@ struct PhoneScreenView: View {
 
 /// First setup: one step at a time, each checked before the next.
 struct PhoneSetupView: View {
-    var phone: PhoneMirrorModel
-    var setup: PhoneSetup
+    var runner: PhoneSetupRunner
+    var model: WorkspaceShellModel
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let c = ShellColors(scheme)
+        let c = ShellColors(scheme), setup = runner.setup ?? PhoneSetup(facts: .init()), current = setup.current
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Set Up Your iPhone").font(.system(size: 15, weight: .semibold)).foregroundStyle(c.label)
+                Text("Once only. XIDE downloads and installs everything, here and on the iPhone.")
+                    .font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                 ForEach(PhoneSetup.Step.allCases, id: \.self) { step in
-                    let done = setup.isDone(step), current = setup.current == step
+                    let done = setup.isDone(step), isCurrent = current == step
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: 13))
-                            .foregroundStyle(done ? Color.green : (current ? c.accent : c.secondaryLabel))
+                            .foregroundStyle(done ? Color.green : (isCurrent ? c.accent : c.secondaryLabel))
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(verbatim: tr(PhoneSetup.title(step))).font(.system(size: 12, weight: current ? .semibold : .regular))
-                                .foregroundStyle(done || current ? c.label : c.secondaryLabel)
-                            if current {
-                                Text(verbatim: tr(PhoneSetup.detail(step))).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
-                                if let command = PhoneSetup.command(step, xlauncher: PhoneSetup.xlauncherFolder()) {
-                                    Text("Run this in a terminal:").font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
-                                    Text(verbatim: command).font(.system(size: 11, design: .monospaced)).foregroundStyle(c.label)
-                                        .padding(6)
-                                        .background { RoundedRectangle(cornerRadius: 5).fill(c.content) }
-                                    Button("Copy Command") { ShellPasteboard.copy(command) }.buttonStyle(.bordered).controlSize(.small).shellTarget("phone copy command")
-                                }
+                            Text(verbatim: tr(PhoneSetup.title(step))).font(.system(size: 12, weight: isCurrent ? .semibold : .regular))
+                                .foregroundStyle(done || isCurrent ? c.label : c.secondaryLabel)
+                            if isCurrent {
+                                Text(verbatim: tr(setup.detail(step))).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                             }
                         }
                     }
                     .shellTarget("phone step \(step.rawValue)")
                 }
-                Button("Check Again") { phone.connect() }.buttonStyle(.bordered).controlSize(.small).shellTarget("phone check again")
+                if let p = runner.progress { ProgressView(value: p).shellTarget("phone setup progress") }
+                if !runner.note.isEmpty {
+                    Text(verbatim: runner.note.split(separator: "\n").map { tr(String($0)) }.joined(separator: "\n"))
+                        .font(.system(size: 11)).foregroundStyle(runner.hasFailed ? Color.red : c.label).shellTarget("phone setup note")
+                }
+                Button(runner.isRunning ? "Stop" : (runner.hasFailed ? "Try Again" : "Set Up")) {
+                    if runner.isRunning { runner.stop() } else { start() }
+                }
+                .buttonStyle(.bordered).controlSize(.small).shellTarget("phone set up")
             }
             .padding(18)
             .frame(maxWidth: 360, alignment: .leading)
         }
+    }
+
+    private func start() {
+        runner.openLink = { ShellApp.model.openLink($0) }
+        runner.typeInTerminal = { [weak model] line in
+            guard let model else { return }
+            model.isDebugAreaShown = true
+            model.showTerminal(true)
+            model.terminal.session(in: model.assistantFolder).run(line)
+        }
+        runner.start()
     }
 }
 #endif
