@@ -63,7 +63,7 @@ struct YcodeIDEApp: App {
         // the AppKit window's places, the menu bar on demand (OpenViews,
         // `cross-platform-parity.md` §2, OV-1). At launch it opens when a
         // workspace was given, Welcome otherwise.
-        WindowGroup("Ycode", id: ShellWindowID.workspace) {
+        WindowGroup(Text(verbatim: ProductIdentity.name), id: ShellWindowID.workspace) {
             // File ▸ Save As…, Export…, Save As Workspace… and the ⌥ alternates' keys (P-001).
             ShellRootView(app: ShellApp.model).shellAppearance().shellMenuSupport(app: ShellApp.model)
         }
@@ -356,7 +356,7 @@ enum ShellMetrics {
     }()
 }
 
-/// The app's name and UI font on Linux: the menus say "Ycode" (not the
+/// The app's name and UI font on Linux: the menus say "XIDE" (not the
 /// executable's name), and text is set in Inter (bundled with OpenViews,
 /// SIL OFL 1.1), whose metrics are close to the desktop UI font the AppKit
 /// IDE uses; the source font stays Noto Sans Mono, tracked to the macOS
@@ -364,7 +364,7 @@ enum ShellMetrics {
 enum ShellLook {
     @MainActor static func apply() {
         #if os(Linux)
-        if ProcessInfo.processInfo.environment["OV_APP_NAME"] == nil { setenv("OV_APP_NAME", "Ycode", 1) }
+        if ProcessInfo.processInfo.environment["OV_APP_NAME"] == nil { setenv("OV_APP_NAME", ProductIdentity.name, 1) }
         // The source face advances as the macOS editor's (8.04 at 13 points);
         // EditorCell rounds the cell at 1x as the macOS editor does.
         FontCatalog.shared.setTracking(.desktopMonospaced, forFamily: FontTracking.desktopMonospacedFamily)

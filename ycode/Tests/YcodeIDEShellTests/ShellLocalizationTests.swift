@@ -57,4 +57,10 @@ import YcodeIDECore
         #expect(it.text("Line Endings") == "Fine riga")   // not "Line %@"
         #expect(it.text("2 Tests, 1 Failing") == "2 test, non riusciti: 1")
     }
+
+    @Test func theInterfaceSaysXIDEAndKeepsCreditsAndFiles() {
+        #expect(L10n.named("Welcome to Ycode") == "Welcome to XIDE" && L10n.named("Ycode") == "XIDE")
+        #expect(L10n.named("Quit Ycode. Let agents use Ycode's tools") == "Quit XIDE. Let agents use XIDE's tools")
+        for same in ["Copyright the Ycode contributors", "XIDE is based on Ycode.", "Open Ycode.swift", "~/Ycode/a", "/srv/Ycode", "YcodeKit", "Ycode-1"] { #expect(L10n.named(same) == same) }
+    }
 }

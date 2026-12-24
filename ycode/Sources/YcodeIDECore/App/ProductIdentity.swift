@@ -4,7 +4,7 @@ import YcodeRelease
 /// What the app says about itself: the Welcome screen, the About window and
 /// Help ▸ Report a Bug… on macOS and Linux read it from here.
 public enum ProductIdentity {
-    public static let name = "Ycode"
+    public static let name = "XIDE"
     public static let version = YcodeRelease.version
     public static let marketingVersion = YcodeRelease.marketingVersion
 
@@ -13,17 +13,17 @@ public enum ProductIdentity {
     /// The About window's line.
     public static var fullVersionText: String { "Version \(marketingVersion) (\(version))" }
 
-    public static let copyright = "Copyright © 2026 MarcoDotIO and the Ycode contributors"
+    public static let copyright = "Copyright © 2026 Xmilon, MarcoDotIO and the Ycode contributors"
     public static let license = "MIT License"
     /// Independent of the platform vendor: a factual statement, on every About.
-    public static let notAffiliated = "Ycode is an independent project. It is not affiliated with or endorsed by Apple Inc."
+    public static let notAffiliated = "XIDE is based on Ycode. It is an independent project, not affiliated with or endorsed by Apple Inc."
 
     // swiftlint:disable force_unwrapping - literal URLs
-    public static let repositoryURL = URL(string: "https://github.com/MarcoDotIO/Ycode")!
-    public static let licenseURL = URL(string: "https://github.com/MarcoDotIO/Ycode/blob/main/LICENSE")!
-    public static let noticesURL = URL(string: "https://github.com/MarcoDotIO/Ycode/blob/main/THIRD_PARTY_NOTICES.md")!
-    public static let releasesURL = URL(string: "https://github.com/MarcoDotIO/Ycode/releases")!
-    public static let helpURL = URL(string: "https://github.com/MarcoDotIO/Ycode#readme")!
+    public static let repositoryURL = URL(string: "https://github.com/Xmilon/XIDE")!
+    public static let licenseURL = URL(string: "https://github.com/Xmilon/XIDE/blob/main/LICENSE")!
+    public static let noticesURL = URL(string: "https://github.com/Xmilon/XIDE/blob/main/THIRD_PARTY_NOTICES.md")!
+    public static let releasesURL = URL(string: "https://github.com/Xmilon/XIDE/releases")!
+    public static let helpURL = URL(string: "https://github.com/Xmilon/XIDE#readme")!
     // swiftlint:enable force_unwrapping
 
     /// The bug report form's Platform choice (`.github/ISSUE_TEMPLATE/bug_report.yml`).
@@ -86,7 +86,7 @@ public enum ExperimentalNotice {
 
 /// The app icon's geometry and colours, in the 1024-point space of its source
 /// `packaging/icon/ycode-icon.svg`, for views that draw it (a test keeps them
-/// and the SVG in agreement): a plum field, a cream chevron over a coral caret.
+/// and the SVG in agreement): a plum field, an X of a cream and a coral chevron.
 public enum ProductIconGeometry {
     public static let side = 1024.0
     public static let fieldTop = "#3A2157", fieldBottom = "#1F1033", chevronColor = "#FFF3DC", caretColor = "#FF7A59"
@@ -95,8 +95,8 @@ public enum ProductIconGeometry {
     /// from the corner along that edge.
     public static let fieldMin = 100.0, fieldMax = 924.0, cornerStart = 219.0, cornerControl = 92.0
     public static let strokeWidth = 98.0
-    public static let chevron = [(322.0, 290.0), (512.0, 486.0), (702.0, 290.0)]
-    public static let caret = [(512.0, 616.0), (512.0, 752.0)]
+    public static let chevron = [(322.0, 244.0), (512.0, 440.0), (702.0, 244.0)]
+    public static let caret = [(322.0, 780.0), (512.0, 584.0), (702.0, 780.0)]
 }
 
 /// The app icon's small master (`packaging/icon/ycode-icon-small.svg`, for
@@ -110,6 +110,6 @@ public enum ProductIconSmallGeometry {
     /// with its control 93 from the corner.
     public static let fieldMin = 40.0, fieldMax = 984.0, cornerStart = 224.0, cornerControl = 93.0
     public static let strokeWidth = 150.0
-    public static let chevron = [(270.0, 262.0), (512.0, 512.0), (754.0, 262.0)]
-    public static let caret = [(512.0, 648.0), (512.0, 796.0)]
+    public static let chevron = [(270.0, 168.0), (512.0, 418.0), (754.0, 168.0)]
+    public static let caret = [(270.0, 856.0), (512.0, 606.0), (754.0, 856.0)]
 }

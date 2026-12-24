@@ -1180,7 +1180,7 @@
 "Copying %@ to %@…" = "Copia di %@ su %@…";
 "Copying %@: " = "Copia di %@: ";
 "Copying %@…" = "Copia di %@…";
-"Copyright © 2026 MarcoDotIO and the Ycode contributors" = "Copyright © 2026 MarcoDotIO and the Ycode contributors";
+"Copyright © 2026 Xmilon, MarcoDotIO and the Ycode contributors" = "Copyright © 2026 Xmilon, MarcoDotIO and the Ycode contributors";
 "Copy…" = "Copia…";
 "Core AI" = "Core AI";
 "Core Data" = "Core Data";
@@ -4457,7 +4457,7 @@
 "Ycode has no Metal 4 renderer yet." = "Ycode non ha ancora un renderer Metal 4.";
 "Ycode has no speech synthesizer unit yet." = "Ycode non ha ancora un’unità di sintesi vocale.";
 "Ycode icon" = "Icona di Ycode";
-"Ycode is an independent project. It is not affiliated with or endorsed by Apple Inc." = "Ycode è un progetto indipendente. Non è affiliato ad Apple Inc. né approvato da essa.";
+"XIDE is based on Ycode. It is an independent project, not affiliated with or endorsed by Apple Inc." = "XIDE è basato su Ycode. È un progetto indipendente, non affiliato ad Apple Inc. né approvato da essa.";
 "Ycode lists this capability but doesn’t know yet what it writes, so it can’t add it." = "Ycode elenca questa capability ma non sa ancora che cosa scrive, quindi non può aggiungerla.";
 "Ycode logs in with an ssh key only and never asks for a password. The data folder holds runtimes and devices; choose a volume with room for them (about 16 GB per iOS runtime)." = "Ycode accede solo con una chiave ssh e non chiede mai una password. La cartella dati contiene runtime e dispositivi; scegli un volume con spazio sufficiente (circa 16 GB per runtime iOS).";
 "Ycode picks an installed certificate and profile for each item." = "Ycode sceglie un certificato e un profilo installati per ogni elemento.";

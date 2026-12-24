@@ -49,7 +49,7 @@ struct WelcomeView: View {
             YcodeMark(size: m.iconFrameSide)
                 .frame(width: m.iconFrameSide, height: m.iconFrameSide)
                 .padding(.top, m.iconFrameTop)
-            Text("Ycode").font(.system(size: m.nameSize, weight: .bold)).foregroundStyle(c.label)
+            Text(verbatim: ProductIdentity.name).font(.system(size: m.nameSize, weight: .bold)).foregroundStyle(c.label)
                 .fixedSize()
                 .padding(.top, m.textTop(baseline: m.nameBaseline, size: m.nameSize))
             Text(verbatim: tr(ProductIdentity.versionText)).font(.system(size: 13)).foregroundStyle(gray(128, 153))

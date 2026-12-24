@@ -7,7 +7,7 @@ import Testing
 @Suite struct ProductIdentityTests {
     @Test func bugReportCarriesVersionAndPlatformAndNothingPrivate() throws {
         let url = ProductIdentity.bugReportURL()
-        #expect(url.absoluteString.hasPrefix("https://github.com/MarcoDotIO/Ycode/issues/new?"))
+        #expect(url.absoluteString.hasPrefix("https://github.com/Xmilon/XIDE/issues/new?"))
         let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
         #expect(Dictionary(uniqueKeysWithValues: items.map { ($0.name, $0.value ?? "") }) == [
             "template": "bug_report.yml", "version": ProductIdentity.version,
@@ -81,7 +81,8 @@ import Testing
         #expect(text.contains("stroke-width=\"\(n(G.strokeWidth))\""))
         let c = G.chevron
         #expect(text.contains("M\(n(c[0].0)) \(n(c[0].1))L\(n(c[1].0)) \(n(c[1].1))L\(n(c[2].0)) \(n(c[2].1))"))
-        #expect(text.contains("M\(n(G.caret[0].0)) \(n(G.caret[0].1))V\(n(G.caret[1].1))"))
+        let d = G.caret
+        #expect(text.contains("M\(n(d[0].0)) \(n(d[0].1))L\(n(d[1].0)) \(n(d[1].1))L\(n(d[2].0)) \(n(d[2].1))"))
         let a = G.fieldMin, b = G.fieldMax, s = G.cornerStart, k = G.cornerControl
         #expect(text.contains("M\(n(a + s)) \(n(a))H\(n(b - s))C\(n(b - k)) \(n(a)) \(n(b)) \(n(a + k)) \(n(b)) \(n(a + s))V"))
     }

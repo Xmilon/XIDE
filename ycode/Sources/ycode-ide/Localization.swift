@@ -26,7 +26,7 @@ enum Localization {
             Bundle.main.bundleURL.appendingPathComponent("Ycode_ycode-ide.\($0)/Languages")
         })
         #if os(Linux)
-        if L10n.table != nil { InterfaceText.translate = { L10n.text($0) } }
+        InterfaceText.translate = { L10n.text($0) }   // also in English: the app's name (`L10n.named`)
         #endif
     }
 }
