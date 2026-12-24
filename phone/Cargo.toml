@@ -3,14 +3,22 @@ name = "xide-phone"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-description = "Opens an app on the connected iPhone and carries its output"
+description = "XIDE's iPhone helper: opens apps, shows the screen and touches it"
 
 [dependencies]
-idevice = { git = "https://github.com/jkcoxson/idevice", rev = "49e95846aede47a819177fcd51fcfbf92f1087a1", default-features = false, features = ["aws-lc", "usbmuxd", "core_device", "core_device_proxy", "installation_proxy", "rsd", "tunnel_tcp_stack"] }
+base64 = "0.22"
+flate2 = "1.1"
+idevice = { git = "https://github.com/jkcoxson/idevice", rev = "49e95846aede47a819177fcd51fcfbf92f1087a1", default-features = false, features = [
+    "aws-lc", "usbmuxd", "core_device", "core_device_proxy", "cryptexd", "display_stream", "dvt", "installation_proxy", "rsd", "springboardservices", "tunnel_tcp_stack",
+] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+openh264 = "0.9"
 plist = "1.7"
-tokio = { version = "1.43", features = ["io-std", "io-util", "macros", "rt", "signal", "time"] }
+serde_json = "1"
+sha1 = "0.10"
+tokio = { version = "1.43", features = ["fs", "io-std", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+uuid = { version = "1.16", features = ["v4"] }
 
 [profile.release]
 strip = true
-opt-level = "z"
 lto = true

@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>iPhone</title>
+<style>
+  body { margin: 0; background: #111; color: #ddd; font: 14px system-ui; display: flex; flex-direction: column; align-items: center; height: 100vh; }
+  canvas { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; touch-action: none; cursor: pointer; }
+  p { margin: 6px; }
+</style>
+<p id="status">Connecting…</p>
+<canvas id="screen" width="1" height="1"></canvas>
+<p>
+  <button data-key="home">Home</button> <button data-key="lock">Lock</button>
+  <button data-key="volup">Volume up</button> <button data-key="voldown">Volume down</button>
+  <input id="text" placeholder="Text to type"> <button id="send">Type</button>
+</p>
+<script>
+const canvas = document.getElementById('screen'), context = canvas.getContext('2d'), status = document.getElementById('status');
+let input, shown = 0, decoder;
+
+function show() {
+  decoder = new VideoDecoder({
+    output: frame => {
+      // The canvas has the screen's size from GET /; the picture has a few extra rows at the bottom.
+      context.drawImage(frame, 0, 0);
+      frame.close();
+      shown++;
+    },
+    error: e => status.textContent = 'Cannot show the picture: ' + e.message,
+  });
+  const screen = new WebSocket('ws://' + location.host + '/screen');
+  screen.binaryType = 'arraybuffer';
+  screen.onmessage = ({ data }) => {
+    const type = new Uint8Array(data, 0, 1)[0], time = Number(new DataView(data).getBigUint64(1)), payload = new Uint8Array(data, 9);
+    if (type === 1) {
+      const codec = 'avc1.' + [...payload.slice(1, 4)].map(b => b.toString(16).padStart(2, '0')).join('');
+      decoder.configure({ codec, description: payload, optimizeForLatency: true });
+    } else if ((type === 2 || type === 4) && decoder.state === 'configured') {
+      // Behind by more than a few frames: wait for a key frame instead of showing old pictures.
+      if (type === 2 && decoder.decodeQueueSize > 3) return;
+      decoder.decode(new EncodedVideoChunk({ type: type === 4 ? 'key' : 'delta', timestamp: time, data: payload }));
+    }
+  };
+  screen.onclose = () => { status.textContent = 'Not connected. Trying again…'; decoder.close(); setTimeout(show, 1000); };
+}
+
+function connectInput() {
+  input = new WebSocket('ws://' + location.host + '/input');
+  input.onclose = () => setTimeout(connectInput, 1000);
+}
+const say = message => input.readyState === 1 && input.send(JSON.stringify(message));
+
+function touch(t, e) {
+  const box = canvas.getBoundingClientRect(), scale = Math.min(box.width / canvas.width, box.height / canvas.height);
+  const [width, height] = [canvas.width * scale, canvas.height * scale];
+  const x = (e.clientX - box.left - (box.width - width) / 2) / width, y = (e.clientY - box.top - (box.height - height) / 2) / height;
+  say({ t, x: Math.min(Math.max(x, 0), 1), y: Math.min(Math.max(y, 0), 1) });
+}
+canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); touch('down', e); };
+canvas.onpointermove = e => e.buttons && touch('move', e);
+canvas.onpointerup = canvas.onpointercancel = e => touch('up', e);
+document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => say({ t: 'key', k: b.dataset.key }));
+document.getElementById('send').onclick = () => { const field = document.getElementById('text'); say({ t: 'text', s: field.value }); field.value = ''; };
+
+setInterval(async () => {
+  const info = await fetch('/').then(r => r.json()).catch(() => ({}));
+  if (info.width && canvas.width !== info.width) [canvas.width, canvas.height] = [info.width, info.height];
+  status.textContent = info.device ? `${info.device}: ${shown} pictures a second` : 'Waiting for the iPhone…';
+  shown = 0;
+}, 1000);
+show();
+connectInput();
+</script>

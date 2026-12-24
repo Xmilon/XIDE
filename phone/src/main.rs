@@ -1,19 +1,36 @@
-//! What XIDE's Run needs from an iPhone connected by USB.
+//! What XIDE needs from an iPhone connected by USB. The first argument after the command is the iPhone's ID (UDID).
 //!
+//! xide-phone devices: "<name>\t<udid>" for each iPhone on USB.
 //! xide-phone run <udid> <bundle id>: opens an app and prints what it writes
 //!   until it ends. The first line is "opened <the app's ID on the iPhone>".
 //!   SIGTERM or SIGINT ends the app, as Stop in the IDE does.
 //! xide-phone stop <udid> <bundle id>: ends the app if it is open. An
 //!   installation can wait for ever for an app that is in front.
+//! xide-phone serve <udid> [port]: the live screen and touches on 127.0.0.1 (serve.rs).
+//! xide-phone do <udid> <command>...: taps, looks and types, in order (command.rs). Positions go from 0 0 (top left) to 1 1.
+//!   "only <bundle id>..." or "careful [<bundle id>...]" first limits the commands after it to some apps (guard.rs).
+//! xide-phone image <udid> <folder>: loads Apple's developer image, which touches need after every restart of the iPhone.
+//! xide-phone decode <screen width> <screen height> <width> <height>: H.264 to RGBA (decode.rs).
+
+mod command;
+mod control;
+mod decode;
+mod elements;
+mod guard;
+mod h264;
+mod screen;
+mod serve;
+mod stream;
 
 use idevice::{
     IdeviceService, RsdService,
     core_device::{AppServiceClient, OpenStdioSocketClient},
     core_device_proxy::CoreDeviceProxy,
     installation_proxy::InstallationProxyClient,
+    lockdown::LockdownClient,
     provider::IdeviceProvider,
     rsd::RsdHandshake,
-    usbmuxd::{UsbmuxdAddr, UsbmuxdConnection},
+    usbmuxd::{Connection, UsbmuxdAddr, UsbmuxdConnection},
 };
 use std::{error::Error, process::exit, time::Duration};
 use tokio::{io::{AsyncReadExt, AsyncWriteExt, stdout}, signal::unix::{SignalKind, signal}, time::timeout};
@@ -25,10 +42,33 @@ fn is_app(installed: &str, wanted: &str) -> bool {
     installed == wanted || installed.strip_prefix("XTL-").and_then(|r| r.split_once('.')).is_some_and(|(_, id)| id == wanted)
 }
 
-async fn run(command: &str, udid: &str, wanted: &str) -> Result<(), Box<dyn Error>> {
+/// The iPhone with this ID, on the cable.
+async fn provider(udid: &str) -> Result<impl IdeviceProvider + use<>, Box<dyn Error>> {
     let mut usb = UsbmuxdConnection::default().await?;
-    let device = usb.get_devices().await?.into_iter().find(|d| d.udid == udid && d.connection_type == idevice::usbmuxd::Connection::Usb);
-    let provider = device.ok_or("The iPhone is not connected with the cable.")?.to_provider(UsbmuxdAddr::from_env_var()?, "xide-phone");
+    let device = usb.get_devices().await?.into_iter().find(|d| d.udid == udid && d.connection_type == Connection::Usb);
+    Ok(device.ok_or("The iPhone is not connected with the cable.")?.to_provider(UsbmuxdAddr::from_env_var()?, "xide-phone"))
+}
+
+async fn devices() -> Result<(), Box<dyn Error>> {
+    for device in UsbmuxdConnection::default().await?.get_devices().await? {
+        if device.connection_type != Connection::Usb { continue; }
+        // The name can be read before the user taps Trust.
+        let provider = device.to_provider(UsbmuxdAddr::from_env_var()?, "xide-phone");
+        let name = async { LockdownClient::connect(&provider).await?.get_value(Some("DeviceName"), None).await };
+        let name = timeout(Duration::from_secs(3), name).await.ok().and_then(Result::ok).and_then(|n| n.as_string().map(|n| n.replace(['\t', '\n'], " ")));
+        println!("{}\t{}", name.unwrap_or("iPhone".into()), device.udid);
+    }
+    Ok(())
+}
+
+/// SIGTERM or SIGINT.
+async fn stopped() {
+    let (Ok(mut term), Ok(mut int)) = (signal(SignalKind::terminate()), signal(SignalKind::interrupt())) else { return std::future::pending().await };
+    tokio::select! { _ = term.recv() => {}, _ = int.recv() => {} }
+}
+
+async fn run(command: &str, udid: &str, wanted: &str) -> Result<(), Box<dyn Error>> {
+    let provider = provider(udid).await?;
     let apps = InstallationProxyClient::connect(&provider).await?.get_apps(Some("User"), None).await?;
     let app = apps.iter().find(|(id, _)| is_app(id, wanted));
     if app.is_none() && command == "stop" { return Ok(()); }
@@ -74,14 +114,27 @@ async fn run(command: &str, udid: &str, wanted: &str) -> Result<(), Box<dyn Erro
     Ok(())
 }
 
-#[tokio::main(flavor = "current_thread")]
-async fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let [command, udid, app] = args.as_slice() else { eprintln!("usage: xide-phone run|stop <udid> <bundle id>"); exit(2) };
-    if let Err(e) = run(command, udid, app).await {
-        eprintln!("{e}");
-        exit(1);
+async fn start(args: &[String]) -> Result<(), Box<dyn Error>> {
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    match args[..] {
+        ["devices"] => devices().await,
+        [command @ ("run" | "stop"), udid, app] => run(command, udid, app).await,
+        ["serve", udid] => serve::run(udid, 7310, stopped()).await,
+        ["serve", udid, port] => serve::run(udid, port.parse()?, stopped()).await,
+        ["do", udid, _, ..] => control::run(&provider(udid).await?, &args[2..].iter().map(|a| a.to_string()).collect::<Vec<_>>(), stopped()).await,
+        ["image", udid, folder] => control::image(&provider(udid).await?, folder).await,
+        ["decode", a, b, c, d] => decode::run((a.parse()?, b.parse()?), (c.parse()?, d.parse()?)),
+        _ => { eprintln!("usage: xide-phone devices | run|stop <udid> <bundle id> | do <udid> <command>... | serve <udid> [port] | image <udid> <folder> | decode <sizes>"); exit(2) }
     }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    // idevice needs more stack than a default thread has.
+    let worker = std::thread::Builder::new().stack_size(16 << 20).spawn(move || {
+        tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build().unwrap().block_on(start(&args)).map_err(|e| e.to_string())
+    }).unwrap();
+    if let Err(e) = worker.join().unwrap() { eprintln!("{e}"); exit(1); }
 }
 
 #[test]
