@@ -105,8 +105,8 @@ public enum PhoneGuide: String, CaseIterable, Sendable {
             "A tweak changes another app. It works in apps that run inside XLauncher, or on a jailbroken iPhone.",
             "Choose File, New, Project, then Choose Template. Under iOS, choose iPhone Tweak, in Swift or Objective-C.",
             "In the .plist file, write the bundle ID of the app to change. The control file has the name and the version.",
-            "Choose Product, Build. The .deb file is in the project's build folder.",
-            "Send the .deb to the iPhone. In XLauncher, touch and hold the app, open its settings and add the .deb.",
+            "Choose Product, Build. The .deb file is in the project's build folder. To try it, choose your iPhone “(in XLauncher)” and press Run: XIDE adds the tweak to the app and opens it. The app must already be in XLauncher.",
+            "To add it by hand, send the .deb to the iPhone. In XLauncher, touch and hold the app, open its settings and add the .deb.",
         ]
         case .languages: [
             "Open an iPhone app project and choose File, Add Code In, then the language.",

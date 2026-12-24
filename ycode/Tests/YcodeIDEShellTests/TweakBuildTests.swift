@@ -20,6 +20,7 @@ struct TweakBuildTests {
         for (name, language) in [("My Tweak", "Swift"), ("Old-Tweak", "Objective-C")] {
             let tweak = try make("ios.iphone-tweak", name: name, language: language, in: dir)
             #expect(TweakBuild.isProject(tweak) && XtoolBuild.isProject(.package(tweak)))
+            #expect(TweakBuild.app(in: tweak) == "com.example.MyApp")
             #expect(PackageBuildEngine.run([swift, "package", "--package-path", tweak, "dump-package"]) != nil)
         }
     }

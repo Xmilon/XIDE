@@ -1,4 +1,4 @@
-//! Runs an app inside XLauncher, which needs none of the app places of a free Apple account. Written only from
+//! Runs an app inside XLauncher, which needs none of the app places of a free Apple account, or adds a tweak to one there. Written only from
 //! specs/tools/xlauncher-device.md: XLauncher's own source has another licence and must not be read for this.
 
 use crate::{answered, control::{Any, Phone}, end, is_app, processes, program_folder, provider};
@@ -14,6 +14,9 @@ const INBOX: &str = "/Documents/Debug";
 const PART: &str = "/Documents/Debug/xide.part";
 const IPA: &str = "/Documents/Debug/xide.ipa";
 const OPEN: &str = "/Documents/Debug/open";
+const DEB: &str = "/Documents/Debug/xide.deb";
+const REQUEST: &str = "/Documents/Debug/tweak-request.json";
+const ANSWER: &str = "/Documents/Debug/tweak-answer.json";
 const APPS: &str = "/Documents/Applications";
 
 const POLL: Duration = Duration::from_millis(400);
@@ -111,25 +114,40 @@ impl Files {
     async fn plist(&mut self, path: &str) -> Result<Option<plist::Dictionary>, Any> { Ok(plist::from_bytes(&self.read(path, 0).await?).ok()) }
 
     async fn write(&mut self, path: &str, bytes: &[u8]) -> Result<(), Any> {
-        let file = self.open(path, 3).await?.ok_or("The app could not be copied to XLauncher.")?;
+        let file = self.open(path, 3).await?.ok_or("The file could not be copied to XLauncher.")?;
         for piece in bytes.chunks(PIECE) { self.ask(FILE_WRITE, &file, piece).await?; }
         self.ask(FILE_CLOSE, &file, &[]).await?;
         Ok(())
     }
 
+    /// Under another name first, so that XLauncher never sees half a file.
+    async fn put(&mut self, path: &str, bytes: &[u8]) -> Result<(), Any> {
+        self.write(PART, bytes).await?;
+        self.ask(RENAME, format!("{PART}\0{path}\0").as_bytes(), &[]).await?.ok_or("The file could not be copied to XLauncher.")?;
+        Ok(())
+    }
+
     /// Takes back what a run left for XLauncher, so that nothing is installed later.
     async fn clear(&mut self) -> Result<(), Any> {
-        for path in [OPEN, IPA, PART] { self.ask(REMOVE, path.as_bytes(), &[]).await?; }
+        for path in [OPEN, IPA, REQUEST, DEB, ANSWER, PART] { self.ask(REMOVE, path.as_bytes(), &[]).await?; }
         Ok(())
+    }
+
+    /// The folders of the app with this bundle ID, normally one, each with its Info.plist.
+    async fn installed(&mut self, id: &str) -> Result<Vec<(String, plist::Dictionary)>, Any> {
+        let mut found = Vec::new();
+        let apps = self.ask(LIST, APPS.as_bytes(), &[]).await?.map_or(Vec::new(), |(_, body)| words(&body));
+        for app in apps.into_iter().filter(|a| a.ends_with(".app")) {
+            let Some(info) = self.plist(&format!("{APPS}/{app}/Info.plist")).await? else { continue };
+            if info.get("CFBundleIdentifier").and_then(|v| v.as_string()) == Some(id) { found.push((app, info)); }
+        }
+        Ok(found)
     }
 
     /// When the output and memory files of the app with this bundle ID changed, by its data folder.
     async fn times(&mut self, id: &str) -> Result<Times, Any> {
         let mut times = Times::new();
-        let apps = self.ask(LIST, APPS.as_bytes(), &[]).await?.map_or(Vec::new(), |(_, body)| words(&body));
-        for app in apps.iter().filter(|a| a.ends_with(".app")) {
-            let info = self.plist(&format!("{APPS}/{app}/Info.plist")).await?;
-            if info.is_none_or(|i| i.get("CFBundleIdentifier").and_then(|v| v.as_string()) != Some(id)) { continue; }
+        for (app, _) in self.installed(id).await? {
             let Some(data) = self.plist(&format!("{APPS}/{app}/LCAppInfo.plist")).await?.as_ref().and_then(data_folder) else { continue };
             let output = self.info(&output_file(&data)).await?.map(|(_, time)| time);
             let memory = self.info(&memory_file(&data)).await?.map(|(_, time)| time);
@@ -138,7 +156,7 @@ impl Files {
         Ok(times)
     }
 
-    /// Asked once the .ipa is gone: whether the app opened, but XLauncher had not turned its two files on yet.
+    /// Asked once XLauncher is done with what was copied: whether the app opened, but XLauncher had not turned its two files on yet.
     async fn silent(&mut self, data: &str) -> Result<bool, Any> {
         let library = format!("/Documents/Data/Application/{data}/Library");
         Ok(self.info(&library).await?.is_some() && self.info(&format!("{library}/XLauncher-developer.plist")).await?.is_none())
@@ -160,12 +178,24 @@ fn opened(before: &Times, now: &Times) -> Option<String> {
     now.iter().find(|(data, times)| (0..2).any(|i| times[i].is_some() && before.get(*data).is_none_or(|b| b[i] != times[i]))).map(|(data, _)| data.clone())
 }
 
-/// Why to stop waiting for the app: the time since XLauncher started, and since it deleted the .ipa.
-fn gave_up(waited: Duration, gone: Option<Duration>) -> Option<&'static str> {
-    match gone {
-        Some(gone) if gone >= Duration::from_secs(20) => Some("XLauncher could not install or open the app; look at XLauncher on the iPhone, which shows why."),
-        None if waited >= Duration::from_secs(120) => Some("XLauncher did not install the app, because it is waiting for something, such as its certificate; look at XLauncher on the iPhone."),
-        _ => None,
+/// XLauncher's answer to the request with this ID: the warnings, or the error. None while there is none.
+fn answer(json: &[u8], id: &str) -> Option<Result<Vec<String>, String>> {
+    let answer: serde_json::Value = serde_json::from_slice(json).ok()?;
+    if answer["id"].as_str() != Some(id) { return None; }
+    if let Some(error) = answer["error"].as_str() { return Some(Err(error.to_string())); }
+    // Each is one line for the reader.
+    Some(Ok(answer["warnings"].as_array().into_iter().flatten().filter_map(|w| w.as_str()).map(|w| w.split_whitespace().collect::<Vec<_>>().join(" ")).collect()))
+}
+
+/// Why to stop waiting for the app: the time since XLauncher started, and since it deleted the .ipa or answered.
+fn gave_up(tweak: bool, waited: Duration, done: Option<Duration>) -> Option<&'static str> {
+    match done {
+        Some(done) if done < Duration::from_secs(20) => None,
+        None if waited < Duration::from_secs(120) => None,
+        Some(_) if tweak => Some("The tweak was added, but the app did not open. Turn the tweak off in XLauncher, in the app's settings."),
+        None if tweak => Some("XLauncher did not answer; look at XLauncher on the iPhone."),
+        Some(_) => Some("XLauncher could not install or open the app; look at XLauncher on the iPhone, which shows why."),
+        None => Some("XLauncher did not install the app, because it is waiting for something, such as its certificate; look at XLauncher on the iPhone."),
     }
 }
 
@@ -204,16 +234,26 @@ async fn pack(app: &Path) -> Result<Vec<u8>, Any> {
     Ok(zip.close().await?)
 }
 
-struct App { folder: PathBuf, id: String, name: String }
+/// What to copy: an app's folder on this computer, or a tweak for the app in this folder of XLauncher's.
+enum Source { App(PathBuf), Tweak { deb: Vec<u8>, app: String } }
+
+struct App { source: Source, id: String, name: String }
+
+/// The value of a key in an Info.plist, if there is one.
+fn text(info: &plist::Dictionary, key: &str) -> Option<String> { info.get(key).and_then(|v| v.as_string()).filter(|v| !v.is_empty()).map(str::to_string) }
+
+/// The app's name: of its folder, without .app, when the Info.plist has none.
+fn display_name(info: &plist::Dictionary, folder: &str) -> String {
+    text(info, "CFBundleDisplayName").or_else(|| text(info, "CFBundleName")).unwrap_or_else(|| folder.trim_end_matches(".app").to_string())
+}
 
 impl App {
     fn at(folder: &str) -> Result<Self, Any> {
         let folder = PathBuf::from(folder);
-        let short = folder.file_name().and_then(|n| n.to_str()).and_then(|n| n.strip_suffix(".app")).ok_or(format!("{} is not an .app folder.", folder.display()))?.to_string();
+        let own = folder.file_name().and_then(|n| n.to_str()).filter(|n| n.ends_with(".app")).ok_or(format!("{} is not an .app folder.", folder.display()))?;
         let info: plist::Dictionary = plist::from_file(folder.join("Info.plist")).map_err(|_| format!("{} has no readable Info.plist.", folder.display()))?;
-        let text = |key| info.get(key).and_then(|v| v.as_string()).filter(|v| !v.is_empty()).map(str::to_string);
-        let id = text("CFBundleIdentifier").ok_or("The app's Info.plist has no bundle ID.")?;
-        Ok(Self { id, name: text("CFBundleDisplayName").or_else(|| text("CFBundleName")).unwrap_or(short), folder })
+        let id = text(&info, "CFBundleIdentifier").ok_or("The app's Info.plist has no bundle ID.")?;
+        Ok(Self { id, name: display_name(&info, own), source: Source::App(folder) })
     }
 }
 
@@ -222,6 +262,9 @@ async fn say(bytes: &[u8]) -> Result<(), Any> {
     out.write_all(bytes).await?;
     Ok(out.flush().await?)
 }
+
+/// The app's data folder, when its output file had changed before it opened, and what XLauncher warned about.
+struct Opened { data: String, old: Option<String>, warnings: Vec<String> }
 
 struct Launcher { id: String, folder: String, files: Files, phone: Phone }
 
@@ -235,17 +278,27 @@ impl Launcher {
         Ok(Self { id: id.clone(), folder: program_folder(details)?, files, phone: Phone::connect(provider).await? })
     }
 
-    /// Returns the app's data folder, and when its output file had changed before it opened. A new app needs a second time.
-    async fn install(&mut self, app: &App, first: bool) -> Result<(String, Option<String>), Any> {
-        if first { say(b"[Copying]\n").await?; }
+    /// Copies the app or the tweak and waits until the app opened. A new app needs a second time.
+    async fn install(&mut self, app: &App, first: bool) -> Result<Opened, Any> {
+        let tweak = matches!(app.source, Source::Tweak { .. });
+        let (copying, installing) = if tweak { ("[Copying tweak]\n", "[Adding tweak]\n") } else { ("[Copying]\n", "[Installing]\n") };
+        if first { say(copying.as_bytes()).await?; }
         self.files.clear().await?;
         if self.files.info(INBOX).await?.is_none() { self.files.ask(MAKE_FOLDER, INBOX.as_bytes(), &[]).await?; }
-        // Under another name first, so that XLauncher never sees half a file.
-        self.files.write(PART, &pack(&app.folder).await?).await?;
-        self.files.ask(RENAME, format!("{PART}\0{IPA}\0").as_bytes(), &[]).await?.ok_or("The app could not be copied to XLauncher.")?;
-        self.files.write(OPEN, IPA.rsplit('/').next().unwrap_or(IPA).as_bytes()).await?;
+        let file = |path: &'static str| path.rsplit('/').next().unwrap_or(path);
+        let request = uuid::Uuid::new_v4().to_string();
+        match &app.source {
+            Source::App(folder) => {
+                self.files.put(IPA, &pack(folder).await?).await?;
+                self.files.write(OPEN, file(IPA).as_bytes()).await?;
+            }
+            Source::Tweak { deb, app } => {
+                self.files.put(DEB, deb).await?;
+                self.files.put(REQUEST, serde_json::json!({ "id": request, "action": "install", "app": app, "file": file(DEB) }).to_string().as_bytes()).await?;
+            }
+        }
 
-        if first { say(b"[Installing]\n").await?; }
+        if first { say(installing.as_bytes()).await?; }
         // First, or an app that is still open writes its memory file once more and looks like the new one.
         end(&mut self.phone.adapter, &mut self.phone.services, &self.folder).await?;
         let before = self.files.times(&app.id).await?;
@@ -254,25 +307,34 @@ impl Launcher {
         }).await?;
         // 10004: XLauncher started itself again at once.
         if let Err(e) = launch && !format!("{e:?}").contains("10004") { return Err(format!("XLauncher did not open; unlock the iPhone and look at XLauncher on it ({e}).").into()); }
-        let (start, mut gone) = (Instant::now(), None);
+        let (start, mut done, mut warnings) = (Instant::now(), None, Vec::new());
         loop {
             sleep(POLL).await;
-            let now = self.files.times(&app.id).await?;
-            if let Some(data) = opened(&before, &now) {
-                let old = before.get(&data).and_then(|b| b[0].clone());
-                return Ok((data, old));
+            if done.is_none() {
+                if !tweak { done = self.files.info(IPA).await?.is_none().then(Instant::now); }
+                // shortcut: an answer over 1 MB is not understood; read it in pieces if a tweak's log ever gets that long
+                else if let Some(answer) = answer(&self.files.read(ANSWER, 0).await?, &request) {
+                    warnings = answer.map_err(|e| format!("XLauncher could not add the tweak: {e}"))?;
+                    done = Some(Instant::now());
+                }
             }
-            if gone.is_none() && self.files.info(IPA).await?.is_none() { gone = Some(Instant::now()); }
-            if first && gone.is_some() {
+            let now = self.files.times(&app.id).await?;
+            // The answer comes before the app opens, and has the warnings.
+            if let Some(data) = opened(&before, &now) && (done.is_some() || !tweak) {
+                let old = before.get(&data).and_then(|b| b[0].clone());
+                return Ok(Opened { data, old, warnings });
+            }
+            if first && done.is_some() {
                 for data in now.keys() { if self.files.silent(data).await? { return Box::pin(self.install(app, false)).await; } }
             }
-            if let Some(why) = gave_up(start.elapsed(), gone.map(|g| g.elapsed())) { return Err(why.into()); }
+            if let Some(why) = gave_up(tweak, start.elapsed(), done.map(|d| d.elapsed())) { return Err(why.into()); }
         }
     }
 
     /// Prints what the app writes until it ends.
-    async fn follow(&mut self, app: &App, (data, old): (String, Option<String>)) -> Result<(), Any> {
+    async fn follow(&mut self, app: &App, Opened { data, old, warnings }: Opened) -> Result<(), Any> {
         say(format!("opened XLauncher:{}\n", app.name).as_bytes()).await?;
+        for warning in warnings { say(format!("XLauncher: {warning}\n").as_bytes()).await?; }
         let noted = processes(&mut self.phone.adapter, &mut self.phone.services, &self.folder).await.map_or(Vec::new(), |(_, running)| app_processes(&running));
         let (memory, mut last, mut position) = (memory_file(&data), None, 0);
         let (mut changed, mut asked) = (Instant::now(), Instant::now());
@@ -306,18 +368,37 @@ impl Launcher {
 }
 
 pub async fn run(udid: &str, folder: &str, stop: impl Future<Output = ()>) -> Result<(), Any> {
+    let app = App::at(folder)?;
+    start(udid, async |_| Ok(app), stop).await
+}
+
+/// Adds the tweak to the app with this bundle ID, which XLauncher already has, and runs the app.
+pub async fn tweak(udid: &str, deb: &str, id: &str, stop: impl Future<Output = ()>) -> Result<(), Any> {
+    let deb = std::fs::read(deb).map_err(|e| format!("{deb} cannot be read: {e}."))?;
+    start(udid, async |files| {
+        let (app, info) = files.installed(id).await?.into_iter().next().ok_or(format!("The app {id} is not in XLauncher. Install it there first."))?;
+        Ok(App { id: id.to_string(), name: display_name(&info, &app), source: Source::Tweak { deb, app } })
+    }, stop).await
+}
+
+/// `find` says what to run, before anything on the iPhone changes.
+async fn start(udid: &str, find: impl AsyncFnOnce(&mut Files) -> Result<App, Any>, stop: impl Future<Output = ()>) -> Result<(), Any> {
     let mut stop = pin!(stop);
     let stopped = || -> Any { "The run was stopped.".into() };
-    let app = App::at(folder)?;
     let provider = provider(udid).await?;
-    let mut launcher = tokio::select! { launcher = Launcher::connect(&provider) => launcher?, _ = &mut stop => return Err(stopped()) };
+    let ready = async {
+        let mut launcher = Launcher::connect(&provider).await?;
+        let app = find(&mut launcher.files).await?;
+        Ok::<_, Any>((launcher, app))
+    };
+    let (mut launcher, app) = tokio::select! { ready = ready => ready?, _ = &mut stop => return Err(stopped()) };
     let result = tokio::select! { result = launcher.install(&app, true) => result, _ = &mut stop => Err(stopped()) };
     let place = match result {
         Ok(place) => place,
         Err(e) => {
             // Over a new connection: the old one may wait for the answer to a request that was cut short.
             let cleared = timeout(Duration::from_secs(10), async { Files::of(&provider, &launcher.id).await?.clear().await }).await;
-            if !matches!(cleared, Ok(Ok(()))) { return Err(format!("{e} The copied app could not be deleted, so XLauncher may still install it.").into()); }
+            if !matches!(cleared, Ok(Ok(()))) { return Err(format!("{e} The copied file could not be deleted, so XLauncher may still install it.").into()); }
             return Err(e);
         }
     };
@@ -348,9 +429,28 @@ mod tests {
     #[test]
     fn says_why_the_app_did_not_open() {
         let s = Duration::from_secs;
-        assert!(gave_up(s(119), None).is_none() && gave_up(s(125), Some(s(19))).is_none());
-        assert!(gave_up(s(120), None).unwrap().contains("certificate"));
-        assert!(gave_up(s(30), Some(s(20))).unwrap().contains("could not install"));
+        assert!(gave_up(false, s(119), None).is_none() && gave_up(true, s(125), Some(s(19))).is_none());
+        assert!(gave_up(false, s(120), None).unwrap().contains("certificate"));
+        assert!(gave_up(false, s(30), Some(s(20))).unwrap().contains("could not install"));
+        assert!(gave_up(true, s(120), None).unwrap().contains("did not answer"));
+        assert!(gave_up(true, s(30), Some(s(20))).unwrap().contains("Turn the tweak off"));
+    }
+
+    #[test]
+    fn reads_the_answer_about_a_tweak() {
+        assert_eq!(answer(b"", "1"), None);
+        assert_eq!(answer(br#"{"id":"0","error":"old"}"#, "1"), None);
+        assert_eq!(answer(br#"{"id":"1","error":"no certificate"}"#, "1"), Some(Err("no certificate".into())));
+        assert_eq!(answer(br#"{"id":"1","error":null,"warnings":["a\nb","c"],"log":["d"]}"#, "1"), Some(Ok(vec!["a b".into(), "c".into()])));
+        assert_eq!(answer(br#"{"id":"1"}"#, "1"), Some(Ok(vec![])));
+    }
+
+    #[test]
+    fn names_an_app_like_xlauncher() {
+        let info = |keys: &[&str]| plist::Dictionary::from_iter(keys.iter().map(|k| (k.to_string(), plist::Value::from(*k))));
+        assert_eq!(display_name(&info(&["CFBundleName", "CFBundleDisplayName"]), "a.app"), "CFBundleDisplayName");
+        assert_eq!(display_name(&info(&["CFBundleName"]), "a.app"), "CFBundleName");
+        assert_eq!(display_name(&info(&[]), "a.app"), "a");
     }
 
     #[test]
