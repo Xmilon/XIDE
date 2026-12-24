@@ -53,6 +53,7 @@ import YcodeIDECore
         let it = try #require(StringsTable(contentsOf: url))
         #expect(it.text("Settings\u{2026}") == "Impostazioni\u{2026}")
         #expect(it.text("Close \u{201C}main.swift\u{201D}")?.contains("main.swift") == true)
+        #expect(it.text("Line Endings") == "Fine riga")   // not "Line %@"
         #expect(it.text("2 Tests, 1 Failing") == "2 test, non riusciti: 1")
     }
 }

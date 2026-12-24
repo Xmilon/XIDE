@@ -504,6 +504,7 @@
 "Allow debugging when using document Versions Browser" = "Consenti il debug quando si usa il browser delle versioni dei documenti";
 "Allow devices on my network" = "Consenti i dispositivi sulla mia rete";
 "Allow testing Host Application APIs" = "Consenti il test delle API dell’applicazione host";
+"Allows Direct Interaction" = "Consente l’interazione diretta";
 "Alpha" = "Alfa";
 "Alpha Channel" = "Canale alfa";
 "Already used by " = "Già usata da ";
@@ -534,6 +535,7 @@
 "An xcloc was created at " = "È stato creato un xcloc in ";
 "Analyze" = "Analizza";
 "Analyze File" = "Analizza file";
+"Analyze “%@”" = "Analizza “%@”";
 "Analyze…" = "Analizza…";
 "Ancestor Types" = "Tipi antenati";
 "Ancestor types of" = "Tipi antenati di";
@@ -657,6 +659,7 @@
 "Asks for the user’s age range to tailor the app’s content." = "Chiede la fascia d’età dell’utente per adattare i contenuti dell’app.";
 "Asks the system for more memory than the default limit." = "Chiede al sistema più memoria del limite predefinito.";
 "Assemble File" = "Assembla file";
+"Assemble “%@”" = "Assembla “%@”";
 "Assembly" = "Assembly";
 "Assembly File" = "File assembly";
 "Assembly source files" = "File sorgente assembly";
@@ -1054,6 +1057,7 @@
 "Compatibility" = "Compatibilità";
 "Compile File" = "Compila file";
 "Compile Sources" = "Compila sorgenti";
+"Compile “%@”" = "Compila “%@”";
 "Compiled storyboards" = "Storyboard compilati";
 "Compiler Flags" = "Flag del compilatore";
 "Compiling the preview" = "Compilazione dell’anteprima";
@@ -1793,7 +1797,7 @@
 "Full" = "Completo";
 "Full Control" = "Controllo completo";
 "Full Keyboard Access" = "Accesso completo da tastiera";
-"Full Path" = "Percorso completo";
+"Full Path" = "Percorso";
 "Full Size Image URL:" = "URL dell’immagine a dimensione intera:";
 "Function" = "Funzione";
 "Function or method name" = "Nome della funzione o del metodo";
@@ -2016,6 +2020,7 @@
 "Increased Memory Limit" = "Increased Memory Limit";
 "Increment" = "Incrementa";
 "Indent" = "Rientro";
+"Indent Using" = "Rientra con";
 "Indent width" = "Larghezza dei rientri";
 "Indent wrapped lines by" = "Rientra le righe a capo di";
 "Indentation" = "Rientri";
@@ -2208,6 +2213,7 @@
 "Line %@" = "Riga %@";
 "Line %@: %@" = "Riga %@: %@";
 "Line Break" = "Interruzione di riga";
+"Line Endings" = "Fine riga";
 "Line Number" = "Numero di riga";
 "Line Wrapping" = "Ritorno a capo";
 "Line number, or line:column. The file has %@ lines." = "Numero di riga, oppure riga:colonna. Il file ha %@ righe.";
@@ -2456,7 +2462,7 @@
 "Network Volumes" = "Network Volumes";
 "Network — %@" = "Rete — %@";
 "Never" = "Mai";
-"New" = "Nuova";
+"New" = "Nuovo";
 "New %@ Remote…" = "Nuovo remoto per %@…";
 "New Branch from %@…" = "Nuovo branch da %@…";
 "New Branch from “%@”…" = "Nuovo branch da “%@”…";
@@ -2766,6 +2772,7 @@
 "PNG images" = "Immagini PNG";
 "Package" = "Pacchetto";
 "Package Dependencies" = "Dipendenze da pacchetti";
+"Package Settings…" = "Impostazioni del pacchetto…";
 "Package URL or local path" = "URL del pacchetto o percorso locale";
 "Package build products" = "Prodotti delle build dei pacchetti";
 "Packages" = "Pacchetti";
@@ -2774,7 +2781,7 @@
 "Packages build with SwiftPM (swift build); projects and workspaces with ycodebuild. Tools are found on the PATH." = "I pacchetti si compilano con SwiftPM (swift build), progetti e workspace con ycodebuild. Gli strumenti si cercano nel PATH.";
 "Package…" = "Pacchetto…";
 "Packaging…" = "Creazione del pacchetto…";
-"Page Setup…" = "Formato di Stampa…";
+"Page Setup…" = "Formato di stampa…";
 "Pair this computer with the host over Ycode's link (ycode sim remote pair) to see its devices as run destinations." = "Abbina questo computer all’host tramite il collegamento di Ycode (ycode sim remote pair) per vedere i suoi dispositivi come destinazioni di esecuzione.";
 "Paired as %@." = "Abbinato come %@.";
 "Parallelize build for command-line builds (does not apply when using schemes)" = "Parallelizza la build da riga di comando (non vale quando si usano gli schemi)";
@@ -2850,6 +2857,7 @@
 "Preparing…" = "Preparazione…";
 "Preprocess" = "Preprocessato";
 "Preprocess File" = "Preprocessa file";
+"Preprocess “%@”" = "Preprocessa “%@”";
 "Preprocessor Statements" = "Istruzioni del preprocessore";
 "Presents User Interface" = "Mostra un’interfaccia utente";
 "Preview" = "Anteprima";
@@ -2889,6 +2897,7 @@
 "Progressive" = "Progressivo";
 "Project" = "Progetto";
 "Project Document" = "Documento del progetto";
+"Project Settings…" = "Impostazioni del progetto…";
 "Project builds" = "Build dei progetti";
 "Project xcconfig" = "xcconfig del progetto";
 "Project…" = "Progetto…";
@@ -3853,6 +3862,7 @@
 "Tests" = "Test";
 "Test…" = "Test…";
 "Text" = "Testo";
+"Text Encoding" = "Codifica";
 "Text Replacement" = "Sostituzione testo";
 "Text Settings" = "Impostazioni del testo";
 "Text Size" = "Dimensione del testo";
@@ -4290,12 +4300,14 @@
 "When running starts" = "Quando l’esecuzione inizia";
 "When testing fails" = "Quando i test non riescono";
 "When testing succeeds" = "Quando i test riescono";
+"Where to Run" = "Dove eseguire";
 "Where:" = "Dove:";
 "Whether the audio unit shows a user interface." = "Se l’Audio Unit mostra un’interfaccia utente.";
 "Whether the library is linked dynamically or statically." = "Se la libreria viene collegata in modo dinamico o statico.";
 "Whether the watch app stands alone or comes with a phone app." = "Se l’app per Watch è autonoma o arriva con un’app per iPhone.";
 "Whitespace" = "Spazio vuoto";
 "Width" = "Larghezza";
+"Widths" = "Larghezze";
 "Window" = "Finestra";
 "Window %@" = "Finestra %@";
 "Window Tab" = "Scheda della finestra";
@@ -4310,6 +4322,7 @@
 "With Xcode (recommended on a Mac)" = "Con Xcode (consigliato su Mac)";
 "With Xcode on a Mac" = "Con Xcode su un Mac";
 "Word Character" = "Carattere di parola";
+"Working Copy" = "Copia di lavoro";
 "Working Directory" = "Cartella di lavoro";
 "Working…" = "Operazione in corso…";
 "Workspace" = "Workspace";

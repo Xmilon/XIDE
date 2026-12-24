@@ -61,8 +61,8 @@ SKIP = {name for names in SKIPPED.values() for name in names.split()}
 # The code before a literal that is an identifier, a pattern or a file name.
 IDENTIFIER = re.compile(
     r"(\bsay|\bprint|fatalError|precondition|assert\w*|shellTarget|systemName:|systemImage:|environment|hasPrefix|hasSuffix|contains"
-    r"|\bid:|target:|symbol:|Logger|NSRegularExpression|pattern:|accessibilityIdentifier|components\(separatedBy:|forKey:|key:|named:"
-    r"|defaultFilename:|URL\(string:|selector:|action:|firstIndex\(of:|range\(of:|git\w*\(\[?|\.write\(|\.custom\()\s*\(?\[?$")
+    r"|(?<![.\w])id:|(?<![.\w])target:|(?<![.\w])symbol:|Logger|NSRegularExpression|(?<![.\w])pattern:|accessibilityIdentifier|components\(separatedBy:|(?<![.\w])forKey:|(?<![.\w])key:|(?<![.\w])named:"
+    r"|defaultFilename:|URL\(string:|(?<![.\w])selector:|(?<![.\w])action:|firstIndex\(of:|range\(of:|git\w*\(\[?|\.write\(|\.custom\()\s*\(?\[?$")
 # The form of code, markup, commands, keys, colours, patterns and console output.
 CODE = re.compile(
     r"</|<\w+ |=\"|--[a-z]|&&|\t|^[a-z][\w ]*$|\$\{|\n.*\n.*\n|^[%@\W\d]*$|^\S+\.(png|swift|json|plist|xc\w+)$|^[a-z]+ [a-z]+ %@$"
@@ -78,6 +78,8 @@ def keys_of(path, every):
     for l in found:
         every.update(SPECIFIER.sub("%@", k) for k in l.keys)
         before = l.before.rstrip()
+        if before.endswith("InspectorRow(key:"):  # the row's label
+            before = ""
         if IDENTIFIER.search(before) or re.search(r"(==|!=|~=|\bcase)$", before) or re.match(r"\s*(==|!=)", l.after):
             continue
         if re.search(r"[\w)\]?]\[$", before) and l.after.startswith("]"):
@@ -98,6 +100,10 @@ def derived(key):
     """What the models make of a text at run time (KeyBindings, Preferences.Event)."""
     if " in Workspace" in key and key != " in Workspace":
         yield from (key.replace(" in Workspace", " in " + scope) for scope in ("Package", "Project"))
+    if key in ("Close Workspace", "Workspace Settings…"):
+        yield from (key.replace("Workspace", scope) for scope in ("Package", "Project"))
+    if re.fullmatch("(Compile|Analyze|Preprocess|Assemble) File", key):
+        yield key.replace("File", "“%@”")
     m = re.match(r"When (\w)(.*)", key)
     if m:
         yield m[1].upper() + m[2]
