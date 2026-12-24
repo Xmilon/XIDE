@@ -49,7 +49,7 @@ extension ProjectGenerator {
 
                 var body: some View {
                     VStack(spacing: 16) {
-                        Image(systemName: "hand.tap")
+                        Image(systemName: "star.fill")
                             .font(.largeTitle)
                             .foregroundStyle(.tint)
                         Text("\(c.lit)")
@@ -61,6 +61,11 @@ extension ProjectGenerator {
                     }
                     .padding()
                 }
+            }
+
+            // Drawn beside the code; Resume starts it.
+            #Preview {
+                ContentView()
             }
 
             """),

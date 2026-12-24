@@ -36,6 +36,7 @@ XIDE is [Ycode](https://github.com/MarcoDotIO/Ycode), an open IDE for Apple-plat
 | **iPhone tweaks**: a template in Swift or Objective-C, and Build makes the .deb, without Theos. Run adds it to an app inside XLauncher and opens that app | Works with a test app on one iPhone |
 | **Other languages**: File > Add Code In adds C, C++, Objective-C or Rust to an app, ready to call from Swift | Builds; not run on an iPhone yet |
 | **Updates**: XIDE says when a new release is out; Help > Check for Updates installs it | New: needs a public repository |
+| **Previews**: SwiftUI screens drawn beside the code, without a phone. They use an open copy of SwiftUI, so some things look different from a real iPhone | A new app: 88 s the first time, then 0.7 s per change on one PC |
 | **Your work stays**: closing saves the open files and the next start opens the project again. Both can be turned off in Settings | New |
 | **Agent mode**: Claude Code, Codex or opencode in XIDE's terminal can build your app and try it on the iPhone. It is off until you turn it on, and gets only the app you are making unless you allow more | New |
 | **Make iOS Project** and **Create Xcode Project** in the Product menu turn a package or Xcode project into an xtool project, and back | New |
@@ -53,6 +54,10 @@ The editor, debugger, source control, tests, coding assistant and the rest come 
 **A new project**, and **a tweak** with its guide page:
 
 <img src="docs/xide/images/templates.png" width="330" alt="The templates iPhone App and iPhone Tweak"> <img src="docs/xide/images/tweak.png" width="460" alt="A tweak's code beside the guide page on tweaks">
+
+**A preview** beside the code, without a phone:
+
+<img src="docs/xide/images/preview.png" width="800" alt="A new iPhone app's code with its SwiftUI preview in an iPhone frame">
 
 ## Install
 

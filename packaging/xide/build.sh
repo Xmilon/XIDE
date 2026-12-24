@@ -49,6 +49,11 @@ for lib in $(LD_LIBRARY_PATH="$stage/lib" ldd "$stage/bin/ycode-ide" | awk '/lib
 # shellcheck disable=SC2016 # $ORIGIN is for the dynamic linker
 for lib in "$stage"/lib/libxml2* "$stage"/lib/libicu*; do patchelf --set-rpath '$ORIGIN' "$lib"; done
 
+# SwiftUI previews compile against these sources on the user's computer
+# (PreviewRenderHost.locateOpenViews looks for this folder above bin/).
+install -d "$stage/frameworks/swiftui"
+tar -C frameworks/swiftui --exclude=.build -cf - . | tar -C "$stage/frameworks/swiftui" -xf -
+
 cp LICENSE THIRD_PARTY_NOTICES.md "$stage/share/"
 cp packaging/icon/ycode-icon.svg "$stage/share/io.github.Xmilon.XIDE.svg"
 sed -n 's/.*static let version = "\(.*\)"/\1/p' ycode/Sources/YcodeIDECore/App/ProductIdentity.swift > "$stage/share/VERSION"
