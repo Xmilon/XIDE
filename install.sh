@@ -15,7 +15,7 @@ fail() { say "XIDE was not installed: $*" >&2; exit 1; }
 
 main() {
     if [ "${1:-}" = remove ]; then
-        rm -rf "$folder/app" "$folder/tools"
+        rm -rf "$folder/app" "$folder/app.old" "$folder/tools" "$folder/developer-image" "$folder"/new.*
         rm -f "$bin/xide" "$entry" "$icon"
         say "XIDE is removed. Your projects, settings and the xtool sign-in are still there."
         return
@@ -28,6 +28,7 @@ main() {
     mkdir -p "$folder" "$bin" "${entry%/*}" "${icon%/*}"
     new=$(mktemp -d "$folder/new.XXXXXX")
     trap 'rm -rf "$new"' EXIT
+    trap 'exit 1' HUP INT TERM
     say "Downloading XIDE"
     get "$package" "$new/${package##*/}"
     get "$package.sha256" "$new/sha256"
@@ -64,7 +65,7 @@ END
 get() {
     if command -v curl >/dev/null; then curl -fL --progress-bar -o "$2" "$1"
     elif command -v wget >/dev/null; then wget -qO "$2" "$1"
-    else fail "curl or wget is needed."; fi || fail "the download did not work ($1)."
+    else fail "curl or wget is needed."; fi || fail "the download did not work ($1). The first release may not be out yet."
 }
 
 # (Called last, so a half-downloaded script does nothing.)

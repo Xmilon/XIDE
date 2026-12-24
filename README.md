@@ -40,28 +40,42 @@ The editor, debugger, source control, tests, coding assistant and the rest come 
 
 ## Install
 
-You need a Linux PC (x86-64: Ubuntu 22.04 or later, Debian 12, Fedora or Arch), a cable and an Apple account. A free one is enough.
+You need a PC (x86-64) with Linux (Ubuntu 22.04 or later, Debian 12, Fedora or Arch) or Windows 11, a cable and an Apple account. A free one is enough.
 
-1. Run this in a terminal. It needs no administrator rights.
+1. Run one line. **The first release is not out yet: until then it finds nothing to download.** On Linux you can [build it yourself](#for-developers).
+
+   **Linux**, in a terminal. It needs no administrator rights:
 
    ```sh
    curl -fsSL https://raw.githubusercontent.com/Xmilon/XIDE/main/install.sh | sh
    ```
 
-   **The first release is not out yet: until then this command finds nothing to download.** You can [build it yourself](#for-developers).
+   **Windows 11** (22H2 or later), in PowerShell. **Not tried on a real Windows PC yet:**
+
+   ```powershell
+   irm https://raw.githubusercontent.com/Xmilon/XIDE/main/install.ps1 | iex
+   ```
+
+   It puts XIDE in a small Linux system of its own (WSL 2), says what it changes and asks first. If the PC has to restart, run the line again afterwards.
 2. Open **XIDE** from your apps and open a project. The first one shows the iPhone setup.
 3. Press **Set Up**. It does the rest and waits where only you can go on:
-   - give your PC's password once, for system packages
+   - give your PC's password once, for system packages (not on Windows)
    - download Xcode 27.1 from Apple into your Downloads folder, and leave the file as it is
    - sign in to your Apple account in the terminal
    - on the iPhone, tap **Trust** and turn on **Developer Mode**
 4. If the project is not an xtool project yet, choose **Product > Make iOS Project**.
 5. Choose your iPhone at the top of the window and press **Run**.
 
-To update, run the same line again. To remove XIDE, which keeps your projects, settings and sign-in:
+To update, run the same line again. To remove XIDE from Linux, which keeps your projects, settings and sign-in:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Xmilon/XIDE/main/install.sh | sh -s -- remove
+```
+
+To remove it from Windows, which **deletes the projects inside its Linux system** (it asks first; they are in `\\wsl.localhost\XIDE\home\xide`):
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Xmilon/XIDE/main/install.ps1))) remove
 ```
 
 ## If something goes wrong
@@ -69,6 +83,7 @@ curl -fsSL https://raw.githubusercontent.com/Xmilon/XIDE/main/install.sh | sh -s
 | Problem | Try this |
 |---|---|
 | The install line downloads nothing | There is no release yet |
+| Windows: XIDE does not find the iPhone | Connect it, tap **Trust** and restart the PC. XIDE uses Apple's service for Windows, so iTunes or Apple Devices should see the iPhone too |
 | The setup keeps waiting for Xcode | The `.xip` file has to be complete, in your Downloads folder, and not unpacked |
 | "No iPhone is connected" | Plug it in, unlock it and tap **Trust** |
 | The iPhone is not ready, or has no Developer Mode | Settings > Privacy & Security > **Developer Mode**. The iPhone restarts |
