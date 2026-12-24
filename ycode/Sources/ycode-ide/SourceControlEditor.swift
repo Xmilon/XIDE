@@ -62,7 +62,7 @@ struct SourceControlPathBar: View {
             Image(systemName: "externaldrive").font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
             Text(verbatim: scm.repositoryName).font(ShellFonts.small.weight(.medium)).foregroundStyle(c.label)
             chevron(c)
-            Text(verbatim: last).font(ShellFonts.small.weight(.medium)).foregroundStyle(c.label).lineLimit(1)
+            Text(verbatim: { if case .history? = scm.pane { last } else { tr(last) } }()).font(ShellFonts.small.weight(.medium)).foregroundStyle(c.label).lineLimit(1)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 8)
@@ -101,7 +101,7 @@ struct CommitEditorView: View {
                 Text(verbatim: summary).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                 // P-133: Stage All, or Unstage All once everything is staged.
                 let unstaged = scm.snapshot.changes.contains(where: \.isUnstaged), staged = scm.snapshot.changes.contains(where: \.isStaged)
-                Button(CommitMode.stageButtonTitle(unstaged: unstaged, staged: staged)) {
+                Button(tr(CommitMode.stageButtonTitle(unstaged: unstaged, staged: staged))) {
                     if CommitMode.stageButtonUnstages(unstaged: unstaged, staged: staged) { scm.unstageAll() } else { scm.stageAll() }
                 }
                 .disabled(!(unstaged || staged) || scm.busy != nil)
@@ -114,7 +114,7 @@ struct CommitEditorView: View {
                 // P-133: the cards come at the entrance's last step.
                 Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if scm.cards.isEmpty {
-                Text(verbatim: scm.snapshot.changes.isEmpty || scm.scope == .all ? "No Changes" : "No \(SourceControlEditorText.scopes[scm.scope.rawValue]) Changes")
+                Text(verbatim: tr(scm.snapshot.changes.isEmpty || scm.scope == .all ? "No Changes" : "No \(SourceControlEditorText.scopes[scm.scope.rawValue]) Changes"))
                     .font(Font.system(size: 15)).foregroundStyle(c.secondaryLabel)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -163,7 +163,7 @@ struct CommitEditorView: View {
             .shellTarget("scm author")
             Spacer()
             HStack(spacing: 8) {
-                Text(verbatim: CommitMode.amendLabel(head: scm.snapshot.head)).font(ShellFonts.small)
+                Text(verbatim: tr(CommitMode.amendLabel(head: scm.snapshot.head))).font(ShellFonts.small)
                     .foregroundStyle(scm.snapshot.head == nil ? c.tertiaryLabel : c.label)
                 Toggle("", isOn: Binding(get: { scm.amend }, set: { scm.amend = $0 }))
                     .toggleStyle(.switch)
@@ -175,7 +175,7 @@ struct CommitEditorView: View {
             .padding(.trailing, 6)
             HStack(spacing: 0) {
                 Button { scm.commit() } label: {
-                    Text(verbatim: CommitMode.commitTitle(amend: scm.amend)).font(ShellFonts.row.weight(.semibold)).foregroundStyle(scm.canCommit ? Color.white : c.tertiaryLabel)
+                    Text(verbatim: tr(CommitMode.commitTitle(amend: scm.amend))).font(ShellFonts.row.weight(.semibold)).foregroundStyle(scm.canCommit ? Color.white : c.tertiaryLabel)
                         .padding(.horizontal, 12).frame(height: 24)
                 }
                 .buttonStyle(.plain)
@@ -210,7 +210,7 @@ struct CommitEditorView: View {
             .frame(height: 72)
             .overlay(alignment: .topLeading) {
                 if scm.message.isEmpty {
-                    Text(SourceControlEditorText.placeholder).font(ShellFonts.row).foregroundStyle(c.tertiaryLabel)
+                    Text(tr(SourceControlEditorText.placeholder)).font(ShellFonts.row).foregroundStyle(c.tertiaryLabel)
                         .padding(.leading, 5).padding(.top, 1).allowsHitTesting(false)
                 }
             }
@@ -257,7 +257,7 @@ struct ChangeCardView: View {
                 if stats.added + stats.removed > 0 {
                     Text(verbatim: "+\(stats.added) \u{2212}\(stats.removed)").font(ShellFonts.small.monospacedDigit()).foregroundStyle(c.secondaryLabel)
                 }
-                Button(card.isStaged ? "Unstage" : "Stage") { scm.toggleStaged(card) }
+                Button(tr(card.isStaged ? "Unstage" : "Stage")) { scm.toggleStaged(card) }
                     .controlSize(.small)
                     .disabled(scm.busy != nil)
                     .shellTarget("scm card stage \(card.title)")
@@ -326,7 +326,7 @@ struct DiffLinesView: View {
                 row(pair.element, runs.indices.contains(pair.offset) ? runs[pair.offset] : [], palette, c)
             }
             if lines.count > shown.count {
-                Text(verbatim: "\(lines.count - shown.count) more lines").font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr("\(lines.count - shown.count) more lines")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                     .padding(.horizontal, 12).padding(.vertical, 4)
             }
         }
@@ -404,7 +404,7 @@ struct BranchHistoryView: View {
             .padding(.vertical, 8)
             Hairline(color: c.separator)
             if commits.isEmpty {
-                Text(scm.history.isEmpty ? "No Commits" : "No Matching Commits").font(Font.system(size: 15)).foregroundStyle(c.secondaryLabel)
+                Text(tr(scm.history.isEmpty ? "No Commits" : "No Matching Commits")).font(Font.system(size: 15)).foregroundStyle(c.secondaryLabel)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
@@ -461,7 +461,7 @@ struct CommitRowView: View {
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
                 Text(verbatim: commit.shortHash).font(Font.system(size: 11, design: .monospaced)).foregroundStyle(c.secondaryLabel)
-                Text(verbatim: GitDates.relativeDay(commit.date)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(GitDates.relativeDay(commit.date))).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
             }
         }
         .padding(.horizontal, 16)
@@ -578,7 +578,7 @@ struct FileHistoryInspector: View {
                 Text("No History").font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if scm.repository == nil {
-                Text(scm.hasRead ? "Not in a Repository" : "No History").font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
+                Text(tr(scm.hasRead ? "Not in a Repository" : "No History")).font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if scm.fileHistory.isEmpty {
                 Text("No Commits").font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
@@ -745,10 +745,10 @@ struct SourceControlInspector: View {
 
     func section(_ title: String, _ rows: [(key: String, value: String)], _ c: ShellColors) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: title).font(ShellFonts.smallBold).foregroundStyle(c.label).padding(.bottom, 2)
+            Text(verbatim: tr(title)).font(ShellFonts.smallBold).foregroundStyle(c.label).padding(.bottom, 2)
             ForEach(Array(rows.enumerated()), id: \.offset) { pair in
                 HStack(alignment: .firstTextBaseline, spacing: CGFloat(WorkspaceChrome.inspectorKeyToValue)) {
-                    Text(verbatim: pair.element.key).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(pair.element.key)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                         .frame(width: CGFloat(WorkspaceChrome.inspectorKeyColumnWidth), alignment: .trailing)
                     Text(verbatim: pair.element.value.isEmpty ? "—" : pair.element.value).font(ShellFonts.small).foregroundStyle(c.label)
                         .lineLimit(6)
@@ -759,7 +759,7 @@ struct SourceControlInspector: View {
     }
 
     func keyed(_ title: String, _ c: ShellColors) -> some View {
-        Text(verbatim: title).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).padding(.top, 8).padding(.bottom, 2)
+        Text(verbatim: tr(title)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).padding(.top, 8).padding(.bottom, 2)
     }
 }
 
@@ -780,9 +780,9 @@ struct CommitDiffsList: View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline(color: c.separator)
             HStack {
-                Text(verbatim: "\(detail.diffs.count) \(detail.diffs.count == 1 ? "file" : "files")").font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr("\(detail.diffs.count) \(detail.diffs.count == 1 ? "file" : "files")")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                 Spacer()
-                Button(scm.commitDiffsToggleTitle) { scm.toggleAllCommitDiffs() }
+                Button(tr(scm.commitDiffsToggleTitle)) { scm.toggleAllCommitDiffs() }
                     .controlSize(.small)
                     .shellTarget("scm commit expand all")
             }

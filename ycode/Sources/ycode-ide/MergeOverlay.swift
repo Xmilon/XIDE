@@ -228,7 +228,7 @@ struct MergeButtonLabel: View {
         let p = palette
         let fill = !isEnabled ? p.disabledButton : isDefault ? p.accent : p.button
         let ink: Color = !isEnabled ? Color(mergeHex: p.disabledButtonLabel) : isDefault ? .white : Color(mergeHex: p.buttonLabel)
-        Text(verbatim: title)
+        Text(verbatim: tr(title))
             .font(.system(size: fontSize, weight: isDefault && isEnabled ? .medium : .regular))
             .foregroundStyle(ink)
             .lineLimit(1)

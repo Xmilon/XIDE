@@ -48,19 +48,19 @@ struct ProjectEditorProjectInfo: View {
                         .shellTarget("pe add configuration")
                     }
                     HStack(spacing: 6) {
-                        Text(verbatim: "Use").font(PEFonts.label).foregroundStyle(c.label)
+                        Text(verbatim: tr("Use")).font(PEFonts.label).foregroundStyle(c.label)
                         PEPopUp(title: info.commandLineConfiguration ?? info.configurations.first ?? "", choices: info.configurations,
                                 target: "pe command line configuration") { editor.setCommandLineConfiguration($0) }
                             .help("Building this project with the xcodebuild command-line tool will build this configuration by default.")
-                        Text(verbatim: "for command-line builds").font(PEFonts.label).foregroundStyle(c.label)
+                        Text(verbatim: tr("for command-line builds")).font(PEFonts.label).foregroundStyle(c.label)
                     }
                     // §4: the checkbox's title, then a grey suffix.
                     HStack(spacing: 4) {
-                        Toggle(ProjectEditorShellModel.parallelizeParts.title,
+                        Toggle(tr(ProjectEditorShellModel.parallelizeParts.title),
                                isOn: Binding(get: { info.parallelizeCommandLine }, set: { editor.setParallelizeCommandLine($0) }))
                             .toggleStyle(.checkbox).font(PEFonts.label)
                             .shellTarget("pe parallelize")
-                        Text(verbatim: ProjectEditorShellModel.parallelizeParts.suffix).font(PEFonts.label).foregroundStyle(c.secondaryLabel)
+                        Text(verbatim: tr(ProjectEditorShellModel.parallelizeParts.suffix)).font(PEFonts.label).foregroundStyle(c.secondaryLabel)
                     }
                 }
             }
@@ -84,7 +84,7 @@ struct ProjectEditorProjectInfo: View {
                         .shellTarget("pe add localization")
                         // P-106: Set Default in the table's bar.
                         Button { if let code = editor.tableSelection["Localizations"] { editor.setDevelopmentRegion(code) } } label: {
-                            Text(verbatim: "Set Default").font(PEFonts.label)
+                            Text(verbatim: tr("Set Default")).font(PEFonts.label)
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(editor.canSetSelectedLocalizationDefault ? c.label : c.tertiaryLabel)
@@ -142,17 +142,17 @@ struct ProjectEditorNewTargetSheet: View {
     var body: some View {
         let c = ShellColors(scheme)
         VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: sheet.heading).font(.system(size: CGFloat(M.headingSize))).foregroundStyle(c.label)
+            Text(verbatim: tr(sheet.heading)).font(.system(size: CGFloat(M.headingSize))).foregroundStyle(c.label)
             Group {
                 if sheet.isOptionsStep { options(c) } else { chooser(c) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            if let e = sheet.error { Text(verbatim: e).font(.system(size: 11)).foregroundStyle(c.error) }
+            if let e = sheet.error { Text(verbatim: tr(e)).font(.system(size: 11)).foregroundStyle(c.error) }
             HStack(spacing: 8) {
                 Button("Cancel") { editor.cancelNewTarget() }.keyboardShortcut(.cancelAction).buttonStyle(.bordered).shellTarget("new target cancel")
                 Spacer()
                 Button("Previous") { sheet.previous() }.disabled(!sheet.isPreviousEnabled).buttonStyle(.bordered).shellTarget("new target previous")
-                Button { sheet.next() } label: { Text(verbatim: sheet.nextTitle).frame(minWidth: 72) }
+                Button { sheet.next() } label: { Text(verbatim: tr(sheet.nextTitle)).frame(minWidth: 72) }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
                     .frame(width: 96)
@@ -196,7 +196,7 @@ struct ProjectEditorNewTargetSheet: View {
             if sheet.asksForHost {
                 row("Target to be Tested:", c) {
                     Picker("", selection: Binding(get: { sheet.hostTarget ?? "None" }, set: { sheet.hostTarget = $0 == "None" ? nil : $0 })) {
-                        ForEach(sheet.hostTargets.isEmpty ? ["None"] : sheet.hostTargets, id: \.self) { Text(verbatim: $0).tag($0) }
+                        ForEach(sheet.hostTargets.isEmpty ? ["None"] : sheet.hostTargets, id: \.self) { Text(verbatim: trMixed($0)).tag($0) }
                     }
                     .menuStyle(.borderlessButton)
                     .frame(width: CGFloat(M.fieldWidth), height: CGFloat(M.rowHeight))
@@ -211,7 +211,7 @@ struct ProjectEditorNewTargetSheet: View {
 
     func row<V: View>(_ label: String, _ c: ShellColors, @ViewBuilder _ content: () -> V) -> some View {
         HStack(spacing: CGFloat(M.labelGap)) {
-            Text(verbatim: label).font(.system(size: 13)).foregroundStyle(c.label)
+            Text(verbatim: tr(label)).font(.system(size: 13)).foregroundStyle(c.label)
                 .frame(width: CGFloat(M.labelColumnWidth), alignment: .trailing)
             content()
         }
@@ -243,7 +243,7 @@ struct ProjectEditorCapabilityLibrary: View {
                 Image(systemName: "line.3.horizontal.decrease.circle").font(.system(size: 17)).foregroundStyle(c.secondaryLabel)
                     .frame(width: M.libraryGlyphSize, height: M.libraryGlyphSize)
                 // The field shows the library's filter (kept between openings).
-                TextField(library.title, text: Binding(get: { library.filter }, set: { library.setFilter($0) }))
+                TextField(tr(library.title), text: Binding(get: { library.filter }, set: { library.setFilter($0) }))
                     .textFieldStyle(.plain).font(.system(size: M.librarySearchFontSize))
                     .focused($searchFocused)
                     .onAppear { searchFocused = true }
@@ -254,13 +254,13 @@ struct ProjectEditorCapabilityLibrary: View {
                     Image(systemName: "square.grid.2x2").font(.system(size: 12))
                 }
                 .toggleStyle(.button).buttonStyle(.plain).frame(width: M.libraryToggleSize, height: M.libraryToggleSize)
-                .help(CapabilityLibraryShellModel.iconViewHelp)
+                .help(tr(CapabilityLibraryShellModel.iconViewHelp))
                 .shellTarget("capability icon view")
                 Toggle(isOn: Binding(get: { library.hidesDetails }, set: { library.hidesDetails = $0 })) {
                     Image(systemName: "sidebar.right").font(.system(size: 12))
                 }
                 .toggleStyle(.button).buttonStyle(.plain).frame(width: M.libraryToggleSize, height: M.libraryToggleSize)
-                .help(CapabilityLibraryShellModel.hideDetailsHelp)
+                .help(tr(CapabilityLibraryShellModel.hideDetailsHelp))
                 .shellTarget("capability hide details")
                 // Escape closes it (no visible Cancel in the reference).
                 Button("") { editor.closeCapabilityLibrary() }.keyboardShortcut(.cancelAction)
@@ -307,7 +307,7 @@ struct ProjectEditorCapabilityLibrary: View {
                 .overlay {
                     // The filter matches nothing (§5).
                     if library.items.isEmpty {
-                        Text(verbatim: CapabilityCatalog.noMatchesText).font(.system(size: CGFloat(CapabilityCatalog.noMatchesFontSize)))
+                        Text(verbatim: tr(CapabilityCatalog.noMatchesText)).font(.system(size: CGFloat(CapabilityCatalog.noMatchesFontSize)))
                             .foregroundStyle(c.secondaryLabel)
                             .shellTarget("capability no matches")
                     }
@@ -322,13 +322,13 @@ struct ProjectEditorCapabilityLibrary: View {
                                 .multilineTextAlignment(.center).frame(maxWidth: .infinity)
                                 .shellTarget("capability title")
                             // The description, left-aligned under the centred title.
-                            Text(verbatim: CapabilityCatalog.detailText(s)).font(.system(size: 12)).foregroundStyle(c.secondaryLabel)
+                            Text(verbatim: tr(CapabilityCatalog.detailText(s))).font(.system(size: 12)).foregroundStyle(c.secondaryLabel)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .shellTarget("capability description")
                             if let note = s.serviceNote {
-                                Text(verbatim: note).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                                Text(verbatim: tr(note)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .shellTarget("capability service note")
                             }
@@ -375,39 +375,39 @@ struct ProjectEditorAddPackageSheet: View {
     var body: some View {
         let c = ShellColors(scheme)
         VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: "Add Package Dependency").font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
+            Text(verbatim: tr("Add Package Dependency")).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
             TextField("Package URL or local path", text: $sheet.location).textFieldStyle(.roundedBorder).frame(width: 440)
                 .disabled(sheet.fetchedProducts != nil)
                 .shellTarget("add package location")
             HStack(spacing: 6) {
-                Text(verbatim: "Dependency Rule:").font(.system(size: 12)).foregroundStyle(c.label)
+                Text(verbatim: tr("Dependency Rule:")).font(.system(size: 12)).foregroundStyle(c.label)
                 PEPopUp(title: sheet.rule.title, choices: AddPackageShellModel.Rule.allCases.map(\.title), target: "add package rule") { t in
                     if let r = AddPackageShellModel.Rule.allCases.first(where: { $0.title == t }) { sheet.setRule(r) }
                 }
                 TextField("", text: $sheet.value).textFieldStyle(.roundedBorder).frame(width: 120)
                 if sheet.rule == .range {
-                    Text(verbatim: "to").font(.system(size: 12)).foregroundStyle(c.label)
+                    Text(verbatim: tr("to")).font(.system(size: 12)).foregroundStyle(c.label)
                     TextField("", text: $sheet.upper).textFieldStyle(.roundedBorder).frame(width: 120)
                 }
             }
             if let products = sheet.fetchedProducts {
-                Text(verbatim: "Choose package products:").font(.system(size: 12)).foregroundStyle(c.label)
+                Text(verbatim: tr("Choose package products:")).font(.system(size: 12)).foregroundStyle(c.label)
                 ForEach(products, id: \.self) { p in
                     Toggle(p, isOn: Binding(get: { sheet.checkedProducts.contains(p) },
                                             set: { if $0 { sheet.checkedProducts.insert(p) } else { sheet.checkedProducts.remove(p) } }))
                         .toggleStyle(.checkbox)
                 }
                 HStack(spacing: 6) {
-                    Text(verbatim: "Add to Target:").font(.system(size: 12)).foregroundStyle(c.label)
+                    Text(verbatim: tr("Add to Target:")).font(.system(size: 12)).foregroundStyle(c.label)
                     PEPopUp(title: sheet.target, choices: sheet.targets, target: "add package target") { sheet.target = $0 }
                 }
             }
             Spacer(minLength: 0)
             HStack(spacing: 8) {
-                if let e = sheet.error { Text(verbatim: e).font(.system(size: 11)).foregroundStyle(c.error).lineLimit(2) }
+                if let e = sheet.error { Text(verbatim: tr(e)).font(.system(size: 11)).foregroundStyle(c.error).lineLimit(2) }
                 Spacer()
                 Button("Cancel") { editor.cancelAddPackage() }.keyboardShortcut(.cancelAction).buttonStyle(.bordered)
-                Button(sheet.addTitle) { Task { _ = await sheet.add() } }
+                Button(tr(sheet.addTitle)) { Task { _ = await sheet.add() } }
                     .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).disabled(!sheet.canAdd)
                     .shellTarget("add package add")
             }

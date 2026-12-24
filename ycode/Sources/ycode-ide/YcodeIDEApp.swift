@@ -31,6 +31,7 @@ struct YcodeIDEApp: App {
     init() {
         YcodeRelease.handleVersionFlag(tool: "ycode-ide")
         YcodeRelease.adoptBundledHelpers()
+        Localization.start()   // before any view or window title
         ShellLook.apply()
         ShellNetInspectorModel.shared.openWindow = { ShellApp.model.openWindow($0) }   // B7-NETINSPECT
         // P-197: tooltips on the macOS IDE's timing, Welcome included (ShellTooltips.swift).
@@ -75,7 +76,7 @@ struct YcodeIDEApp: App {
         .commands { ShellMenus(app: ShellApp.model) }
         // Welcome in a window of its own, 480 × 632, as the AppKit IDE's
         // (`cross-platform-parity.md` §9, OV-7).
-        Window(WelcomeView.windowTitle, id: ShellWindowID.welcome) {
+        Window(tr(WelcomeView.windowTitle), id: ShellWindowID.welcome) {
             WelcomeWindowRoot(app: ShellApp.model).shellAppearance()
         }
         .windowStyle(.plain)
@@ -110,21 +111,21 @@ struct YcodeIDEApp: App {
         .defaultSize(width: DeviceHubWindowView.windowSize.width, height: DeviceHubWindowView.windowSize.height)
         .commandsRemoved()
         // Gauge, the profiler (GaugeWindow.swift, L-158): Product ▸ Profile and trace files.
-        Window(GaugeTexts.windowTitle, id: ShellAppModel.gaugeWindowID) {
+        Window(tr(GaugeTexts.windowTitle), id: ShellAppModel.gaugeWindowID) {
             GaugeWindowView(model: ShellApp.model.gauge).shellAppearance()
         }
         .defaultSize(width: GaugeWindowView.windowSize.width, height: GaugeWindowView.windowSize.height)
         .defaultLaunchBehavior(ShellApp.model.gauge.wantsWindow ? .presented : .suppressed)
         .commandsRemoved()
         // Accessibility Inspector (AccessibilityInspectorWindow.swift, B7-AXINSPECT): Open Developer Tool ▸ Accessibility Inspector.
-        Window(AXInspectorConstants.windowTitle, id: ShellAppModel.accessibilityInspectorWindowID) {
+        Window(tr(AXInspectorConstants.windowTitle), id: ShellAppModel.accessibilityInspectorWindowID) {
             AccessibilityInspectorWindowView(model: ShellAXInspector.shared).shellAppearance()
         }
         .defaultSize(width: AccessibilityInspectorWindowView.windowSize.width, height: AccessibilityInspectorWindowView.windowSize.height)
         .defaultLaunchBehavior(.suppressed)
         .commandsRemoved()
         // The Network inspector (NetInspectorWindow.swift, B7-NETINSPECT): the Debug navigator's Network gauge row.
-        Window(ShellNetInspectorModel.windowTitle, id: ShellNetInspectorModel.windowID) { NetInspectorWindowView(model: .shared).shellAppearance() }
+        Window(tr(ShellNetInspectorModel.windowTitle), id: ShellNetInspectorModel.windowID) { NetInspectorWindowView(model: .shared).shellAppearance() }
             .defaultSize(width: NetInspectorWindowView.windowSize.width, height: NetInspectorWindowView.windowSize.height).defaultLaunchBehavior(.suppressed).commandsRemoved()
         #endif
         // The simulator runtime wizard, in a window of its own as on macOS
@@ -283,24 +284,24 @@ struct ShellPresentations: ViewModifier {
             if let m = app.clone { CloneSheet(model: m, app: app) }
         }
         .sheet(isPresented: Binding(get: { here && app.isAboutShown }, set: { app.isAboutShown = $0 })) { AboutSheet(app: app) }
-        .alert(app.notice?.title ?? "", isPresented: Binding(get: { here && app.notice != nil }, set: { if !$0 { app.notice = nil } })) {
+        .alert(tr(app.notice?.title ?? ""), isPresented: Binding(get: { here && app.notice != nil }, set: { if !$0 { app.notice = nil } })) {
             Button("OK") { app.notice = nil }
         } message: {
-            Text(verbatim: app.notice?.message ?? "")
+            Text(verbatim: tr(app.notice?.message ?? ""))
         }
         .alert("Cannot Open", isPresented: Binding(get: { here && app.openError != nil && !app.isOpenSheetShown },
                                                    set: { if !$0 { app.clearOpenError() } })) {
             Button("OK") { app.clearOpenError() }
         } message: {
-            Text(verbatim: app.openError ?? "")
+            Text(verbatim: tr(app.openError ?? ""))
         }
         // Closing the workspace or quitting with unsaved changes.
-        .alert(unsavedTitle, isPresented: Binding(get: { here && app.pendingClose != nil }, set: { if !$0 { app.answerClose(.cancel) } })) {
-            Button((app.workspace?.editedPaths.count ?? 0) > 1 ? "Save All" : "Save") { app.answerClose(.saveAll) }.keyboardShortcut(.defaultAction)
+        .alert(tr(unsavedTitle), isPresented: Binding(get: { here && app.pendingClose != nil }, set: { if !$0 { app.answerClose(.cancel) } })) {
+            Button(tr((app.workspace?.editedPaths.count ?? 0) > 1 ? "Save All" : "Save")) { app.answerClose(.saveAll) }.keyboardShortcut(.defaultAction)
             Button("Don't Save", role: .destructive) { app.answerClose(.discard) }
             Button("Cancel", role: .cancel) { app.answerClose(.cancel) }
         } message: {
-            Text(verbatim: "Your changes will be lost if you don't save them.")
+            Text(verbatim: tr("Your changes will be lost if you don't save them."))
         }
         // Alerts show Ycode's icon, as macOS alerts show the app's.
         .shellAlertIcon()

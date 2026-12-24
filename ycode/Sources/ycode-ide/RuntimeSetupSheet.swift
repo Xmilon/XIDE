@@ -72,9 +72,9 @@ struct RuntimeSetupSheet: View {
         return VStack(spacing: 0) {
             symbol(step.glyph).font(.system(size: 52)).foregroundStyle(c.accent).frame(width: 64, height: 64)
                 .padding(.top, 8).shellTarget("runtime glyph")
-            Text(verbatim: step.title).font(.system(size: 26, weight: .bold)).foregroundStyle(c.label)
+            Text(verbatim: tr(step.title)).font(.system(size: 26, weight: .bold)).foregroundStyle(c.label)
                 .padding(.top, 12).shellTarget("runtime title")
-            Text(verbatim: step.summary(machine: session.machine, target: session.choices.target))
+            Text(verbatim: tr(step.summary(machine: session.machine, target: session.choices.target)))
                 .font(.system(size: 13)).foregroundStyle(c.secondaryLabel).multilineTextAlignment(.center)
                 .frame(maxWidth: Self.summaryWidth).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6).shellTarget("runtime summary")
@@ -90,10 +90,10 @@ struct RuntimeSetupSheet: View {
                         .shellTarget("runtime checks")
                     }
                     if session.report == nil {
-                        Text(verbatim: session.isChecking ? "Checking…" : "Not checked yet.").font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
+                        Text(verbatim: tr(session.isChecking ? "Checking…" : "Not checked yet.")).font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
                     }
                     if session.logStep == step, !session.log.isEmpty { logView(c) }
-                    Text(verbatim: ExperimentalNotice.runtimes).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(ExperimentalNotice.runtimes)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                         .multilineTextAlignment(.center).frame(maxWidth: Self.summaryWidth).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
                 }
@@ -184,8 +184,8 @@ struct RuntimeSetupSheet: View {
                     dot(state, current: s == session.step, c).frame(width: 20, height: 20).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(label)
-                .accessibilityLabel(label)
+                .help(tr(label))
+                .accessibilityLabel(tr(label))
                 .shellTarget("runtime dot \(pair.offset)")
             }
         }
@@ -221,7 +221,7 @@ struct RuntimeSetupSheet: View {
         case .notApplicable: ("minus.circle", c.secondaryLabel)
         default: ("questionmark.circle", c.secondaryLabel)
         }
-        return symbol(name).foregroundStyle(color).frame(width: 16, height: 16).accessibilityLabel(s?.title ?? "Not checked")
+        return symbol(name).foregroundStyle(color).frame(width: 16, height: 16).accessibilityLabel(tr(s?.title ?? "Not checked"))
     }
 
     @ViewBuilder
@@ -238,15 +238,15 @@ struct RuntimeSetupSheet: View {
     }
 
     func label(_ t: String, _ c: ShellColors, width: CGFloat = 120) -> some View {
-        Text(verbatim: t).font(.system(size: 13)).foregroundStyle(c.label).frame(width: width, alignment: .trailing)
+        Text(verbatim: tr(t)).font(.system(size: 13)).foregroundStyle(c.label).frame(width: width, alignment: .trailing)
     }
 
     func note(_ t: String, _ c: ShellColors) -> some View {
-        Text(verbatim: t).font(.system(size: 11)).foregroundStyle(c.secondaryLabel).fixedSize(horizontal: false, vertical: true)
+        Text(verbatim: tr(t)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel).fixedSize(horizontal: false, vertical: true)
     }
 
     func heading(_ t: String, _ c: ShellColors) -> some View {
-        Text(verbatim: t).font(.system(size: 13, weight: .semibold)).foregroundStyle(c.label).padding(.top, 4)
+        Text(verbatim: tr(t)).font(.system(size: 13, weight: .semibold)).foregroundStyle(c.label).padding(.top, 4)
     }
 
     func targetStep(_ c: ShellColors) -> some View {
@@ -254,7 +254,7 @@ struct RuntimeSetupSheet: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 label("Platforms:", c)
                 ForEach(SimPlatform.allCases, id: \.self) { p in
-                    Toggle(p.title, isOn: Binding(get: { session.choices.platforms.contains(p) }, set: { session.setPlatform(p, on: $0) }))
+                    Toggle(tr(p.title), isOn: Binding(get: { session.choices.platforms.contains(p) }, set: { session.setPlatform(p, on: $0) }))
                         .toggleStyle(.checkbox)
                         .shellTarget("runtime platform \(p.rawValue)")
                 }
@@ -297,7 +297,7 @@ struct RuntimeSetupSheet: View {
     func field(_ placeholder: String, _ text: Binding<String>, _ id: String, width: CGFloat) -> some View {
         let p = SettingsPalette(scheme)
         let r = RuntimeSetupLayout.fieldRadius
-        return TextField(placeholder, text: text)
+        return TextField(tr(placeholder), text: text)
             .textFieldStyle(.plain)
             .font(.system(size: 12, design: .monospaced))
             .padding(.horizontal, RuntimeSetupLayout.fieldPadding)
@@ -409,7 +409,7 @@ struct RuntimeSetupSheet: View {
             mark(r.isUsable ? .ok : .missing, c)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: r.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(c.label)
-                Text(verbatim: details.filter { !$0.isEmpty }.joined(separator: " · ")).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: details.filter { !$0.isEmpty }.map(tr).joined(separator: " · ")).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
@@ -433,9 +433,9 @@ struct RuntimeSetupSheet: View {
             Button("Choose Runtime…") { isPicking = true }.buttonStyle(.borderedProminent).disabled(session.running != nil).shellTarget("runtime choose")
             note("A .simruntime bundle, or its RuntimeRoot, from your own Xcode installation.", c)
             if let p = session.picked {
-                Text(verbatim: pickedText(p)).font(.system(size: 13)).foregroundStyle(c.label).shellTarget("runtime picked")
+                Text(verbatim: tr(pickedText(p))).font(.system(size: 13)).foregroundStyle(c.label).shellTarget("runtime picked")
                 if let a = session.pickedAction {
-                    Button(actionTitle(a)) { session.request(a) }.buttonStyle(.borderedProminent).disabled(session.running != nil)
+                    Button(tr(actionTitle(a))) { session.request(a) }.buttonStyle(.borderedProminent).disabled(session.running != nil)
                         .shellTarget("runtime add picked")
                 }
             }
@@ -484,7 +484,7 @@ struct RuntimeSetupSheet: View {
                         .buttonStyle(.borderedProminent).shellTarget("runtime transfer resume")
                 }
             }
-            Text(verbatim: text).font(.system(size: 11)).foregroundStyle(c.label)
+            Text(verbatim: tr(text)).font(.system(size: 11)).foregroundStyle(c.label)
         }
     }
 
@@ -498,7 +498,7 @@ struct RuntimeSetupSheet: View {
                 if pair.offset > 0 { separator(c) }
                 HStack(spacing: 8) {
                     mark(ready.contains(p) ? .ok : .missing, c)
-                    Text(verbatim: ready.contains(p) ? "\(p.title) simulators run \(whereText)." : "\(p.title): no runtime yet.")
+                    Text(verbatim: tr(ready.contains(p) ? "\(p.title) simulators run \(whereText)." : "\(p.title): no runtime yet."))
                         .font(.system(size: 13)).foregroundStyle(c.label)
                     Spacer(minLength: 0)
                 }
@@ -513,8 +513,8 @@ struct RuntimeSetupSheet: View {
         HStack(alignment: .top, spacing: 8) {
             mark(check.state, c)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: check.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(c.label)
-                Text(verbatim: check.reason).font(.system(size: 13)).foregroundStyle(c.secondaryLabel).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: tr(check.title)).font(.system(size: 13, weight: .semibold)).foregroundStyle(c.label)
+                Text(verbatim: tr(check.reason)).font(.system(size: 13)).foregroundStyle(c.secondaryLabel).fixedSize(horizontal: false, vertical: true)
                 if let fix = check.fix, check.state != .ok, check.state != .notApplicable { fixView(fix, check, c) }
             }
             Spacer(minLength: 0)
@@ -528,10 +528,10 @@ struct RuntimeSetupSheet: View {
     func fixView(_ fix: RuntimeFix, _ check: RuntimeCheck, _ c: ShellColors) -> some View {
         switch fix {
         case .command(let cmd): commandLine(cmd, note: "Run this yourself in your terminal.", c)
-        case .instructions(let words): Text(verbatim: words).font(.system(size: 12)).foregroundStyle(c.label).fixedSize(horizontal: false, vertical: true)
+        case .instructions(let words): Text(verbatim: tr(words)).font(.system(size: 12)).foregroundStyle(c.label).fixedSize(horizontal: false, vertical: true)
         case .step(let s): Button("Go to \(s.title)") { go(to: s) }.buttonStyle(.bordered).controlSize(.small)
         case .action(let a):
-            Button({ if case .remove = a { "Remove…" } else if case .provisionApply = a { "Apply…" } else if case .installDecryptor = a { "Set Up…" } else { "Fix…" } }()) {
+            Button(tr({ if case .remove = a { "Remove…" } else if case .provisionApply = a { "Apply…" } else if case .installDecryptor = a { "Set Up…" } else { "Fix…" } }())) {
                 session.request(a)
             }
                 .buttonStyle(.borderedProminent).controlSize(.small)
@@ -571,8 +571,8 @@ struct RuntimeSetupSheet: View {
         ZStack {
             Color.black.opacity(0.35)
             VStack(alignment: .leading, spacing: 10) {
-                Text(verbatim: k.title).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
-                Text(verbatim: k.message).font(.system(size: 12)).foregroundStyle(c.label).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: tr(k.title)).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
+                Text(verbatim: tr(k.message)).font(.system(size: 12)).foregroundStyle(c.label).fixedSize(horizontal: false, vertical: true)
                 ScrollView {
                     Text(verbatim: k.command).font(.system(size: 11, design: .monospaced)).foregroundStyle(c.label)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(8)
@@ -585,7 +585,7 @@ struct RuntimeSetupSheet: View {
                     Spacer()
                     Button("Cancel") { session.cancelConfirmation() }.keyboardShortcut(.cancelAction).buttonStyle(.bordered)
                         .shellTarget("runtime confirm cancel")
-                    Button(k.confirmTitle) { session.confirm() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+                    Button(tr(k.confirmTitle)) { session.confirm() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
                         .tint(k.isDestructive ? c.error : c.accent)
                         .shellTarget("runtime confirm ok")
                 }
@@ -609,7 +609,7 @@ struct RuntimeSetupSheet: View {
                 Button { goBack() } label: { Text("Back").frame(minWidth: 64) }.buttonStyle(.bordered).shellTarget("runtime back")
             }
             if session.isChecking || session.running != nil { ProgressView().controlSize(.small) }
-            Text(verbatim: session.running ?? session.status ?? (session.isChecking ? "Checking…" : ""))
+            Text(verbatim: tr(session.running ?? session.status ?? (session.isChecking ? "Checking…" : "")))
                 .font(.system(size: 11)).foregroundStyle(c.secondaryLabel).lineLimit(2).shellTarget("runtime status")
             Spacer()
             Button {
@@ -618,7 +618,7 @@ struct RuntimeSetupSheet: View {
             } label: { Text("Re-check").frame(minWidth: 62) }.buttonStyle(.bordered).disabled(session.isChecking).shellTarget("runtime recheck")
             Button {
                 if session.isLastStep { app.closeRuntimeSetup() } else { goNext() }
-            } label: { Text(session.isLastStep ? "Done" : "Continue").frame(minWidth: 80) }
+            } label: { Text(tr(session.isLastStep ? "Done" : "Continue")).frame(minWidth: 80) }
             .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).shellTarget("runtime continue")
         }
         .padding(.horizontal, 20)

@@ -78,11 +78,11 @@ struct EditorFindBarView: View {
                 // Aa, Contains ▾ (and Regular Expression), ‹ ›, Done.
                 Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                 Picker("", selection: Binding(get: { bar.showsReplace }, set: { bar.showsReplace = $0 })) {
-                    ForEach(FindBarMode.allCases, id: \.rawValue) { mode in Text(mode.title).tag(mode == .replace) }
+                    ForEach(FindBarMode.allCases, id: \.rawValue) { mode in Text(tr(mode.title)).tag(mode == .replace) }
                 }
                 .labelsHidden()
                 .frame(width: CGFloat(m.modeColumnWidth))
-                .accessibilityLabel(FindBarControl.mode.label)
+                .accessibilityLabel(tr(FindBarControl.mode.label))
                 .shellTarget("find mode")
                 HStack(spacing: 4) {
                     TextField("Find", text: $bar.query)
@@ -90,9 +90,9 @@ struct EditorFindBarView: View {
                         .font(ShellFonts.row)
                         .focused($queryFocused)
                         .onSubmit { bar.step(forward: true); queryFocused = true }
-                        .accessibilityLabel(FindBarControl.query.label)
+                        .accessibilityLabel(tr(FindBarControl.query.label))
                         .shellTarget("find field")
-                    Text(verbatim: bar.countText).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                    Text(verbatim: tr(bar.countText)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
                         .fixedSize()
                         .shellTarget("find count")
                 }
@@ -109,14 +109,14 @@ struct EditorFindBarView: View {
                 }
                 .toggleStyle(.button)
                 .help("Match Case")
-                .accessibilityLabel(FindBarControl.matchCase.label)
+                .accessibilityLabel(tr(FindBarControl.matchCase.label))
                 .shellTarget("find case")
                 Menu {
                     ForEach(FindBarMatchStyle.allCases, id: \.rawValue) { s in
                         Button {
                             bar.options = s.applied(to: bar.options)
                         } label: {
-                            if FindBarMatchStyle(bar.options) == s { Label(s.title, systemImage: "checkmark") } else { Text(s.title) }
+                            if FindBarMatchStyle(bar.options) == s { Label(tr(s.title), systemImage: "checkmark") } else { Text(tr(s.title)) }
                         }
                     }
                     Divider()
@@ -124,16 +124,16 @@ struct EditorFindBarView: View {
                         bar.options.regularExpression.toggle()
                     } label: {
                         if bar.options.regularExpression {
-                            Label(FindBarPattern.regularExpressionTitle, systemImage: "checkmark")
+                            Label(tr(FindBarPattern.regularExpressionTitle), systemImage: "checkmark")
                         } else {
-                            Text(FindBarPattern.regularExpressionTitle)
+                            Text(tr(FindBarPattern.regularExpressionTitle))
                         }
                     }
                 } label: {
-                    Text(FindBarMatchStyle(bar.options).title).font(ShellFonts.small)
+                    Text(tr(FindBarMatchStyle(bar.options).title)).font(ShellFonts.small)
                 }
                 .fixedSize()
-                .accessibilityLabel(FindBarControl.matchStyle.label)
+                .accessibilityLabel(tr(FindBarControl.matchStyle.label))
                 .shellTarget("find style")
                 HStack(spacing: 0) {
                     Button { bar.step(forward: false) } label: { Image(systemName: "chevron.left").font(.system(size: 11)).frame(width: 22, height: 20) }
@@ -143,7 +143,7 @@ struct EditorFindBarView: View {
                         .buttonStyle(.plain).help("Find Next").shellTarget("find next")
                 }
                 .background { RoundedRectangle(cornerRadius: 5, style: .continuous).stroke(c.fieldStroke, lineWidth: 1) }
-                .accessibilityLabel(FindBarControl.stepper.label)
+                .accessibilityLabel(tr(FindBarControl.stepper.label))
                 Button("Done") { bar.isShown = false }.font(ShellFonts.small).shellTarget("find done")
                 Spacer(minLength: 0)
             }
@@ -156,16 +156,16 @@ struct EditorFindBarView: View {
                     Text("With").font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                         .frame(width: CGFloat(m.modeColumnWidth) - 22, alignment: .trailing)
                         .shellTarget("replace with")
-                    TextField(FindBarPattern.replacementPlaceholder, text: $bar.replacement)
+                    TextField(tr(FindBarPattern.replacementPlaceholder), text: $bar.replacement)
                         .textFieldStyle(.roundedBorder)
                         .font(ShellFonts.row)
                         .onSubmit { bar.replaceCurrent() }
                         .frame(minWidth: CGFloat(m.fieldMinimumWidth), maxWidth: .infinity)
-                        .accessibilityLabel(FindBarControl.replacement.label)
+                        .accessibilityLabel(tr(FindBarControl.replacement.label))
                         .shellTarget("replace field")
                     Spacer(minLength: 0)
                     Button("Replace") { bar.replaceCurrent() }.font(ShellFonts.small).shellTarget("replace one")
-                    Button("All") { bar.replaceAll() }.font(ShellFonts.small).accessibilityLabel(FindBarControl.replaceAll.label).shellTarget("replace all")
+                    Button("All") { bar.replaceAll() }.font(ShellFonts.small).accessibilityLabel(tr(FindBarControl.replaceAll.label)).shellTarget("replace all")
                 }
                 .padding(.horizontal, CGFloat(m.horizontalInset))
                 .frame(height: CGFloat(m.replaceRowHeight))
@@ -190,16 +190,16 @@ struct EditorFindBarView: View {
     private func patternMenu(_ c: ShellColors) -> some View {
         Menu {
             ForEach(Array(FindBarPattern.allCases.enumerated()), id: \.offset) { pair in
-                Button(pair.element.title) { insert(pair.element) }
+                Button(tr(pair.element.title)) { insert(pair.element) }
             }
         } label: {
-            Text(FindBarPattern.buttonTitle).font(.system(size: 13, weight: .medium)).foregroundStyle(c.secondaryLabel)
+            Text(tr(FindBarPattern.buttonTitle)).font(.system(size: 13, weight: .medium)).foregroundStyle(c.secondaryLabel)
                 .frame(width: 20, height: 20)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
         .fixedSize()
-        .help(FindBarPattern.menuTitle)
+        .help(tr(FindBarPattern.menuTitle))
         .shellTarget("find patterns")
     }
 
@@ -222,20 +222,20 @@ struct EditorBanner: View {
     var body: some View {
         let c = ShellColors(scheme)
         if let reason = document.readOnlyReason {
-            bar(c, Text(verbatim: reason)) {}
+            bar(c, Text(verbatim: tr(reason))) {}
         } else if model.recoveredPaths.contains(document.path) {
-            bar(c, Text(verbatim: "Unsaved changes to “\(document.name)” were recovered from an earlier session.")) {
+            bar(c, Text(verbatim: tr("Unsaved changes to “\(document.name)” were recovered from an earlier session."))) {
                 Button("Discard") { model.discardRecoveredText() }.font(ShellFonts.small).shellTarget("banner discard")
             }
         } else if let change = document.diskChange {
             switch change {
             case .modified:
-                bar(c, Text(verbatim: "“\(document.name)” changed on disk, and you have unsaved changes.")) {
+                bar(c, Text(verbatim: tr("“\(document.name)” changed on disk, and you have unsaved changes."))) {
                     Button("Reload from Disk") { model.reloadFromDisk() }.font(ShellFonts.small).shellTarget("banner reload")
                     Button("Keep My Version") { model.keepEditorVersion() }.font(ShellFonts.small).shellTarget("banner keep")
                 }
             case .deleted:
-                bar(c, Text(verbatim: "“\(document.name)” no longer exists on disk.")) {
+                bar(c, Text(verbatim: tr("“\(document.name)” no longer exists on disk."))) {
                     Button("Keep and Save Again") {
                         model.keepEditorVersion()
                         model.saveCurrent()
@@ -275,7 +275,7 @@ struct JumpToLineSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Jump to Line").font(ShellFonts.rowBold)
             if let b = model.editor?.buffer {
-                Text(verbatim: "Line number, or line:column. The file has \(b.lineCount) lines.").font(ShellFonts.small)
+                Text(verbatim: tr("Line number, or line:column. The file has \(b.lineCount) lines.")).font(ShellFonts.small)
             }
             TextField("Line", text: $text)
                 .textFieldStyle(.roundedBorder)

@@ -46,7 +46,7 @@ struct DeviceHubTVMenuItems: View {
 
     var body: some View {
         if device.spec.family == .tv {
-            Button(model.showsRemote ? "Hide Remote" : "Show Remote") { model.perform(.toggleRemote) }
+            Button(tr(model.showsRemote ? "Hide Remote" : "Show Remote")) { model.perform(.toggleRemote) }
         }
     }
 }

@@ -25,7 +25,7 @@ struct NavigatorRowIconView: View {
                 // (a file at depth 2: x 55.5–70, row 208).
                 FileGlyphView(drawing: d, color: color)
                     .offset(x: Self.glyphShift + Self.extraShift(icon))
-                    .accessibilityLabel(FileGlyphView.description(icon))
+                    .accessibilityLabel(tr(FileGlyphView.description(icon)))
                     .shellTarget("row glyph \(row.title)")
             }
         case .ycodeMark?:
@@ -134,7 +134,7 @@ struct FileGlyphImage: View {
         let c = tint ?? g.map { FileGlyphView.color($0, dark: scheme == .dark) } ?? ShellColors(scheme).accent
         let d = jumpBar && box == FileGlyphs.jumpBarBox(icon) ? FileGlyphs.jumpBarDrawing(icon) : FileGlyphs.drawing(icon, in: box)
         if icon.isGlyph, let d {
-            FileGlyphView(drawing: d, color: c).accessibilityLabel(FileGlyphView.description(icon))
+            FileGlyphView(drawing: d, color: c).accessibilityLabel(tr(FileGlyphView.description(icon)))
         } else {
             Image(systemName: WorkspaceChrome.fileSymbol(fileName)).font(.system(size: symbolSize)).foregroundStyle(c)
         }

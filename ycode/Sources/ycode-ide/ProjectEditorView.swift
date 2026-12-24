@@ -49,12 +49,12 @@ struct ProjectEditorView: View {
         .sheet(isPresented: Binding(get: { editor.addPackage != nil }, set: { if !$0 { editor.cancelAddPackage() } })) {
             if let s = editor.addPackage { ProjectEditorAddPackageSheet(sheet: s, editor: editor) }
         }
-        .alert(ProjectEditorShellModel.deleteTargetMessage(editor.pendingTargetDeletion ?? "").0,
+        .alert(tr(ProjectEditorShellModel.deleteTargetMessage(editor.pendingTargetDeletion ?? "").0),
                isPresented: Binding(get: { editor.pendingTargetDeletion != nil }, set: { if !$0 { editor.answerDeleteTarget(false) } })) {
             Button("Delete", role: .destructive) { editor.answerDeleteTarget(true) }
             Button("Cancel", role: .cancel) { editor.answerDeleteTarget(false) }
         } message: {
-            Text(verbatim: ProjectEditorShellModel.deleteTargetMessage(editor.pendingTargetDeletion ?? "").1)
+            Text(verbatim: tr(ProjectEditorShellModel.deleteTargetMessage(editor.pendingTargetDeletion ?? "").1))
         }
         .shellTarget("project editor")
     }
@@ -99,7 +99,7 @@ struct ProjectEditorSidebar: View {
     @ViewBuilder
     func row(_ r: ProjectEditorShellModel.SidebarRow, _ c: ShellColors) -> some View {
         if r.isHeader {
-            Text(verbatim: r.title).font(.system(size: 10, weight: .bold)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(r.title)).font(.system(size: 10, weight: .bold)).foregroundStyle(c.secondaryLabel)
                 .padding(.leading, 4)
                 .frame(height: CGFloat(PEM.sidebarHeaderHeight), alignment: .bottom)
         } else if let t = r.target {
@@ -111,7 +111,7 @@ struct ProjectEditorSidebar: View {
                             Divider()
                         } else {
                             Button { editor.performTargetMenu(item.action, target: t) } label: {
-                                Text(verbatim: (item.checked ? "✓ " : "") + item.title)
+                                Text(verbatim: (item.checked ? "✓ " : "") + trMixed(item.title))
                             }
                             .disabled(!item.enabled)
                         }
@@ -158,7 +158,7 @@ struct ProjectEditorTabBar: View {
             HStack(spacing: CGFloat(PEM.tabSpacing)) {
                 ForEach(editor.availableTabs, id: \.self) { t in
                     let on = editor.tab == t
-                    Text(verbatim: t.rawValue).font(.system(size: CGFloat(PEM.tabLabelSize), weight: on ? .semibold : .regular))
+                    Text(verbatim: tr(t.rawValue)).font(.system(size: CGFloat(PEM.tabLabelSize), weight: on ? .semibold : .regular))
                         .foregroundStyle(on ? Color.white : c.label)
                         .lineLimit(1).fixedSize()
                         .padding(.horizontal, CGFloat(PEM.tabHorizontalPadding))
@@ -167,7 +167,7 @@ struct ProjectEditorTabBar: View {
                         .background { if on { Capsule(style: .continuous).fill(c.accent) } }
                         .contentShape(Rectangle())
                         .onTapGesture { editor.select(tab: t) }
-                        .accessibilityLabel(t.rawValue)
+                        .accessibilityLabel(tr(t.rawValue))
                         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                         .shellTarget("pe tab \(t.rawValue)")
                 }
@@ -185,7 +185,7 @@ struct ProjectEditorTabBar: View {
                         .frame(width: 24, height: 20).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(editor.isSidebarCollapsed ? "Show the project and targets list" : "Hide the project and targets list")
+                .help(tr(editor.isSidebarCollapsed ? "Show the project and targets list" : "Hide the project and targets list"))
                 .shellTarget("pe sidebar toggle")
                 Spacer()
             }

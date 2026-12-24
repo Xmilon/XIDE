@@ -46,8 +46,8 @@ struct IssueCapsule: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(ToolbarGlassStyle(kind: .issueCapsule))   // P-198
-                    .help(symbolsOnly ? summary.parts.map { "\($0.count) \($0.kind.title)" }.joined(separator: ", ") : part.kind.title)
-                    .accessibilityLabel(part.kind.title)
+                    .help(symbolsOnly ? summary.parts.map { "\($0.count) \(tr($0.kind.title))" }.joined(separator: ", ") : tr(part.kind.title))
+                    .accessibilityLabel(tr(part.kind.title))
                     .shellTarget("tb issues \(part.kind.title.lowercased())")
                 }
             }
@@ -174,7 +174,7 @@ struct AddEditorGroup: View {
                 .menuStyle(.borderlessButton)
                 .hoverBezel(.toolbarSegment, radius: 14, height: ControlStates.toolbarBezelHeight)   // P-198
                 .fixedSize()
-                .help(WorkspaceChrome.addEditor.toolTips[0])
+                .help(tr(WorkspaceChrome.addEditor.toolTips[0]))
                 .accessibilityLabel("Add Editor")
                 .shellTarget("tb add editor")
             }
@@ -189,7 +189,7 @@ struct AddEditorGroup: View {
                 .menuStyle(.borderlessButton)
                 .hoverBezel(.toolbarSegment, radius: 14, height: ControlStates.toolbarBezelHeight)   // P-198
                 .fixedSize()
-                .help(WorkspaceChrome.editorOptions.toolTips[0])
+                .help(tr(WorkspaceChrome.editorOptions.toolTips[0]))
                 .accessibilityLabel("Editor Options")
                 .shellTarget("tb editor options")
             }
@@ -234,7 +234,7 @@ struct SchemeGlyph: View {
             }
         }
         .frame(width: 16, height: 16)
-        .accessibilityLabel(appIcon == nil ? "App" : "App Icon")
+        .accessibilityLabel(tr(appIcon == nil ? "App" : "App Icon"))
     }
 }
 

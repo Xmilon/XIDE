@@ -199,7 +199,7 @@ struct StartPageView: View {
                 }
                 // The heading and the rows always show (§4).
                 do {
-                    Text(sp.query.isEmpty ? "Recent Files" : "Open Quickly").font(.system(size: 13, weight: .bold))
+                    Text(tr(sp.query.isEmpty ? "Recent Files" : "Open Quickly")).font(.system(size: 13, weight: .bold))
                         .foregroundStyle(colors.secondaryLabel)
                         .padding(.top, 22)
                         .padding(.bottom, 6)
@@ -294,7 +294,7 @@ struct DocumentTabBar<ID: Hashable, Icon: View>: View {
     var body: some View {
         HStack(spacing: 2) {
             ForEach(items) { item in
-                HStack(spacing: 5) { icon(item); Text(verbatim: item.title) }
+                HStack(spacing: 5) { icon(item); Text(verbatim: tr(item.title)) }
                     .frame(maxWidth: .infinity)
                     .onTapGesture { selection.wrappedValue = item.id }
             }

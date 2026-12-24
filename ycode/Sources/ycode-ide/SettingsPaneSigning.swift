@@ -33,30 +33,30 @@ struct SigningCertificatesSheetView: View {
         let c = ShellColors(scheme)
         ZStack {
             VStack(alignment: .leading, spacing: 10) {
-                Text(verbatim: SigningIdentitiesPage.sheetTitle).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
+                Text(verbatim: tr(SigningIdentitiesPage.sheetTitle)).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
                 list(c)
                 HStack(spacing: 4) {
                     Menu {
                         ForEach(Array(state.addChoices.enumerated()), id: \.offset) { i, item in
                             if i == 1 { Divider() }
-                            Button(item.title) { state.perform(item.choice) }
+                            Button(tr(item.title)) { state.perform(item.choice) }
                         }
                     } label: { barIcon("plus", c) }
-                        .fixedSize().accessibilityLabel(SigningIdentitiesPage.addLabel).shellTarget("settings signing add")
+                        .fixedSize().accessibilityLabel(tr(SigningIdentitiesPage.addLabel)).shellTarget("settings signing add")
                     Button { state.removeSelected() } label: { barIcon("minus", c) }
-                        .buttonStyle(.plain).accessibilityLabel(SigningIdentitiesPage.removeLabel).shellTarget("settings signing remove")
+                        .buttonStyle(.plain).accessibilityLabel(tr(SigningIdentitiesPage.removeLabel)).shellTarget("settings signing remove")
                         .disabled(!state.sheet.canRemove)
-                    Text(verbatim: state.account?.status ?? "").font(.system(size: 11))
+                    Text(verbatim: tr(state.account?.status ?? "")).font(.system(size: 11))
                         .foregroundStyle(state.account?.statusIsError == true ? c.error : c.secondaryLabel).lineLimit(1)
                         .padding(.leading, 6).shellTarget("settings signing status")
                     Spacer(minLength: 0)
                 }
-                Text(verbatim: state.sheet.library.storageNote).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(state.sheet.library.storageNote)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true).shellTarget("settings signing note")
                 Spacer(minLength: 0)
                 HStack {
                     Spacer()
-                    Button(SigningIdentitiesPage.doneTitle) { state.isShown = false }.keyboardShortcut(.defaultAction)
+                    Button(tr(SigningIdentitiesPage.doneTitle)) { state.isShown = false }.keyboardShortcut(.defaultAction)
                         .buttonStyle(.borderedProminent).shellTarget("settings signing done")
                 }
             }
@@ -76,7 +76,7 @@ struct SigningCertificatesSheetView: View {
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
                 ForEach(Array(SigningIdentitiesPage.columns.enumerated()), id: \.offset) { i, title in
-                    Text(verbatim: title).font(.system(size: 11, weight: .semibold)).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(title)).font(.system(size: 11, weight: .semibold)).foregroundStyle(c.secondaryLabel)
                         .padding(.leading, 6).frame(width: Self.columnWidths[i], alignment: .leading)
                 }
                 Spacer(minLength: 0)
@@ -104,7 +104,7 @@ struct SigningCertificatesSheetView: View {
                     Spacer(minLength: 0)
                 }
                 if rows.isEmpty {
-                    Text(verbatim: SigningIdentitiesPage.emptyText).font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(SigningIdentitiesPage.emptyText)).font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
                         .shellTarget("settings signing empty")
                 }
             }
@@ -120,24 +120,24 @@ struct SigningCertificatesSheetView: View {
         ZStack {
             Color.black.opacity(0.18)
             VStack(alignment: .leading, spacing: 10) {
-                Text(verbatim: SigningIdentitiesPage.passwordPrompt(file: state.sheet.pendingFile?.lastPathComponent ?? ""))
+                Text(verbatim: tr(SigningIdentitiesPage.passwordPrompt(file: state.sheet.pendingFile?.lastPathComponent ?? "")))
                     .font(.system(size: 13, weight: .bold)).foregroundStyle(c.label).fixedSize(horizontal: false, vertical: true)
                 if let problem = state.sheet.problem {
-                    Text(verbatim: problem).font(.system(size: 11)).foregroundStyle(c.error).fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: tr(problem)).font(.system(size: 11)).foregroundStyle(c.error).fixedSize(horizontal: false, vertical: true)
                         .shellTarget("settings signing problem")
                 }
-                Text(verbatim: SigningIdentitiesPage.passwordNote).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(SigningIdentitiesPage.passwordNote)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
-                    Text(verbatim: SigningIdentitiesPage.passwordLabel).font(.system(size: 13)).foregroundStyle(c.label)
+                    Text(verbatim: tr(SigningIdentitiesPage.passwordLabel)).font(.system(size: 13)).foregroundStyle(c.label)
                     SecureField("Password", text: $state.sheet.password).textFieldStyle(.roundedBorder).frame(width: 240)
                         .shellTarget("settings signing password")
                 }
                 HStack(spacing: 8) {
                     Spacer()
-                    Button(SigningIdentitiesPage.cancelButton) { state.cancelImport() }.keyboardShortcut(.cancelAction)
+                    Button(tr(SigningIdentitiesPage.cancelButton)) { state.cancelImport() }.keyboardShortcut(.cancelAction)
                         .buttonStyle(.bordered).shellTarget("settings signing cancel")
-                    Button(SigningIdentitiesPage.importButton) { state.importPending() }.keyboardShortcut(.defaultAction)
+                    Button(tr(SigningIdentitiesPage.importButton)) { state.importPending() }.keyboardShortcut(.defaultAction)
                         .buttonStyle(.borderedProminent).shellTarget("settings signing import")
                 }
             }

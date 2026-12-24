@@ -34,18 +34,18 @@ struct RecommendedSettingsSheet: View {
                 .shellTarget("recommended list")
             }
             if let e = settings.lastError {
-                Text(verbatim: e).font(ShellFonts.small).foregroundStyle(Color.red).padding(.leading, CGFloat(M.listX))
+                Text(verbatim: tr(e)).font(ShellFonts.small).foregroundStyle(Color.red).padding(.leading, CGFloat(M.listX))
             }
             Spacer(minLength: 0)
             HStack(spacing: CGFloat(M.buttonGap)) {
                 Spacer()
-                Button(RecommendedSettingsChecklist.cancelTitle) { settings.cancel() }
+                Button(tr(RecommendedSettingsChecklist.cancelTitle)) { settings.cancel() }
                     .keyboardShortcut(.cancelAction)
                     .buttonStyle(.bordered)
                     .fixedSize()   // the whole title, never cut
                     .frame(minWidth: CGFloat(M.cancelSize.width), minHeight: CGFloat(M.cancelSize.height))
                     .shellTarget("recommended cancel")
-                Button(RecommendedSettingsChecklist.performTitle) { settings.perform(model.session) }
+                Button(tr(RecommendedSettingsChecklist.performTitle)) { settings.perform(model.session) }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
                     .fixedSize()   // the whole title, never cut
@@ -72,7 +72,7 @@ struct RecommendedSettingsSheet: View {
                     .controlSize(.small)
                     .frame(width: CGFloat(M.checkboxColumn))
                     .shellTarget("recommended box \(row.id)")
-                Text(verbatim: g.rawValue).font(ShellFonts.smallBold)
+                Text(verbatim: tr(g.rawValue)).font(ShellFonts.smallBold)
                 Spacer(minLength: 0)
             }
             .frame(height: CGFloat(M.groupRowHeight))
@@ -85,9 +85,9 @@ struct RecommendedSettingsSheet: View {
                     .padding(.top, 1)
                     .shellTarget("recommended box \(row.id)")
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: ch.title).font(ShellFonts.smallBold).lineLimit(1)
+                    Text(verbatim: tr(ch.title)).font(ShellFonts.smallBold).lineLimit(1)
                         .frame(height: CGFloat(M.lineHeight), alignment: .leading)
-                    Text(verbatim: RecommendedSettingsChecklist.detail(ch)).font(ShellFonts.small)
+                    Text(verbatim: tr(RecommendedSettingsChecklist.detail(ch))).font(ShellFonts.small)
                         .foregroundStyle(c.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
                 }

@@ -186,7 +186,7 @@ struct DataTipRowsView: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel(row.isExpanded ? "Collapse" : "Expand")
+                            .accessibilityLabel(tr(row.isExpanded ? "Collapse" : "Expand"))
                             .shellTarget("datatip disclosure \(row.id)")
                         } else {
                             Color.clear.frame(width: CGFloat(m.disclosureWidth), height: CGFloat(m.rowHeight))

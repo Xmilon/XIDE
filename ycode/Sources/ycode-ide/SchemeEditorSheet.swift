@@ -53,7 +53,7 @@ struct SchemeEditorSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             Picker("", selection: Binding(get: { editor.scheme.name }, set: { editor.switchScheme(to: $0) })) {
                 ForEach(editor.schemeNames.contains(editor.scheme.name) ? editor.schemeNames : [editor.scheme.name] + editor.schemeNames, id: \.self) {
-                    Text(verbatim: $0).tag($0)
+                    Text(verbatim: tr($0)).tag($0)
                 }
             }
             .labelsHidden()
@@ -85,9 +85,9 @@ struct SchemeEditorSheet: View {
                 Image(systemName: a.symbol).font(.system(size: 13)).foregroundStyle(selected && !open ? Color.white : tint(a.tint))
                     .frame(width: 18)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: a.title).font(.system(size: CGFloat(L.fontSize) + 1, weight: .medium))
+                    Text(verbatim: tr(a.title)).font(.system(size: CGFloat(L.fontSize) + 1, weight: .medium))
                         .foregroundStyle(selected && !open ? Color.white : c.label)
-                    Text(verbatim: editor.subtitle(i)).font(.system(size: CGFloat(L.fontSize) - 1))
+                    Text(verbatim: tr(editor.subtitle(i))).font(.system(size: CGFloat(L.fontSize) - 1))
                         .foregroundStyle(selected && !open ? Color.white.opacity(0.85) : c.secondaryLabel)
                 }
                 Spacer(minLength: 0)
@@ -100,7 +100,7 @@ struct SchemeEditorSheet: View {
             .shellTarget("scheme action \(a.title)")
             if open {
                 ForEach(["Pre-actions", a.title, "Post-actions"], id: \.self) { t in
-                    Text(verbatim: t).foregroundStyle(c.label)
+                    Text(verbatim: tr(t)).foregroundStyle(c.label)
                         .padding(.leading, 42)
                         .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
                         .background { if selected && t == a.title { RoundedRectangle(cornerRadius: 5).fill(c.rowSelection).padding(.horizontal, 6) } }
@@ -130,7 +130,7 @@ struct SchemeEditorSheet: View {
             Spacer()
         } else {
             Picker("", selection: Binding(get: { editor.tab }, set: { editor.select(action: editor.action, tab: $0) })) {
-                ForEach(Array(editor.tabs.enumerated()), id: \.offset) { Text(verbatim: $0.element).tag($0.offset) }
+                ForEach(Array(editor.tabs.enumerated()), id: \.offset) { Text(verbatim: tr($0.element)).tag($0.offset) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -160,7 +160,7 @@ struct SchemeEditorSheet: View {
             ArgumentsListView(editor: editor, list: list, colors: c, enabled: r.isEnabled)
         default:
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(verbatim: r.label).foregroundStyle(c.label)
+                Text(verbatim: tr(r.label)).foregroundStyle(c.label)
                     .frame(width: CGFloat(L.labelWidth), alignment: .trailing)
                 control(r, c)
                     .disabled(!r.isEnabled)
@@ -174,11 +174,11 @@ struct SchemeEditorSheet: View {
     func control(_ r: SchemeEditorShellModel.Row, _ c: ShellColors) -> some View {
         switch r.control {
         case .check(let title, let on):
-            Toggle(title, isOn: Binding(get: { on }, set: { editor.setCheck(r.id, $0) }))
+            Toggle(tr(title), isOn: Binding(get: { on }, set: { editor.setCheck(r.id, $0) }))
                 .toggleStyle(.checkbox)
         case .popUp(let titles, let selected):
             Picker("", selection: Binding(get: { selected }, set: { editor.choose(r.id, $0) })) {
-                ForEach(Array(titles.enumerated()), id: \.offset) { Text(verbatim: $0.element).tag($0.offset) }
+                ForEach(Array(titles.enumerated()), id: \.offset) { Text(verbatim: trMixed($0.element)).tag($0.offset) }
             }
             .labelsHidden()
             .fixedSize()
@@ -188,7 +188,7 @@ struct SchemeEditorSheet: View {
                     Button { editor.choose(r.id, pair.offset) } label: {
                         HStack(spacing: 5) {
                             RadioMark(on: pair.offset == selected, colors: c)
-                            Text(verbatim: pair.element).foregroundStyle(c.label)
+                            Text(verbatim: trMixed(pair.element)).foregroundStyle(c.label)
                         }
                     }
                     .buttonStyle(.plain)
@@ -200,19 +200,19 @@ struct SchemeEditorSheet: View {
                 .frame(width: 260)
         case .checkField(let title, let on, let value, let placeholder):
             HStack(spacing: 6) {
-                Toggle(title, isOn: Binding(get: { on }, set: { editor.setCheck(r.id, $0) })).toggleStyle(.checkbox)
+                Toggle(tr(title), isOn: Binding(get: { on }, set: { editor.setCheck(r.id, $0) })).toggleStyle(.checkbox)
                 SchemeTextField(value: value, placeholder: placeholder) { editor.setText(r.id, $0) }
                     .frame(width: 260)
                     .disabled(!on)
             }
         case .text(let s):
-            Text(verbatim: s).foregroundStyle(c.secondaryLabel).frame(maxWidth: 520, alignment: .leading)
+            Text(verbatim: trMixed(s)).foregroundStyle(c.secondaryLabel).frame(maxWidth: 520, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         case .note(let s):
-            Text(verbatim: s).font(.system(size: 10)).foregroundStyle(c.secondaryLabel).frame(maxWidth: 520, alignment: .leading)
+            Text(verbatim: tr(s)).font(.system(size: 10)).foregroundStyle(c.secondaryLabel).frame(maxWidth: 520, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         case .button(let title):
-            Button(title) { editor.press(r.id) }
+            Button(tr(title)) { editor.press(r.id) }
                 .buttonStyle(.bordered)
         case .table, .list:
             EmptyView()
@@ -229,7 +229,7 @@ struct SchemeEditorSheet: View {
             if t.rows.isEmpty {
                 HStack(spacing: 0) {
                     ForEach(Array(t.columns.enumerated()), id: \.offset) { pair in
-                        Text(verbatim: pair.element).font(.system(size: CGFloat(L.fontSize), weight: .medium)).foregroundStyle(c.secondaryLabel)
+                        Text(verbatim: tr(pair.element)).font(.system(size: CGFloat(L.fontSize), weight: .medium)).foregroundStyle(c.secondaryLabel)
                             .frame(maxWidth: pair.offset == SchemeEditorSpec.flexibleColumn(t.columns) ? .infinity : Self.tableColumnWidth(pair.element) ?? 90,
                                    alignment: pair.offset == SchemeEditorSpec.flexibleColumn(t.columns) ? .leading : .center)
                     }
@@ -237,7 +237,7 @@ struct SchemeEditorSheet: View {
                 .padding(.horizontal, 8)
                 .frame(height: 22)
                 Rectangle().fill(c.separator).frame(height: 1)
-                Text(verbatim: t.empty).foregroundStyle(c.tertiaryLabel).frame(maxWidth: .infinity, minHeight: 60)
+                Text(verbatim: tr(t.empty)).foregroundStyle(c.tertiaryLabel).frame(maxWidth: .infinity, minHeight: 60)
             } else {
                 Table(t.rows, selection: Binding(get: { selectedRow[id] }, set: { selectedRow[id] = $0 })) {
                     TableColumnForEach(Array(t.columns.enumerated()), id: \.offset) { pair in
@@ -258,7 +258,7 @@ struct SchemeEditorSheet: View {
             HStack(spacing: 2) {
                 Menu {
                     ForEach(Array(t.addChoices.enumerated()), id: \.offset) { pair in
-                        Button(pair.element.0) { editor.add(id, pair.element.1) }
+                        Button(trMixed(pair.element.0)) { editor.add(id, pair.element.1) }
                     }
                 } label: { Image(systemName: "plus").frame(width: 20, height: 18) }
                 .hidingMenuIndicator()
@@ -332,10 +332,10 @@ struct SchemeEditorSheet: View {
                 Menu {
                     ForEach(Array(items.enumerated()), id: \.offset) { it in
                         Button { editor.setCell(table, row: r.id, column: column, choice: it.offset) } label: {
-                            if it.offset == selected { Label(it.element, systemImage: "checkmark") } else { Text(verbatim: it.element) }
+                            if it.offset == selected { Label(trMixed(it.element), systemImage: "checkmark") } else { Text(verbatim: trMixed(it.element)) }
                         }
                     }
-                } label: { Text(verbatim: menu).font(.system(size: CGFloat(L.fontSize))) }
+                } label: { Text(verbatim: trMixed(menu)).font(.system(size: CGFloat(L.fontSize))) }
                 .fixedSize()
                 .shellTarget("scheme table \(table) row \(r.id) options")
             }
@@ -346,7 +346,7 @@ struct SchemeEditorSheet: View {
                 .disabled(!r.isEnabled || r.fixedColumns.contains(column))
         case .popUp(let titles, let selected):
             Picker("", selection: Binding(get: { selected }, set: { editor.setCell(table, row: r.id, column: column, choice: $0) })) {
-                ForEach(Array(titles.enumerated()), id: \.offset) { Text(verbatim: $0.element).tag($0.offset) }
+                ForEach(Array(titles.enumerated()), id: \.offset) { Text(verbatim: trMixed($0.element)).tag($0.offset) }
             }
             .labelsHidden()
             .fixedSize()
@@ -402,7 +402,7 @@ struct SchemeTextField: View {
     @State private var text: String?
 
     var body: some View {
-        TextField(placeholder, text: Binding(get: { text ?? value }, set: { text = $0; if live { commit($0) } }))
+        TextField(tr(placeholder), text: Binding(get: { text ?? value }, set: { text = $0; if live { commit($0) } }))
             .textFieldStyle(.roundedBorder)
             .onSubmit { commit(text ?? value) }
     }
@@ -425,11 +425,11 @@ struct ArgumentsListView: View {
         let columns = SchemeEditorShellModel.listColumns[list] ?? []
         let selected = editor.listSelection[list]
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: SchemeEditorShellModel.listTitles[list] ?? "").font(.system(size: CGFloat(SchemeEditorLayout.fontSize), weight: .semibold))
+            Text(verbatim: tr(SchemeEditorShellModel.listTitles[list] ?? "")).font(.system(size: CGFloat(SchemeEditorLayout.fontSize), weight: .semibold))
                 .foregroundStyle(c.label)
             VStack(alignment: .leading, spacing: 0) {
                 if rows.isEmpty {
-                    Text(verbatim: SchemeEditorShellModel.listEmpty[list] ?? "").foregroundStyle(c.tertiaryLabel).frame(maxWidth: .infinity, minHeight: 44)
+                    Text(verbatim: tr(SchemeEditorShellModel.listEmpty[list] ?? "")).foregroundStyle(c.tertiaryLabel).frame(maxWidth: .infinity, minHeight: 44)
                 }
                 ForEach(Array(rows.enumerated()), id: \.offset) { pair in
                     row(pair.offset, pair.element, columns, selected == pair.offset, c)
@@ -440,12 +440,12 @@ struct ArgumentsListView: View {
                 Button { editor.addListRow(list); focused = true } label: { Image(systemName: "plus").frame(width: 26, height: 19) }
                     .buttonStyle(.plain)
                     .help("Add items")
-                    .accessibilityLabel(SchemeEditorSpec.listButtonLabels(list).add)
+                    .accessibilityLabel(tr(SchemeEditorSpec.listButtonLabels(list).add))
                     .shellTarget("scheme list \(list) plus")
                 Button { editor.removeSelectedListRow(list) } label: { Image(systemName: "minus").frame(width: 26, height: 19) }
                     .buttonStyle(.plain)
                     .help("Remove items")
-                    .accessibilityLabel(SchemeEditorSpec.listButtonLabels(list).remove)
+                    .accessibilityLabel(tr(SchemeEditorSpec.listButtonLabels(list).remove))
                     .disabled(rows.isEmpty || selected == nil)
                     .shellTarget("scheme list \(list) minus")
             }
@@ -481,7 +481,7 @@ struct ArgumentsListView: View {
     @ViewBuilder
     func field(_ row: Int, _ f: Int, _ value: String, _ placeholder: String, _ c: ShellColors) -> some View {
         if let e = editor.listEdit, e.list == list, e.row == row, e.field == f {
-            TextField(placeholder, text: Binding(get: { editor.listEdit?.text ?? "" }, set: { editor.updateListEdit($0) }))
+            TextField(tr(placeholder), text: Binding(get: { editor.listEdit?.text ?? "" }, set: { editor.updateListEdit($0) }))
                 .textFieldStyle(.roundedBorder)
                 .focused($focused)
                 .onSubmit { editor.commitListEdit() }
@@ -519,7 +519,7 @@ struct ManageSchemesSheet: View {
         let has = manage.selectedScheme != nil
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Toggle(ManageSchemesModel.autocreateTitle, isOn: Binding(get: { manage.autocreates }, set: { on in
+                Toggle(tr(ManageSchemesModel.autocreateTitle), isOn: Binding(get: { manage.autocreates }, set: { on in
                     try? manage.setAutocreates(on)
                     manage.reload()
                     bump()
@@ -527,7 +527,7 @@ struct ManageSchemesSheet: View {
                 .toggleStyle(.checkbox)
                 .shellTarget("manage schemes autocreate")
                 Spacer()
-                Button(ManageSchemesModel.autocreateNowTitle) { manage.autocreateNow(); bump() }
+                Button(tr(ManageSchemesModel.autocreateNowTitle)) { manage.autocreateNow(); bump() }
                     .buttonStyle(.bordered)
                     .frame(width: 182)
                     .disabled(manage.autocreates)
@@ -586,7 +586,7 @@ struct ManageSchemesSheet: View {
             ForEach(Array(ManageSchemesModel.actionGroups.enumerated()), id: \.offset) { g in
                 if g.offset > 0 { Divider() }
                 ForEach(g.element, id: \.self) { a in
-                    Button(a.rawValue) { pick(a) }
+                    Button(tr(a.rawValue)) { pick(a) }
                         .disabled(!manage.isEnabled(a))
                 }
             }
@@ -640,7 +640,7 @@ struct ManageSchemesSheet: View {
             TableColumn(ManageSchemesModel.columns[2]) { (it: Item) in
                 HStack(spacing: 4) {
                     Image(systemName: "doc.text").foregroundStyle(c.accent)
-                    Text(verbatim: ManageSchemesModel.containerTitle(it.row.container)).foregroundStyle(c.label)
+                    Text(verbatim: trMixed(ManageSchemesModel.containerTitle(it.row.container))).foregroundStyle(c.label)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.up.chevron.down").font(.system(size: 8)).foregroundStyle(c.secondaryLabel)
                 }

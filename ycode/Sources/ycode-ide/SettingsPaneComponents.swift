@@ -54,7 +54,7 @@ struct ComponentsSettingsPane: View {
 
     func infoView(_ row: ComponentsRow) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: row.title).font(SettingsFonts.header)
+            Text(verbatim: tr(row.title)).font(SettingsFonts.header)
             ForEach(row.details, id: \.self) { SettingsHelpText(text: $0).frame(maxWidth: 280, alignment: .leading) }
             if case .platform = row.kind {
                 SettingsPushButton(title: SimulatorHostPage.runtimesButton, target: "settings components runtimes") {
@@ -146,11 +146,11 @@ private struct HeroCard: View {
                 SimulatorHostIcon()
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(verbatim: P.title).font(SettingsFonts.header).foregroundStyle(p.label)
-                        Text(verbatim: ExperimentalNotice.label).font(.system(size: SettingsLayout.helpFontSize, weight: .medium)).foregroundStyle(p.subtitle)
+                        Text(verbatim: tr(P.title)).font(SettingsFonts.header).foregroundStyle(p.label)
+                        Text(verbatim: tr(ExperimentalNotice.label)).font(.system(size: SettingsLayout.helpFontSize, weight: .medium)).foregroundStyle(p.subtitle)
                     }
                     .padding(.top, 2)
-                    Text(verbatim: P.subtitle(destination: destination)).font(SettingsFonts.help).foregroundStyle(p.subtitle)
+                    Text(verbatim: tr(P.subtitle(destination: destination))).font(SettingsFonts.help).foregroundStyle(p.subtitle)
                         .shellTarget("settings host status")
                 }
                 Spacer(minLength: 0)

@@ -20,15 +20,15 @@ struct TestInsightsView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: m.title).font(Font.system(size: 16, weight: .bold)).foregroundStyle(c.label)
-                        Text(verbatim: m.builtWith).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                        Text(verbatim: tr(m.title)).font(Font.system(size: 16, weight: .bold)).foregroundStyle(c.label)
+                        Text(verbatim: tr(m.builtWith)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                     }
                     Spacer(minLength: 8)
-                    Text(verbatim: m.ranFor).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(m.ranFor)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                         .shellTarget("test insights ran for")
                 }
                 card(m, c)
-                Text(verbatim: m.failuresHeader).font(ShellFonts.row.weight(.semibold)).foregroundStyle(c.label)
+                Text(verbatim: tr(m.failuresHeader)).font(ShellFonts.row.weight(.semibold)).foregroundStyle(c.label)
                 ForEach(Array(m.failures.enumerated()), id: \.offset) { f in
                     Text(verbatim: f.element).font(ShellFonts.row).foregroundStyle(c.label)
                 }
@@ -49,8 +49,8 @@ struct TestInsightsView: View {
                     .frame(width: CGFloat(K.ringDiameter), height: CGFloat(K.ringDiameter))
                     .shellTarget("test insights ring")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: "Passed  \(m.passed)").font(ShellFonts.row).foregroundStyle(c.label)
-                    Text(verbatim: "Failure  \(m.failed)").font(ShellFonts.row).foregroundStyle(c.label)
+                    Text(verbatim: tr("Passed  \(m.passed)")).font(ShellFonts.row).foregroundStyle(c.label)
+                    Text(verbatim: tr("Failure  \(m.failed)")).font(ShellFonts.row).foregroundStyle(c.label)
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -86,7 +86,7 @@ struct TestInsightsView: View {
         ZStack(alignment: .leading) {
             RoundedRectangle(cornerRadius: 3).fill(c.popUpFill)
             RoundedRectangle(cornerRadius: 3).fill(tint.opacity(0.6)).frame(width: 120 * CGFloat(max(0, min(1, share))))
-            Text(verbatim: text).font(Font.system(size: 10, weight: .medium)).foregroundStyle(c.label).padding(.leading, 4)
+            Text(verbatim: tr(text)).font(Font.system(size: 10, weight: .medium)).foregroundStyle(c.label).padding(.leading, 4)
         }
         .frame(width: 120, height: 16)
     }
@@ -109,7 +109,7 @@ struct TestRing: View {
             if failed > 0 {
                 Circle().trim(from: p, to: 1).stroke(colors.error, lineWidth: w).rotationEffect(.degrees(-90)).padding(w / 2)
             }
-            Text(verbatim: "\(passed + failed) Tests").font(Font.system(size: 10)).foregroundStyle(colors.label)
+            Text(verbatim: tr("\(passed + failed) Tests")).font(Font.system(size: 10)).foregroundStyle(colors.label)
         }
     }
 }

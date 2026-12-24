@@ -52,7 +52,7 @@ struct WelcomeView: View {
             Text("Ycode").font(.system(size: m.nameSize, weight: .bold)).foregroundStyle(c.label)
                 .fixedSize()
                 .padding(.top, m.textTop(baseline: m.nameBaseline, size: m.nameSize))
-            Text(verbatim: ProductIdentity.versionText).font(.system(size: 13)).foregroundStyle(gray(128, 153))
+            Text(verbatim: tr(ProductIdentity.versionText)).font(.system(size: 13)).foregroundStyle(gray(128, 153))
                 .fixedSize()
                 .padding(.top, m.textTop(baseline: m.versionBaseline, size: 13))
             HStack(spacing: 8) {
@@ -70,7 +70,7 @@ struct WelcomeView: View {
                 .padding(.top, 295)
         }
         .frame(width: 480, height: 632)
-        .navigationTitle(Self.windowTitle)
+        .navigationTitle(tr(Self.windowTitle))
     }
 
     static let windowTitle = "Welcome to Ycode"
@@ -88,7 +88,7 @@ struct WelcomeView: View {
         Menu {
             ForEach(Array(NewProjectPicker.rows.enumerated()), id: \.offset) { i, r in
                 if i == NewProjectPicker.chooseTemplateIndex { Divider() }
-                Button(r.title) { app.showNewProject(row: i) }.help(r.subtitle)
+                Button(tr(r.title)) { app.showNewProject(row: i) }.help(tr(r.subtitle))
             }
         } label: {
             welcomeLabel("New Project", width: 130, chevron: true, c)
@@ -102,13 +102,13 @@ struct WelcomeView: View {
         Button(action: action) { welcomeLabel(title, width: width, chevron: chevron, c) }
             .buttonStyle(.plain)
             // P-186: the name is the button's description.
-            .accessibilityLabel(title)
+            .accessibilityLabel(tr(title))
     }
 
     func welcomeLabel(_ title: String, width: CGFloat, chevron: Bool, _ c: ShellColors) -> some View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
-            Text(verbatim: title).font(.system(size: 13)).foregroundStyle(c.label)
+            Text(verbatim: tr(title)).font(.system(size: 13)).foregroundStyle(c.label)
             Spacer(minLength: 0)
             if chevron {
                 Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(c.label).padding(.trailing, 14)

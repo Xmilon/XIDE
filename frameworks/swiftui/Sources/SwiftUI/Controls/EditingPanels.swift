@@ -133,7 +133,7 @@ struct PanelChoiceList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if !title.isEmpty {
-                Text(verbatim: title).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).padding(.leading, 4)
+                Text(verbatim: InterfaceText.shown(title)).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).padding(.leading, 4)
             }
             PanelCard {
                 ScrollView {
@@ -305,7 +305,7 @@ struct PanelSlider: View {
     let set: (Double) -> Void
     var body: some View {
         HStack {
-            Text(verbatim: title).font(.system(size: 11)).foregroundStyle(.secondary).frame(width: 70, alignment: .leading)
+            Text(verbatim: InterfaceText.shown(title)).font(.system(size: 11)).foregroundStyle(.secondary).frame(width: 70, alignment: .leading)
             Slider(value: Binding(get: { value }, set: { set($0) }), in: 0...1)
             Text(verbatim: "\(Int((value * 100).rounded())) %").font(.system(size: 11).monospacedDigit()).frame(width: 40, alignment: .trailing)
         }

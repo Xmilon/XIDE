@@ -48,6 +48,11 @@ public struct OutlineRow: Identifiable, Equatable, Sendable {
     /// matching descendant; `NavigatorFilterModel`, P-037).
     public var filterMatch: NavigatorFilterModel.Emphasis?
     public var isFilterContext = false
+    /// The title is an interface word, not a name of the user's: the view
+    /// shows it in the interface's language.
+    public var isInterface = false
+    /// The grey detail is the interface's too ("2 Tests"), not a file's name.
+    public var detailIsInterface = false
 
     /// A row as the keyboard and the filter see it (id, level, title,
     /// expansion), for outlines that draw rows of their own.
@@ -127,7 +132,7 @@ public enum OutlineRows {
         // Sections after the project (Package Dependencies), drawn as roots.
         for section in sections where !filtering || shown.contains(section.id) {
             out.append(OutlineRow(id: section.id, level: 0, title: section.name, symbol: "shippingbox", tint: .secondary, isBold: false,
-                                  isExpandable: true, isExpanded: filtering || expanded.contains(section.id)))
+                                  isExpandable: true, isExpanded: filtering || expanded.contains(section.id), isInterface: true))
             if filtering || expanded.contains(section.id) { for c in section.children ?? [] { walk(c, 1) } }
         }
         return out

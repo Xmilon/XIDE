@@ -692,7 +692,9 @@ public struct DebugNavigatorRow: Identifiable, Equatable, Sendable {
     /// The row as the shared outline draws it.
     public var outline: OutlineRow {
         OutlineRow(id: id, level: level, title: title, detail: nil, symbol: symbol, tint: tint, isBold: isBold, isExpandable: isExpandable,
-                   isExpanded: isExpanded, isDimmed: isDimmed, opens: kind == .frame || kind == .breakpoint)
+                   isExpanded: isExpanded, isDimmed: isDimmed, opens: kind == .frame || kind == .breakpoint,
+                   // A breakpoint group is a file ("main.swift") or a kind ("Symbolic Breakpoints").
+                   isInterface: kind == .gauge || kind == .thread || kind == .group && !title.contains("."))
     }
 
     public static func == (a: Self, b: Self) -> Bool {

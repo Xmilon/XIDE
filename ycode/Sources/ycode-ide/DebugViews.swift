@@ -54,20 +54,20 @@ struct DebugProcessControls: View {
                 BarIcon("gauge.with.dots.needle.33percent", size: 11).opacity(d.showsGauges ? 1 : 0.5)
             }
             .buttonStyle(.plain)
-            .help(DebugNavigatorLayout.gaugeToggleToolTip(shown: d.showsGauges))
-            .accessibilityLabel(DebugNavigatorLayout.gaugeToggleTitle(shown: d.showsGauges))
+            .help(tr(DebugNavigatorLayout.gaugeToggleToolTip(shown: d.showsGauges)))
+            .accessibilityLabel(tr(DebugNavigatorLayout.gaugeToggleTitle(shown: d.showsGauges)))
             .shellTarget("debug gauges toggle")
             Menu {
                 ForEach(DebugNavigatorLayout.ProcessView.allCases, id: \.rawValue) { v in
-                    Button((d.processView == v ? "✓ " : "") + v.rawValue) { d.processView = v }
+                    Button(tr((d.processView == v ? "✓ " : "") + v.rawValue)) { d.processView = v }
                 }
             } label: {
                 BarIcon("list.bullet.indent", size: 11)
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
-            .help(DebugNavigatorLayout.processViewHelp)
-            .accessibilityLabel(d.processView.rawValue)
+            .help(tr(DebugNavigatorLayout.processViewHelp))
+            .accessibilityLabel(tr(d.processView.rawValue))
             .shellTarget("debug process view")
         }
     }
@@ -300,8 +300,8 @@ struct DebugBarItems: View {
         Button(action: action) { BarIcon(symbol, color: color, isEnabled: isEnabled) }
             .buttonStyle(.plain)
             .disabled(!isEnabled)
-            .help(help)
-            .accessibilityLabel(name)
+            .help(tr(help))
+            .accessibilityLabel(tr(name))
             .shellTarget(target)
     }
 }
@@ -347,7 +347,7 @@ struct VariablesPane: View {
             HStack(spacing: 8) {
                 Menu {
                     ForEach(VariableScope.allCases, id: \.rawValue) { s in
-                        Button(s.title) { d.variableScope = s }
+                        Button(tr(s.title)) { d.variableScope = s }
                     }
                 } label: {
                     BarPopUpLook(title: d.variableScope.title)   // DebugChrome.swift: 76 × 20 with a bezel (parity §6)
@@ -395,7 +395,7 @@ struct VariableMenuItems: View {
         if !r.isWatch {
             Menu("Watch Variable") {
                 ForEach(ShellDebugModel.watchAccessItems, id: \.access) { item in
-                    Button(item.title) { d.watchVariable(r, access: item.access) }
+                    Button(tr(item.title)) { d.watchVariable(r, access: item.access) }
                 }
             }
             .disabled(!d.isPaused)
@@ -566,7 +566,7 @@ struct ConsolePrompt: View {
         let c = ShellColors(scheme)
         let d = model.debug
         HStack(spacing: 6) {
-            Text(verbatim: "(lldb)").font(.system(size: 11, weight: .bold, design: .monospaced)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr("(lldb)")).font(.system(size: 11, weight: .bold, design: .monospaced)).foregroundStyle(c.secondaryLabel)
             TextField("", text: Binding(get: { d.consoleInput }, set: { d.consoleInput = $0 }))
                 .textFieldStyle(.plain)
                 .font(.system(size: 11, design: .monospaced))

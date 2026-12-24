@@ -77,8 +77,8 @@ struct IBLibraryPanel: View {
             Image(systemName: symbol).font(.system(size: 12)).foregroundStyle(c.toolbarIcon).frame(width: 18, height: 18)
         }
         .buttonStyle(.plain)
-        .help(help)
-        .accessibilityLabel(help)
+        .help(tr(help))
+        .accessibilityLabel(tr(help))
         .shellTarget("ib library \(help)")
     }
 
@@ -91,8 +91,8 @@ struct IBLibraryPanel: View {
                         .background { if model.libraryTab == t { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(c.selectorPill) } }
                 }
                 .buttonStyle(.plain)
-                .help(t.title)
-                .accessibilityLabel(t.title)
+                .help(tr(t.title))
+                .accessibilityLabel(tr(t.title))
                 .shellTarget("ib library tab \(t.title)")
             }
         }
@@ -110,7 +110,7 @@ struct IBLibraryPanel: View {
                         HStack(spacing: 8) {
                             RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Self.swatch(name)).frame(width: 34, height: 34)
                                 .overlay { RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(c.fieldStroke, lineWidth: 1) }
-                            Text(verbatim: name).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1)
+                            Text(verbatim: tr(name)).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1)
                             Spacer(minLength: 0)
                         }
                         .padding(.leading, 17).frame(height: 48)
@@ -131,7 +131,7 @@ struct IBLibraryPanel: View {
                 }
             }
         case .image:
-            Text(verbatim: "No Images").font(ShellFonts.small).foregroundStyle(c.secondaryLabel).frame(maxWidth: .infinity).padding(.top, 40)
+            Text(verbatim: tr("No Images")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).frame(maxWidth: .infinity).padding(.top, 40)
         }
     }
 
@@ -184,7 +184,7 @@ struct IBLibraryPanel: View {
         let on = model.librarySelection == o
         return ZStack(alignment: .topLeading) {
             IBIconView(icon: o.icon).frame(width: 34, height: 34).padding(.leading, 17).padding(.top, 7)
-            Text(verbatim: o.rawValue).font(Font.system(size: 13)).foregroundStyle(on ? Color.white : c.label).lineLimit(1)
+            Text(verbatim: tr(o.rawValue)).font(Font.system(size: 13)).foregroundStyle(on ? Color.white : c.label).lineLimit(1)
                 .frame(width: 180, height: 18, alignment: .leading).padding(.leading, 59).padding(.top, 15)
         }
         .frame(width: 255, height: 48, alignment: .topLeading)
@@ -192,7 +192,7 @@ struct IBLibraryPanel: View {
         .contentShape(Rectangle())
         .onTapGesture(count: 2) { model.insertFromLibrary(o) }
         .onTapGesture { model.librarySelection = o; hasKeyboard = true }
-        .accessibilityLabel(o.rawValue)
+        .accessibilityLabel(tr(o.rawValue))
         .shellTarget("ib library \(o.rawValue)")
     }
 
@@ -204,20 +204,20 @@ struct IBLibraryPanel: View {
             .contentShape(Rectangle())
             .onTapGesture(count: 2) { model.insertFromLibrary(o) }
             .onTapGesture { model.librarySelection = o; hasKeyboard = true }
-            .help(o.rawValue)
-            .accessibilityLabel(o.rawValue)
+            .help(tr(o.rawValue))
+            .accessibilityLabel(tr(o.rawValue))
             .shellTarget("ib library \(o.rawValue)")
     }
 
     func detail(_ c: ShellColors) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if let p = model.libraryDetailParts {
-                Text(verbatim: p.name).font(Font.system(size: 15, weight: .semibold)).foregroundStyle(c.label).lineLimit(1)
+                Text(verbatim: tr(p.name)).font(Font.system(size: 15, weight: .semibold)).foregroundStyle(c.label).lineLimit(1)
                     .frame(width: 390, height: 21, alignment: .leading).padding(.leading, 4)
-                Text(verbatim: p.subtitle).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                Text(verbatim: tr(p.subtitle)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
                     .frame(width: 390, height: 16, alignment: .leading).padding(.leading, 4).padding(.top, -1)
                 ScrollView {
-                    Text(verbatim: p.description).font(Font.system(size: 12)).foregroundStyle(c.label)
+                    Text(verbatim: tr(p.description)).font(Font.system(size: 12)).foregroundStyle(c.label)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
                 .frame(width: 381, height: 339)

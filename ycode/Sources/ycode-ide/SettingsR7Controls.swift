@@ -28,7 +28,7 @@ struct ThemeColorSlider: View {
             .shellTarget(target)
         #else
         drawn
-            .accessibilityRepresentation { Slider(value: value, in: 0...1, step: SettingsAppearanceR7.sliderStep) { Text(verbatim: title) } }
+            .accessibilityRepresentation { Slider(value: value, in: 0...1, step: SettingsAppearanceR7.sliderStep) { Text(verbatim: tr(title)) } }
             .shellTarget(target)
         #endif
     }
@@ -95,7 +95,7 @@ struct ThemeColorWell: View {
             .frame(width: size.width, height: size.height)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title)
+        .accessibilityLabel(tr(title))
         .accessibilityValue(ThemeColorRows.accessibilityValue(color))
         .shellTarget(target)
         .popover(isPresented: $editing) {
@@ -133,7 +133,7 @@ struct ThemeColorRowView: View {
         let resolved = (shown.redFraction, shown.greenFraction, shown.blueFraction)
         let height = style == .slider ? R.sliderRowHeight : R.colorRowHeight
         ZStack(alignment: .topLeading) {
-            Text(verbatim: title).font(SettingsFonts.label).foregroundStyle(p.label).lineLimit(1)
+            Text(verbatim: tr(title)).font(SettingsFonts.label).foregroundStyle(p.label).lineLimit(1)
                 .padding(.leading, SettingsLayout.labelInset)
                 .padding(.top, R.labelCapTop - 3)
             // The slider x 421.5–624, the button 632–680 (8 apart, 10 inside the card).
@@ -156,7 +156,7 @@ struct ThemeColorRowView: View {
         }
         .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .topLeading)
         .background(p.card)
-        .accessibilityHint(editable ? "" : "Built-in themes cannot be changed")
+        .accessibilityHint(tr(editable ? "" : "Built-in themes cannot be changed"))
     }
 
     func well(color: (r: Double, g: Double, b: Double), size: CGSize) -> some View {

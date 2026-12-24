@@ -89,12 +89,12 @@ struct MenuSpecItems: View {
     func label(_ title: String, symbol: String?) -> some View {
         if reservesGlyph {
             Label {
-                Text(title)
+                Text(tr(title))
             } icon: {
                 if let symbol { Image(systemName: symbol).frame(width: Self.glyphWidth) } else { Color.clear.frame(width: Self.glyphWidth, height: 1) }
             }
         } else {
-            Text(title)
+            Text(tr(title))
         }
     }
 
@@ -106,7 +106,7 @@ struct MenuSpecItems: View {
         case .separator:
             return AnyView(Divider())
         case .label(let t):
-            return AnyView(Button(t) {}.disabled(true))
+            return AnyView(Button(tr(t)) {}.disabled(true))
         case .submenu(let title, let sub):
             // Product ▸ Destination (P-014): headings, versions, Incompatible (DestinationMenuItems.swift).
             if title == "Destination", let w = app.workspace {

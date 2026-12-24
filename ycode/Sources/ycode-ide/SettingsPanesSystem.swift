@@ -96,7 +96,7 @@ struct PathText: View {
 
     var body: some View {
         let c = ShellColors(scheme)
-        Text(verbatim: path.map(Self.tilde) ?? "Not found")
+        Text(verbatim: path.map(Self.tilde) ?? tr("Not found"))
             .font(.system(size: 11, design: .monospaced))
             .foregroundStyle(path == nil ? c.error : c.secondaryLabel)
             .lineLimit(1)

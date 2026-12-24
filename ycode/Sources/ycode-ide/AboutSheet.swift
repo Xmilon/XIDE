@@ -63,8 +63,8 @@ struct AboutSheet: View {
         VStack(spacing: 8) {
             YcodeMark(size: 112)
             Text(verbatim: ProductIdentity.name).font(.system(size: 24, weight: .bold)).foregroundStyle(c.label)
-            Text(verbatim: ProductIdentity.fullVersionText).font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
-            Text(verbatim: "\(ProductIdentity.copyright)\nReleased under the \(ProductIdentity.license).")
+            Text(verbatim: tr(ProductIdentity.fullVersionText)).font(.system(size: 13)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr("\(ProductIdentity.copyright)\nReleased under the \(ProductIdentity.license)."))
                 .font(.system(size: 11)).foregroundStyle(c.secondaryLabel).multilineTextAlignment(.center)
                 .padding(.top, 8)
             HStack(spacing: 8) {
@@ -72,7 +72,7 @@ struct AboutSheet: View {
                 Button("License") { app.openLink(ProductIdentity.licenseURL) }.buttonStyle(.bordered).shellTarget("about license")
                 Button("Third-Party Notices") { app.openLink(ProductIdentity.noticesURL) }.buttonStyle(.bordered).shellTarget("about notices")
             }
-            Text(verbatim: ProductIdentity.notAffiliated)
+            Text(verbatim: tr(ProductIdentity.notAffiliated))
                 .font(.system(size: 11)).foregroundStyle(c.secondaryLabel).multilineTextAlignment(.center)
                 .padding(.top, 8)
             Spacer(minLength: 0)
@@ -110,10 +110,10 @@ struct CloneSheet: View {
                 }
             }
             if model.isRunning {
-                Text(verbatim: "Cloning into \(model.destination.lastPathComponent)…").font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr("Cloning into \(model.destination.lastPathComponent)…")).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                     .shellTarget("clone progress")
             } else if let e = model.error {
-                Text(verbatim: e).font(.system(size: 11)).foregroundStyle(c.error).fixedSize(horizontal: false, vertical: true).shellTarget("clone error")
+                Text(verbatim: tr(e)).font(.system(size: 11)).foregroundStyle(c.error).fixedSize(horizontal: false, vertical: true).shellTarget("clone error")
             }
             Spacer(minLength: 0)
             HStack(spacing: 8) {
@@ -132,7 +132,7 @@ struct CloneSheet: View {
 
     func row<V: View>(_ label: String, _ c: ShellColors, @ViewBuilder _ content: () -> V) -> some View {
         HStack(spacing: 8) {
-            Text(verbatim: label).font(.system(size: 13)).foregroundStyle(c.label).frame(width: 90, alignment: .trailing)
+            Text(verbatim: tr(label)).font(.system(size: 13)).foregroundStyle(c.label).frame(width: 90, alignment: .trailing)
             content()
         }
     }

@@ -49,7 +49,7 @@ struct MergeAlertCard: View {
             }
             .buttonStyle(.plain)
             .keyboardShortcut(.defaultAction)
-            .accessibilityLabel(MergeSheetText.merge)
+            .accessibilityLabel(tr(MergeSheetText.merge))
             .accessibilityHint("Default button (Return)")
             .offset(x: mergeX, y: buttonY)
             .shellTarget("merge alert merge")
@@ -59,12 +59,12 @@ struct MergeAlertCard: View {
             }
             .buttonStyle(.plain)
             .keyboardShortcut(.cancelAction)
-            .accessibilityLabel(MergeSheetText.cancel)
+            .accessibilityLabel(tr(MergeSheetText.cancel))
             .accessibilityHint("Cancel button (Escape)")
             .offset(x: cancelX, y: buttonY)
             .shellTarget("merge alert cancel")
             // The title's first cap top 20 below the alert's top.
-            Text(verbatim: alert.title)
+            Text(verbatim: tr(alert.title))
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(Color(mergeHex: p.label))
                 .lineLimit(2)
@@ -77,10 +77,10 @@ struct MergeAlertCard: View {
             YcodeMark(size: CGFloat(M.alertIcon))
                 .frame(width: CGFloat(MergeSheetText.alertIconElementSide), height: CGFloat(MergeSheetText.alertIconElementSide))
                 .accessibilityElement()
-                .accessibilityLabel(MergeSheetText.alertIconDescription)
+                .accessibilityLabel(tr(MergeSheetText.alertIconDescription))
                 .accessibilityAddTraits(.isImage)
                 .offset(x: CGFloat(M.alertIconOrigin.x) - pad, y: CGFloat(M.alertIconOrigin.y) - pad)
-            Text(verbatim: alert.message)
+            Text(verbatim: tr(alert.message))
                 .font(.system(size: 11))
                 .foregroundStyle(Color(mergeHex: scheme == .dark ? p.label : 0x000000))
                 .lineLimit(2)
@@ -91,7 +91,7 @@ struct MergeAlertCard: View {
             if let choices = alert.choices, !choices.isEmpty {
                 Menu {
                     ForEach(choices, id: \.self) { b in
-                        Button(b) { scm.chooseMergeBranch(b) }
+                        Button(tr(b)) { scm.chooseMergeBranch(b) }
                     }
                 } label: {
                     HStack(spacing: 6) {
@@ -115,7 +115,7 @@ struct MergeAlertCard: View {
         // A modal container (§13.2): the title and message are static texts,
         // Cancel and Merge buttons with their titles and press actions.
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(alert.title)
+        .accessibilityLabel(tr(alert.title))
         .accessibilityAddTraits(.isModal)
         .shellTarget("merge alert")
     }

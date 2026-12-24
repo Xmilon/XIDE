@@ -33,9 +33,9 @@ struct AccountsSettingsPane: View {
                         Rectangle().fill(p.separator).frame(height: 1)
                         HStack(spacing: 4) {
                             Button { model.isAccountsSheetShown = true } label: { barIcon("plus", c) }
-                                .buttonStyle(.plain).accessibilityLabel(AccountsPage.addLabel).shellTarget("settings accounts add")
+                                .buttonStyle(.plain).accessibilityLabel(tr(AccountsPage.addLabel)).shellTarget("settings accounts add")
                             Button { remove() } label: { barIcon("minus", c) }
-                                .buttonStyle(.plain).accessibilityLabel(AccountsPage.removeLabel).shellTarget("settings accounts remove")
+                                .buttonStyle(.plain).accessibilityLabel(tr(AccountsPage.removeLabel)).shellTarget("settings accounts remove")
                                 .disabled(keys.selected == nil)
                             Spacer(minLength: 0)
                         }
@@ -57,8 +57,8 @@ struct AccountsSettingsPane: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(rows, id: \.self) { r in
                     HStack(spacing: 6) {
-                        Text(verbatim: r.title).foregroundStyle(keys.selected == r.detail ? Color.white : p.label).lineLimit(1)
-                        Text(verbatim: r.detail).font(ShellFonts.small).foregroundStyle(keys.selected == r.detail ? Color.white : p.help).lineLimit(1)
+                        Text(verbatim: tr(r.title)).foregroundStyle(keys.selected == r.detail ? Color.white : p.label).lineLimit(1)
+                        Text(verbatim: tr(r.detail)).font(ShellFonts.small).foregroundStyle(keys.selected == r.detail ? Color.white : p.help).lineLimit(1)
                     }
                     .padding(.horizontal, SettingsLayout.labelInset)
                     .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
@@ -70,7 +70,7 @@ struct AccountsSettingsPane: View {
                 Spacer(minLength: 0)
             }
             if rows.isEmpty {
-                Text(verbatim: AccountsPage.emptyText)
+                Text(verbatim: tr(AccountsPage.emptyText))
                     .font(SettingsFonts.label)
                     .foregroundStyle(p.help)
                     .shellTarget("settings accounts empty")
@@ -114,10 +114,10 @@ struct AccountsKeySheet: View {
     var body: some View {
         let c = ShellColors(scheme)
         VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: AccountsPage.sheetTitle).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
-            Text(verbatim: AccountsPage.explanation).font(.system(size: 11)).foregroundStyle(c.label)
+            Text(verbatim: tr(AccountsPage.sheetTitle)).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
+            Text(verbatim: tr(AccountsPage.explanation)).font(.system(size: 11)).foregroundStyle(c.label)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: AccountsPage.keyNote).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(AccountsPage.keyNote)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
             row(AccountsPage.issuerLabel, c) {
                 TextField("00000000-0000-0000-0000-000000000000", text: $keys.form.issuerID).textFieldStyle(.roundedBorder).frame(width: 300)
@@ -129,22 +129,22 @@ struct AccountsKeySheet: View {
             }
             row(AccountsPage.keyFileLabel, c) {
                 HStack {
-                    Text(verbatim: keys.form.keyFile?.lastPathComponent ?? AccountsPage.noFileText)
+                    Text(verbatim: keys.form.keyFile?.lastPathComponent ?? tr(AccountsPage.noFileText))
                         .font(.system(size: 12)).foregroundStyle(keys.form.keyFile == nil ? c.secondaryLabel : c.label)
                         .lineLimit(1).truncationMode(.middle).frame(width: 210, alignment: .leading)
                         .shellTarget("settings accounts key file")
-                    Button(AccountsPage.chooseTitle) { keys.isChoosing = true }.buttonStyle(.bordered).shellTarget("settings accounts choose")
+                    Button(tr(AccountsPage.chooseTitle)) { keys.isChoosing = true }.buttonStyle(.bordered).shellTarget("settings accounts choose")
                 }
             }
             if let problem = keys.problem {
-                Text(verbatim: problem).font(.system(size: 11)).foregroundStyle(c.error).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: tr(problem)).font(.system(size: 11)).foregroundStyle(c.error).fixedSize(horizontal: false, vertical: true)
                     .shellTarget("settings accounts problem")
             }
             Spacer(minLength: 0)
             HStack(spacing: 8) {
                 Spacer()
                 Button("Cancel") { close() }.keyboardShortcut(.cancelAction).buttonStyle(.bordered).shellTarget("settings accounts cancel")
-                Button(AccountsPage.addTitle) { add() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+                Button(tr(AccountsPage.addTitle)) { add() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
                     .shellTarget("settings accounts confirm")
             }
         }
@@ -158,7 +158,7 @@ struct AccountsKeySheet: View {
 
     func row<V: View>(_ label: String, _ c: ShellColors, @ViewBuilder _ content: () -> V) -> some View {
         HStack(spacing: 8) {
-            Text(verbatim: label).font(.system(size: 13)).foregroundStyle(c.label).frame(width: 90, alignment: .trailing)
+            Text(verbatim: tr(label)).font(.system(size: 13)).foregroundStyle(c.label).frame(width: 90, alignment: .trailing)
             content()
         }
     }

@@ -75,8 +75,8 @@ struct OpenQuicklyPanel: View {
                 .foregroundStyle(Self.color(L.magnifier(dark: dark)))
                 .padding(.leading, CGFloat(L.magnifierX))
                 .accessibilityHidden(true)
-            TextField(text: Binding(get: { oq.query }, set: { oq.query = $0 }), prompt: Text(verbatim: L.placeholder)) {
-                Text(verbatim: L.placeholder)
+            TextField(text: Binding(get: { oq.query }, set: { oq.query = $0 }), prompt: Text(verbatim: tr(L.placeholder))) {
+                Text(verbatim: tr(L.placeholder))
             }
             .textFieldStyle(.plain)
             .font(.system(size: CGFloat(L.queryFontSize)))

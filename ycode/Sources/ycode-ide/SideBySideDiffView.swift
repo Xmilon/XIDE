@@ -37,7 +37,7 @@ struct SideBySideDiffView: View {
                 }
             }
             if lines.count > shown.count {
-                Text(verbatim: "\(lines.count - shown.count) more lines").font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr("\(lines.count - shown.count) more lines")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                     .padding(.horizontal, 12).padding(.vertical, 4)
             }
         }

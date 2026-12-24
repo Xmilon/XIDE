@@ -49,7 +49,7 @@ struct JumpBarMenuLabel: View {
             }
             if item.glyphName == SourceMark.todoGlyph { TodoGlyphView().frame(width: CGFloat(TodoGlyph.side), height: CGFloat(TodoGlyph.side)) }
             if let tile = item.tile { SymbolTileView(tile: tile) }
-            Text(verbatim: item.title).fontWeight(item.isBold ? .bold : .regular)
+            Text(verbatim: item.isEnabled ? item.title : trMixed(item.title)).fontWeight(item.isBold ? .bold : .regular)
         }
         .padding(.leading, CGFloat(item.indent) * 12)
     }
@@ -91,7 +91,7 @@ struct JumpBarSymbolMenu: View {
         Button { open() } label: {
             HStack(spacing: CGFloat(SymbolTile.gap)) {
                 if let tile = model.caretSymbolTile { SymbolTileView(tile: tile).shellTarget("jump bar symbol tile") }
-                Text(verbatim: model.caretSymbolTitle).font(ShellFonts.small)
+                Text(verbatim: model.languageFeatures.caretSymbol == nil ? tr(model.caretSymbolTitle) : model.caretSymbolTitle).font(ShellFonts.small)
                     .foregroundStyle(isActive ? c.label : c.secondaryLabel).lineLimit(1)
             }
         }
@@ -144,7 +144,7 @@ struct DocumentItemsList: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
-                TextField(JumpBarSegmentMenus.filterPlaceholder, text: Binding(get: { r.documentItemsQuery }, set: { r.documentItemsQuery = $0 }))
+                TextField(tr(JumpBarSegmentMenus.filterPlaceholder), text: Binding(get: { r.documentItemsQuery }, set: { r.documentItemsQuery = $0 }))
                     .textFieldStyle(.plain)
                     .font(ShellFonts.small)
                     .focused(fieldFocused)
@@ -172,7 +172,7 @@ struct DocumentItemsList: View {
                             Divider().padding(.vertical, 3)
                         } else {
                             HStack(spacing: 4) {
-                                Text(verbatim: item.isChecked ? "✓" : " ").font(ShellFonts.small).frame(width: 10)
+                                Text(verbatim: tr(item.isChecked ? "✓" : " ")).font(ShellFonts.small).frame(width: 10)
                                 JumpBarMenuLabel(item: item)
                             }
                             .font(ShellFonts.small)

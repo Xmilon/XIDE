@@ -56,7 +56,7 @@ public enum SourceControlRows {
         // The count right after the title, as the macOS navigator shows it
         // (`cross-platform-parity.md` §7).
         out.append(OutlineRow(id: gid, level: 1, title: "Uncommitted Changes", detail: String(s.changes.count), symbol: "square.and.pencil",
-                              tint: .accent, isExpandable: !s.changes.isEmpty, isExpanded: open, detailIsSecondary: true))
+                              tint: .accent, isExpandable: !s.changes.isEmpty, isExpanded: open, detailIsSecondary: true, isInterface: true))
         guard open else { return out }
         for c in s.changes {
             out.append(OutlineRow(id: "change:" + c.path, level: 2, title: changeTitle(c.path, root: s.repository?.root),
@@ -87,7 +87,7 @@ public enum SourceControlRows {
             let id = "group:" + title
             let open = !collapsed.contains(id)
             out.append(OutlineRow(id: id, level: 1, title: title, symbol: RepositoriesViewStyle.groupSymbols[title] ?? "folder.fill",
-                                  tint: .icon(.grey), isExpandable: true, isExpanded: open))
+                                  tint: .icon(.grey), isExpandable: true, isExpanded: open, isInterface: true))
             if open { out += children(2) }
         }
         group("Branches", { foldered(s.branches.map(\.name), current: s.currentBranch, key: "branch:", symbol: "arrow.triangle.branch",

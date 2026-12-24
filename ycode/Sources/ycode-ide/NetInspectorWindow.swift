@@ -88,8 +88,8 @@ struct NetToolbar: View {
                 .init(symbol: NetInspectorTexts.clearSymbol, help: NetInspectorTexts.clear, isEnabled: core != nil, target: "net clear") { model.clear() },
             ])
             Picker("", selection: Binding(get: { core?.pane ?? .requests }, set: { model.setPane($0) })) {
-                Text(verbatim: NetInspectorTexts.requests).tag(NetInspectorCore.Pane.requests)
-                Text(verbatim: NetInspectorTexts.mocks).tag(NetInspectorCore.Pane.mocks)
+                Text(verbatim: tr(NetInspectorTexts.requests)).tag(NetInspectorCore.Pane.requests)
+                Text(verbatim: tr(NetInspectorTexts.mocks)).tag(NetInspectorCore.Pane.mocks)
             }
             .pickerStyle(.segmented)
             .fixedSize()
@@ -97,7 +97,7 @@ struct NetToolbar: View {
             .shellTarget("net pane")
             Spacer(minLength: 8)
             Menu {
-                Button(NetInspectorTexts.allApps) { model.setApp(nil) }
+                Button(tr(NetInspectorTexts.allApps)) { model.setApp(nil) }
                 ForEach(core?.apps ?? [], id: \.self) { a in Button(a) { model.setApp(a) } }
             } label: {
                 PopUpLook(title: core?.app ?? NetInspectorTexts.allApps)
@@ -107,7 +107,7 @@ struct NetToolbar: View {
             .shellTarget("net app menu")
             // Other Traffic: a text toggle in a capsule, as on macOS.
             Button { model.setShowSockets(!(core?.showSockets ?? false)) } label: {
-                Text(verbatim: NetInspectorTexts.showSockets).font(ShellFonts.toolbarItem)
+                Text(verbatim: tr(NetInspectorTexts.showSockets)).font(ShellFonts.toolbarItem)
                     .foregroundStyle(core?.showSockets == true ? c.label : c.secondaryLabel)
                     .padding(.horizontal, 12)
                     .frame(height: CGFloat(WorkspaceChrome.toolbarItemHeight))
@@ -115,7 +115,7 @@ struct NetToolbar: View {
             }
             .buttonStyle(.plain)
             .disabled(core == nil)
-            .help(NetInspectorTexts.showSocketsHelp)
+            .help(tr(NetInspectorTexts.showSocketsHelp))
             .shellTarget("net sockets")
             GlassSegments(segments: [
                 .init(symbol: NetInspectorTexts.exportSymbol, help: NetInspectorTexts.exportHAR, isEnabled: core != nil, target: "net export") {
@@ -124,7 +124,7 @@ struct NetToolbar: View {
             ])
             HStack(spacing: 4) {
                 Image(systemName: NetInspectorTexts.filterSymbol).font(.system(size: 11)).foregroundStyle(c.barIcon)
-                TextField(NetInspectorTexts.filterPlaceholder, text: Binding(get: { model.filter }, set: { model.filter = $0 }))
+                TextField(tr(NetInspectorTexts.filterPlaceholder), text: Binding(get: { model.filter }, set: { model.filter = $0 }))
                     .textFieldStyle(.plain).font(ShellFonts.small)
             }
             .padding(.horizontal, 8)
@@ -148,10 +148,10 @@ struct NetStatusBar: View {
         let c = ShellColors(scheme)
         HStack(spacing: 6) {
             if let e = core.error {
-                Text(verbatim: NetInspectorTexts.unreachable + ": " + e).font(ShellFonts.small).foregroundStyle(c.error).lineLimit(1)
+                Text(verbatim: tr(NetInspectorTexts.unreachable) + ": " + e).font(ShellFonts.small).foregroundStyle(c.error).lineLimit(1)
             } else {
                 Circle().fill(core.paused ? c.secondaryLabel : c.success).frame(width: 7, height: 7)
-                Text(verbatim: core.statusText).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                Text(verbatim: tr(core.statusText)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).lineLimit(1)
             }
             Spacer(minLength: 0)
         }
@@ -169,8 +169,8 @@ struct NetEmptyState: View {
     var body: some View {
         let c = ShellColors(scheme)
         VStack(spacing: 6) {
-            Text(verbatim: title).font(.system(size: 17, weight: .semibold)).foregroundStyle(c.secondaryLabel)
-            Text(verbatim: detail).font(.system(size: 12)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(title)).font(.system(size: 17, weight: .semibold)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(detail)).font(.system(size: 12)).foregroundStyle(c.secondaryLabel)
                 .multilineTextAlignment(.center).frame(maxWidth: 360)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -210,7 +210,7 @@ struct NetRequestTable: View {
             HStack(spacing: 0) {
                 ForEach(NetColumn.allCases, id: \.self) { col in
                     HStack(spacing: 3) {
-                        Text(verbatim: col.title).font(.system(size: 11, weight: .medium)).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                        Text(verbatim: tr(col.title)).font(.system(size: 11, weight: .medium)).foregroundStyle(c.secondaryLabel).lineLimit(1)
                         if core.sortColumn == col {
                             Image(systemName: core.ascending ? "chevron.up" : "chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(c.secondaryLabel)
                         }
@@ -249,9 +249,9 @@ struct NetRequestTable: View {
                             .contentShape(Rectangle())
                             .onTapGesture { model.select(r.id) }
                             .contextMenu {
-                                if r.kind == .http { Button(NetInspectorTexts.mockThis) { model.mockThis(r.id) } }
-                                Button(NetInspectorTexts.copyURL) { ShellClipboard.copy(r.url) }
-                                if r.kind == .http { Button(NetInspectorTexts.copyCurl) { ShellClipboard.copy(NetInspectorCore.curl(r)) } }
+                                if r.kind == .http { Button(tr(NetInspectorTexts.mockThis)) { model.mockThis(r.id) } }
+                                Button(tr(NetInspectorTexts.copyURL)) { ShellClipboard.copy(r.url) }
+                                if r.kind == .http { Button(tr(NetInspectorTexts.copyCurl)) { ShellClipboard.copy(NetInspectorCore.curl(r)) } }
                             }
                             .shellTarget("net row \(pair.offset)")
                         }
@@ -276,7 +276,7 @@ struct NetDetailView: View {
                 HStack {
                     Picker("", selection: Binding(get: { core.tab }, set: { model.setTab($0) })) {
                         ForEach(NetInspectorCore.DetailTab.allCases, id: \.self) { t in
-                            Text(verbatim: NetInspectorTexts.tabs[t.rawValue]).tag(t)
+                            Text(verbatim: tr(NetInspectorTexts.tabs[t.rawValue])).tag(t)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -314,7 +314,7 @@ struct NetHeadersView: View {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(Array(sections.enumerated()), id: \.offset) { s in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: s.element.0).font(.system(size: 12, weight: .semibold)).foregroundStyle(c.label)
+                        Text(verbatim: tr(s.element.0)).font(.system(size: 12, weight: .semibold)).foregroundStyle(c.label)
                         ForEach(Array(s.element.1.enumerated()), id: \.offset) { kv in
                             HStack(alignment: .top, spacing: 8) {
                                 Text(verbatim: kv.element.0).font(.system(size: 12)).foregroundStyle(c.secondaryLabel)
@@ -345,7 +345,7 @@ struct NetBodyView: View {
                 FileImage(url: image)
                     .frame(maxWidth: CGFloat(NetInspectorLayout.imagePreviewMax), maxHeight: CGFloat(NetInspectorLayout.imagePreviewMax))
                     .shellTarget("net image")
-                Text(verbatim: caption).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(caption)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let text {
@@ -376,7 +376,7 @@ struct NetTimingView: View {
                 ForEach(Array(rows.enumerated()), id: \.offset) { pair in
                     let r = pair.element
                     HStack(spacing: 10) {
-                        Text(verbatim: r.title).font(.system(size: 12)).foregroundStyle(c.label)
+                        Text(verbatim: tr(r.title)).font(.system(size: 12)).foregroundStyle(c.label)
                             .frame(width: CGFloat(NetInspectorLayout.timingTitleWidth), alignment: .leading)
                         ZStack(alignment: .leading) {
                             Capsule(style: .continuous).fill(c.rowSelection.opacity(0.5)).frame(width: CGFloat(Self.barWidth), height: CGFloat(NetInspectorLayout.timingBarHeight))
@@ -393,7 +393,7 @@ struct NetTimingView: View {
                 }
                 Hairline(color: c.separator).padding(.vertical, 4)
                 HStack(spacing: 10) {
-                    Text(verbatim: "Total").font(.system(size: 12, weight: .semibold)).foregroundStyle(c.label)
+                    Text(verbatim: tr("Total")).font(.system(size: 12, weight: .semibold)).foregroundStyle(c.label)
                         .frame(width: CGFloat(NetInspectorLayout.timingTitleWidth), alignment: .leading)
                     Spacer().frame(width: CGFloat(Self.barWidth))
                     Text(verbatim: NetPresentation.milliseconds(record.duration() * 1000)).font(.system(size: 12, weight: .semibold, design: .monospaced))
@@ -437,13 +437,13 @@ struct NetMocksView: View {
                 }
                 Hairline(color: c.separator)
                 HStack(spacing: 4) {
-                    Button { model.addRule() } label: { BarIcon("plus", size: 12) }.buttonStyle(.plain).help(NetInspectorTexts.addRule).shellTarget("net add rule")
+                    Button { model.addRule() } label: { BarIcon("plus", size: 12) }.buttonStyle(.plain).help(tr(NetInspectorTexts.addRule)).shellTarget("net add rule")
                     Button {
                         if let id = core.selectedRuleID {
                             if core.draft?.isNew == true { model.selectRule(nil) } else { model.removeRule(id) }
                         }
                     } label: { BarIcon("minus", size: 12, isEnabled: core.selectedRuleID != nil) }
-                    .buttonStyle(.plain).disabled(core.selectedRuleID == nil).help(NetInspectorTexts.removeRule).shellTarget("net remove rule")
+                    .buttonStyle(.plain).disabled(core.selectedRuleID == nil).help(tr(NetInspectorTexts.removeRule)).shellTarget("net remove rule")
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 6)
@@ -466,7 +466,7 @@ struct NetMocksView: View {
         return HStack(spacing: 6) {
             Toggle("", isOn: Binding(get: { r.enabled }, set: { model.setRule(r.id, enabled: $0) }))
                 .toggleStyle(.checkbox).labelsHidden().disabled(unsaved)
-            Text(verbatim: unsaved && r.url.isEmpty ? "New Rule" : r.summary).font(.system(size: 12))
+            Text(verbatim: unsaved && r.url.isEmpty ? tr("New Rule") : r.summary).font(.system(size: 12))
                 .foregroundStyle(on ? Color.white : (r.enabled ? c.label : c.secondaryLabel)).lineLimit(1)
             Spacer(minLength: 0)
         }
@@ -495,28 +495,28 @@ struct NetRuleForm: View {
                     Toggle("", isOn: Binding(get: { d.rule.enabled }, set: { v in model.editDraft { $0.rule.enabled = v } })).toggleStyle(.checkbox).labelsHidden()
                 }
                 field(NetInspectorTexts.app, w, c) {
-                    TextField(NetInspectorTexts.appPlaceholder, text: Binding(get: { d.rule.app ?? "" }, set: { v in model.editDraft { $0.rule.app = v } }))
+                    TextField(tr(NetInspectorTexts.appPlaceholder), text: Binding(get: { d.rule.app ?? "" }, set: { v in model.editDraft { $0.rule.app = v } }))
                         .textFieldStyle(.roundedBorder).shellTarget("net form app")
                 }
                 field(NetInspectorTexts.method, w, c) {
                     Menu {
                         ForEach(NetInspectorTexts.methods, id: \.self) { m in
-                            Button(NetInspectorTexts.methodTitle(m)) { model.editDraft { $0.rule.method = m } }
+                            Button(tr(NetInspectorTexts.methodTitle(m))) { model.editDraft { $0.rule.method = m } }
                         }
                     } label: { PopUpLook(title: NetInspectorTexts.methodTitle(d.rule.method)) }
                     .menuStyle(.borderlessButton).frame(width: 120).shellTarget("net form method")
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     field(NetInspectorTexts.urlPattern, w, c) {
-                        TextField(NetInspectorTexts.urlPatternPlaceholder, text: Binding(get: { d.rule.url }, set: { v in model.editDraft { $0.rule.url = v } }))
+                        TextField(tr(NetInspectorTexts.urlPatternPlaceholder), text: Binding(get: { d.rule.url }, set: { v in model.editDraft { $0.rule.url = v } }))
                             .textFieldStyle(.roundedBorder).shellTarget("net form url")
                     }
-                    Text(verbatim: NetInspectorTexts.urlPatternHelp).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).padding(.leading, w + 8)
+                    Text(verbatim: tr(NetInspectorTexts.urlPatternHelp)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel).padding(.leading, w + 8)
                 }
                 field(NetInspectorTexts.response, w, c) {
                     Picker("", selection: Binding(get: { d.fails ? 1 : 0 }, set: { v in model.editDraft { $0.fails = v == 1 } })) {
-                        Text(verbatim: NetInspectorTexts.respondKinds[0]).tag(0)
-                        Text(verbatim: NetInspectorTexts.respondKinds[1]).tag(1)
+                        Text(verbatim: tr(NetInspectorTexts.respondKinds[0])).tag(0)
+                        Text(verbatim: tr(NetInspectorTexts.respondKinds[1])).tag(1)
                     }
                     .pickerStyle(.segmented).fixedSize().shellTarget("net form kind")
                 }
@@ -524,7 +524,7 @@ struct NetRuleForm: View {
                     field(NetInspectorTexts.error, w, c) {
                         Menu {
                             ForEach(NetMockRule.errorNames, id: \.name) { e in
-                                Button(e.title) { model.editDraft { $0.rule.fail = e.name } }
+                                Button(tr(e.title)) { model.editDraft { $0.rule.fail = e.name } }
                             }
                         } label: {
                             PopUpLook(title: NetMockRule.errorNames.first { $0.name == (d.rule.fail ?? NetMockRule.errorNames[0].name) }?.title ?? (d.rule.fail ?? ""))
@@ -557,16 +557,16 @@ struct NetRuleForm: View {
                     HStack(spacing: 6) {
                         TextField("0", text: Binding(get: { d.delayText }, set: { v in model.editDraft { $0.delayText = v } }))
                             .textFieldStyle(.roundedBorder).frame(width: 80).shellTarget("net form delay")
-                        Text(verbatim: NetInspectorTexts.delayUnit).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                        Text(verbatim: tr(NetInspectorTexts.delayUnit)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                     }
                 }
                 HStack(spacing: 8) {
                     if let m = model.formMessage {
-                        Text(verbatim: m).font(ShellFonts.small).foregroundStyle(c.error).lineLimit(2).shellTarget("net form message")
+                        Text(verbatim: tr(m)).font(ShellFonts.small).foregroundStyle(c.error).lineLimit(2).shellTarget("net form message")
                     }
                     Spacer(minLength: 0)
-                    Button(NetInspectorTexts.revertRule) { model.revertDraft() }.shellTarget("net revert")
-                    Button(NetInspectorTexts.applyRule) { model.applyDraft() }.buttonStyle(.borderedProminent).shellTarget("net apply")
+                    Button(tr(NetInspectorTexts.revertRule)) { model.revertDraft() }.shellTarget("net revert")
+                    Button(tr(NetInspectorTexts.applyRule)) { model.applyDraft() }.buttonStyle(.borderedProminent).shellTarget("net apply")
                 }
                 .padding(.top, 6)
             }
@@ -578,7 +578,7 @@ struct NetRuleForm: View {
 
     func field<V: View>(_ title: String, _ w: CGFloat, _ c: ShellColors, @ViewBuilder _ content: () -> V) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(verbatim: title).font(.system(size: 12)).foregroundStyle(c.secondaryLabel).frame(width: w, alignment: .trailing)
+            Text(verbatim: tr(title)).font(.system(size: 12)).foregroundStyle(c.secondaryLabel).frame(width: w, alignment: .trailing)
             content()
             Spacer(minLength: 0)
         }

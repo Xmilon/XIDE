@@ -1,0 +1,605 @@
+# Texts check-italian.py finds that are not translated on purpose: code, commands,
+# build and console output, file names, fonts, device names, HTTP status names,
+# build setting titles and Info.plist key names. One JSON string per line, under
+# the file it was first seen in.
+# AccessibilityInspectorPanes.swift
+"HH:mm:ss"
+# BuildBezel.swift
+"bezel shot %@ %@: %@\n"
+# DebugEditors.swift
+"line:%@:%@"
+# GaugeWindow.swift
+"%@ %@ ms"
+"%@ ms"
+# ProjectEditorBuildTabs.swift
+"pe setting %@ row"
+"pe system rule %@"
+# SchemeEditorSheet.swift
+"scheme table %@ row %@"
+"scheme table %@ row %@ col %@"
+# SettingsPaneAppearance.swift
+"%@/%@/slider"
+"%@/%@/color"
+# SettingsPaneShortcuts.swift
+"Ctrl+Shift+K"
+# SourceEditorController+FontPanel.swift
+"Noto Sans Mono"
+# SourceEditorView+DocComments.swift
+"Hg"
+# YcodeIDEApp.swift
+"Inter 24pt"
+"Noto Sans"
+# CommandLineBuild.swift
+", the default here."
+# DeviceHubSimHostBackend.swift
+"tail -n %@ %@ 2>/dev/null"
+# DeviceHubStandIn.swift
+"iPad (A16)"
+"%@-%@.sock"
+"the stand-in display could not listen"
+"error: the stand-in host does not know %@"
+# InterfaceBuilderShellModel.swift
+"iPhone SE (3rd generation)"
+"iPad Pro 11-inch"
+"iPad Pro 13-inch"
+# PhoneMirrorModel.swift
+"{\"t\":\"key\",\"k\":\"%@\"}"
+# PhoneSetup.swift
+"sudo pacman -S ffmpeg"
+# PreviewCanvasEngine.swift
+"payload-%@.so"
+"Rendered-%@"
+"Rendered-"
+"relaunch host: %@"
+# SchemeEditorShellModel.swift
+"$(SRCROOT)/LLDBInitFile"
+"$(BUILT_PRODUCTS_DIR)"
+# ShellAppModel+Gauge.swift
+", saved to %@"
+"%@-%@.gaugetrace"
+# ShellDebugModel+Editing.swift
+"0x%@"
+# ShellGaugeModel.swift
+"%@ Hz"
+# ShellImageFile.swift
+"%@ × %@ DPI"
+# ShellMenuModel.swift
+"%@ | %@ ▸ | %@ | enabled ✓"
+"%@ | %@ ▸ | %@ | enabled"
+"%@ | %@ ▸ | %@ | disabled ✓"
+"%@ | %@ ▸ | %@ | disabled"
+"%@ | %@ | %@ | enabled ✓"
+"%@ | %@ | %@ | enabled"
+"%@ | %@ | %@ | disabled ✓"
+"%@ | %@ | %@ | disabled"
+# ShellRemoteRun+TV.swift
+"Debug-appletvsimulator"
+"Debug-iphonesimulator"
+# ShellRemoteRun.swift
+"generic/platform=iOS Simulator"
+"Building %@ for the %@…\n"
+"Uploaded %@ to %@\n"
+"Installing and launching %@ on %@…\n"
+# ShellRemoteRunProgress.swift
+"Creating %@ on %@…\n"
+"Created %@. Its first boot sets the device up and takes a few minutes; later runs start in seconds.\n"
+"%@ is running; saving it and starting it again with the app…\n"
+"Booting %@… %@ s\n"
+"%@ is running (%@ s).\n"
+"%@'s display is up (%@ s); waiting for the app to open.\n"
+"%@ is open on %@ (%@ s).\n"
+" The host's log for it ends with:\n"
+# ShellRunIOS.swift
+"Ycode.ios.linker"
+"%@/clang/%@/lib/darwin/libclang_rt.iossim.a"
+"/usr/lib/%@/bin/ld64.lld"
+"Removed %@"
+# ShellRunIOSLocal.swift
+"; exec env "
+"build %@ (incremental) sign %@ install %@ launch %@ first frame %@"
+"build %@ sign %@ install %@ launch %@ first frame %@"
+"app launch:"
+"app install:"
+"ylaunch: installed"
+"ylaunch: launched"
+"Ycode: the build made no .app in %@/Products/Debug-iphonesimulator."
+"Ycode: signing %@ failed: %@"
+"Ycode: stopped before %@ was launched."
+"Ycode: copying the app failed: %@"
+"Ycode Simulator stopped\n"
+"Ycode Simulator ended with status %@\n"
+# ShellRunIOSSigning.swift
+"the signature of %@ does not verify: "
+"Signed %@ (%@, by the build)\n"
+"Signed %@ (%@, %@ item)\n"
+"Signed %@ (%@, %@ items)\n"
+# ShellSimulatorDebug.swift
+"The debugger attaches only to a simulator host on this computer; %@ runs %@ without it.\n"
+# SimDeviceTap.swift
+"not a display address: %@"
+"no hello from %@"
+# SimulatorPreviewEngine.swift
+"relaunch host: the payload travels in the app"
+# SourceControlRows.swift
+"%@ / project.xcworkspace"
+"group:Uncommitted Changes"
+# TestShellModel.swift
+"test:%@#%@"
+"suite:%@/%@"
+# WorkspaceShellModel+Tests.swift
+"report:%@/Tests"
+# WorkspaceShellModel.swift
+"Run on %@ stopped.\n"
+"Run on %@ failed: %@\n"
+# AXInspectorSnapshot.swift
+"%@ × %@ pt"
+# DeveloperTools.swift
+"xcode-select -p"
+# ProductIdentity.swift
+"macOS (arm64)"
+"macOS (x86_64)"
+"Linux arm64"
+"Linux x86-64"
+"macOS %@.%@"
+# CodingAssistantModel.swift
+"Continue exactly where your last reply stopped. Do not repeat anything."
+# BreakpointConditionCompletion.swift
+"Self"
+# ConsoleRows.swift
+"file ((?:~|/)?(?:[\\w.+\\-]+/)*[\\w.+\\-]+\\.[A-Za-z][\\w]*), line (\\d+)"
+# DebugPresentation.swift
+"/proc/%@/%@"
+# ArchiveCommand.swift
+"OTHER_SWIFT_FLAGS=-resource-dir %@/usr/lib/swift"
+# CompletionListLayout.swift
+"Pr"
+"Op"
+"func %@ -> %@"
+"var %@: %@"
+"let %@: %@"
+# JumpBarMenus.swift
+"#pragma mark"
+"Ex"
+# PreviewCanvasModel.swift
+"#Recent"
+"#Devices"
+# GaugeLayout.swift
+"%@ ms  %%5.1f%%%%"
+"%@–%@ ms · "
+"%%@%@\n%@ samples, %@ %%%%"
+# AssetCatalogOutline.swift
+"Content.imageset"
+"App Icon - App Store.imagestack"
+"App Icon.imagestack"
+"Top Shelf Image Wide.imageset"
+"Top Shelf Image.imageset"
+# AssistantModeCatalog.swift
+"\nParameters"
+"\nReturn Value\n  %@"
+"\nThrows\n  %@"
+"\nDiscussion"
+# BreakpointList.swift
+"Bucket"
+"the root element is %@, not Bucket"
+# BuildLogSections.swift
+"Prepare packages"
+"Resolve Package Graph"
+"Planning build"
+"SwiftPM Write sources"
+"SwiftPM Write swift-version"
+"SwiftPM Write"
+"The following build commands failed:"
+# EditorDisplayModel.swift
+"defined(%@)"
+"!defined(%@)"
+# EditorMenu.swift
+"⌃Space"
+"⌃⌥Space"
+# FlickProfile.swift
+"2x 120 Hz (round 11)"
+"1x 100 Hz (round 10)"
+# GitHistory.swift
+"checkout: moving from "
+"branch.%@.remote"
+"MMM d, yyyy"
+"MMM d, yyyy 'at' h:mm a"
+# OpenQuicklySDK.swift
+"%@/%@/Modules/%@.swiftmodule"
+"%@/%@/Headers"
+"SDK › Frameworks › %@"
+# Preferences+Reference.swift
+"Ycode.suppress."
+# Preferences.swift
+"Ycode.%@"
+# ReportModel.swift
+"Linking %@"
+"Link %@"
+"Building %@"
+"Build %@"
+"Compiling %@"
+"Compile %@"
+"Emitting module %@"
+"Emit module %@"
+"Applying"
+"Compiled"
+"Signing %@"
+"Sign %@"
+"Copying %@"
+"Copy %@"
+"%@Tests"
+# SettingsRound5.swift
+"%@ GB"
+"%@ MB"
+"/data/ycode/runtimes/iOS-27.0, …"
+"com.example.label, …"
+# SettingsRound7.swift
+"rgb %@ %@ %@ 1"
+# SymbolInstances.swift
+"(?<![A-Za-z0-9_])"
+"(?![A-Za-z0-9_])"
+# Templates.swift
+"#pragma once\n"
+"public func greeting() -> String { \"%@\" }\n"
+"print(\"%@\")\n"
+"// !$*UTF8*$!\n{ archiveVersion = 1; classes = {}; objectVersion = 77; objects = {}; rootObject = 000000000000000000000000; }\n"
+"PBXGroup"
+"$(TARGET_NAME)"
+"NSApplication"
+"-Onone"
+"PBXProject"
+"Base"
+"Main"
+"UITests"
+"Mapping"
+"Art"
+"Intents"
+"Particle"
+"Stickers"
+"Localizable"
+"Table Of Contents"
+"Config"
+"Library/Developer/Ycode/Untitled Projects"
+"\"info\" : { \"author\" : \"ycode\", \"version\" : 1 }"
+"\"colors\" : [ { \"idiom\" : \"universal\" } ],\n  \"info\" : { \"author\" : \"ycode\", \"version\" : 1 }"
+"\"images\" : [ { \"idiom\" : \"universal\", \"platform\" : \"ios\", \"size\" : \"1024x1024\" } ],\n  \"info\" : { \"author\" : \"ycode\", \"version\" : 1 }"
+"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]"
+"DEBUG $(inherited)"
+# TestRepetition.swift
+"Ycode: %@: %@, %@."
+# TextCommands.swift
+"<#Description#>"
+"/// - Parameter %@: <#%@ description#>"
+"/// - Parameters:"
+"///   - %@: <#%@ description#>"
+"/// - Returns: <#description#>"
+"/// - Throws: <#description#>"
+# XMLSource.swift
+"<![CDATA["
+# NewProjectCLI.swift
+"  %@ %@  (not available)"
+# TemplateOptions.swift
+"OSXPlatform"
+# IssueNavigatorModel.swift
+"Kind = %@"
+"≠ Deprecation"
+"Compiling "
+# ChooserList.swift
+"%@ (arm64, x86_64)"
+# Capabilities.swift
+"%@/%@.entitlements"
+# ProjectDocumentInspectorModel.swift
+"checkbox:Minimize Project References"
+"checkbox:Strictly Validate"
+# ProjectEditorInfoAndTesting.swift
+"$(BUILT_PRODUCTS_DIR)/%@.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/%@"
+"$(TEST_HOST)"
+"NSServices"
+# ProjectEditorModel+General.swift
+"$(PRODUCT_NAME)"
+"$(PRODUCT_BUNDLE_IDENTIFIER)"
+"$(MARKETING_VERSION)"
+"$(CURRENT_PROJECT_VERSION)"
+# ProjectEditorModel+InfoTypes.swift
+"NSMessage"
+# ProjectEditorReference.swift
+"Bundle name"
+"Bundle identifier"
+"InfoDictionary version"
+"Bundle version string (short)"
+"Bundle version"
+"Executable file"
+"Application requires iPhone environment"
+"Application Scene Manifest"
+"Supported interface orientations"
+"Bundle OS Type code"
+"Default localization"
+"Application supports indirect input events"
+"Bundle display name"
+"Copyright (human-readable)"
+"Application Category"
+"Minimum system version"
+"Principal class"
+"Main storyboard file base name"
+"UISupportedInterfaceOrientations~iphone"
+"Supported interface orientations (iPhone)"
+"UISupportedInterfaceOrientations~ipad"
+"Supported interface orientations (iPad)"
+"Enable Multiple Windows"
+"Scene Configuration"
+"Launch screen interface file base name"
+"Status bar is initially hidden"
+"Status bar style"
+"Required device capabilities"
+"Requires full screen"
+"App Uses Non-Exempt Encryption"
+"LSUIElement"
+"Application is agent (UIElement)"
+"Document types"
+"URL types"
+"$(EXECUTABLE_NAME)"
+"$(PRODUCT_BUNDLE_PACKAGE_TYPE)"
+"$(DEVELOPMENT_LANGUAGE)"
+"$(MACOSX_DEPLOYMENT_TARGET)"
+"Deployment"
+"Installation Directory"
+"Strip Linked Product"
+"Targeted Device Families"
+"Info.plist Values"
+"Application Scene Manifest (Generation)"
+"Launch Screen (Generation)"
+"Supported Interface Orientations"
+"Supports Indirect Events"
+"Linking - General"
+"Runpath Search Paths"
+"Packaging"
+"Generate Info.plist File"
+"Info.plist File"
+"Product Bundle Identifier"
+"Code Signing Style"
+"Versioning"
+"Current Project Version"
+"Marketing Version"
+"Swift Compiler - Language"
+"Swift Language Version"
+# HostSetup.swift
+"bash -s -- "
+"ssh -t %@ "
+"sudo bash %@ "
+# RuntimeCLI.swift
+"         see the wizard's %@ step (Window ▸ Downloads on Linux, Settings ▸ Components on macOS)"
+"         the wizard does this after you confirm its command"
+# RuntimeDirectDownload.swift
+"the asset service's answer (nothing was downloaded)"
+"/%@.aar"
+"/%@.expanded"
+"Apple (route B, %@)"
+"Apple's CDN"
+"/%@.work"
+"/import-%@.work"
+# RuntimeDownloadModel.swift
+"/Downloads/Ycode Runtimes"
+"Xcode"
+"sudo xcode-select -s /Applications/Xcode.app"
+# RuntimeDownloader.swift
+"SHA-256 %@…, expected %@…"
+# RuntimeHost.swift
+"uname -sm"
+"%@:%@/RuntimeRoot/"
+"mkdir -p %@"
+"printf '%%s\\n' %@ > %@"
+"du -sk %@ 2>/dev/null | cut -f1"
+# RuntimeImageReader.swift
+"7-Zip: the APFS partition is %@"
+"7-Zip: reading the volume's %@ items"
+# RuntimeSetup.swift
+"xcrun simctl runtime list -j"
+"xcrun simctl list runtimes -j"
+"xcodebuild -runFirstLaunch"
+"sudo usermod -aG kvm $USER"
+# RuntimeTransport.swift
+"(\"?ArchiveDecryptionKey\"?\\s*[:=]\\s*\"?)[^\",\\s<}]+"
+"If-None-Match: %@"
+"Content-Type: application/json"
+# RuntimeTrust.swift
+"/%@.cer"
+"%@ from %@ does not have its published fingerprint"
+"/%@.pem"
+"-----BEGIN CERTIFICATE-----\n"
+"\n-----END CERTIFICATE-----\n"
+"%@ is out of date"
+"%@ is not a CA"
+"%@ is not signed by %@"
+"certificate: bad DER"
+# XZ.swift
+"an XZ chunk did not decode (liblzma %@, %@ of %@ bytes)"
+# SchemeTestTable.swift
+"Testables"
+# HeadsetCLI.swift
+"   [ok] %@: %@"
+"   [missing] %@: %@"
+"        run yourself: %@"
+" (sha256 %@)"
+"        run yourself: "
+"headset viewer stopped in %@ s; the desktop viewer takes the display back when it connects"
+"in headset after %@ s"
+"see viewer.log in %@"
+# RemotePairing.swift
+"Ycode.remote.pairs"
+# RemoteRun.swift
+"mkdir -p %@ %@ %@"
+"the trace could not be copied from %@ (rsync %@): %@"
+"platform=iOS Simulator,name=Ycode Simulator,arch=arm64"
+"YCODE_LEAN_BOOT=daemons "
+"%@/debug/%@.sock"
+"debug: gdb-remote stub listening on "
+"settings set target.exec-search-paths \"%@\""
+"settings set target.process.memory-cache-line-size 16384"
+"settings set target.enable-trampoline-support false"
+"could not run %@"
+"ssh mkdir failed (%@): %@"
+"rsync failed (%@): %@"
+"kill -%@ %@"
+"Ycode Simulator ended with status %@ (see ycode-simd's exit codes)\n"
+# RemoteSimulator+DeviceHub.swift
+"mkdir -p %@; echo YCODE-REMOTE-PID $$; exec %@%@"
+# RemoteSimulator+Previews.swift
+"%@/apps/previews-%@/%@"
+"mkdir -p %@ %@; rm -f %@/payload-*.dylib %@/plan.json; "
+"%@/display: > %@; echo YCODE-REMOTE-PID $$; exec env YCODE_WARM_BOOT=1 %@%@"
+# RemoteSimulatorTargets+TV.swift
+"Apple TV 4K (3rd generation) (at 1080p)"
+"Apple TV 4K (3rd generation)"
+"generic/platform=tvOS Simulator"
+# RemoteSimulatorTargets.swift
+"Apple Watch Series 12 (46mm)"
+"Apple Watch Series 12 (42mm)"
+"Apple Watch Ultra 4 (49mm)"
+"Apple Watch Series 11 (46mm)"
+"Apple Watch Series 11 (42mm)"
+"Apple Watch Series 10 (46mm)"
+"Apple Watch Series 10 (42mm)"
+"Apple Watch Series 9 (45mm)"
+"Apple Watch Series 9 (41mm)"
+"Apple Watch Ultra 3 (49mm)"
+"Apple Watch Ultra 2 (49mm)"
+"Apple Watch SE 3 (44mm)"
+"Apple Watch SE 3 (40mm)"
+"iPad Pro 13-inch (M5)"
+"Apple Vision Pro"
+"generic/platform=watchOS Simulator"
+"generic/platform=visionOS Simulator"
+# RemoteWatchRun.swift
+"installApp failed: %@"
+"launched %@ on %@"
+"openApp failed: %@"
+# SimctlDeviceControl+LivePoller.swift
+"Ycode live picture %@"
+# SimctlDeviceControl.swift
+"Could not %@ the simulator"
+# SimulatorRun.swift
+"simctl %@: %@"
+"Program ended with exit code: %@\n"
+"pgrep -f"
+# StubDebugAttach.swift
+"process handle -s true -p false -n true SIGCHLD"
+"process handle -s true -p true -n true SIGUSR1"
+# WorkspaceSession+BreakpointActions.swift
+"<%@: unavailable>"
+# WorkspaceSession+DebugUI.swift
+"Program ended with exit code: 9\n"
+# WorkspaceSession+Product.swift
+".build/%@/Modules"
+"%@-apple-%@%@-simulator"
+# WorkspaceSession.swift
+"error: no process is being debugged\n"
+"HH:mm:ss.SSS"
+"[Target] "
+"[Input] "
+"[Debugger] "
+"expression -- %@ = %@"
+# ConflictEditorState.swift
+"No %@s"
+# GitRepository+Branches.swift
+"refs/heads/%@...%@"
+"refs/heads/%@:refs/heads/%@"
+# GitRepository+Integration.swift
+"WIP on "
+"On "
+# SourceControlRowMenu.swift
+"https://%@/%@"
+# SchemeCapsuleIcons.swift
+"Pods"
+# AppleIDSignInModel.swift
+"code not accepted: %@"
+"text message failed: "
+"teams not read: "
+"sign-in failed: "
+# AppleIDAnswers.swift
+" → failed: %@"
+" in %@ ms"
+", Status ec %@"
+", au "
+"(not a name)"
+", em \"%@\""
+", answer %@, %@ bytes"
+"Content-Type"
+# DeviceCommands.swift
+"yyyy-MM-dd 'at' HH.mm.ss"
+"Screenshot %@ %@.png"
+"Screen Recording %@ %@.mov"
+# FleetHub.swift
+"rm -f %@"
+# NetInspect.swift
+"SVG+XML"
+", %@ ms"
+"Switching Protocols"
+"Created"
+"Accepted"
+"No Content"
+"Partial Content"
+"Moved Permanently"
+"See Other"
+"Not Modified"
+"Temporary Redirect"
+"Permanent Redirect"
+"Bad Request"
+"Unauthorized"
+"Forbidden"
+"Not Found"
+"Method Not Allowed"
+"Request Timeout"
+"Conflict"
+"Gone"
+"Content Too Large"
+"Unsupported Media Type"
+"Unprocessable Content"
+"Too Many Requests"
+"Internal Server Error"
+"Not Implemented"
+"Bad Gateway"
+"Service Unavailable"
+"Gateway Timeout"
+# SimFeatures.swift
+"larger-accessibility-sizes on"
+"larger-accessibility-sizes off"
+"voiceover-running yes"
+"voiceover-running no"
+# Core.swift
+"Ollama"
+"Claude Code"
+"Codex"
+"Antigravity"
+"HTTP %@: %@"
+# ProvisioningTexts.swift
+"Ycode "
+"Ycode Managed: "
+"Ycode %@"
+" (in target '%@' from project '%@')"
+# DistributionValues.swift
+"Mac App Distribution"
+"exportOptionsPlist error for key \"method\" expected one {%@} but found %@"
+"exportOptionsPlist error for key \"destination\": expected one of {%@}, but found %@"
+"Unknown \"signingStyle\" specified %@. Must be either automatic or manual."
+"exportOptionsPlist error for key \"thinning\": expected one of {%@}, but found %@"
+"Command line name \"%@\" is deprecated. Use \"%@\" instead."
+"exportArchive: Uploading requires an App Store Connect API key."
+"Couldn't load -exportOptionsPlist Failed to decode \"%@\". Expected to decode %@ but found %@ instead."
+"yyyy-MM-dd HH-mm-ss"
+"Payload"
+"App Thinning Size Report.txt"
+# ShareModel.swift
+"Firefox"
+"Edge"
+"Headless Chrome"
+"Chrome"
+"Safari"
+"Android"
+"Windows"
+# FileDialog.swift
+"dyn.%@.%@"
+# Added by hand
+"Ycode_ycode-ide.%@/Languages"
+"%@ stash.patch"
+"XCTFail"
+"Ycode: read %@ tests from %@"
+"$(TeamIdentifierPrefix)*"

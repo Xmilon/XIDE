@@ -34,15 +34,15 @@ extension RuntimeSetupSheet {
         let shown = SimPlatform.allCases.filter { session.choices.platforms.contains($0) || $0 == downloads.platform }
         let have = session.report?.readyPlatforms.contains(downloads.platform) == true
         return HStack(alignment: .center, spacing: 8) {
-            Text(verbatim: "Platform:").font(.system(size: 13)).foregroundStyle(c.label)
+            Text(verbatim: tr("Platform:")).font(.system(size: 13)).foregroundStyle(c.label)
             Picker("", selection: Binding(get: { downloads.platform }, set: { downloads.setPlatform($0) })) {
-                ForEach(shown, id: \.self) { Text(verbatim: $0.title).tag($0) }
+                ForEach(shown, id: \.self) { Text(verbatim: tr($0.title)).tag($0) }
             }
             .pickerStyle(.segmented)
             .frame(width: CGFloat(80 * shown.count))
             .disabled(downloads.activity?.isRunning == true)
             .shellTarget("runtime download platform")
-            Text(verbatim: have ? "You have a \(downloads.platform.title) runtime already." : "No \(downloads.platform.title) runtime yet.")
+            Text(verbatim: tr(have ? "You have a \(downloads.platform.title) runtime already." : "No \(downloads.platform.title) runtime yet."))
                 .font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
         }
     }
@@ -70,7 +70,7 @@ extension RuntimeSetupSheet {
                 note("Reading Apple's runtime index…", c)
             }
         case .failed(let why):
-            Text(verbatim: why).font(.system(size: 12)).foregroundStyle(c.error).fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: tr(why)).font(.system(size: 12)).foregroundStyle(c.error).fixedSize(horizontal: false, vertical: true)
             Button("Try Again") { downloads.loadIndex() }.buttonStyle(.bordered).shellTarget("runtime download versions")
         case .loaded:
             let list = Array(downloads.candidates.prefix(24))
@@ -79,11 +79,11 @@ extension RuntimeSetupSheet {
                 note("Apple's index lists no arm64 \(downloads.platform.title) runtime Ycode can fetch.", c)
             } else {
                 HStack(spacing: 8) {
-                    Text(verbatim: "Version:").font(.system(size: 13)).foregroundStyle(c.label)
+                    Text(verbatim: tr("Version:")).font(.system(size: 13)).foregroundStyle(c.label)
                     Picker("", selection: Binding(get: { downloads.chosen?.build ?? "" },
                                                   set: { b in downloads.select(build: b == rec?.build ? nil : b) })) {
                         ForEach(list, id: \.build) { e in
-                            Text(verbatim: "\(e.title) — \(RuntimeSize.format(e.fileSize))" + (e == rec ? "  (recommended)" : "")).tag(e.build)
+                            Text(verbatim: "\(e.title) — \(RuntimeSize.format(e.fileSize))" + (e == rec ? tr("  (recommended)") : "")).tag(e.build)
                         }
                     }
                     .frame(width: 380)
@@ -108,7 +108,7 @@ extension RuntimeSetupSheet {
         case .failed(let w, _, _): words = w; failed = true
         }
         return VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: a.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(c.label).shellTarget("runtime download activity")
+            Text(verbatim: tr(a.title)).font(.system(size: 13, weight: .semibold)).foregroundStyle(c.label).shellTarget("runtime download activity")
             HStack(spacing: 8) {
                 if failed {
                     EmptyView()
@@ -118,14 +118,14 @@ extension RuntimeSetupSheet {
                 case .running:
                     Button("Cancel") { downloads.cancel() }.buttonStyle(.bordered).shellTarget("runtime download cancel")
                 case .cancelled:
-                    Button(a.route == .direct ? "Resume" : "Retry") { downloads.retry() }.buttonStyle(.borderedProminent).shellTarget("runtime download retry")
+                    Button(tr(a.route == .direct ? "Resume" : "Retry")) { downloads.retry() }.buttonStyle(.borderedProminent).shellTarget("runtime download retry")
                 case .failed(_, let retry, _):
                     if retry { Button("Retry") { downloads.retry() }.buttonStyle(.borderedProminent).shellTarget("runtime download retry") }
                 case .finished:
                     EmptyView()
                 }
             }
-            Text(verbatim: words).font(.system(size: 12)).foregroundStyle(failed ? c.error : c.label).fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: tr(words)).font(.system(size: 12)).foregroundStyle(failed ? c.error : c.label).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: Self.columnWidth, alignment: .leading)
                 .shellTarget("runtime download phase")
             if case .failed(_, _, let refused) = a.state, refused {

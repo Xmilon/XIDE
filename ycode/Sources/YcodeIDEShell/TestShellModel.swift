@@ -134,6 +134,7 @@ public final class TestShellModel {
             out.append(OutlineRow(id: id, level: level, title: title, detail: Self.countText(list.count, failing: list.filter { results[$0] == .failed }.count), symbol: symbol, tint: .secondary,
                                   isBold: bold, isExpandable: true, isExpanded: open, detailIsSecondary: true, trailingSymbol: d.symbol,
                                   trailingTint: d.tint))
+            out[out.count - 1].detailIsInterface = true
             return open
         }
         let isPackage = session.model.kind == .package
@@ -242,7 +243,7 @@ public final class TestShellModel {
                 let ropen = !reportCollapsed.contains(rid)
                 var row = OutlineRow(id: rid, level: 1, title: r.title, detail: r.detail, symbol: Self.reportSymbol(r.symbol),
                                      tint: r.failed && !r.errorImage ? .error : .secondary, isExpandable: !r.children.isEmpty, isExpanded: ropen,
-                                     opens: true, trailing: r.badge, detailIsSecondary: true)
+                                     opens: true, trailing: r.badge, detailIsSecondary: true, isInterface: true)
                 // A failed build's red error image (P-122, workflows-observed.md §7).
                 if r.errorImage { row.trailingSymbol = ReportNavigatorModel.errorImageSymbol; row.trailingTint = .error }
                 out.append(row)
@@ -250,7 +251,7 @@ public final class TestShellModel {
                 for c in r.children where Self.shownPages.contains(c.page ?? "") {
                     out.append(OutlineRow(id: "\(rid)/\(c.page ?? "")", level: 2, title: c.title, detail: c.detail,
                                           symbol: Self.reportSymbol(c.symbol), tint: c.failed ? .error : .secondary, opens: true,
-                                          trailing: c.badge, detailIsSecondary: true))
+                                          trailing: c.badge, detailIsSecondary: true, isInterface: true))
                 }
             }
         }

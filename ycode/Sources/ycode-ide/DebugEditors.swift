@@ -104,7 +104,7 @@ struct BreakpointEditorCard: View {
             switch d.breakpointEditor?.target {
             case .line?:
                 Toggle(isOn: Binding(get: { d.editorEnabled }, set: { d.editorEnabled = $0 })) {
-                    Text(verbatim: d.editorHeaderTitle).font(ShellFonts.rowBold).foregroundStyle(c.label)
+                    Text(verbatim: tr(d.editorHeaderTitle)).font(ShellFonts.rowBold).foregroundStyle(c.label)
                 }
                 .toggleStyle(.checkbox)
                 .shellTarget("breakpoint editor title")
@@ -147,7 +147,7 @@ struct BreakpointEditorCard: View {
     }
 
     func title(_ d: ShellDebugModel, _ c: ShellColors) -> some View {
-        Text(verbatim: d.breakpointEditorTitle).font(ShellFonts.rowBold).foregroundStyle(c.label)
+        Text(verbatim: tr(d.breakpointEditorTitle)).font(ShellFonts.rowBold).foregroundStyle(c.label)
             .shellTarget("breakpoint editor title")
     }
 
@@ -156,7 +156,7 @@ struct BreakpointEditorCard: View {
     static var gap: CGFloat { CGFloat(BreakpointEditorLayout.labelToControl) }
 
     func label(_ s: String, _ c: ShellColors) -> some View {
-        Text(verbatim: s).font(ShellFonts.row).foregroundStyle(c.label)
+        Text(verbatim: tr(s)).font(ShellFonts.row).foregroundStyle(c.label)
             .frame(width: Self.labelWidth, alignment: .trailing)
     }
 
@@ -193,7 +193,7 @@ struct BreakpointEditorCard: View {
     }
 
     func field(_ placeholder: String, _ get: @escaping () -> String, _ set: @escaping (String) -> Void, target: String) -> some View {
-        TextField(placeholder, text: Binding(get: get, set: set))
+        TextField(tr(placeholder), text: Binding(get: get, set: set))
             .textFieldStyle(.plain)
             .font(ShellFonts.editor(12))
             .padding(.horizontal, 4)
@@ -214,7 +214,7 @@ struct BreakpointEditorCard: View {
                     .focused($focus, equals: .name)
                     .frame(width: L.nameFieldSize.width)
                 // §8: the small-print hint.
-                Text(verbatim: L.nameHint).font(ShellFonts.mini).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(L.nameHint)).font(ShellFonts.mini).foregroundStyle(c.secondaryLabel)
                     .shellTarget("breakpoint name hint")
             }
         }
@@ -240,7 +240,7 @@ struct BreakpointEditorCard: View {
             Stepper(label: { EmptyView() }, onIncrement: { d.stepIgnoreCount(by: 1) }, onDecrement: { d.stepIgnoreCount(by: -1) })
                 .labelsHidden()
                 .shellTarget("breakpoint ignore stepper")
-            Text(verbatim: L.ignoreSuffix).font(ShellFonts.row).foregroundStyle(c.label)
+            Text(verbatim: tr(L.ignoreSuffix)).font(ShellFonts.row).foregroundStyle(c.label)
             Spacer(minLength: 0)
         }
         HStack(alignment: .top, spacing: Self.gap) {
@@ -248,7 +248,7 @@ struct BreakpointEditorCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 if d.editorActions.isEmpty {
                     Button { d.addBreakpointAction() } label: {
-                        Text(verbatim: L.addActionTitle).font(ShellFonts.row).foregroundStyle(scheme == .dark ? Color.white : c.label)
+                        Text(verbatim: tr(L.addActionTitle)).font(ShellFonts.row).foregroundStyle(scheme == .dark ? Color.white : c.label)
                             .frame(width: L.addActionSize.width, height: L.addActionSize.height)
                             .background { RoundedRectangle(cornerRadius: 5, style: .continuous).fill(addActionFill(c)) }
                     }
@@ -264,7 +264,7 @@ struct BreakpointEditorCard: View {
         }
         HStack(spacing: Self.gap) {
             label(labels[4], c)
-            Toggle(L.autoContinueTitle,
+            Toggle(tr(L.autoContinueTitle),
                    isOn: Binding(get: { d.editorAutoContinue }, set: { d.editorAutoContinue = $0 }))
                 .toggleStyle(.checkbox)
                 .font(ShellFonts.row)
@@ -284,7 +284,7 @@ struct BreakpointEditorCard: View {
             HStack(spacing: 6) {
                 PopUpMenu(title: BreakpointActionKind(a).rawValue, colors: c) {
                     ForEach(BreakpointActionKind.available, id: \.rawValue) { k in
-                        Button(k.rawValue) { d.setBreakpointActionKind(k, at: i) }
+                        Button(tr(k.rawValue)) { d.setBreakpointActionKind(k, at: i) }
                     }
                 }
                 .focusable(i == 0)
@@ -299,7 +299,7 @@ struct BreakpointEditorCard: View {
             switch a {
             case .log(let m):
                 field("Message", { m }, { d.setBreakpointActionText($0, at: i) }, target: "breakpoint action text \(i)")
-                Text(verbatim: "@exp@ = expression    %B = breakpoint name    %H = hit count")
+                Text(verbatim: tr("@exp@ = expression    %B = breakpoint name    %H = hit count"))
                     .font(ShellFonts.mini).foregroundStyle(c.secondaryLabel)
             case .debuggerCommand(let command):
                 field("Debugger command", { command }, { d.setBreakpointActionText($0, at: i) }, target: "breakpoint action text \(i)")
@@ -359,7 +359,7 @@ struct PopUpMenu<Items: View>: View {
     var body: some View {
         Menu { items() } label: {
             HStack(spacing: 6) {
-                Text(verbatim: title).font(ShellFonts.row).foregroundStyle(colors.label).lineLimit(1)
+                Text(verbatim: tr(title)).font(ShellFonts.row).foregroundStyle(colors.label).lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .semibold)).foregroundStyle(colors.label)
             }
             .padding(.horizontal, 8)
@@ -397,7 +397,7 @@ struct BreakpointContextMenuItems: View {
             let e = pair.element
             if e.separatorBefore { Divider() }
             if e.command == .moveTo {
-                Menu(e.title) {
+                Menu(tr(e.title)) {
                     ForEach(Array(e.submenu.enumerated()), id: \.offset) { t in
                         Button {} label: { BreakpointMoveTargetLabel(target: t.element) }
                             .disabled(!t.element.isEnabled)
@@ -405,7 +405,7 @@ struct BreakpointContextMenuItems: View {
                 }
                 .disabled(!e.isEnabled)
             } else {
-                Button(e.title) { d.performBreakpointMenu(e.command, refs: refs, anchor: anchor, rowID: rowID) }
+                Button(tr(e.title)) { d.performBreakpointMenu(e.command, refs: refs, anchor: anchor, rowID: rowID) }
                     .disabled(!e.isEnabled)
             }
         }
@@ -424,7 +424,7 @@ struct BreakpointMoveTargetLabel: View {
             } else {
                 YcodeSmallMark(size: 14)
             }
-            Text(verbatim: (target.isChecked ? "✓ " : "") + target.title)
+            Text(verbatim: (target.isChecked ? "✓ " : "") + trMixed(target.title))
         }
     }
 }
@@ -462,7 +462,7 @@ struct BreakpointAddMenuItems: View {
     var body: some View {
         let d = model.debug
         ForEach(BreakpointAddKind.allCases, id: \.rawValue) { k in
-            Button(k.title) { d.add(k) }
+            Button(tr(k.title)) { d.add(k) }
                 .disabled(!d.isAddKindEnabled(k))
         }
     }
@@ -517,7 +517,7 @@ struct MemoryBrowserView: View {
             .frame(height: 28)
             Hairline(color: c.separator, vertical: false)
             if let message = m.message {
-                Text(verbatim: message).font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(message)).font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
@@ -572,7 +572,7 @@ struct ConditionCompletionList: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(names.enumerated()), id: \.offset) { pair in
                     let (i, n) = pair
-                    Text(verbatim: n)
+                    Text(verbatim: tr(n))
                         .font(.system(size: CGFloat(m.fontSize), design: .monospaced))
                         .foregroundStyle(i == comp.selected ? Color.white : colors.label)
                         .padding(.horizontal, 6)

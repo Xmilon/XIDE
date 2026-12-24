@@ -84,10 +84,10 @@ struct AddAssetMenu: View {
         AnyView(ForEach(Array(list.enumerated()), id: \.offset) { pair in
             switch pair.element {
             case .separator: Divider()
-            case let .submenu(title, children): Menu(title) { entries(children) }
+            case let .submenu(title, children): Menu(tr(title)) { entries(children) }
             case let .item(title, enabled):
                 let tag = AssetCatalog.AddMenuTags.creatable[title]
-                Button(title) { run(tag) }
+                Button(tr(title)) { run(tag) }
                     .disabled(!enabled || tag == nil || !(tag.map(model.canAdd(tag:)) ?? false))
             }
         })
@@ -128,7 +128,7 @@ struct AssetOutline: View {
                         .shellTarget("asset row \(r.id)")
                 }
                 if model.rows.isEmpty {
-                    Text(verbatim: model.filter.isEmpty ? "No Assets" : "No Matches").font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(model.filter.isEmpty ? "No Assets" : "No Matches")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                         .frame(maxWidth: .infinity).padding(.top, 20)
                 }
             }
@@ -220,7 +220,7 @@ struct AssetDetail: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: set.name).font(Font.system(size: 15, weight: .semibold)).foregroundStyle(c.label).lineLimit(1)
                     Spacer()
-                    Text(verbatim: set.kind.typeLabel).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(set.kind.typeLabel)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 16)
@@ -235,7 +235,7 @@ struct AssetDetail: View {
                             if set.kind.slotKey != nil {
                                 SlotGrid(model: model)
                             } else {
-                                Text(verbatim: "Ycode edits this kind of set in its folder; its contents are kept as they are.")
+                                Text(verbatim: tr("Ycode edits this kind of set in its folder; its contents are kept as they are."))
                                     .font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                             }
                         }
@@ -248,12 +248,12 @@ struct AssetDetail: View {
             VStack(spacing: 6) {
                 Image(systemName: "folder.fill").font(.system(size: 40)).foregroundStyle(c.accent)
                 Text(verbatim: folder.lastPathComponent).font(Font.system(size: 15, weight: .semibold)).foregroundStyle(c.label)
-                Text(verbatim: model.providesNamespace ? "Folder · Provides Namespace" : "Folder").font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(model.providesNamespace ? "Folder · Provides Namespace" : "Folder")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .shellTarget("asset folder detail")
         } else {
-            Text(verbatim: "No Selection").font(Font.system(size: 15)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr("No Selection")).font(Font.system(size: 15)).foregroundStyle(c.secondaryLabel)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -291,7 +291,7 @@ struct SlotGrid: View {
                     }
                     // Single-size icons name their platform under the slot already.
                     if !(groups[g] ?? []).allSatisfy({ $0.element.platform != nil }) {
-                        Text(verbatim: g).font(ShellFonts.small.weight(.semibold)).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
+                        Text(verbatim: tr(g)).font(ShellFonts.small.weight(.semibold)).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
                     }
                 }
             }
@@ -333,7 +333,7 @@ struct SlotWell: View {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .stroke(c.tertiaryLabel, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
                     if let label = slot.boxLabel {
-                        Text(verbatim: label).font(ShellFonts.mini).foregroundStyle(c.tertiaryLabel)
+                        Text(verbatim: tr(label)).font(ShellFonts.mini).foregroundStyle(c.tertiaryLabel)
                     }
                 }
             }
@@ -344,15 +344,15 @@ struct SlotWell: View {
             .contentShape(Rectangle())
             .onTapGesture(perform: tap)
             ForEach(Array((slot.captions.isEmpty ? [slot.title] : Array(slot.captions.dropFirst(slot.platform == nil ? 1 : 0))).enumerated()), id: \.offset) { p in
-                Text(verbatim: p.element.isEmpty ? "Any" : p.element).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel).lineLimit(1)
+                Text(verbatim: tr(p.element.isEmpty ? "Any" : p.element)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel).lineLimit(1)
             }
         }
         .frame(width: 104)
         .contextMenu {
-            Button(url == nil ? "Choose Image…" : "Replace Image…", action: choose)
+            Button(tr(url == nil ? "Choose Image…" : "Replace Image…"), action: choose)
             Button("Remove") { model.clearImage(slot: index) }.disabled(url == nil)
         }
-        .help(slot.filename ?? "Click to choose an image")
+        .help(slot.filename ?? tr("Click to choose an image"))
         .shellTarget("asset slot \(index)")
     }
 }
@@ -390,9 +390,9 @@ struct ColorEntryView: View {
             // The slot's caption (reference-ui-3 §3.4): "Universal", and the
             // appearance once there is more than one.
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: "Universal").font(ShellFonts.small.weight(.semibold)).tracking(ShellFonts.smallTracking).foregroundStyle(c.label)
+                Text(verbatim: tr("Universal")).font(ShellFonts.small.weight(.semibold)).tracking(ShellFonts.smallTracking).foregroundStyle(c.label)
                 if showsAppearance {
-                    Text(verbatim: color.appearance.map { $0 == "dark" ? "Dark" : $0.capitalized } ?? "Any Appearance")
+                    Text(verbatim: tr(color.appearance.map { $0 == "dark" ? "Dark" : $0.capitalized } ?? "Any Appearance"))
                         .font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
                 }
             }
@@ -439,7 +439,7 @@ struct ColorEntryView: View {
     func component(_ i: Int) -> Double { [color.red, color.green, color.blue, color.alpha][i] }
 
     func label(_ s: String) -> some View {
-        Text(verbatim: s).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(colors.secondaryLabel)
+        Text(verbatim: tr(s)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(colors.secondaryLabel)
             .frame(width: 52, alignment: .trailing)
     }
 }
@@ -456,7 +456,7 @@ struct AssetAttributesInspector: View {
         let c = ShellColors(scheme)
         VStack(alignment: .leading, spacing: 7) {
             if let row = model.selectedRow {
-                Text(verbatim: row.isFolder ? "Folder" : (model.inspector?.title ?? "")).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking)
+                Text(verbatim: tr(row.isFolder ? "Folder" : (model.inspector?.title ?? ""))).font(ShellFonts.smallBold).tracking(ShellFonts.smallTracking)
                     .foregroundStyle(c.label).padding(.bottom, 3)
                 line("Name") {
                     InlineField(text: row.name) { model.renameSelected($0) }.shellTarget("asset name field")
@@ -474,7 +474,7 @@ struct AssetAttributesInspector: View {
                         let r = pair.element
                         if let checked = r.checked {
                             line("") {
-                                Toggle(r.label, isOn: Binding(get: { checked }, set: { model.setInspectorCheckbox(r.label, on: $0) }))
+                                Toggle(tr(r.label), isOn: Binding(get: { checked }, set: { model.setInspectorCheckbox(r.label, on: $0) }))
                                     .font(ShellFonts.small)
                                     .toggleStyle(.checkbox)
                                     .disabled(!editable)
@@ -487,7 +487,7 @@ struct AssetAttributesInspector: View {
                             }
                         } else {
                             line(r.label) {
-                                Text(verbatim: r.value ?? "").font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(1)
+                                Text(verbatim: tr(r.value ?? "")).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(1)
                             }
                         }
                     }
@@ -501,7 +501,7 @@ struct AssetAttributesInspector: View {
                     }
                 }
             } else {
-                Text(verbatim: "No Selection").font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr("No Selection")).font(Font.system(size: 13)).foregroundStyle(c.secondaryLabel)
                     .frame(maxWidth: .infinity).padding(.top, 40)
             }
             Spacer(minLength: 0)
@@ -515,7 +515,7 @@ struct AssetAttributesInspector: View {
     func line<V: View>(_ key: String, @ViewBuilder _ value: () -> V) -> some View {
         let c = ShellColors(scheme)
         return HStack(alignment: .center, spacing: CGFloat(WorkspaceChrome.inspectorKeyToValue)) {
-            Text(verbatim: key).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(key)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
                 .frame(width: CGFloat(WorkspaceChrome.inspectorKeyColumnWidth), alignment: .trailing)
             value().frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         }

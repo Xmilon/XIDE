@@ -50,7 +50,7 @@ struct SourceControlNavigator: View {
             if let busy = scm.busy {
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.small)
-                    Text(verbatim: busy).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(busy)).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                     Spacer()
                 }
                 .padding(.horizontal, 12)
@@ -74,9 +74,9 @@ struct IntegrationBanner: View {
         let state = scm.snapshot.integration
         let conflicts = scm.snapshot.changes.filter { $0.status == .conflicted }.count
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: "\(state.verb) in progress").font(ShellFonts.smallBold).foregroundStyle(c.label)
-            Text(verbatim: conflicts > 0 ? "\(conflicts) file\(conflicts == 1 ? " has" : "s have") conflicts. Edit, then Mark as Resolved."
-                 : "Every conflict is resolved.").font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr("\(state.verb) in progress")).font(ShellFonts.smallBold).foregroundStyle(c.label)
+            Text(verbatim: tr(conflicts > 0 ? "\(conflicts) file\(conflicts == 1 ? " has" : "s have") conflicts. Edit, then Mark as Resolved."
+                 : "Every conflict is resolved.")).font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
             HStack {
                 Button("Abort") { scm.askAbort() }.shellTarget("scm abort")
                 Spacer()
@@ -111,7 +111,7 @@ struct TextSegments: View {
             ForEach(Array(titles.enumerated()), id: \.offset) { pair in
                 let on = pair.offset == selected
                 Button { select(pair.offset) } label: {
-                    Text(verbatim: pair.element)
+                    Text(verbatim: tr(pair.element))
                         // The accent control: 10-point titles (row 114).
                         .font(accentHeight != nil ? Font.system(size: CGFloat(RepositoriesViewStyle.modeControlFontSize))
                               : on ? ShellFonts.small.weight(.semibold) : ShellFonts.small)
@@ -205,7 +205,7 @@ struct SourceControlOutline: View {
                 Button("Unstage") { scm.perform(.unstage([path])) }
             }
             if change?.isUnstaged == true {
-                Button(change?.status == .untracked ? "Add" : "Stage") { scm.perform(.stage([path])) }
+                Button(tr(change?.status == .untracked ? "Add" : "Stage")) { scm.perform(.stage([path])) }
             }
             Button("Discard Changes…") { scm.askDiscard(path) }
             if FileManager.default.fileExists(atPath: path) {
@@ -229,9 +229,9 @@ struct SourceControlMenuItems: View {
         ForEach(Array(items.enumerated()), id: \.offset) { pair in
             let item = pair.element
             if let sub = item.submenu {
-                Menu(item.title) { SourceControlMenuItems(items: sub, scm: scm) }.disabled(!item.isEnabled)
+                Menu(tr(item.title)) { SourceControlMenuItems(items: sub, scm: scm) }.disabled(!item.isEnabled)
             } else if let action = item.action {
-                Button(item.title) { scm.choose(action) }.disabled(!item.isEnabled)
+                Button(tr(item.title)) { scm.choose(action) }.disabled(!item.isEnabled)
             } else {
                 Divider()
             }
@@ -287,7 +287,7 @@ struct StatusLetter: View {
             .background {
                 if boxed { RoundedRectangle(cornerRadius: 3, style: .continuous).stroke(tint, lineWidth: 1) }
             }
-            .help(Self.meaning(letter))
+            .help(tr(Self.meaning(letter)))
     }
 
     static func meaning(_ l: String) -> String {
@@ -315,21 +315,21 @@ struct SourceControlDialogs: ViewModifier {
             .alert("The source control operation failed", isPresented: Binding(get: { scm.errorMessage != nil }, set: { if !$0 { scm.errorMessage = nil } })) {
                 Button("OK") { scm.errorMessage = nil }.keyboardShortcut(.defaultAction)
             } message: {
-                Text(verbatim: scm.errorMessage ?? "")
+                Text(verbatim: tr(scm.errorMessage ?? ""))
             }
             .alert("Conflicts", isPresented: Binding(get: { scm.notice != nil }, set: { if !$0 { scm.notice = nil } })) {
                 Button("OK") { scm.notice = nil }.keyboardShortcut(.defaultAction)
             } message: {
-                Text(verbatim: scm.notice ?? "")
+                Text(verbatim: tr(scm.notice ?? ""))
             }
-            .alert(scm.confirmation?.title ?? "", isPresented: Binding(get: { scm.confirmation != nil }, set: { if !$0 { scm.confirmation = nil } })) {
+            .alert(tr(scm.confirmation?.title ?? ""), isPresented: Binding(get: { scm.confirmation != nil }, set: { if !$0 { scm.confirmation = nil } })) {
                 ForEach(Array((scm.confirmation?.choices ?? []).enumerated()), id: \.offset) { pair in
                     let choice = pair.element
-                    Button(choice.title, role: choice.isDestructive ? .destructive : nil) { scm.confirm(choice) }
+                    Button(tr(choice.title), role: choice.isDestructive ? .destructive : nil) { scm.confirm(choice) }
                 }
                 Button("Cancel", role: .cancel) { scm.confirmation = nil }
             } message: {
-                Text(verbatim: scm.confirmation?.message ?? "")
+                Text(verbatim: tr(scm.confirmation?.message ?? ""))
             }
             .sheet(isPresented: Binding(get: { scm.prompt != nil }, set: { if !$0 { scm.prompt = nil } })) {
                 SourceControlPromptSheet(scm: scm)
@@ -348,19 +348,19 @@ struct SourceControlPromptSheet: View {
     var body: some View {
         let p = scm.prompt
         VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: p?.title ?? "").font(ShellFonts.rowBold)
-            if !(p?.message ?? "").isEmpty { Text(verbatim: p?.message ?? "").font(ShellFonts.small) }
+            Text(verbatim: tr(p?.title ?? "")).font(ShellFonts.rowBold)
+            if !(p?.message ?? "").isEmpty { Text(verbatim: tr(p?.message ?? "")).font(ShellFonts.small) }
             ForEach(Array((p?.info ?? []).enumerated()), id: \.offset) { pair in
                 HStack(spacing: 8) {
-                    Text(verbatim: pair.element.label + ":").font(ShellFonts.small).frame(width: 60, alignment: .trailing)
+                    Text(verbatim: tr(pair.element.label + ":")).font(ShellFonts.small).frame(width: 60, alignment: .trailing)
                     Text(verbatim: pair.element.text).font(ShellFonts.small).lineLimit(1)
                 }
                 .shellTarget("scm prompt info \(pair.offset)")
             }
             ForEach(Array((p?.fields ?? []).enumerated()), id: \.offset) { pair in
                 HStack(spacing: 8) {
-                    Text(verbatim: pair.element.label + ":").font(ShellFonts.small).frame(width: 60, alignment: .trailing)
-                    TextField(pair.element.placeholder, text: Binding(get: { scm.prompt?.fields[safe: pair.offset]?.text ?? "" },
+                    Text(verbatim: tr(pair.element.label + ":")).font(ShellFonts.small).frame(width: 60, alignment: .trailing)
+                    TextField(tr(pair.element.placeholder), text: Binding(get: { scm.prompt?.fields[safe: pair.offset]?.text ?? "" },
                                                                      set: { scm.prompt?.fields[pair.offset].text = $0 }))
                         .textFieldStyle(.roundedBorder)
                         .focused($first, equals: pair.offset == 0)
@@ -371,7 +371,7 @@ struct SourceControlPromptSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel") { scm.prompt = nil }.keyboardShortcut(.cancelAction).shellTarget("scm prompt cancel")
-                Button(p?.button ?? "OK") { scm.confirmPrompt() }
+                Button(tr(p?.button ?? "OK")) { scm.confirmPrompt() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!(p?.canConfirm ?? false))
                     .shellTarget("scm prompt confirm")
@@ -420,14 +420,14 @@ struct CommitSheetView: View {
                 .frame(height: 80)
                 .overlay(alignment: .topLeading) {
                     if (sheet?.message ?? "").isEmpty {
-                        Text(SourceControlEditorText.placeholder).font(ShellFonts.row).foregroundStyle(c.tertiaryLabel)
+                        Text(tr(SourceControlEditorText.placeholder)).font(ShellFonts.row).foregroundStyle(c.tertiaryLabel)
                             .padding(.leading, 5).padding(.top, 1).allowsHitTesting(false)
                     }
                 }
                 .background { RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(c.fieldStroke, lineWidth: 1) }
                 .shellTarget("commit sheet message")
             if let e = sheet?.error {
-                Text(verbatim: e).font(ShellFonts.small).foregroundStyle(c.error).lineLimit(4)
+                Text(verbatim: tr(e)).font(ShellFonts.small).foregroundStyle(c.error).lineLimit(4)
             }
             HStack {
                 Spacer()

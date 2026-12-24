@@ -20,7 +20,7 @@ struct CodeReviewBarView: View {
                 }
                 .buttonStyle(.plain).help("Previous Change").disabled(r.changes.isEmpty)
                 .shellTarget("review previous")
-                Text(verbatim: r.stepperTitle).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1).fixedSize()
+                Text(verbatim: tr(r.stepperTitle)).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1).fixedSize()
                     .shellTarget("review count")
                 Button { model.stepReviewChange(forward: true) } label: {
                     Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(c.barIcon)
@@ -28,9 +28,9 @@ struct CodeReviewBarView: View {
                 .buttonStyle(.plain).help("Next Change").disabled(r.changes.isEmpty)
                 .shellTarget("review next")
                 Rectangle().fill(c.separator).frame(width: 1, height: 14)
-                Text(verbatim: r.leftSource.title).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1).fixedSize()
+                Text(verbatim: { if case .commit = r.leftSource { r.leftSource.title } else if case .branch = r.leftSource { r.leftSource.title } else { tr(r.leftSource.title) } }()).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1).fixedSize()
                 Image(systemName: "arrow.left.arrow.right").font(.system(size: 10)).foregroundStyle(c.barIcon)
-                Text(verbatim: r.rightSource.title).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1).fixedSize()
+                Text(verbatim: { if case .commit = r.rightSource { r.rightSource.title } else if case .branch = r.rightSource { r.rightSource.title } else { tr(r.rightSource.title) } }()).font(ShellFonts.small).foregroundStyle(c.label).lineLimit(1).fixedSize()
                     .shellTarget("review right source")
             }
             .shellTarget("review bar")
@@ -54,7 +54,7 @@ struct AssistantModeMenu: View {
                 if i > 0 { Divider() }
                 ForEach(group, id: \.self) { title in
                     Toggle(isOn: Binding(get: { title == current }, set: { _ in model.setAssistantMode(title: title) })) {
-                        Label(title, systemImage: AssistantModeCatalog.glyph(title))
+                        Label(tr(title), systemImage: AssistantModeCatalog.glyph(title))
                     }
                     .disabled(off.contains(title))
                 }
@@ -62,7 +62,7 @@ struct AssistantModeMenu: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: AssistantModeCatalog.glyph(current)).font(.system(size: 11))
-                Text(verbatim: current).font(ShellFonts.small).lineLimit(1)
+                Text(verbatim: tr(current)).font(ShellFonts.small).lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 7, weight: .semibold))
             }
             .foregroundStyle(c.label)
@@ -153,7 +153,7 @@ struct ChangeBarPopoverBody: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { pair in
                 let (i, item) = pair
-                Text(item.title)
+                Text(tr(item.title))
                     .font(.system(size: CGFloat(P.fontSize)))
                     .foregroundStyle(item.isEnabled ? (hovered == i ? Color.white : Color.primary) : Color.secondary)
                     .padding(.leading, CGFloat(P.titleInset))
@@ -167,7 +167,7 @@ struct ChangeBarPopoverBody: View {
                     .onHover { hovered = $0 ? i : (hovered == i ? nil : hovered) }
                     .onTapGesture { if item.isEnabled { model.performChangeBarAction(item.action, line: line) } }
                     .accessibilityAddTraits(.isButton)
-                    .accessibilityLabel(item.title)
+                    .accessibilityLabel(tr(item.title))
                     .shellTarget("change bar popover " + item.title)
             }
         }

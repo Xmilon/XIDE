@@ -30,6 +30,11 @@ struct GeneralSettingsPane: View {
     var body: some View {
         let _ = ShellPreferences.shared.revision
         SettingsForm {
+            #if os(Linux)
+            SettingsSection("Language") {
+                CasePicker(title: "Interface language", selection: setting(\.language), target: "settings language", help: Self.languageHelp)
+            }
+            #endif
             SettingsSection("Starting Points") {
                 CasePicker(title: "Restore open projects and workspaces", selection: setting(\.restoreWindows), target: "settings restore windows",
                            help: Self.restoreHelp)
@@ -95,13 +100,13 @@ struct GeneralSettingsPane: View {
             Button("Reset", role: .destructive) { Preferences.shared.resetSettings() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(verbatim: "Settings return to their factory values. Themes and recent projects are kept.")
+            Text(verbatim: tr("Settings return to their factory values. Themes and recent projects are kept."))
         }
         .alert("Show all warnings you chose not to be asked about again?", isPresented: $confirmWarnings) {
             Button("Reset", role: .destructive) { Preferences.shared.resetSuppressedWarnings() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(verbatim: "Warnings you suppressed with \u{201C}Don\u{2019}t ask me\u{201D} will be shown again.")
+            Text(verbatim: tr("Warnings you suppressed with \u{201C}Don\u{2019}t ask me\u{201D} will be shown again."))
         }
     }
 
@@ -118,6 +123,8 @@ struct GeneralSettingsPane: View {
     static let restoreHelp = "Use System Setting reopens them unless \u{201C}Close windows when quitting an application\u{201D} is on in "
         + "System Settings \u{25B8} Desktop & Dock."
     #endif
+    /// The help under Interface language, in both languages: it must be found from either.
+    static let languageHelp = "System follows the desktop's language. A change applies the next time you open Ycode."
     /// The help under Window tabs have independent sidebar widths.
     static let sidebarWidthsHelp = "Each tab of a window keeps its own navigator and inspector widths, so the tab bar moves when you "
         + "switch between tabs."

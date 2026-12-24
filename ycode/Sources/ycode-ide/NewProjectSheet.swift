@@ -34,7 +34,7 @@ struct NewProjectSheet: View {
     func pages(_ c: ShellColors) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             // P-181, P-182: the heading is regular weight.
-            Text(verbatim: model.heading).font(.system(size: CGFloat(M.headingSize))).foregroundStyle(c.label)
+            Text(verbatim: tr(model.heading)).font(.system(size: CGFloat(M.headingSize))).foregroundStyle(c.label)
             Group {
                 switch model.step {
                 case .picker, .template: templateStep(c)
@@ -44,13 +44,13 @@ struct NewProjectSheet: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             if let e = model.error {
-                Text(verbatim: e).font(.system(size: 11)).foregroundStyle(.red)
+                Text(verbatim: tr(e)).font(.system(size: 11)).foregroundStyle(.red)
             }
             HStack(spacing: 8) {
                 Button("Cancel") { app.cancelNewProject() }.keyboardShortcut(.cancelAction).buttonStyle(.bordered).shellTarget("new project cancel")
                 Spacer()
                 Button("Previous") { model.previous() }.disabled(!model.isPreviousEnabled).buttonStyle(.bordered).shellTarget("new project previous")
-                Button(model.nextTitle) { nextClicked() }
+                Button(tr(model.nextTitle)) { nextClicked() }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
                     .disabled(!model.isNextEnabled)
@@ -83,11 +83,11 @@ struct NewProjectSheet: View {
     /// Project", the rows with their subtitles, then Cancel.
     func picker(_ c: ShellColors) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: "+ " + NewProjectPicker.header).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
+            Text(verbatim: tr("+ " + NewProjectPicker.header)).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
             ForEach(Array(NewProjectPicker.rows.enumerated()), id: \.offset) { i, r in
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: r.title).font(.system(size: 13, weight: .medium)).foregroundStyle(c.label)
-                    Text(verbatim: r.subtitle).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                    Text(verbatim: tr(r.title)).font(.system(size: 13, weight: .medium)).foregroundStyle(c.label)
+                    Text(verbatim: tr(r.subtitle)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -137,7 +137,7 @@ struct NewProjectSheet: View {
                 .shellTarget("new project grid")
             // P-181: no description line; only the filter's empty state.
             if model.flow.selected == nil {
-                Text(verbatim: model.flow.templateCaption).font(.system(size: 12)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(model.flow.templateCaption)).font(.system(size: 12)).foregroundStyle(c.secondaryLabel)
             }
         }
         .onAppear { chooserFocus = .grid }
@@ -156,13 +156,13 @@ struct NewProjectSheet: View {
         VStack(alignment: .leading, spacing: CGFloat(M.rowSpacing)) {
             ForEach(model.flow.form.visibleFields, id: \.id) { f in
                 HStack(spacing: CGFloat(M.labelGap)) {
-                    Text(verbatim: f.kind == .checkbox ? "" : f.label + ":").font(.system(size: 13))
+                    Text(verbatim: tr(f.kind == .checkbox ? "" : f.label + ":")).font(.system(size: 13))
                         .foregroundStyle(model.flow.form.isEnabled(f.id) || f.kind == .derived || f.id == TemplateOptionID.team ? c.label : c.tertiaryLabel)
                         .frame(width: CGFloat(M.labelColumnWidth), alignment: .trailing)
                     field(f, c)
                 }
                 .frame(height: CGFloat(M.rowHeight))
-                .help(f.help)   // P-178: every control has a help tag
+                .help(tr(f.help))   // P-178: every control has a help tag
                 .shellTarget("option row \(f.id)")
             }
         }
@@ -184,14 +184,14 @@ struct NewProjectSheet: View {
         switch f.kind {
         case .text where f.id == TemplateOptionID.productName:
             // P-182: Product Name is borderless, without a focus ring.
-            TextField(f.placeholder, text: Binding(get: { model.flow.form.value(f.id) }, set: { model.setOption(f.id, $0) }))
+            TextField(tr(f.placeholder), text: Binding(get: { model.flow.form.value(f.id) }, set: { model.setOption(f.id, $0) }))
                 .textFieldStyle(.plain)
                 .frame(width: CGFloat(M.fieldWidth))
                 .disabled(!enabled)
                 .focused($focusedOption, equals: f.id)
                 .shellTarget("option \(f.id)")
         case .text:
-            TextField(f.placeholder, text: Binding(get: { model.flow.form.value(f.id) }, set: { model.setOption(f.id, $0) }))
+            TextField(tr(f.placeholder), text: Binding(get: { model.flow.form.value(f.id) }, set: { model.setOption(f.id, $0) }))
                 .textFieldStyle(.roundedBorder)
                 .frame(width: CGFloat(M.fieldWidth))
                 .disabled(!enabled)
@@ -201,7 +201,7 @@ struct NewProjectSheet: View {
             Picker("", selection: Binding(get: { f.id == TemplateOptionID.team ? model.flow.team : model.flow.form.value(f.id) },
                                           set: { model.setOption(f.id, $0) })) {
                 ForEach(choices.filter { f.id == TemplateOptionID.team || model.flow.form.isAllowed(f.id, $0.value) }, id: \.value) {
-                    Text(verbatim: $0.title).tag($0.value)
+                    Text(verbatim: tr($0.title)).tag($0.value)
                 }
             }
             // P-182: 267 wide and 20 tall, the value at the start and the
@@ -211,7 +211,7 @@ struct NewProjectSheet: View {
             .disabled(!enabled)
             .shellTarget("option \(f.id)")
         case .checkbox:
-            Toggle(f.label, isOn: Binding(get: { model.flow.form.bool(f.id) }, set: { model.setOption(f.id, $0 ? "true" : "false") }))
+            Toggle(tr(f.label), isOn: Binding(get: { model.flow.form.bool(f.id) }, set: { model.setOption(f.id, $0 ? "true" : "false") }))
                 .toggleStyle(.checkbox)
                 .frame(width: CGFloat(M.fieldWidth), alignment: .leading)
                 .disabled(!enabled)
@@ -236,7 +236,7 @@ struct NewProjectSheet: View {
             row("Source Control:", c) { Toggle("Create Git repository on my computer", isOn: $model.createGitRepository).toggleStyle(.checkbox).shellTarget("save git") }
             row("Add to:", c) {
                 Picker("", selection: $model.addToOpenContainer) {
-                    Text(verbatim: "Don't add to any project or workspace").tag(false)
+                    Text(verbatim: tr("Don't add to any project or workspace")).tag(false)
                     if let w = model.openContainer { Text(verbatim: w.lastPathComponent).tag(true) }
                 }
                 .frame(width: 300)
@@ -263,7 +263,7 @@ struct NewProjectSheet: View {
 
     func row<V: View>(_ label: String, _ c: ShellColors, @ViewBuilder _ content: () -> V) -> some View {
         HStack(spacing: 8) {
-            Text(verbatim: label).font(.system(size: 13)).foregroundStyle(c.label).frame(width: 170, alignment: .trailing)
+            Text(verbatim: tr(label)).font(.system(size: 13)).foregroundStyle(c.label).frame(width: 170, alignment: .trailing)
             content()
         }
     }

@@ -12,10 +12,10 @@ struct IssueFilterMenuItems: View {
     var body: some View {
         ForEach(Array(model.issueFilterMenu.enumerated()), id: \.offset) { pair in
             switch pair.element {
-            case .header(let title): Button(title) {}.disabled(true)
+            case .header(let title): Button(tr(title)) {}.disabled(true)
             case .separator: Divider()
             case .item(let title, let tag, let checked):
-                Button((checked ? "✓ " : "") + title) { model.chooseIssueFilter(tag: tag) }
+                Button(tr((checked ? "✓ " : "") + title)) { model.chooseIssueFilter(tag: tag) }
                     .disabled(!model.issueFilter.isEnabled(tag: tag))
             }
         }

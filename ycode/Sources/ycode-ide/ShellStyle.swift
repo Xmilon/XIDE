@@ -159,8 +159,8 @@ struct GlassSegments: View {
                 // P-198: hover bezel, held tint and grow (ControlStateViews.swift).
                 .buttonStyle(ToolbarGlassStyle(kind: s.isOn ? .toolbarSelectedSegment : .toolbarSegment, bezelWidth: segmentWidth + 4))
                 .disabled(!s.isEnabled)
-                .help(s.help)
-                .accessibilityLabel(s.help)
+                .help(tr(s.help))
+                .accessibilityLabel(tr(s.help))
                 .shellTarget(s.target)
             }
         }
@@ -194,8 +194,8 @@ struct GlassCircleButton: View {
         .buttonStyle(ToolbarGlassStyle(kind: .toolbarCircle, circle: true))
         .background { Circle().fill(c.capsuleFill).overlay { Circle().stroke(c.capsuleStroke, lineWidth: 1) } }
         .disabled(!isEnabled)
-        .help(help)
-        .accessibilityLabel(help)
+        .help(tr(help))
+        .accessibilityLabel(tr(help))
         .shellTarget(target)
     }
 }
@@ -218,7 +218,7 @@ struct PopUpLook: View {
     var body: some View {
         let c = ShellColors(scheme)
         HStack(spacing: 4) {
-            Text(verbatim: title).font(bold ? ShellFonts.smallBold : ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(1)
+            Text(verbatim: trMixed(title)).font(bold ? ShellFonts.smallBold : ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(1)
             Spacer(minLength: 2)
             Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(c.label)
         }

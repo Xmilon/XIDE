@@ -15,7 +15,7 @@ struct DebugBarBranchMenu: View {
         let branches = DebugBarBranches.rows(model.sourceControl.snapshot)
         Menu {
             if branches.isEmpty {
-                Button(DebugBarBranches.noBranches) {}.disabled(true)
+                Button(tr(DebugBarBranches.noBranches)) {}.disabled(true)
             } else {
                 ForEach(branches, id: \.name) { b in
                     Button((b.isCurrent ? "✓ " : "") + b.name) {
@@ -32,7 +32,7 @@ struct DebugBarBranchMenu: View {
         }
         .menuStyle(.borderlessButton)
         .fixedSize()
-        .help(DebugBarBranches.toolTip)
+        .help(tr(DebugBarBranches.toolTip))
         .shellTarget("debug bar branch")
     }
 }
@@ -57,7 +57,7 @@ struct DebugBarPathMenusView: View {
                 segment(menus.frame, items: menus.frames, target: "bar path frame") { d.selectPathFrame($0) }
             }
         }
-        .help(DebugBarTable.pathHelp)   // §8
+        .help(tr(DebugBarTable.pathHelp))   // §8
         .shellTarget("bar path")
     }
 
@@ -74,7 +74,7 @@ struct DebugBarPathMenusView: View {
             ForEach(menus.threads, id: \.id) { thread in
                 Menu {
                     if thread.children.isEmpty {
-                        Button(DebugBarTable.threadStackLoading) {}.disabled(true)
+                        Button(tr(DebugBarTable.threadStackLoading)) {}.disabled(true)
                     }
                     ForEach(thread.children, id: \.id) { f in
                         Button { if !f.checked { d.selectPathThreadFrame(thread: thread.id, frame: f.id) } } label: {
@@ -99,7 +99,7 @@ struct DebugBarPathMenusView: View {
     }
 
     func segmentLabel(_ title: String) -> some View {
-        Text(verbatim: title).font(ShellFonts.small).tracking(ShellFonts.smallTracking).lineLimit(1)
+        Text(verbatim: trMixed(title)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).lineLimit(1)
             .foregroundStyle(color)
     }
 
@@ -140,24 +140,24 @@ struct DebugBarExtraButtons: View {
             switch b.action {
             case "simulateLocation:":
                 Menu {
-                    Button("✓ " + DebugBarExtrasTable.dontSimulateLocation) {}.disabled(true)
+                    Button(tr("✓ " + DebugBarExtrasTable.dontSimulateLocation)) {}.disabled(true)
                     Divider()
-                    Button(DebugBarExtrasTable.locationNeedsSimulator) {}.disabled(true)
+                    Button(tr(DebugBarExtrasTable.locationNeedsSimulator)) {}.disabled(true)
                 } label: { BarIcon(b.symbol, isEnabled: on) }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
                 .disabled(!on)
-                .help(b.title)
-                .accessibilityLabel(b.name)
+                .help(tr(b.title))
+                .accessibilityLabel(tr(b.name))
                 .shellTarget("bar \(b.title)")
             case "showEnvironmentOverrides:", "debugViewHierarchy:", "debugMemoryGraph:":
                 Button { note = b.action } label: { BarIcon(b.symbol, isEnabled: on) }
                     .buttonStyle(.plain)
                     .disabled(!on)
-                    .help(b.title)
-                    .accessibilityLabel(b.name)
+                    .help(tr(b.title))
+                    .accessibilityLabel(tr(b.name))
                     .popover(isPresented: Binding(get: { note == b.action || d.barNote == b.action }, set: { if !$0 { note = nil; d.barNote = nil } }), arrowEdge: .top) {   // barNote: Capture View Hierarchy (ShellMenuWiring.swift)
-                        Text(verbatim: Self.noteText(b.action))
+                        Text(verbatim: tr(Self.noteText(b.action)))
                             .font(ShellFonts.small).foregroundStyle(c.label)
                             .frame(width: 260, alignment: .leading).padding(12)
                             .shellTarget("bar note")
@@ -170,8 +170,8 @@ struct DebugBarExtraButtons: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!on)
-                .help(b.title)
-                .accessibilityLabel(b.name)
+                .help(tr(b.title))
+                .accessibilityLabel(tr(b.name))
                 .shellTarget("bar \(b.title)")
             }
         }

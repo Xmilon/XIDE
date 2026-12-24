@@ -111,7 +111,7 @@ struct JumpBar: View {
                                     if focusedLast, model.editor != nil {
                                         JumpBarSymbolMenu(model: model, isActive: isActive, trigger: triggers.documentItems)
                                     } else {
-                                        Text(verbatim: lastTitle ?? WorkspaceChrome.jumpBarNoSymbol).font(ShellFonts.small)
+                                        Text(verbatim: lastTitle ?? tr(WorkspaceChrome.jumpBarNoSymbol)).font(ShellFonts.small)
                                             .foregroundStyle(isActive ? c.label : c.secondaryLabel).lineLimit(1).fixedSize()
                                             .shellTarget("jump bar symbol")
                                     }
@@ -190,7 +190,7 @@ struct DebugBar: View {
                         .foregroundStyle(c.barIcon)
                 }
                 .buttonStyle(.plain)
-                .help(model.isDebugAreaShown ? "Hide the Debug Area" : "Show the Debug Area")
+                .help(tr(model.isDebugAreaShown ? "Hide the Debug Area" : "Show the Debug Area"))
                 .shellTarget("debug toggle")
             }
             .padding(.leading, 13)   // the tag at x 304 with the editor at 290 (F.9)
@@ -301,7 +301,7 @@ struct CaretPositionLabel: View {
         let _ = c.redraw.tick
         #endif
         return Canvas { ctx, size in
-            let t = Text(verbatim: c.positionText)   // "3 selected ranges" with several (P-061)
+            let t = Text(verbatim: tr(c.positionText))   // "3 selected ranges" with several (P-061)
                 .font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(color)
             ctx.draw(t, at: CGPoint(x: size.width, y: size.height / 2), anchor: .trailing)
         }

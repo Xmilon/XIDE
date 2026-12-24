@@ -82,9 +82,9 @@ struct DeviceHubToolbar: View {
                 }
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: model.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(chromeHex: P.label(dark: dark)))
+                Text(verbatim: trMixed(model.title)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(chromeHex: P.label(dark: dark)))
                     .lineLimit(1).shellTarget("hub title")
-                Text(verbatim: model.subtitle).font(.system(size: 11)).foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
+                Text(verbatim: tr(model.subtitle)).font(.system(size: 11)).foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
                     .lineLimit(1).shellTarget("hub subtitle")
             }
             Spacer(minLength: 8)
@@ -128,7 +128,7 @@ struct DeviceHubToolbar: View {
                 .frame(width: 36, height: 36)
         }
         .buttonStyle(.plain)
-        .help(help)
+        .help(tr(help))
         .shellTarget(target)
     }
 }
@@ -207,8 +207,8 @@ struct DeviceHubSidebar: View {
                 .shellTarget("hub search")
             if model.sidebar.showsNoResults {
                 VStack(spacing: 6) {
-                    Text(verbatim: model.sidebar.noResultsTitle).font(.system(size: 13, weight: .semibold))
-                    Text(verbatim: HubSidebarModel.noResultsMessage).font(.system(size: 11)).foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
+                    Text(verbatim: tr(model.sidebar.noResultsTitle)).font(.system(size: 13, weight: .semibold))
+                    Text(verbatim: tr(HubSidebarModel.noResultsMessage)).font(.system(size: 11)).foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -223,9 +223,9 @@ struct DeviceHubSidebar: View {
                             }
                         }
                         ForEach(model.offlineHosts, id: \.self) { h in
-                            Text(verbatim: "\(h) is offline").font(.system(size: 11)).foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
+                            Text(verbatim: tr("\(h) is offline")).font(.system(size: 11)).foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
                                 .padding(.leading, 18).frame(height: 28)
-                                .help(ShellRemoteRun.offlineMessage(host: h))
+                                .help(tr(ShellRemoteRun.offlineMessage(host: h)))
                         }
                         DeviceHubPoolsSection(model: model, dark: dark)  // B7-POOL
                     }
@@ -239,7 +239,7 @@ struct DeviceHubSidebar: View {
     func header(_ title: String, collapsed: Bool) -> some View {
         Button { model.toggleSection(title) } label: {
             HStack(spacing: 4) {
-                Text(verbatim: title).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
+                Text(verbatim: trMixed(title)).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
                 Image(systemName: collapsed ? "chevron.right" : "chevron.down").font(.system(size: 9, weight: .semibold))
                     .foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
                 Spacer(minLength: 0)
@@ -265,7 +265,7 @@ struct DeviceHubSidebar: View {
             .frame(width: 32, height: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: d.name).font(.system(size: 13)).foregroundStyle(ink).lineLimit(1)
-                Text(verbatim: d.subtitle).font(.system(size: 11)).foregroundStyle(sub).lineLimit(1)
+                Text(verbatim: tr(d.subtitle)).font(.system(size: 11)).foregroundStyle(sub).lineLimit(1)
             }
             Spacer(minLength: 4)
             Text(verbatim: d.shortVersion).font(.system(size: 11)).foregroundStyle(sub)
@@ -305,7 +305,7 @@ struct DeviceHubInspector: View {
     }
 
     func note(_ text: String) -> some View {
-        Text(verbatim: text).font(.system(size: 11)).foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
+        Text(verbatim: tr(text)).font(.system(size: 11)).foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)
             .shellTarget("hub inspector note")
@@ -324,7 +324,7 @@ struct DeviceHubInspector: View {
                         Button("Light") { model.setAppearance(dark: false) }
                         Button("Dark") { model.setAppearance(dark: true) }
                     } label: {
-                        Text(verbatim: st?.appearance == .dark ? "Dark" : "Light").font(.system(size: 13))
+                        Text(verbatim: tr(st?.appearance == .dark ? "Dark" : "Light")).font(.system(size: 13))
                             .foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
                     }
                     .menuStyle(.borderlessButton)
@@ -369,7 +369,7 @@ struct DeviceHubInspector: View {
         let ink = Color(chromeHex: P.label(dark: dark)).opacity(enabled ? 1 : 0.45)
         return HStack(spacing: 0) {
             ChromeGlyph(name: symbol, color: ink, size: 13).frame(width: CGFloat(C.labelX - C.symbolX), alignment: .leading)
-            Text(verbatim: label).font(.system(size: 13)).foregroundStyle(ink).lineLimit(1)
+            Text(verbatim: tr(label)).font(.system(size: 13)).foregroundStyle(ink).lineLimit(1)
             Spacer(minLength: 4)
             control().opacity(enabled ? 1 : 0.45)
         }
@@ -388,7 +388,7 @@ struct DeviceHubInspector: View {
                 ForEach(Array(rows.enumerated()), id: \.offset) { pair in
                     if pair.offset > 0 { separator }
                     HStack {
-                        Text(verbatim: pair.element.0).font(.system(size: 12)).foregroundStyle(Color(chromeHex: P.label(dark: dark)))
+                        Text(verbatim: tr(pair.element.0)).font(.system(size: 12)).foregroundStyle(Color(chromeHex: P.label(dark: dark)))
                         Spacer(minLength: 6)
                         Text(verbatim: pair.element.1).font(.system(size: 12)).foregroundStyle(Color(chromeHex: P.secondaryLabel(dark: dark)))
                             .lineLimit(1).truncationMode(.middle)

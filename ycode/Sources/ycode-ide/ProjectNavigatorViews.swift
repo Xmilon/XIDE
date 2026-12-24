@@ -43,12 +43,12 @@ struct ProjectRowMenuItems: View {
         ForEach(Array(entries.enumerated()), id: \.offset) { pair in
             switch pair.element {
             case .command(let c):
-                Button(ProjectRowMenu.title(c, projectName: project, kind: kind)) { model.performNavigatorCommand(c, rows: rows) }
+                Button(tr(ProjectRowMenu.title(c, projectName: project, kind: kind))) { model.performNavigatorCommand(c, rows: rows) }
                     .disabled(!model.isNavigatorCommandEnabled(c, rows: rows))
             case .separator:
                 Divider()
             case .submenu(let title, let kids):
-                Menu(title) { AnyView(ProjectRowMenuItems(model: model, entries: kids, rows: rows, kind: kind)) }
+                Menu(tr(title)) { AnyView(ProjectRowMenuItems(model: model, entries: kids, rows: rows, kind: kind)) }
             }
         }
     }
@@ -122,21 +122,21 @@ struct ProjectNavigatorPresentations: ViewModifier {
     func body(content: Content) -> some View {
         let s = model.navigatorState
         content
-            .alert(s.deletePrompt?.title ?? "", isPresented: Binding(get: { s.deletePrompt != nil }, set: { if !$0 { s.deletePrompt = nil } })) {
+            .alert(tr(s.deletePrompt?.title ?? ""), isPresented: Binding(get: { s.deletePrompt != nil }, set: { if !$0 { s.deletePrompt = nil } })) {
                 ForEach(s.deletePrompt?.buttons ?? [], id: \.self) { title in
-                    Button(title, role: title == ShellNavigatorState.DeletePrompt.cancel ? .cancel
+                    Button(tr(title), role: title == ShellNavigatorState.DeletePrompt.cancel ? .cancel
                                         : title == ShellNavigatorState.DeletePrompt.moveToTrash ? .destructive : nil) {
                         model.answerDeletePrompt(title)
                     }
                 }
             } message: {
-                Text(verbatim: s.deletePrompt?.message ?? "")
+                Text(verbatim: tr(s.deletePrompt?.message ?? ""))
             }
             .alert("The operation could not be completed.", isPresented: Binding(get: { s.lastError != nil && s.deletePrompt == nil },
                                                                                  set: { if !$0 { s.lastError = nil } })) {
                 Button("OK") { s.lastError = nil }
             } message: {
-                Text(verbatim: s.lastError ?? "")
+                Text(verbatim: tr(s.lastError ?? ""))
             }
             .fileImporter(isPresented: Binding(get: { s.isAddFilesShown }, set: { s.isAddFilesShown = $0 }), allowedContentTypes: [.item, .folder],
                           allowsMultipleSelection: true) { result in
@@ -273,7 +273,7 @@ struct ProjectDragOverlay: View {
             if let first {
                 NavigatorRowIconView(row: first, tint: c.tint(first.tint), unfocusedSelection: false)
                     .frame(width: 16, height: ProjectDrag.height)
-                Text(verbatim: drag.rows.count > 1 ? "\(first.title) and \(drag.rows.count - 1) more" : first.title)
+                Text(verbatim: drag.rows.count > 1 ? tr("\(first.title) and \(drag.rows.count - 1) more") : first.title)
                     .font(ShellFonts.row).foregroundStyle(c.navigatorLabel)
             }
         }

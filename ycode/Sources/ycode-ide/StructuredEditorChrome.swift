@@ -53,8 +53,8 @@ struct OpenAsSwitch: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(help)
-        .accessibilityLabel(help)
+        .help(tr(help))
+        .accessibilityLabel(tr(help))
     }
 }
 
@@ -69,7 +69,7 @@ struct SortHeader: View {
         let c = ShellColors(scheme)
         Button(action: action) {
             HStack(spacing: 4) {
-                Text(verbatim: title).font(ShellFonts.small.weight(.semibold)).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(title)).font(ShellFonts.small.weight(.semibold)).tracking(ShellFonts.smallTracking).foregroundStyle(c.secondaryLabel)
                     .lineLimit(1)
                 if let up = sorted {
                     Image(systemName: up ? "chevron.up" : "chevron.down").font(.system(size: 8, weight: .semibold)).foregroundStyle(c.secondaryLabel)
@@ -106,7 +106,7 @@ struct InlineField: View {
 
     var body: some View {
         let c = ShellColors(scheme)
-        TextField(placeholder, text: $draft)
+        TextField(tr(placeholder), text: $draft)
             .textFieldStyle(.plain)
             .font(font)
             .foregroundStyle(c.label)
@@ -138,7 +138,7 @@ struct ProblemBanner: View {
         let c = ShellColors(scheme)
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(c.warning)
-            Text(verbatim: message).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(2)
+            Text(verbatim: tr(message)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(2)
             Spacer(minLength: 4)
             Button(action: dismiss) {
                 Image(systemName: "xmark").font(.system(size: 9, weight: .semibold)).foregroundStyle(c.secondaryLabel)
@@ -164,11 +164,11 @@ struct CellPopUp: View {
         let c = ShellColors(scheme)
         Menu {
             ForEach(choices, id: \.self) { choice in
-                if choice == "-" { Divider() } else { Button(choice) { choose(choice) } }
+                if choice == "-" { Divider() } else { Button(trMixed(choice)) { choose(choice) } }
             }
         } label: {
             HStack(spacing: 3) {
-                Text(verbatim: title).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(1)
+                Text(verbatim: trMixed(title)).font(ShellFonts.small).tracking(ShellFonts.smallTracking).foregroundStyle(c.label).lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .semibold)).foregroundStyle(c.secondaryLabel)
             }
             .contentShape(Rectangle())
@@ -239,7 +239,7 @@ struct PlusButton: View {
                 .frame(width: 22, height: 20).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(help)
+        .help(tr(help))
         .shellTarget(target)
     }
 }

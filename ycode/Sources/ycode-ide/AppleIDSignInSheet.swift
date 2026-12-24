@@ -89,13 +89,13 @@ struct AppleIDSignInView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     content(c)
                     if let problem = model.problem {
-                        Text(verbatim: problem).font(.system(size: 11)).foregroundStyle(c.error).fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: tr(problem)).font(.system(size: 11)).foregroundStyle(c.error).fixedSize(horizontal: false, vertical: true)
                             .shellTarget("appleid problem")
                     }
                     // B7-F15: after a failure that points to the anisette server, one click fills the
                     // field with the macOS-based server (its box unticked again).
                     if model.suggestsRecommendedServer {
-                        Button(AppleIDSignInPage.useRecommendedServer) { model.useRecommendedServer() }
+                        Button(tr(AppleIDSignInPage.useRecommendedServer)) { model.useRecommendedServer() }
                             .buttonStyle(.plain).foregroundStyle(c.accent).font(.system(size: 11))
                             .shellTarget("appleid use recommended server")
                     }
@@ -106,7 +106,7 @@ struct AppleIDSignInView: View {
             .shellTarget("appleid content")
             HStack(spacing: 8) {
                 Spacer()
-                Button(AppleIDSignInPage.cancelTitle) {
+                Button(tr(AppleIDSignInPage.cancelTitle)) {
                     model.cancel()
                     close()
                 }
@@ -135,7 +135,7 @@ struct AppleIDSignInView: View {
         case .working(let text):
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text(verbatim: text).font(.system(size: 13)).foregroundStyle(c.label)
+                Text(verbatim: tr(text)).font(.system(size: 13)).foregroundStyle(c.label)
             }
             .shellTarget("appleid working")
         case .finished:
@@ -155,14 +155,14 @@ struct AppleIDSignInView: View {
     @ViewBuilder var primary: some View {
         switch model.stage {
         case .chooseKind:
-            Button(AppleIDSignInPage.continueTitle) { if !model.chooseKind() { chooseKey() } }
+            Button(tr(AppleIDSignInPage.continueTitle)) { if !model.chooseKind() { chooseKey() } }
                 .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).shellTarget("appleid continue")
         case .credentials:
-            Button(AppleIDSignInPage.signInButton) { Task { await model.signIn() } }
+            Button(tr(AppleIDSignInPage.signInButton)) { Task { await model.signIn() } }
                 .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).disabled(model.unavailableReason != nil)
                 .shellTarget("appleid sign in")
         case .code:
-            Button(AppleIDSignInPage.verifyTitle) { Task { await model.submitCode() } }
+            Button(tr(AppleIDSignInPage.verifyTitle)) { Task { await model.submitCode() } }
                 .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).shellTarget("appleid verify")
         default:
             EmptyView()
@@ -171,7 +171,7 @@ struct AppleIDSignInView: View {
 
     func chooser(_ c: ShellColors) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: AppleIDSignInPage.chooserTitle).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
+            Text(verbatim: tr(AppleIDSignInPage.chooserTitle)).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
             kindRow(.appleAccount, AppleIDSignInPage.appleAccountKind, AppleIDSignInPage.appleAccountKindDetail, c)
             kindRow(.apiKey, AppleIDSignInPage.apiKeyKind, AppleIDSignInPage.apiKeyKindDetail, c)
         }
@@ -186,8 +186,8 @@ struct AppleIDSignInView: View {
             }
             .padding(.top, 1)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(.system(size: 13)).foregroundStyle(c.label)
-                Text(verbatim: detail).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                Text(verbatim: tr(title)).font(.system(size: 13)).foregroundStyle(c.label)
+                Text(verbatim: tr(detail)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
             }
             Spacer(minLength: 0)
         }
@@ -198,61 +198,61 @@ struct AppleIDSignInView: View {
 
     func field<V: View>(_ label: String, _ c: ShellColors, @ViewBuilder _ content: () -> V) -> some View {
         HStack(spacing: 8) {
-            Text(verbatim: label).font(.system(size: 13)).foregroundStyle(c.label).frame(width: 100, alignment: .trailing)
+            Text(verbatim: tr(label)).font(.system(size: 13)).foregroundStyle(c.label).frame(width: 100, alignment: .trailing)
             content()
         }
     }
 
     func credentials(_ c: ShellColors) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: AppleIDSignInPage.signInTitle).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
+            Text(verbatim: tr(AppleIDSignInPage.signInTitle)).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
             field(AppleIDSignInPage.appleIDLabel, c) {
-                TextField(AppleIDSignInPage.appleIDPlaceholder, text: $model.appleID).textFieldStyle(.roundedBorder).frame(width: 300)
+                TextField(tr(AppleIDSignInPage.appleIDPlaceholder), text: $model.appleID).textFieldStyle(.roundedBorder).frame(width: 300)
                     .shellTarget("appleid account")
             }
             field(AppleIDSignInPage.passwordLabel, c) {
-                SecureField(AppleIDSignInPage.passwordPlaceholder, text: $model.password).textFieldStyle(.roundedBorder).frame(width: 300)
+                SecureField(tr(AppleIDSignInPage.passwordPlaceholder), text: $model.password).textFieldStyle(.roundedBorder).frame(width: 300)
                     .shellTarget("appleid password")
             }
-            Text(verbatim: AppleIDSignInPage.passwordNote).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(AppleIDSignInPage.passwordNote)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: AppleIDSignInPage.riskNote).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+            Text(verbatim: tr(AppleIDSignInPage.riskNote)).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
             if model.showsServer {
-                Text(verbatim: AppleIDSignInPage.serverHeading).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label).padding(.top, 4)
-                Text(verbatim: AppleIDSignInPage.serverDisclosure).font(.system(size: 11)).foregroundStyle(c.label)
+                Text(verbatim: tr(AppleIDSignInPage.serverHeading)).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label).padding(.top, 4)
+                Text(verbatim: tr(AppleIDSignInPage.serverDisclosure)).font(.system(size: 11)).foregroundStyle(c.label)
                     .fixedSize(horizontal: false, vertical: true).shellTarget("appleid server disclosure")
                 field(AppleIDSignInPage.serverLabel, c) {
-                    TextField(AppleIDSignInPage.serverPlaceholder, text: $model.serverAddress).textFieldStyle(.roundedBorder).frame(width: 300)
+                    TextField(tr(AppleIDSignInPage.serverPlaceholder), text: $model.serverAddress).textFieldStyle(.roundedBorder).frame(width: 300)
                         .shellTarget("appleid server")
                 }
                 // B7-F15: a known Android-based server: a warning, never a block.
                 if let warning = model.serverWarning {
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(c.warning)
-                        Text(verbatim: warning).font(.system(size: 11)).foregroundStyle(c.label).fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: tr(warning)).font(.system(size: 11)).foregroundStyle(c.label).fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.leading, 108).shellTarget("appleid server warning")
                 }
-                Toggle(AppleIDSignInPage.serverAcknowledgement, isOn: $model.serverAcknowledged).toggleStyle(.checkbox)
+                Toggle(tr(AppleIDSignInPage.serverAcknowledgement), isOn: $model.serverAcknowledged).toggleStyle(.checkbox)
                     .font(.system(size: 11)).shellTarget("appleid server acknowledge")
             }
             if let reason = model.unavailableReason {
-                Text(verbatim: reason).font(.system(size: 11)).foregroundStyle(c.label).fixedSize(horizontal: false, vertical: true)
-                Button(AppleIDSignInPage.useKeyInstead) { chooseKey() }.buttonStyle(.bordered).shellTarget("appleid use key")
+                Text(verbatim: tr(reason)).font(.system(size: 11)).foregroundStyle(c.label).fixedSize(horizontal: false, vertical: true)
+                Button(tr(AppleIDSignInPage.useKeyInstead)) { chooseKey() }.buttonStyle(.bordered).shellTarget("appleid use key")
             }
         }
     }
 
     func code(_ delivery: AppleIDCodeDelivery, _ c: ShellColors) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: AppleIDSignInPage.codeTitle).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
-            Text(verbatim: AppleIDSignInPage.codePrompt(delivery)).font(.system(size: 13)).foregroundStyle(c.label)
-            TextField(AppleIDSignInPage.codePlaceholder, text: $model.code).textFieldStyle(.roundedBorder)
+            Text(verbatim: tr(AppleIDSignInPage.codeTitle)).font(.system(size: 13, weight: .bold)).foregroundStyle(c.label)
+            Text(verbatim: tr(AppleIDSignInPage.codePrompt(delivery))).font(.system(size: 13)).foregroundStyle(c.label)
+            TextField(tr(AppleIDSignInPage.codePlaceholder), text: $model.code).textFieldStyle(.roundedBorder)
                 .font(.system(size: 20).monospacedDigit()).multilineTextAlignment(.center).frame(width: 160)
                 .shellTarget("appleid code")
             if delivery != .textMessage {
-                Button(AppleIDSignInPage.sendText) { Task { await model.sendTextMessage() } }
+                Button(tr(AppleIDSignInPage.sendText)) { Task { await model.sendTextMessage() } }
                     .buttonStyle(.plain).foregroundStyle(c.accent).shellTarget("appleid send text")
             }
         }
@@ -274,8 +274,8 @@ struct AppleIDTeamsSection: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(verbatim: account.name.isEmpty ? account.appleID : "\(account.name) (\(account.appleID))")
                             .font(SettingsFonts.header).foregroundStyle(p.label).shellTarget("appleid details title")
-                        Text(verbatim: account.expiry <= Date() ? AppleIDSignInPage.expired
-                             : AppleIDSignInPage.storedIn(AppleIDLinuxAccounts.accounts.secrets.name))
+                        Text(verbatim: tr(account.expiry <= Date() ? AppleIDSignInPage.expired
+                             : AppleIDSignInPage.storedIn(AppleIDLinuxAccounts.accounts.secrets.name)))
                             .font(SettingsFonts.help).foregroundStyle(p.help).fixedSize(horizontal: false, vertical: true)
                     }
                 }
