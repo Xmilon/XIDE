@@ -1,4 +1,5 @@
 .DS_Store
+/phone/target/
 # Third-party tooling, Apple's binaries, agent worktrees and local settings
 # under .claude/ are never committed.
 .claude/

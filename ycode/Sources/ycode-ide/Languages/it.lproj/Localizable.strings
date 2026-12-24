@@ -7,7 +7,7 @@
 "The iPhone has not answered for a while. Unlock it, and answer any question on its screen." = "L’iPhone non risponde da un po’. Sbloccalo e rispondi alle eventuali domande sul suo schermo.";
 "There is no readable Info.plist in %@." = "Non c’è un Info.plist leggibile in %@.";
 "This xtool is too old to sign apps. Get xtool 1.26 or later from xtool.sh." = "Questo xtool è troppo vecchio per firmare le app. Scarica xtool 1.26 o successivo da xtool.sh.";
-"XLauncher is not set up on this PC. Live iPhone in the editor options menu shows the steps." = "XLauncher non è configurato su questo PC. iPhone dal vivo, nel menu delle opzioni dell’editor, mostra i passaggi.";
+"XIDE's phone helper, xide-phone, is missing. Build it with: cargo build --release --manifest-path phone/Cargo.toml" = "Manca xide-phone, lo strumento di XIDE per l’iPhone. Compilalo con: cargo build --release --manifest-path phone/Cargo.toml";
 "\n\n(Showing the first %@ of %@.)" = "\n\n(Mostrati i primi %@ di %@.)";
 "    Name" = "    Nome";
 "  (%@ calls)" = "  (%@ chiamate)";

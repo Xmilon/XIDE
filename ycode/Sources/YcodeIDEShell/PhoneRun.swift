@@ -1,6 +1,7 @@
 // XIDE: Run on the user's iPhone. The build is XtoolEngine's; xtool signs and
-// installs the app, XLauncher's phone tool opens it (xtool's own launch uses a
-// service that iOS 17 removed), and idevicesyslog gives its log.
+// installs the app, and xide-phone (phone/ in this repository) opens it and
+// carries what it prints. (xtool's own launch uses a service that iOS 17
+// removed, and the iPhone's system log hides the text of NSLog.)
 
 import Foundation
 import YcodeBuild
@@ -26,13 +27,6 @@ extension XtoolBuild {
         }
     }
 
-    /// The bundle ID an app gets on the iPhone. xtool puts one prefix per
-    /// Apple Account before it, and XLauncher, installed the same way, shows it.
-    static func installedID(_ bundleID: String, xlauncher: String?) -> String {
-        guard let prefix = xlauncher?.split(separator: ".").first, prefix.hasPrefix("XTL-") else { return bundleID }
-        return prefix + "." + bundleID
-    }
-
     /// The newest app xtool built in a project's folder.
     static func builtApp(in folder: String) -> URL? {
         let dir = URL(fileURLWithPath: folder).appendingPathComponent("xtool")
@@ -42,7 +36,7 @@ extension XtoolBuild {
     }
 }
 
-/// Installs and opens a built app, then follows its log until `stop`.
+/// Installs and opens a built app, then follows what it prints until it ends or `stop`.
 @MainActor
 public final class PhoneRun {
     public enum Failure: Error, Equatable { case stopped, message(String) }
@@ -77,63 +71,61 @@ public final class PhoneRun {
         process = nil
     }
 
-    /// Installs `app` on the iPhone and opens it. `say` gets what to show.
-    func start(_ app: URL, udid: String, say: @escaping (String) -> Void) async throws {
+    /// Installs `app` on the iPhone and opens it. `say` gets what to show,
+    /// `line` what the app prints, `ended` whether it ended by itself (not by `stop`).
+    func start(_ app: URL, udid: String, say: @escaping (String) -> Void, line: @escaping (String) -> Void, ended: @escaping () -> Void) async throws {
         isStopped = false
         generation += 1
+        let mine = generation
         guard let plist = NSDictionary(contentsOf: app.appendingPathComponent("Info.plist")), let id = plist["CFBundleIdentifier"] as? String else {
             throw Failure.message("There is no readable Info.plist in \(app.path).")
         }
         guard let xtool = ShellToolchain.locate("xtool", environment: environment) else { throw Failure.message(XtoolBuild.missing("xtool")) }
-        let tools = PhoneSetup.xlauncherFolder(environment: environment) + "/tools"
-        guard FileManager.default.isExecutableFile(atPath: tools + "/phone") else {
-            throw Failure.message("XLauncher is not set up on this PC. Live iPhone in the editor options menu shows the steps.")
-        }
+        guard let phone = Self.phoneTool(environment) else { throw Failure.message("XIDE's phone helper, xide-phone, is missing. Build it with: cargo build --release --manifest-path phone/Cargo.toml") }
+        // An installation can wait for ever while the app is in front. (No
+        // failure of its own: an app that was never installed cannot be open.)
+        try? await step([phone, "stop", udid, id], failure: "", say: { _ in })
         // Its input is /dev/null, so xtool can never get a yes to a question,
         // such as whether it may delete certificates.
         try await step([xtool, "install", "--udid", udid, app.path], failure: "The app was not installed on the iPhone.", say: say)
-        let installed = XtoolBuild.installedID(id, xlauncher: Self.value("app", in: tools + "/local.env"))
-        lastInstalledBundleID = installed
-        try await step([tools + "/phone", "open", installed], failure: "The app is on the iPhone, but did not open.", say: say)
+        guard !isStopped else { throw Failure.stopped }
+        let failure = "The app is on the iPhone, but did not open."
+        let out: (lines: AsyncStream<String>, status: () -> Int32)
+        do { out = try spawn([phone, "run", udid, id]) } catch { throw Failure.message(failure + " " + error.localizedDescription) }
+        var first = ""
+        for await l in out.lines { first = l; break }
+        guard first.hasPrefix("opened ") else {
+            var said = [first]
+            for await l in out.lines { said.append(l) }
+            throw isStopped ? Failure.stopped : Failure.message(([failure] + said).joined(separator: "\n"))
+        }
+        lastInstalledBundleID = String(first.dropFirst("opened ".count))
+        Task {
+            for await l in out.lines where generation == mine {
+                note(l)
+                line(l)
+            }
+            if generation == mine, !isStopped { ended() }
+        }
     }
 
-    /// The app's own log until `stop`, or until the iPhone goes away.
-    func followLog(of app: URL, udid: String, line: @escaping (String) -> Void) async {
-        guard let tool = ShellToolchain.locate("idevicesyslog", environment: environment),
-              let name = NSDictionary(contentsOf: app.appendingPathComponent("Info.plist"))?["CFBundleExecutable"] as? String else {
-            while !isStopped { try? await Task.sleep(nanoseconds: 500_000_000) }
-            return
+    /// xide-phone: in PATH, beside the app, or where Cargo builds it in this repository.
+    static func phoneTool(_ environment: [String: String], beside app: URL = Bundle.main.bundleURL) -> String? {
+        if let found = ShellToolchain.locate("xide-phone", environment: environment) { return found }
+        var folder = app.resolvingSymlinksInPath()
+        var places = [folder.path + "/xide-phone"]
+        while folder.path != "/" {
+            folder.deleteLastPathComponent()
+            places.append(folder.path + "/phone/target/release/xide-phone")
         }
-        guard let out = try? spawn([tool, "-u", udid, "-p", name]) else { return }
-        for await l in out.lines where !isStopped {
-            guard let l = Self.ownLine(l, of: name) else { continue }
-            note(l)
-            line(l)
-        }
-    }
-
-    /// A log line the app wrote itself, without the iPhone's name: not what
-    /// iOS's frameworks say in its process.
-    static func ownLine(_ l: String, of name: String) -> String? {
-        guard let start = l.range(of: " " + name + "[") ?? l.range(of: " " + name + "(") else { return nil }
-        let rest = l[start.upperBound...]
-        if l[l.index(before: start.upperBound)] == "(", let end = rest.firstIndex(of: ")") {
-            guard ["Foundation", "CoreFoundation"].contains(rest[..<end]) || rest[..<end].hasPrefix(name) else { return nil }
-        }
-        guard let text = rest.range(of: ">: ") else { return nil }
-        return String(rest[text.upperBound...])
-    }
-
-    static func value(_ key: String, in file: String) -> String? {
-        (try? String(contentsOfFile: file, encoding: .utf8))?.split(separator: "\n").lazy.map { $0.split(separator: "=", maxSplits: 1) }
-            .first { $0.count == 2 && $0[0].trimmingCharacters(in: .whitespaces) == key }?[1].trimmingCharacters(in: CharacterSet(charactersIn: " '\""))
+        return places.first { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
     /// One command to its end. xtool rewrites its progress in place: each
     /// stage is said once ("Signing"), errors as they are.
     private func step(_ args: [String], failure: String, say: @escaping (String) -> Void) async throws {
         guard !isStopped else { throw Failure.stopped }
-        let run: (lines: AsyncStream<String>, status: () async -> Int32)
+        let run: (lines: AsyncStream<String>, status: () -> Int32)
         do { run = try spawn(args) } catch { throw Failure.message(failure + " " + error.localizedDescription) }
         var stage = "", errors: [String] = [], last = Date()
         let patience = patience
@@ -150,11 +142,11 @@ public final class PhoneRun {
             last = Date()
             if let m = l.firstMatch(of: /^\[([A-Z][A-Za-z ]+)\]/) {
                 if stage != m.1 { stage = String(m.1); say(stage) }
-            } else if l.localizedCaseInsensitiveContains("error") || !errors.isEmpty || !args[0].hasSuffix("xtool") {
+            } else if l.localizedCaseInsensitiveContains("error") || !errors.isEmpty {
                 errors.append(l)
             }
         }
-        let status = await run.status()
+        let status = run.status()
         guard !isStopped else { throw Failure.stopped }
         // (xtool's errors carry whole web requests: the start says what is wrong.)
         // xtool before 1.26 asks a server that is gone for Apple's sign-in headers.
@@ -164,7 +156,7 @@ public final class PhoneRun {
         guard status == 0 else { throw Failure.message(([failure] + errors.map { String($0.prefix(400)) }).joined(separator: "\n")) }
     }
 
-    private func spawn(_ args: [String]) throws -> (lines: AsyncStream<String>, status: () async -> Int32) {
+    private func spawn(_ args: [String]) throws -> (lines: AsyncStream<String>, status: () -> Int32) {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: args[0])
         p.arguments = Array(args.dropFirst())
@@ -238,7 +230,13 @@ extension WorkspaceShellModel {
         debugPane = .console
         session.noteToolActivity(.running(WorkspaceSession.RunActivityText.launching(name)))
         do {
-            try await run.start(app, udid: udid) { [session] in session.appendConsole(L10n.text($0) + "\n", kind: .debugger) }
+            try await run.start(app, udid: udid) { [session] in
+                session.appendConsole(L10n.text($0) + "\n", kind: .debugger)
+            } line: { [session] in
+                session.appendConsole($0 + "\n", kind: .target)
+            } ended: { [weak self] in
+                self?.remoteRunPhase(.ended, product: name, device: d.name)
+            }
         } catch PhoneRun.Failure.message(let why) {
             return fail(why)
         } catch {
@@ -246,12 +244,6 @@ extension WorkspaceShellModel {
             return (false, "The run was stopped.")
         }
         session.noteToolActivity(.running(WorkspaceSession.RunActivityText.running(name, on: d.name)))
-        let generation = run.generation
-        Task { [session] in
-            await run.followLog(of: app, udid: udid) { session.appendConsole($0 + "\n", kind: .target) }
-            guard run.generation == generation, !run.isStopped else { return }
-            remoteRunPhase(.ended, product: name, device: d.name)
-        }
         return (true, "\(name) runs on \(d.name).")
     }
 }
