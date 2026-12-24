@@ -52,17 +52,9 @@ struct MinimapLandmarkLayer: View {
             .accessibilityElement(children: .contain)
             .overlay {
                 // One element per landmark (a "Minimap Landmark").
-                ZStack(alignment: .topLeading) {
-                    ForEach(Array(state.landmarks(c).enumerated()), id: \.offset) { _, l in
-                        Color.clear
-                            .frame(width: 1, height: 1)
-                            .accessibilityElement()
-                            .accessibilityLabel(Text(verbatim: l.title.isEmpty ? "MARK" : l.title))
-                            .minimapLandmarkRole()
-                            .accessibilityAddTraits(.isButton)
-                    }
-                }
-                .allowsHitTesting(false)
+                MinimapLandmarkElements(controller: c, revision: c.buffer.textRevision)
+                    .frame(width: 1, height: 1)
+                    .allowsHitTesting(false)
             }
         }
         .frame(width: width, alignment: .trailing)
@@ -144,6 +136,27 @@ struct MinimapLandmarkLayer: View {
 
     private func hex(_ v: UInt32) -> Color {
         Color(.sRGB, red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+    }
+}
+
+/// The landmarks' accessibility elements. A view of its own without the
+/// minimap's width: a long file has thousands, and a slide changes the width
+/// in every frame.
+private struct MinimapLandmarkElements: View {
+    let controller: SourceEditorController
+    let revision: Int
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(MinimapLandmarkState.of(controller).landmarks(controller).enumerated()), id: \.offset) { _, l in
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: l.title.isEmpty ? "MARK" : l.title))
+                    .minimapLandmarkRole()
+                    .accessibilityAddTraits(.isButton)
+            }
+        }
     }
 }
 
