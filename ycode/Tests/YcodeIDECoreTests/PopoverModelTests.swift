@@ -128,6 +128,16 @@ import YcodeWorkspace
         #expect(list.rows.map(\.title).prefix(4) == ["Recent", "My Computer", "Simulators", "iPhone 17 on thor"])
     }
 
+    @Test func anIPhoneIsNoSimulator() {
+        let host = Destination(name: "My Computer", specifier: "platform=Linux", platform: "Linux", kind: .mac)
+        let phone = Destination(name: "One", specifier: "generic/platform=iOS", platform: "iOS", kind: .device, identifier: "1")
+        let any = Destination(name: "Any iOS Device (arm64)", specifier: "generic/platform=iOS", platform: "iOS", kind: .generic)
+        let groups = [DestinationGroup(title: "My Computer", destinations: [host]), DestinationGroup(title: "iOS Device", destinations: [phone, any])]
+        let sections = DestinationChooser.sections(groups: groups, current: nil)
+        #expect(sections.map(\.title) == ["Devices", "Build"])
+        #expect(sections.map { $0.destinations.map(\.name) } == [["My Computer", "One"], ["Any iOS Device (arm64)"]])
+    }
+
     // MARK: Product ▸ Destination (§9, P-014)
 
     @Test func destinationMenuRowsCarryVersionsAndNoEmptyHeading() {

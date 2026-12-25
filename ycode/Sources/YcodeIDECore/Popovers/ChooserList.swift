@@ -269,17 +269,21 @@ public enum DestinationChooser {
     }
 
     /// The Linux IDE's groups as the same headings (§2.3): the current
-    /// destination under Recent, this computer's group under Devices, the
-    /// simulator hosts' groups under Simulators.
+    /// destination under Recent, this computer's group and iPhones under
+    /// Devices, the simulator hosts' groups under Simulators, "Any iOS
+    /// Device" under Build.
     public static func sections(groups: [DestinationGroup], current: Destination?, filter: String = "") -> [(title: String, destinations: [Destination])] {
         let f = filter.trimmingCharacters(in: .whitespaces)
         func match(_ d: Destination) -> Bool { f.isEmpty || d.name.localizedCaseInsensitiveContains(f) }
         var out: [(title: String, destinations: [Destination])] = []
         if let current, match(current) { out.append(("Recent", [current])) }
-        let devices = groups.first.map { $0.destinations.filter(match) } ?? []
+        let others = groups.dropFirst().flatMap(\.destinations).filter(match)
+        let devices = (groups.first?.destinations.filter(match) ?? []) + others.filter { $0.kind == .device }
         if !devices.isEmpty { out.append(("Devices", devices)) }
-        let sims = groups.dropFirst().flatMap(\.destinations).filter(match)
+        let sims = others.filter { $0.kind != .device && $0.kind != .generic }
         if !sims.isEmpty { out.append(("Simulators", sims)) }
+        let build = others.filter { $0.kind == .generic }
+        if !build.isEmpty { out.append(("Build", build)) }
         return out
     }
 

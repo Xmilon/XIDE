@@ -224,8 +224,8 @@ struct SchemeCapsule: View {
                 .padding(.horizontal, glyphsOnly ? 0 : 3)
             ChooserCapsuleHalf(model: model, which: .destination) {
                 popUpTitle(destinationName, c) {
-                    if model.destination?.kind == .simulator {
-                        Image(systemName: model.destination?.platform == "tvOS" ? "tv" : "iphone").font(.system(size: 12)).foregroundStyle(c.label)   // b7-tvos
+                    if let d = model.destination, d.kind != .mac, d.platform != "macOS" {
+                        Image(systemName: d.platform == "tvOS" ? "tv" : "iphone").font(.system(size: 12)).foregroundStyle(c.label)   // b7-tvos
                     } else {
                         HostDestinationGlyph(fallbackColor: c.label)   // ToolbarChrome.swift (row 199)
                     }
