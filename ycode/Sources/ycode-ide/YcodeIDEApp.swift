@@ -55,7 +55,7 @@ enum XIDEMain {
 
 struct YcodeIDEApp: App {
     init() {
-        YcodeRelease.handleVersionFlag(tool: "xide")
+        YcodeRelease.handleVersionFlag(tool: "xide", version: ProductIdentity.version)
         YcodeRelease.adoptBundledHelpers()
         SetupTools.adopt()     // before anything looks for a tool
         Localization.start()   // before any view or window title

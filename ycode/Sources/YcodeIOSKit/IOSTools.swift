@@ -55,7 +55,7 @@ public struct IOSTools: Sendable {
     }
 
     /// The plug-ins beside this program, or beside the one that YCODE_SDK_MACROS names.
-    static func macros(_ environment: [String: String], beside program: URL?) -> [String] {
+    public static func macros(_ environment: [String: String] = ProcessInfo.processInfo.environment, beside program: URL? = Bundle.main.executableURL) -> [String] {
         let folder = environment["YCODE_SDK_MACROS"].map { URL(fileURLWithPath: $0).deletingLastPathComponent() } ?? program?.deletingLastPathComponent()
         guard let folder else { return [] }
         return [("ycode-sdk-macros", UserSDKRecipe.macroPluginModules.joined(separator: ",")), ("ycode-foundation-macros", "FoundationMacros")].flatMap { name, modules in

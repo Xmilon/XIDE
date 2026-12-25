@@ -75,7 +75,12 @@ public struct PackageBuildEngine: BuildEngine {
               let bin = Self.run(swift + ["build", "--package-path", dir, "--show-bin-path"] + release)?
                 .trimmingCharacters(in: .whitespacesAndNewlines), !bin.isEmpty else { return nil }
         let name = products.first { $0 == request.scheme } ?? products[0]
-        return SearchPath.program(name, in: bin) ?? (bin as NSString).appendingPathComponent(name)   // on Windows: name.exe
+        // Run asks before the first build too, when no file is there yet.
+        #if os(Windows)
+        return (bin as NSString).appendingPathComponent(name + ".exe")
+        #else
+        return (bin as NSString).appendingPathComponent(name)
+        #endif
     }
 
     /// The executable products' names in `swift package describe --type

@@ -162,7 +162,9 @@ public final class ShellAppModel {
             return true
         }
         do {
-            workspace = try WorkspaceShellModel(url: url, engine: makeEngine())
+            let opened = try WorkspaceShellModel(url: url, engine: makeEngine())
+            endWorkspace()   // else the last project's language server and program run on
+            workspace = opened
             workspace?.debug.restoreBreakpoints()
             workspace?.restoreWindowLayout()   // editors and inspector (W7.1)
             if startsLanguageService { workspace?.startLanguageService() }
@@ -189,12 +191,17 @@ public final class ShellAppModel {
         discardWorkspace()
     }
 
-    private func discardWorkspace() {
+    /// Ends what the open workspace runs, before it closes or another takes its place.
+    private func endWorkspace() {
         workspace?.saveWindowLayout()   // kept for the next open (W7.1)
         workspace?.stopLanguageService()
         workspace?.previewCanvas.stop()
         workspace?.stop()
         workspace?.agent.turnOff()
+    }
+
+    private func discardWorkspace() {
+        endWorkspace()
         noteOpenProject(nil)
         workspace = nil
         recent = recentProjects.urls

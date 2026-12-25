@@ -26,6 +26,8 @@ final class LanguageRestartState {
     var pending: Task<Void, Never>?
     /// Makes the transport of a restarted server (tests; nil: sourcekit-lsp).
     var makeTransport: (() -> DAPTransport)?
+    /// The server's options for a package, asked at every start.
+    var packageOptions: (() -> JSON?)?
     var count = 0
 }
 
@@ -52,6 +54,12 @@ extension WorkspaceSession {
     public var languageTransportFactory: (() -> DAPTransport)? {
         get { languageRestart.makeTransport }
         set { languageRestart.makeTransport = newValue }
+    }
+
+    /// sourcekit-lsp's options for a package, asked at every start (nil: none).
+    public var languagePackageOptions: (() -> JSON?)? {
+        get { languageRestart.packageOptions }
+        set { languageRestart.packageOptions = newValue }
     }
 
     /// The scheme or destination changed: restarts the server shortly after

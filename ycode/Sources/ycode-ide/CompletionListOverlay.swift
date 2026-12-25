@@ -57,6 +57,9 @@ extension SourceEditorPainter {
         var shadow = ctx
         shadow.addFilter(.shadow(color: .black.opacity(0.3), radius: 8, x: 0, y: 3))
         shadow.fill(panel, with: .color(Color(popoverHex: L.fill(dark: dark))))
+        let unclipped = ctx
+        defer { ctx = unclipped }
+        ctx.clip(to: panel)   // long names and declarations end at the list's edge
         let label = colors.label, dimmed = colors.secondaryLabel
         let rows = min(L.maxRows, list.shown.count)
         for r in 0..<rows {

@@ -262,7 +262,7 @@ extension ProjectGenerator {
             import SwiftUI
 
             struct ContentView: View {
-                @State private var scene = {
+                @State private var scene: GameScene = {
                     let scene = GameScene()
                     scene.scaleMode = .resizeFill
                     return scene

@@ -222,6 +222,24 @@ struct ScriptedEngine: BuildEngine {
         #expect(app.isOpenSheetShown)
     }
 
+    /// Else every project opened in a window leaves its sourcekit-lsp (up to 1 GB) running.
+    @Test func openingAnotherProjectEndsTheLastOnesLanguageServer() async throws {
+        let first = try TempPackage(), second = try TempPackage()
+        defer { first.remove(); second.remove() }
+        let suite = FileManager.default.temporaryDirectory.appendingPathComponent("ycode-shell-recents-\(UUID().uuidString)").path
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let app = ShellAppModel(recentProjects: RecentProjects(defaults: defaults), engine: { ScriptedEngine(lines: [], issues: []) })
+        #expect(app.open(path: first.path("Package.swift")))
+        let server = B7F14FakeServer(), old = try #require(app.workspace)
+        await old.session.startLanguageService(transport: server)
+        #expect(!app.open(path: first.url.deletingLastPathComponent().path))
+        #expect(app.workspace === old && !server.isClosed)
+        #expect(app.open(path: second.path("Package.swift")))
+        for _ in 0..<250 where !server.isClosed { try await Task.sleep(nanoseconds: 20_000_000) }
+        #expect(app.workspace !== old && server.isClosed)
+    }
+
     @Test func launchPathSkipsOptionsAndResolvesRelativePaths() {
         #expect(ShellAppModel.launchPath(["ycode-ide"]) == nil)
         #expect(ShellAppModel.launchPath(["ycode-ide", "/a/Pkg"]) == "/a/Pkg")

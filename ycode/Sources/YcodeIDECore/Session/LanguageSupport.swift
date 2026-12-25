@@ -336,6 +336,8 @@ extension WorkspaceSession {
             }).value {
                 (root, options) = (folder, BuildServerLaunch.initializationOptions)
                 languageRestart.context = startedContext
+            } else if model.kind == .package {
+                options = languageRestart.packageOptions?()
             }
         }
         if transport != nil, model.kind != .package, languageRestart.makeTransport != nil { languageRestart.context = startedContext }

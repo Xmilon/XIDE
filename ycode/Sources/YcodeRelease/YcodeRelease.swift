@@ -11,13 +11,13 @@ public enum YcodeRelease {
     public static let marketingVersion = "1.0.0 Beta"
 
     /// The line every shipped tool prints for `--version`.
-    public static func versionLine(tool: String) -> String { "\(tool) \(version)" }
+    public static func versionLine(tool: String, version: String = version) -> String { "\(tool) \(version)" }
 
     /// `<tool> --version` prints the line and exits. Call it first in a
     /// tool's `main`, so it needs no configuration and opens no window.
-    public static func handleVersionFlag(tool: String, arguments: [String] = CommandLine.arguments) {
+    public static func handleVersionFlag(tool: String, version: String = version, arguments: [String] = CommandLine.arguments) {
         guard arguments.count == 2, arguments[1] == "--version" else { return }
-        print(versionLine(tool: tool))
+        print(versionLine(tool: tool, version: version))
         exit(0)
     }
 }

@@ -17,6 +17,8 @@ final class B7F14FakeServer: DAPTransport, @unchecked Sendable {
 
     func start(receiving: @escaping @Sendable (Data?) -> Void) throws { lock.withLock { self.receiving = receiving } }
 
+    var isClosed: Bool { lock.withLock { receiving == nil } }
+
     func version(_ path: String) -> Int { lock.withLock { versions[URL(fileURLWithPath: path).absoluteString] ?? 0 } }
 
     func send(_ data: Data) {

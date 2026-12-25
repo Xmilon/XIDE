@@ -1,7 +1,9 @@
 import Foundation
 import Testing
 import YcodeBuild
+import YcodeDebug
 import YcodeIDECore
+import YcodeIOSKit
 @testable import YcodeIDEShell
 
 struct XtoolBuildTests {
@@ -110,6 +112,22 @@ struct XtoolBuildTests {
         }
     }
     #endif
+
+    @Test func theLanguageServerLearnsTheIPhoneSDKOnceItIsThere() throws {
+        let app = try folder(xtool: true), plain = try folder(xtool: false), ios = try folder(xtool: false)
+        defer { for d in [app, plain, ios] { try? FileManager.default.removeItem(atPath: d) } }
+        let sdk = IPhoneSDK(bundle: URL(fileURLWithPath: ios + "/darwin.artifactbundle"))
+        #expect(XtoolBuild.languageServerOptions(.package(app), sdk: sdk, macros: []) == nil)
+        for file in ["iPhoneOS.sdk/SDKSettings.json", "iPhoneOS.sdk/usr/lib/a", "swift/iphoneos/a", "swift/clang/lib/darwin/libclang_rt.ios.a"] {
+            let url = sdk.bundle.appendingPathComponent(file)
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data().write(to: url)
+        }
+        let options = try #require(XtoolBuild.languageServerOptions(.package(app), sdk: sdk, macros: ["-load-plugin-executable", "m#M"]))
+        #expect(options == ["swiftPM": ["swiftSDKsDirectory": .string(sdk.bundle.deletingLastPathComponent().path), "swiftSDK": "arm64-apple-ios",
+                                        "buildSystem": "native", "swiftCompilerFlags": ["-load-plugin-executable", "m#M"]]])
+        #expect(XtoolBuild.languageServerOptions(.package(plain), sdk: sdk, macros: []) == nil)
+    }
 
     @Test func makingAnIOSProjectAddsOneFileAndReplacesNothing() throws {
         let dir = try folder(xtool: false), file = dir + "/xtool.yml"

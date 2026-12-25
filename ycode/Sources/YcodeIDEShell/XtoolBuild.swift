@@ -5,7 +5,9 @@
 
 import Foundation
 import YcodeBuild
+import YcodeDebug
 import YcodeIDECore
+import YcodeIOSKit
 import YcodeSubprocess
 
 public enum XtoolBuild {
@@ -47,7 +49,7 @@ public enum XtoolBuild {
     @discardableResult
     static func prepareLanguageServer(_ container: BuildRequest.Container) -> Bool {
         #if os(Windows)
-        return false   // xide-ios has no build server
+        return languageServerOptions(container) != nil   // xide-ios has no build server: the options say it all
         #else
         guard case .package(let dir) = container, let options = try? String(contentsOfFile: dir + "/xtool.yml", encoding: .utf8),
               options.firstMatch(of: /(?m)^skipLSP:\s*true/) == nil else { return false }
@@ -68,6 +70,14 @@ public enum XtoolBuild {
         } catch { return false }   // it is there already, or the folder is read-only
         return true
         #endif
+    }
+
+    /// What sourcekit-lsp must know to read an iPhone package without a build server, as xide-ios builds it: else every iOS
+    /// import is an error. nil for other packages, and until Set Up has installed the SDK.
+    static func languageServerOptions(_ container: BuildRequest.Container, sdk: IPhoneSDK = .standard(), macros: [String] = IOSTools.macros()) -> JSON? {
+        guard case .package = container, isProject(container), sdk.isInstalled else { return nil }
+        return ["swiftPM": ["swiftSDKsDirectory": .string(sdk.bundle.deletingLastPathComponent().path), "swiftSDK": .string(IPhoneSDK.triple),
+                            "buildSystem": "native", "swiftCompilerFlags": .array(macros.map(JSON.string))]]
     }
 
     public static func destinationGroups(_ container: BuildRequest.Container, environment: [String: String] = ProcessInfo.processInfo.environment) -> [DestinationGroup] {
