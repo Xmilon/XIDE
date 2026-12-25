@@ -213,7 +213,7 @@ public struct RemoteCommands {
         var data = o.dataDirectory ?? ""
         if data.isEmpty {
             let suggested = o.local ? (env.environment["YCODE_DATA"].flatMap { $0.isEmpty ? nil : $0 } ?? "~/.local/share/ycode") : "~/ycode-data"
-            if let ask = env.ask, !o.assumeYes, let a = ask("Ycode's data folder on the host ($YCODE_DATA; runtimes need about 16 GB each) [\(suggested)]: ") {
+            if let ask = env.ask, !o.assumeYes, let a = ask("XIDE's data folder on the host ($YCODE_DATA; runtimes need about 16 GB each) [\(suggested)]: ") {
                 data = a.trimmingCharacters(in: .whitespaces).isEmpty ? suggested : a.trimmingCharacters(in: .whitespaces)
             } else {
                 data = suggested
@@ -604,7 +604,7 @@ public struct RemoteCommands {
             i += 1
         }
         let h = try host(name)
-        env.out("Linking \(h.name) (\(h.isLocal ? "this machine" : h.destination)) with this computer over Ycode's link")
+        env.out("Linking \(h.name) (\(h.isLocal ? "this machine" : h.destination)) with this computer over XIDE's link")
         try RemoteLinkStep(env: env).link(h, RemoteLinkOptions(hostName: h.name, tcpPort: tcp, udpPort: udp))
         return YcrunExit.ok
     }

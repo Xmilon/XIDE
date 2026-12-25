@@ -45,8 +45,7 @@ extension ShellDriver {
             say("windows4: no New Project sheet")
             return
         }
-        m.setPlatform("macOS")
-        m.select("macos.command-line-tool")
+        m.select("computer.command-line-tool")
         await pause(0.3)
         await click("new project next")
         await waitFor("the options step") { m.step == .options }
@@ -54,14 +53,10 @@ extension ShellDriver {
         let focus = OpenViewsAutomation.textInput()
         say("windows4 options: step \(m.step) text input \(focus.active)")
         await shot("options")
-        // Typed as a person does: the name, Tab, the organization.
+        // Typed as a person does.
         OpenViewsAutomation.type("Walk Tool")
-        await pause(0.2)
-        OpenViewsAutomation.press(.tab)
-        await pause(0.2)
-        OpenViewsAutomation.type("org.ycode.walk")
         await pause(0.4)
-        say("windows4 typed: product \"\(m.flow.form.productName)\" organization \"\(m.flow.form.organizationIdentifier)\" next \(m.isNextEnabled)")
+        say("windows4 typed: product \"\(m.flow.form.productName)\" next \(m.isNextEnabled)")
         await shot("options-filled")
         await click("new project next")
         await waitFor("the save step") { m.step == .save }

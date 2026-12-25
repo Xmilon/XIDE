@@ -53,9 +53,9 @@ public struct YcodeIdentityStore: Sendable {
 
         public var description: String {
             switch self {
-            case .notFound(let h): "No identity with SHA-1 \(h) is in Ycode's identity store."
-            case .noStoreKey(let why): "Ycode's identity store cannot be opened: \(why)"
-            case .damaged(let f): "\(f) in Ycode's identity store cannot be read."
+            case .notFound(let h): "No identity with SHA-1 \(h) is in XIDE's identity store."
+            case .noStoreKey(let why): "XIDE's identity store cannot be opened: \(why)"
+            case .damaged(let f): "\(f) in XIDE's identity store cannot be read."
             }
         }
     }

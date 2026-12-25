@@ -54,14 +54,14 @@ public enum CommandLineBuild {
         case .swiftPM:
             return PackageBuildEngine()
         case .xcodebuild where isLinux:
-            guard let tool = locateYcodebuild() else { throw Failure(description: ShellToolchain.noBuildTool) }
+            guard let tool = locateYcodebuild() else { throw Failure(description: ShellToolchain.noAppleSDK) }
             return XcodebuildEngine(command: [tool])
         case .xcodebuild:
             return XcodebuildEngine()
         case .swiftBuild:
             // Ycode's ycode-swb helper alone is enough (the release ships no swbuild).
             guard let tool = locateSwbuild() else {
-                throw Failure(description: "swift-build not found (set YCODE_SWB to Ycode's ycode-swb, or YCODE_SWBUILD to swbuild). Swift packages build with --engine swiftpm"
+                throw Failure(description: "swift-build not found (set YCODE_SWB to XIDE's ycode-swb, or YCODE_SWBUILD to swbuild). Swift packages build with --engine swiftpm"
                     + (isLinux ? ", the default here." : "."))
             }
             // The PIF of projects and workspaces is XcodePIF's, with the

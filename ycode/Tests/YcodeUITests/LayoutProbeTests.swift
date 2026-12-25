@@ -38,7 +38,7 @@ import YcodeProject
         _ = NSApplication.shared
         let prefs = IsolatedPreferences("layout-probe-hub")
         defer { prefs.restore() }
-        let row = DeviceRow.shutDownYcodeSimulator(name: "Phone (Ycode)", identifier: "probe-hub-1")
+        let row = DeviceRow.shutDownYcodeSimulator(name: "Phone (XIDE)", identifier: "probe-hub-1")
         let hub = DevicesController(devices: [], simulators: [row])
         let w = hub.makeWindow()
         w.setFrameAutosaveName("")

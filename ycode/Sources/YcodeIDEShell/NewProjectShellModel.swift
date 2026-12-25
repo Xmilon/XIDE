@@ -43,7 +43,7 @@ public final class NewProjectShellModel {
                 picker: Bool = false) {
         self.defaults = defaults
         self.gitEnvironment = gitEnvironment
-        flow = NewProjectFlowModel(defaults: defaults, chooser: row == 2 ? .package : .project)
+        flow = Self.flow(defaults, row: row)
         let home = FileManager.default.homeDirectoryForCurrentUser
         let dev = home.appendingPathComponent("Developer")
         location = (defaults.url(forKey: NewProjectFlowModel.saveFolderKey) ?? (FileManager.default.fileExists(atPath: dev.path) ? dev : home)).path
@@ -60,16 +60,32 @@ public final class NewProjectShellModel {
 
     /// XIDE: App is the iPhone app that this computer can build and run.
     static func templateID(forRow row: Int) -> String? {
+        #if os(macOS)
         row == 0 ? "ios.iphone-app" : NewProjectPicker.templateID(forRow: row)
+        #else
+        [0: "ios.iphone-app", 1: "computer.command-line-tool"][row]
+        #endif
+    }
+
+    /// XIDE: on Linux and Windows only what builds there. Its types for this
+    /// computer are packages, so Package… starts at them.
+    private static func flow(_ defaults: UserDefaults, row: Int?) -> NewProjectFlowModel {
+        #if os(macOS)
+        return NewProjectFlowModel(defaults: defaults, chooser: row == 2 ? .package : .project)
+        #else
+        var flow = NewProjectFlowModel(defaults: defaults, chooser: .buildable)
+        if row == 2 { flow.select("package.library") }
+        return flow
+        #endif
     }
 
     /// A compact-picker row (P-187): App, Command Line Tool and Playground
-    /// jump to their options, Package… to the package chooser, Choose
+    /// jump to their options, Package… to the packages, Choose
     /// Template… to the template step.
     public func choose(row: Int) {
         guard step == .picker else { return }
         NewProjectPicker.remember(row: row, in: defaults)
-        if row == 2 { flow = NewProjectFlowModel(defaults: defaults, chooser: .package) }
+        if row == 2 { flow = Self.flow(defaults, row: row) }
         if let id = Self.templateID(forRow: row) {
             flow.jump(to: id)
             step = .options
@@ -84,7 +100,7 @@ public final class NewProjectShellModel {
     public var heading: String {
         switch step {
         case .picker: NewProjectPicker.header
-        case .template: flow.chooser == .project ? NewProjectFlowModel.templateHeading : "Choose a template for your new package:"
+        case .template: flow.chooser == .package ? "Choose a template for your new package:" : NewProjectFlowModel.templateHeading
         case .options: NewProjectFlowModel.optionsHeading
         case .save: "Save your new project:"
         }

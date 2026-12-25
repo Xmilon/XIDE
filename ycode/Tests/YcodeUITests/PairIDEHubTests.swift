@@ -137,28 +137,28 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             c.setPairs([RemoteDevicePair(id: "P1", watchDirectory: watch.deviceDirectoryName, phoneDirectory: phone.deviceDirectoryName,
                                          watchTypeName: "Apple Watch Series 12 (46mm)", phoneTypeName: "iPhone 18 Pro", active: true, connected: true),
                         RemoteDevicePair(id: "P2", watchDirectory: other.deviceDirectoryName, phoneDirectory: phone.deviceDirectoryName, active: false)])
-            c.select(row: try #require(index(c, "iPhone 18 Pro (Ycode)")))
+            c.select(row: try #require(index(c, "iPhone 18 Pro (XIDE)")))
             // §4.1: the capsule between the device and the controls.
-            #expect(c.canvas.pairedTitle == "Paired with Apple Watch Series 12 (46mm) (Ycode)")
+            #expect(c.canvas.pairedTitle == "Paired with Apple Watch Series 12 (46mm) (XIDE)")
             #expect(c.canvas.pairedCapsule != nil)
             let rows = Dictionary(c.detailRows, uniquingKeysWith: { a, _ in a })
-            #expect(rows["Active Watch"] == "Apple Watch Series 12 (46mm) (Ycode)")
-            #expect(rows["Paired Watches"] == "Apple Watch Series 12 (46mm) (Ycode) (active), Apple Watch Series 12 (42mm) (Ycode)")
+            #expect(rows["Active Watch"] == "Apple Watch Series 12 (46mm) (XIDE)")
+            #expect(rows["Paired Watches"] == "Apple Watch Series 12 (46mm) (XIDE) (active), Apple Watch Series 12 (42mm) (XIDE)")
             #expect(rows["Pair"] == "(active, connected)")
             // Its menu: Pair Watch…, Unpair per watch, Make Active for the inactive one.
-            let titles = c.contextMenu(forRow: try #require(index(c, "iPhone 18 Pro (Ycode)"))).items.map(\.title)
+            let titles = c.contextMenu(forRow: try #require(index(c, "iPhone 18 Pro (XIDE)"))).items.map(\.title)
             #expect(titles.contains("Pair Watch…"))
-            #expect(titles.contains("Unpair “Apple Watch Series 12 (46mm) (Ycode)”") && titles.contains("Unpair “Apple Watch Series 12 (42mm) (Ycode)”"))
-            #expect(titles.contains("Make “Apple Watch Series 12 (42mm) (Ycode)” Active") && !titles.contains("Make “Apple Watch Series 12 (46mm) (Ycode)” Active"))
+            #expect(titles.contains("Unpair “Apple Watch Series 12 (46mm) (XIDE)”") && titles.contains("Unpair “Apple Watch Series 12 (42mm) (XIDE)”"))
+            #expect(titles.contains("Make “Apple Watch Series 12 (42mm) (XIDE)” Active") && !titles.contains("Make “Apple Watch Series 12 (46mm) (XIDE)” Active"))
             // The capsule selects the watch, which shows its phone.
             c.canvas.onPaired?()
-            #expect(c.selected?.name == "Apple Watch Series 12 (46mm) (Ycode)")
-            #expect(c.canvas.pairedTitle == "Paired with iPhone 18 Pro (Ycode)")
+            #expect(c.selected?.name == "Apple Watch Series 12 (46mm) (XIDE)")
+            #expect(c.canvas.pairedTitle == "Paired with iPhone 18 Pro (XIDE)")
             let w = Dictionary(c.detailRows, uniquingKeysWith: { a, _ in a })
-            #expect(w["Paired With"] == "iPhone 18 Pro (Ycode)" && w["Pair"] == "(active, connected)")
-            #expect(c.contextMenu(forRow: try #require(index(c, "Apple Watch Series 12 (46mm) (Ycode)"))).items.map(\.title).contains("Unpair from “iPhone 18 Pro (Ycode)”"))
+            #expect(w["Paired With"] == "iPhone 18 Pro (XIDE)" && w["Pair"] == "(active, connected)")
+            #expect(c.contextMenu(forRow: try #require(index(c, "Apple Watch Series 12 (46mm) (XIDE)"))).items.map(\.title).contains("Unpair from “iPhone 18 Pro (XIDE)”"))
             // A watch with no pair: none.
-            c.select(row: try #require(index(c, "Apple Watch Ultra 4 (49mm) (Ycode)")))
+            c.select(row: try #require(index(c, "Apple Watch Ultra 4 (49mm) (XIDE)")))
             #expect(c.canvas.pairedTitle == nil)
             #expect(Dictionary(c.detailRows, uniquingKeysWith: { a, _ in a })["Paired With"] == "None")
             // Add Device: a watch, or an iPhone with a paired watch.
@@ -194,19 +194,19 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             save(r, p.defaults)
             let wc = try window(dir)
             let c = hub(wc, r, p)
-            let phone = try #require(c.rows.first { $0.name == "iPhone 18 Pro (Ycode)" })
+            let phone = try #require(c.rows.first { $0.name == "iPhone 18 Pro (XIDE)" })
             var forms: [HubDeviceForm] = []
             c.pairing.presentForm = { form, done in
                 forms.append(form)
-                form.chooseWatch("Apple Watch Ultra 4 (49mm) (Ycode)")
+                form.chooseWatch("Apple Watch Ultra 4 (49mm) (XIDE)")
                 done(true)
             }
             c.presentPairWatch(phone: phone)
             let form = try #require(forms.first)
-            #expect(form.kind == .pairWatch && form.title == "Pair a Watch with “iPhone 18 Pro (Ycode)”" && form.button == "Pair")
+            #expect(form.kind == .pairWatch && form.title == "Pair a Watch with “iPhone 18 Pro (XIDE)”" && form.button == "Pair")
             #expect(form.watchPopUp.itemTitles.last == HubDeviceForm.newWatchTitle)
-            #expect(form.watchPopUp.itemTitles.contains("Apple Watch Series 12 (46mm) (Ycode)"))
-            #expect(form.chosenWatch?.name == "Apple Watch Ultra 4 (49mm) (Ycode)" && form.watch?.name.isEnabled == false)
+            #expect(form.watchPopUp.itemTitles.contains("Apple Watch Series 12 (46mm) (XIDE)"))
+            #expect(form.chosenWatch?.name == "Apple Watch Ultra 4 (49mm) (XIDE)" && form.watch?.name.isEnabled == false)
             await c.pairing.task?.value
             // The type records were written, then `ycode-sim pair <watch> <phone>`.
             let s = RemoteSimulatorSettings.load(p.defaults)
@@ -219,20 +219,20 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             #expect(c.pairing.pairs.map(\.watchDirectory) == [watchDir])
             #expect(RemotePairsStore.shared.current().count == 1, "the destinations read the same pairs")
             // An inactive pair: Make Active runs pair-activate.
-            c.select(row: try #require(index(c, "iPhone 18 Pro (Ycode)")))
+            c.select(row: try #require(index(c, "iPhone 18 Pro (XIDE)")))
             #expect(c.canvas.pairedTitle == nil, "no active watch yet")
             let pair = try #require(c.pairing.pairs.first)
             c.activate(pair)
             await c.pairing.task?.value
             #expect(r.log.contains("pair-activate \(pair.id)"))
             #expect(c.pairing.pairs.first?.active == true && c.pairing.status == "Active")
-            #expect(c.canvas.pairedTitle == "Paired with Apple Watch Ultra 4 (49mm) (Ycode)")
+            #expect(c.canvas.pairedTitle == "Paired with Apple Watch Ultra 4 (49mm) (XIDE)")
             // Unpair: asked first; the watch is erased by the launcher.
             var asked: [String] = []
             c.pairing.confirm = { title, _, button in asked.append("\(title)|\(button)"); return true }
             c.unpair(try #require(c.pairing.pairs.first))
             await c.pairing.task?.value
-            #expect(asked == ["Unpair “Apple Watch Ultra 4 (49mm) (Ycode)” from “iPhone 18 Pro (Ycode)”?|Unpair"])
+            #expect(asked == ["Unpair “Apple Watch Ultra 4 (49mm) (XIDE)” from “iPhone 18 Pro (XIDE)”?|Unpair"])
             #expect(r.log.contains("unpair A14C1055-1F81-4D7B-A25C-710D1D9A7DC1"))
             #expect(c.pairing.pairs.isEmpty && c.pairing.status == "Unpaired; the watch was erased")
             #expect(c.canvas.pairedTitle == nil)
@@ -272,14 +272,14 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             await c.pairing.task?.value
             #expect(offers.isEmpty && c.pairing.status == "Active" && c.pairing.restartTask == nil)
             // A running phone, Later: the note, no restart.
-            var row = try #require(c.rows.first { $0.name == "iPhone 18 Pro (Ycode)" })
+            var row = try #require(c.rows.first { $0.name == "iPhone 18 Pro (XIDE)" })
             row.state = "Booted"
             c.updateYcodeRemote(row)
             c.activate(try #require(c.pairing.pairs.first { $0.id == "PA" }))
             await c.pairing.task?.value
-            #expect(offers == ["“Apple Watch Series 12 (46mm) (Ycode)” is now the active watch of “iPhone 18 Pro (Ycode)”."
+            #expect(offers == ["“Apple Watch Series 12 (46mm) (XIDE)” is now the active watch of “iPhone 18 Pro (XIDE)”."
                                + "|Apps on the iPhone keep using the previous watch until the iPhone restarts. "
-                               + "Restart the iPhone now to connect its apps to “Apple Watch Series 12 (46mm) (Ycode)”."])
+                               + "Restart the iPhone now to connect its apps to “Apple Watch Series 12 (46mm) (XIDE)”."])
             #expect(c.pairing.status == "Active; apps on the iPhone keep the previous watch until the iPhone restarts")
             #expect(lifecycle.isEmpty && c.pairing.restartTask == nil)
             #expect(Dictionary(c.detailRows, uniquingKeysWith: { x, _ in x })["Pairing"] == c.pairing.status)
@@ -287,9 +287,9 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             answer = true
             c.activate(try #require(c.pairing.pairs.first { $0.id == "PB" }))
             await c.pairing.task?.value
-            #expect(offers.count == 2 && offers[1].hasPrefix("“Apple Watch Series 12 (42mm) (Ycode)” is now the active watch"))
+            #expect(offers.count == 2 && offers[1].hasPrefix("“Apple Watch Series 12 (42mm) (XIDE)” is now the active watch"))
             await c.pairing.restartTask?.value
-            #expect(lifecycle == ["shut down iPhone 18 Pro (Ycode)", "start iPhone 18 Pro (Ycode)"])
+            #expect(lifecycle == ["shut down iPhone 18 Pro (XIDE)", "start iPhone 18 Pro (XIDE)"])
             #expect(c.pairing.status == "Active; restarting the iPhone")
             #expect(HubPairing.restartPhoneButton == "Restart iPhone")
         }
@@ -360,14 +360,14 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             wc.session.scheme = "WCProbeWatch"
             let watchMenu = wc.destinationMenuModel()
             let sims = watchMenu.rows("Simulators")
-            #expect(sims.contains { $0.isYcodePairedDestination && $0.name == "iPhone 18 Pro (Ycode) with Apple Watch Series 12 (46mm) (Ycode)" })
-            #expect(sims.contains { $0.name == "Apple Watch Series 12 (46mm) (Ycode)" })
+            #expect(sims.contains { $0.isYcodePairedDestination && $0.name == "iPhone 18 Pro (XIDE) with Apple Watch Series 12 (46mm) (XIDE)" })
+            #expect(sims.contains { $0.name == "Apple Watch Series 12 (46mm) (XIDE)" })
             #expect(sims.allSatisfy { $0.platform == "watchOS" })
             #expect(wc.productPlatform.platform == "watchOS" && wc.productPlatform.deploymentTarget == "27.0")
             wc.session.scheme = "WCProbe"
             let iosMenu = wc.destinationMenuModel()
             #expect(iosMenu.rows("Simulators").allSatisfy { $0.platform == "iOS" })
-            #expect(iosMenu.incompatible.contains { $0.name.hasPrefix("Apple Watch Series 12 (46mm) (Ycode)") })
+            #expect(iosMenu.incompatible.contains { $0.name.hasPrefix("Apple Watch Series 12 (46mm) (XIDE)") })
             // The product paths of the two kinds of build.
             #expect(WorkspaceWindowController.remoteProductPath(fromExecutablePath: "/dd/Build/Products/Debug/WCProbeWatch.app/Contents/MacOS/WCProbeWatch", watch: true)
                 == "/dd/Build/Products/Debug-watchsimulator/WCProbeWatch.app")

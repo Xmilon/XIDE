@@ -44,7 +44,7 @@ public enum FleetHubText {
     public static let returnToPool = "Return to Pool"
     public static let takeFromPool = "Take Device"
     public static let noStates = "No Saved States"
-    public static let noPools = "No pools. Make one with `ycrun pool up`."
+    public static let noPools = "No pools."
 
     /// One device action of the hub's menus.
     public struct Item: Equatable, Sendable {

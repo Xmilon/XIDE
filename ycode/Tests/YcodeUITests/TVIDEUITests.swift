@@ -154,10 +154,10 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             pump()
             let model = wc.destinationMenuModel()
             let tvs = model.rows("Simulators")
-            #expect(tvs.map(\.name) == ["Apple TV 4K (3rd generation) (at 1080p) (Ycode)", "Apple TV 4K (3rd generation) (Ycode)"], "\(model.sections)")
+            #expect(tvs.map(\.name) == ["Apple TV 4K (3rd generation) (at 1080p) (XIDE)", "Apple TV 4K (3rd generation) (XIDE)"], "\(model.sections)")
             #expect(tvs.allSatisfy { $0.platform == "tvOS" && $0.osVersion == "27.2" })
             #expect(model.rows("Build").map(\.name) == ["Any tvOS Device (arm64)", "Any tvOS Simulator Device (arm64, x86_64)"])
-            #expect(model.incompatible.contains { $0.name == "iPhone Duo (Ycode) (mismatched platform)" })
+            #expect(model.incompatible.contains { $0.name == "iPhone Duo (XIDE) (mismatched platform)" })
             // The pop-up's rows carry the TV glyph, not a phone.
             let items = wc.destinationPopUp.menu?.items ?? []
             _ = try #require(items.first { $0.title.hasPrefix("Apple TV 4K (3rd generation) (at 1080p)") }, "\(items.map(\.title))")
@@ -168,8 +168,8 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             let c = wc.showDestinationChooser()
             let rows = c.list.rows
             let s = try #require(rows.firstIndex { $0.title == "Simulators" })
-            #expect(rows[(s + 1)...].prefix(1).first?.title == "Apple TV 4K (3rd generation) (Ycode)", "\(rows.map(\.title))")
-            #expect(rows.contains { $0.title == "Apple TV 4K (3rd generation) (at 1080p) (Ycode)" && $0.isChecked && $0.symbol == "tv" })
+            #expect(rows[(s + 1)...].prefix(1).first?.title == "Apple TV 4K (3rd generation) (XIDE)", "\(rows.map(\.title))")
+            #expect(rows.contains { $0.title == "Apple TV 4K (3rd generation) (at 1080p) (XIDE)" && $0.isChecked && $0.symbol == "tv" })
             c.view.appearance = NSAppearance(named: .darkAqua)
             shot(c.view, "destination-chooser", fill: NSColor(srgbRed: 0x44 / 255.0, green: 0x44 / 255.0, blue: 0x46 / 255.0, alpha: 1))
             let expanded = wc.showDestinationChooser(expanded: true)
@@ -190,7 +190,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             c.pairing.confirm = { _, _, _ in true }
             // The tvOS runtime's two Apple TVs: tvOS rows with the TV family.
             let tvRows = c.rows.filter { $0.platform == "tvOS" }
-            #expect(tvRows.map(\.name) == ["Apple TV 4K (3rd generation) (at 1080p) (Ycode)", "Apple TV 4K (3rd generation) (Ycode)"])
+            #expect(tvRows.map(\.name) == ["Apple TV 4K (3rd generation) (at 1080p) (XIDE)", "Apple TV 4K (3rd generation) (XIDE)"])
             #expect(tvRows.allSatisfy { $0.osVersion == "27.2" && $0.isYcodeRemote })
             #expect(tvRows.compactMap(\.deviceTypeID).compactMap { DeviceFrameSpec.named(typeID: $0)?.family } == [.tv, .tv])
             // Add Device ▸ Apple TV…: enabled with a tvOS runtime.
@@ -234,7 +234,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             w.setFrameOrigin(NSPoint(x: -6000, y: -6000))
             w.orderBack(nil)
             defer { w.orderOut(nil); w.close() }
-            if let i = c.rows.firstIndex(where: { $0.name == "Apple TV 4K (3rd generation) (at 1080p) (Ycode)" }) { c.select(row: i) }
+            if let i = c.rows.firstIndex(where: { $0.name == "Apple TV 4K (3rd generation) (at 1080p) (XIDE)" }) { c.select(row: i) }
             w.contentView?.layoutSubtreeIfNeeded()
             pump(0.2)
             #expect(c.selected?.platform == "tvOS")

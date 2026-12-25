@@ -85,14 +85,14 @@ public enum DebugBarExtrasTable {
 
     /// Environment Overrides' popover without a run on the Ycode simulator.
     public static let overridesNeedSimulator =
-        "Environment overrides (Appearance, Text, Accessibility) apply to an app running on the Ycode simulator."
+        "Environment overrides (Appearance, Text, Accessibility) apply to an app running on the XIDE simulator."
     /// Debug View Hierarchy's and Debug Memory Graph's notes: the capture
     /// needs a run on the Ycode simulator; with one, Ycode cannot capture
     /// yet.
-    public static let viewHierarchyNeedsSimulator = "Capturing the view hierarchy needs an app running on the Ycode simulator."
-    public static let memoryGraphNeedsSimulator = "Capturing the memory graph needs an app running on the Ycode simulator."
-    public static let viewHierarchyNotYet = "Ycode cannot capture the view hierarchy of this run yet."
-    public static let memoryGraphNotYet = "Ycode cannot capture the memory graph of this run yet."
+    public static let viewHierarchyNeedsSimulator = "Capturing the view hierarchy needs an app running on the XIDE simulator."
+    public static let memoryGraphNeedsSimulator = "Capturing the memory graph needs an app running on the XIDE simulator."
+    public static let viewHierarchyNotYet = "XIDE cannot capture the view hierarchy of this run yet."
+    public static let memoryGraphNotYet = "XIDE cannot capture the memory graph of this run yet."
     /// The capture buttons' actions.
     public static let captureActions: Set<String> = ["debugViewHierarchy:", "debugMemoryGraph:"]
 
@@ -107,7 +107,7 @@ public enum DebugBarExtrasTable {
 
     /// Simulate Location's first item, and its note without such a run.
     public static let dontSimulateLocation = "Don't Simulate Location"
-    public static let locationNeedsSimulator = "Location simulation needs a run on the Ycode simulator"
+    public static let locationNeedsSimulator = "Location simulation needs a run on the XIDE simulator"
 
     /// Whether a button is enabled: while a debug session is paused
     /// (Backtrace in Editor while one runs).

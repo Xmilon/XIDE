@@ -101,12 +101,12 @@ public enum CapabilityCatalog {
 
     /// The note on service-backed capabilities (Ycode's own wording).
     public static let serviceNote =
-        "Ycode writes this capability\u{2019}s entitlements, but it can\u{2019}t register the Apple service behind it. "
+        "XIDE writes this capability\u{2019}s entitlements, but it can\u{2019}t register the Apple service behind it. "
             + "Register the service for your App ID in your developer account before you sign for a device or distribute."
 
     /// The note on a listed capability Ycode cannot add yet.
     public static let notYetSupportedNote =
-        "Ycode lists this capability but doesn\u{2019}t know yet what it writes, so it can\u{2019}t add it."
+        "XIDE lists this capability but doesn\u{2019}t know yet what it writes, so it can\u{2019}t add it."
 
     static let all5: Set<String> = ["iOS", "macOS", "watchOS", "tvOS", "visionOS"]
     static let ios: Set<String> = ["iOS"]

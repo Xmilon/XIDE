@@ -700,7 +700,7 @@ public final class WorkspaceWindowController: NSWindowController, NSToolbarDeleg
     func reportNewProjectError(_ text: String) {
         lastNewProjectError = text
         if window?.isVisible == true {
-            NSApp.presentError(NSError(domain: "Ycode", code: 1, userInfo: [NSLocalizedDescriptionKey: text]))
+            NSApp.presentError(NSError(domain: "XIDE", code: 1, userInfo: [NSLocalizedDescriptionKey: text]))
         }
     }
 
@@ -1497,7 +1497,7 @@ public final class WorkspaceWindowController: NSWindowController, NSToolbarDeleg
         guard let window, window.isVisible else { return }
         let alert = NSAlert()
         alert.messageText = "Attach to Process"
-        alert.informativeText = "Enter a process identifier or a process name. With a name, Ycode waits for the process to launch."
+        alert.informativeText = "Enter a process identifier or a process name. With a name, XIDE waits for the process to launch."
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
         alert.accessoryView = field
         alert.addButton(withTitle: "Attach")
@@ -2179,7 +2179,7 @@ public final class WorkspaceWindowController: NSWindowController, NSToolbarDeleg
     }
 
     public func setDestinationGroups(_ groups: [DestinationGroup]) {
-        var groups = groups.filter { $0.title != "Ycode" }
+        var groups = groups.filter { $0.title != "XIDE" }
         // The remote Ycode simulator, once it is set up in Settings, with
         // its runtime version (the menu lists it with the simulators,
         // reference-ui-5.md §11.5).
@@ -2187,7 +2187,7 @@ public final class WorkspaceWindowController: NSWindowController, NSToolbarDeleg
         if settings.isConfigured {
             // One row per runtime root and device type (run.md §Runtimes and device types).
             let rows = RemoteSimulator.destinations(settings, pairs: RemotePairsStore.shared.current())
-            groups.append(DestinationGroup(title: "Ycode", destinations: rows))
+            groups.append(DestinationGroup(title: "XIDE", destinations: rows))
             if let d = session.destination, d.isYcodeRemoteSimulator {
                 session.destination = rows.first { $0.identifier == d.identifier } ?? rows.first
                 // A default stays a default when its row is relisted (with

@@ -213,7 +213,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         #expect(retry.next(after: 2, outcomes: pass, selection: [b], discovered: [a, b]) == nil)
         #expect(retry.next(after: 3, outcomes: fail, selection: [b], discovered: [a, b]) == nil)
         #expect(TestRepetition(.fixed, maximum: 0).maximum == 1)
-        #expect(TestRepetition.summary(iterations: 3, failedIterations: 1, mode: .fixed) == "Ycode: Fixed Iterations: 3 iterations, 1 with failures.")
+        #expect(TestRepetition.summary(iterations: 3, failedIterations: 1, mode: .fixed) == "XIDE: Fixed Iterations: 3 iterations, 1 with failures.")
     }
 
     // MARK: Appearance

@@ -270,7 +270,7 @@ public enum RuntimeSelection {
             }
         }
         if let e = all.first(where: \.isRelease) { return e }
-        throw RuntimeDownloadError.noRuntime("Apple's index lists no arm64 \(r.platform.title) runtime that Ycode can fetch.")
+        throw RuntimeDownloadError.noRuntime("Apple's index lists no arm64 \(r.platform.title) runtime that XIDE can fetch.")
     }
 
     /// Newest version first; a release before its betas, later betas

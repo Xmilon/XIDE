@@ -68,7 +68,7 @@ public enum NetInspectorTexts {
     public static let noSelection = "No Selection"
     public static let noSelectionDetail = "Select a request to see its headers, bodies and timing."
     public static let noRequests = "No Requests"
-    public static let noRequestsDetail = "Requests made with URLSession by apps running on this Ycode simulator appear here."
+    public static let noRequestsDetail = "Requests made with URLSession by apps running on this XIDE simulator appear here."
     public static let noBody = "No Body"
     public static let noTiming = "No timing for this request."
     public static let general = "General"
@@ -98,7 +98,7 @@ public enum NetInspectorTexts {
     public static let delay = "Delay"
     public static let delayUnit = "ms"
     public static let error = "Error"
-    public static let notYcode = "The Network inspector works with apps running on a Ycode simulator."
+    public static let notYcode = "The Network inspector works with apps running on XIDE's simulator."
     public static let unreachable = "Cannot read the device's capture"
 }
 

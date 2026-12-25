@@ -156,7 +156,7 @@ import Testing
         let mark = try #require(image("GlassScroll.xcodeproj"))
         // Round 9 (rows 208, 213): the mark in a 15-point box; the Swift
         // glyph a single-colour template (the bird) in the 14.5 × 12.5 box.
-        #expect(mark.accessibilityDescription == "Ycode project" && !mark.isTemplate && mark.size == NSSize(width: 15, height: 15))
+        #expect(mark.accessibilityDescription == "XIDE project" && !mark.isTemplate && mark.size == NSSize(width: 15, height: 15))
         o.expandItem(nil, expandChildren: true)
         let swift = try #require(image("Long.swift"))
         #expect(swift.accessibilityDescription == "swift" && swift.isTemplate && swift.size == NSSize(width: 14.5, height: 12.5))

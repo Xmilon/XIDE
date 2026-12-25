@@ -108,6 +108,6 @@ extension ShellAppModel {
 
     /// The destination menu's row while no simulator host is paired.
     public func explainSimulator() {
-        notice = ShellNotice("Ycode Simulator (\(ExperimentalNotice.label))", "\(ExperimentalNotice.simulator) Pair a host with `ycode sim remote pair`; its devices then show as run destinations.")
+        notice = ShellNotice("XIDE Simulator (\(ExperimentalNotice.label))", "\(ExperimentalNotice.simulator) Pair a host with `ycode sim remote pair`; its devices then show as run destinations.")
     }
 }

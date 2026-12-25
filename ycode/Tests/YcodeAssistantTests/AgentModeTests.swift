@@ -140,7 +140,7 @@ final class StandInACPAgent: @unchecked Sendable {
         try await c.initialize()
         var text = ""
         for try await e in c.prompt(session: try await c.newSession(cwd: root), text: "x") { if case .message(let t) = e { text += t } }
-        #expect(text.contains("refused: The change to a.txt was not accepted in Ycode's review"))
+        #expect(text.contains("refused: The change to a.txt was not accepted in XIDE's review"))
         // Read-only: permission declined, nothing written.
         let agent2 = StandInACPAgent(root: root)
         let c2 = agent2.connect(.readOnly(root: root))

@@ -36,8 +36,12 @@ import Testing
         #expect(app.presentsNewProject(in: .workspace))
         // The workspace window opens behind it.
         app.workspaceWindowCount = 1
-        m.setPlatform("macOS")
-        m.select("macos.command-line-tool")
+        #if os(macOS)
+        let id = "macos.command-line-tool", opened = "Walk Tool.xcodeproj"
+        #else
+        let id = "ios.iphone-app", opened = "Walk Tool"
+        #endif
+        m.select(id)
         m.next()
         #expect(m.step == .options)
         // P-178: Product Name is the first text field (it takes focus).
@@ -53,9 +57,10 @@ import Testing
         let created = try #require(app.createNewProject())
         #expect(app.newProject == nil && app.workspace != nil)
         #expect(app.openCount == opens + 1)
-        #expect(created.openURL.lastPathComponent == "Walk Tool.xcodeproj")
-        #expect(app.workspace?.document?.name == "main.swift")
-        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("Walk Tool/Walk Tool/main.swift").path))
+        #expect(created.openURL.lastPathComponent == opened)
+        let entry = try #require(created.entryFile)
+        #expect(app.workspace?.document?.name == entry.lastPathComponent)
+        #expect(FileManager.default.fileExists(atPath: entry.path))
         // P-178: the next New Project starts from the organization used.
         #expect(NewProjectShellModel(defaults: defaults).flow.form.organizationIdentifier == "org.ycode.walk")
     }
@@ -88,12 +93,19 @@ import Testing
         let (_, defaults, _, cleanUp) = try fixture()
         defer { cleanUp() }
         let m = NewProjectShellModel(defaults: defaults)
-        m.select("ios.app")
+        #if os(macOS)
+        let id = "ios.app"
+        #else
+        let id = "package.library"
+        #endif
+        m.select(id)
         #expect(m.flow.form.value(TemplateOptionID.testingSystem) == "Swift Testing")
+        #if os(macOS)
         #expect(!m.flow.form.isAllowed(TemplateOptionID.language, "Objective-C"))
+        #endif
         defaults.set([TemplateOptionID.testingSystem: "XCTest"], forKey: "YcodeNewProjectOptions")
         let again = NewProjectShellModel(defaults: defaults)
-        again.select("ios.app")
+        again.select(id)
         #expect(again.flow.form.value(TemplateOptionID.testingSystem) == "XCTest")
     }
 }

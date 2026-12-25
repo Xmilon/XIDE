@@ -160,7 +160,7 @@ public enum HealthCommand: Equatable, Sendable {
         case "grant", "revoke":
             guard positional.count == 1 else { throw ParseError("health \(verb) <bundle id>") }
             if positional[0] == HealthChannel.agentBundleID {
-                throw ParseError("health \(verb): Ycode grants its own agent itself")
+                throw ParseError("health \(verb): XIDE grants its own agent itself")
             }
             return verb == "grant" ? .grant(bundleID: positional[0]) : .revoke(bundleID: positional[0])
         case "seed":

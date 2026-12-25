@@ -129,7 +129,7 @@ public enum QuickActionGlyphs {
 
     /// A top menu's glyph, for a command no word names.
     public static let byMenu: [String: String] = [
-        "Ycode": "gearshape", "File": "doc", "Edit": "slider.horizontal.3", "View": "eye", "Find": "magnifyingglass",
+        "XIDE": "gearshape", "File": "doc", "Edit": "slider.horizontal.3", "View": "eye", "Find": "magnifyingglass",
         "Navigate": "arrow.turn.down.right", "Editor": "chevron.left.forwardslash.chevron.right", "Product": "shippingbox",
         "Debug": "point.3.connected.trianglepath.dotted", "Integrate": "arrow.triangle.branch", "Window": "macwindow",
         "Help": "questionmark.circle",

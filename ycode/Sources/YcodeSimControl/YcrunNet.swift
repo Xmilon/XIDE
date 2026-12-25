@@ -81,7 +81,7 @@ public struct NetCommands {
                ycrun net mock remove|enable|disable <device> <rule id>
                ycrun net mock clear <device>
 
-        Apps launched on a Ycode simulator carry the Network inspector's agent: their URLSession requests are recorded
+        Apps launched on an XIDE simulator carry the Network inspector's agent: their URLSession requests are recorded
         (method, URL, status, headers, bodies up to the body limit, timing) with connection-level metadata of their
         other sockets, and mock rules answer matching requests in the app. A pattern's `*` matches any characters,
         `?` one. Errors for --fail: \(NetMockRule.errorNames.map(\.name).joined(separator: ", ")), or a URL error code.

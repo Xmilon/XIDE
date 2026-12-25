@@ -87,7 +87,7 @@ public final class ModulePreparer: @unchecked Sendable {
     /// helper.
     func buildPackageProducts(_ guids: [String], packages: PackageProducts, client ctx: TargetCompileContext) -> Step? {
         guard let helper = packageHelper else {
-            log("Package products are not built: the ycode-swb helper was not found (YCODE_SWB)")
+            log("Package products are not built: that needs the ycode-swb helper, which XIDE's packages do not contain (YCODE_SWB names it)")
             return nil
         }
         let fm = FileManager.default

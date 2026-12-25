@@ -254,7 +254,7 @@ import Testing
         #expect(abs(file.inkWidth - 13) < 0.01 && file.image?.size.height == 10.5)
         #expect(Self.hex(file.tint, dark: false) == 0x5A8095 && Self.hex(file.tint, dark: true) == 0xB7D5EB)
         let project = try #require(parts.first?.icon)
-        #expect(project.isLogo && project.image?.accessibilityDescription == "Ycode project" && abs(project.inkWidth - 13) < 0.01)
+        #expect(project.isLogo && project.image?.accessibilityDescription == "XIDE project" && abs(project.inkWidth - 13) < 0.01)
         if parts.count > 2 { #expect(parts[1].icon?.image?.accessibilityDescription == "folder") }
         Self.shot(wc.window, "mac-r9-211-jump-bar-markdown.png")
         Self.viewShot(bar, "mac-r9-211-jump-bar-markdown-view.png", dark: false)
@@ -352,7 +352,7 @@ import Testing
         a.layoutSubtreeIfNeeded()
         let f = r5.frameInWindow(a.icon)
         #expect(f.width == 19.5 && f.height == 19.5)
-        #expect(a.icon.image?.accessibilityDescription == "Ycode project")
+        #expect(a.icon.image?.accessibilityDescription == "XIDE project")
         #expect(abs((a.textStart - a.icon.frame.maxX) - 8) < 0.01)
         if wc.window?.toolbar?.isVisible == true, let history = a.leadingNeighbor, history.window != nil {
             let hx = r5.frameInWindow(history).maxX

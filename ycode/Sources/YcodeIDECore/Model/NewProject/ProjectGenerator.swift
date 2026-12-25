@@ -102,7 +102,7 @@ public enum ProjectGeneratorError: LocalizedError, CustomStringConvertible, Equa
     public var errorDescription: String? { description }
     public var description: String {
         switch self {
-        case .unavailable(let t): "Ycode cannot create “\(t)” projects yet."
+        case .unavailable(let t): "XIDE cannot create “\(t)” projects yet."
         case .invalid(let issues): issues.joined(separator: " ")
         }
     }
@@ -135,6 +135,7 @@ public enum ProjectGenerator {
         case "metalLibrary": return try metalLibrary(c)
         case "bundle": return try bundle(c)
         case "commandLineTool": return try commandLineTool(c)
+        case "commandLinePackage": return commandLinePackage(c)
         case "xpcService": return try xpcService(c)
         case "kernelExtension": return try kernelExtension(c, iokit: false)
         case "iokitDriver": return try kernelExtension(c, iokit: true)
@@ -150,6 +151,11 @@ public enum ProjectGenerator {
         case "appPlayground": return appPlayground(c)
         case "phoneApp": return phoneApp(c)   // XIDE: ProjectGenerator+Phone.swift
         case "phoneTweak": return phoneTweak(c)
+        case "phoneGame": return phoneGame(c)   // XIDE: ProjectGenerator+PhoneKinds.swift
+        case "phoneDocumentApp": return phoneDocumentApp(c)
+        case "phoneARApp": return phoneARApp(c)
+        case "phoneWidgetApp": return phoneWidgetApp(c)
+        case "phoneLibrary": return phoneLibrary(c)
         case "empty": return try recipe(c, [], [])
         case "externalBuildSystem": return try externalBuildSystem(c)
         default: throw ProjectGeneratorError.unavailable(d.title)

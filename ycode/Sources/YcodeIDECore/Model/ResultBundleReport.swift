@@ -34,7 +34,7 @@ public enum ResultBundleReport {
         let failed = outcomes.filter { $0.status == .failed }
         let created = (try? bundle.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? Date()
         var r = BuildReport(title: "Test \(bundle.deletingPathExtension().lastPathComponent)", date: created, succeeded: failed.isEmpty,
-                            log: ["Ycode: read \(outcomes.count) tests from \(bundle.path)"], errorCount: failed.count, warningCount: 0)
+                            log: ["XIDE: read \(outcomes.count) tests from \(bundle.path)"], errorCount: failed.count, warningCount: 0)
         r.context.action = "Test"
         r.context.tests = outcomes
         r.context.issues = failed.flatMap(\.failures)

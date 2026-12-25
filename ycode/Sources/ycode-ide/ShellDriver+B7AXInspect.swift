@@ -25,7 +25,7 @@ extension ShellDriver {
             say("axinspect: \(ok ? "ok" : "FAILED") \(what)")
             if !ok { failed.append(what) }
         }
-        let viaMenu = await DeviceHubDriver.choose(["Ycode", "Open Developer Tool", AXInspectorConstants.menuTitle])
+        let viaMenu = await DeviceHubDriver.choose(["XIDE", "Open Developer Tool", AXInspectorConstants.menuTitle])
         if !viaMenu { app.showAccessibilityInspector() }
         if viaMenu || ProcessInfo.processInfo.environment["OV_PLATFORM"] == "headless" {
             check(viaMenu, "Open Developer Tool ▸ Accessibility Inspector")

@@ -274,7 +274,7 @@ final class CurlByteStream: WebSocketByteStream {
         #if os(Windows)
         _ = AppleHostsTLS.library
         #endif
-        guard let h = ycc_easy_init() else { throw WebSocketError.io("Ycode cannot use libcurl: \(String(cString: ycc_load_error()))") }
+        guard let h = ycc_easy_init() else { throw WebSocketError.io("XIDE cannot use libcurl: \(String(cString: ycc_load_error()))") }
         handle = h
         self.timeout = timeout
         errorBuffer.initialize(repeating: 0, count: 256)

@@ -203,7 +203,7 @@ enum DeviceHubDriver {
 
         // Open Developer Tool ▸ Device Hub brings the hub forward too.
         let before2 = OpenViewsAutomation.windowCount
-        let viaTool = await choose(["Ycode", "Open Developer Tool", "Device Hub"])
+        let viaTool = await choose(["XIDE", "Open Developer Tool", "Device Hub"])
         check(viaTool && OpenViewsAutomation.windowCount == before2, "Open Developer Tool ▸ Device Hub shows the same hub")
         say(failures.isEmpty ? "hub: ok" : "hub: FAILED \(failures)")
     }

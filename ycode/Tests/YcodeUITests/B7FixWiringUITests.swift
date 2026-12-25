@@ -19,7 +19,7 @@ import Testing
     @Test func gaugeIsPerformedByAppCommands() throws {
         _ = NSApplication.shared
         #expect(AppCommands.handles("showGauge:") && AppCommands.shared.responds(to: NSSelectorFromString("showGauge:")))
-        let tools = try submenu(MainMenu.make(), ["Ycode", "Open Developer Tool"])
+        let tools = try submenu(MainMenu.make(), ["XIDE", "Open Developer Tool"])
         let gauge = try #require(tools.item(withTitle: "Gauge"))
         #expect(gauge.target === AppCommands.shared && gauge.action == NSSelectorFromString("showGauge:"))
     }

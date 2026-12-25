@@ -21,8 +21,8 @@ public enum AppleIDSignInPage {
     public static let passwordLabel = "Password:"
     public static let passwordPlaceholder = "Required"
     public static let signInButton = "Sign In"
-    public static let passwordNote = "Ycode signs in to Apple's developer services as Xcode does. Your password is sent only to Apple, "
-        + "as a cryptographic proof; Ycode never stores it."
+    public static let passwordNote = "XIDE signs in to Apple's developer services as Xcode does. Your password is sent only to Apple, "
+        + "as a cryptographic proof; XIDE never stores it."
     public static let riskNote = "Apple can change these private services or restrict accounts that use them outside Xcode. "
         + "Use a separate Apple Account for development."
     public static let useKeyInstead = "Use an API Key Instead…"
@@ -31,9 +31,9 @@ public enum AppleIDSignInPage {
     public static let serverHeading = "Anisette Server"
     public static let serverLabel = "Server:"
     public static let serverPlaceholder = "https://anisette.example.com"
-    public static let serverDisclosure = "Apple's sign-in needs device data (anisette data) that only Apple's software computes. Ycode asks "
-        + "a server you choose for it. The server is run by a third party, not by Apple or Ycode: it sees the device data of every request "
-        + "Ycode sends to Apple for this account, and when. It never sees your password or the codes you type."
+    public static let serverDisclosure = "Apple's sign-in needs device data (anisette data) that only Apple's software computes. XIDE asks "
+        + "a server you choose for it. The server is run by a third party, not by Apple or XIDE: it sees the device data of every request "
+        + "XIDE sends to Apple for this account, and when. It never sees your password or the codes you type."
     public static let serverAcknowledgement = "I understand that this server is run by a third party and sees the device data of my requests."
     /// Under the field when the typed server is on the list of Android-based servers (a warning only).
     public static let serverWarning = "Two-factor authentication may fail with this server: it computes the device data with Android's "
@@ -210,7 +210,7 @@ public final class AppleIDSignInModel {
         }
         if let s = serverSetting {
             do { try accounts.setAnisetteServer(s) } catch {
-                set(.credentials, problem: "Ycode could not save the anisette server (\(error))")
+                set(.credentials, problem: "XIDE could not save the anisette server (\(error))")
                 return
             }
         }

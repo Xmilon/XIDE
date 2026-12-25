@@ -219,7 +219,7 @@ public enum CommandTable {
 
     /// The menu bar, in reference-ui-5.md §2 order.
     public static let menus: [(String, [MenuItemSpec])] = onThisSystem([
-        ("Ycode", appMenu),
+        ("XIDE", appMenu),
         ("File", fileMenu),
         ("Edit", editMenu),
         ("View", viewMenu),
@@ -256,8 +256,8 @@ public enum CommandTable {
     /// §2.1. Services ▸ is the system's (an empty submenu AppKit fills).
     static var appMenu: [MenuItemSpec] {
         [
-            c("About Ycode", "", "showAboutWindow:"),
-            u("Ycode Extensions…"),
+            c("About XIDE", "", "showAboutWindow:"),
+            u("XIDE Extensions…"),
             sep,
             c("Settings…", "⌘,", "showSettings:"),
             .submenu("Behaviors", [u("No Custom Behaviors"), sep, c("Edit Behaviors…", "", "showBehaviorsSettings:")]),
@@ -271,11 +271,11 @@ public enum CommandTable {
             ]),
             .submenu("Services", []),
             sep,
-            c("Hide Ycode", "⌘H", "hide:"),
+            c("Hide XIDE", "⌘H", "hide:"),
             c("Hide Others", "⌥⌘H", "hideOtherApplications:"),
             c("Show All", "", "unhideAllApplications:"),
             sep,
-            c("Quit Ycode", "⌘Q", "terminate:"),
+            c("Quit XIDE", "⌘Q", "terminate:"),
             alt("Quit and Keep Windows", "⌥⌘Q", "terminateKeepingWindows:"),
         ]
     }
@@ -908,7 +908,7 @@ public enum CommandTable {
             sep,
             c("Developer Documentation", "⇧⌘0", "showDeveloperDocumentation:"),
             // §3.1 (AppDelegate.showWelcomeWindow).
-            c("Welcome to Ycode", "⇧⌘1", "showWelcomeWindow:"),
+            c("Welcome to XIDE", "⇧⌘1", "showWelcomeWindow:"),
             c("Downloads", "⇧⌘9", "showDownloads:"),
             c("Organizer", "⌥⇧⌘O", "showOrganizer:"),
             sep,
@@ -924,7 +924,7 @@ public enum CommandTable {
             sep,
             c("iPhone Guide", "", "showPhoneGuide:"),   // XIDE: PhoneGuide.swift
             c("Check for Updates…", "", "checkForXIDEUpdates:"),   // XIDE: XIDEUpdate.swift
-            c("Ycode Help", "", "showYcodeHelp:"),
+            c("XIDE Help", "", "showYcodeHelp:"),
             c("Release Notes", "", "showReleaseNotes:"),
             c("The Swift Programming Language", "", "showSwiftBook:"),
             c("Report a Bug…", "", "reportBug:"),

@@ -233,7 +233,7 @@ public final class OpenViewsPreviewEngine: PreviewCanvasEngine, @unchecked Senda
 
     private func run(_ request: PreviewCanvasRequest, progress: @escaping @Sendable (String) -> Void) -> Result<PreviewCanvasOutcome, PreviewFailure> {
         guard let openViews else {
-            return .failure(.unsupported("Ycode could not find the open SwiftUI port (frameworks/swiftui) that renders previews on Linux. "
+            return .failure(.unsupported("XIDE could not find the open SwiftUI port (frameworks/swiftui) that renders previews on Linux. "
                 + "Set YCODE_OPENVIEWS to its folder."))
         }
         let file = request.file.standardizedFileURL

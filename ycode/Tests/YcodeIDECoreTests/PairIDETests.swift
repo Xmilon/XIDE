@@ -242,7 +242,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         let paired = try #require(rows.last)
         #expect(paired.isYcodePairedDestination && paired.isYcodeRemoteSimulator)
         #expect(paired.identifier == "ycode-remote-simulator:paired:\(phone.deviceDirectoryName)")
-        #expect(paired.name == "iPhone 18 Pro (Ycode) with Apple Watch Series 12 (46mm) (Ycode)")
+        #expect(paired.name == "iPhone 18 Pro (XIDE) with Apple Watch Series 12 (46mm) (XIDE)")
         #expect(paired.platform == "watchOS" && paired.specifier == "generic/platform=watchOS Simulator" && paired.osVersion == "27.0")
         // Its phone and active watch; the phone is the destination's simulator.
         let both = try #require(s.pairedTargets(for: paired, pairs: pairs))
@@ -267,7 +267,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         let sims = watchMenu.rows("Simulators")
         #expect(sims.count == s.watchTargets.count + 1)
         #expect(sims.contains { $0.isYcodePairedDestination })
-        #expect(watchMenu.incompatible.contains { $0.name.hasPrefix("iPhone 18 Pro (Ycode)") && $0.name.hasSuffix("(mismatched platform)") })
+        #expect(watchMenu.incompatible.contains { $0.name.hasPrefix("iPhone 18 Pro (XIDE)") && $0.name.hasSuffix("(mismatched platform)") })
         // A newer deployment target: every watch row is incompatible (§11.4: older watches are listed so).
         let newer = DestinationMenuModel(current: nil, devices: [], simulators: remote, platforms: ["watchOS"], deploymentTargets: ["watchOS": "28.0"])
         #expect(newer.rows("Simulators").isEmpty)

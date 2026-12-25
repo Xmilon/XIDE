@@ -19,7 +19,7 @@ public enum HostSetupScript {
 
     static let script = #"""
 #!/usr/bin/env bash
-# ycode-host-setup: prepares a Linux machine to run Ycode's simulator.
+# ycode-host-setup: prepares a Linux machine to run XIDE's simulator.
 #
 #   ycode-host-setup [--report | --apply | --root] [options]
 #
@@ -27,9 +27,9 @@ public enum HostSetupScript {
 #   --apply    run the steps that need no root, as you
 #   --root     run the steps that need root; run it as: sudo bash ycode-host-setup --root …
 #
-#   --data-dir DIR      Ycode's data folder ($YCODE_DATA): runtimes, devices, run files
+#   --data-dir DIR      XIDE's data folder ($YCODE_DATA): runtimes, devices, run files
 #   --config-dir DIR    where simhost.env goes (default ~/.config/ycode of the user, also under sudo)
-#   --swift VERSION     the Swift toolchain Ycode needs (default 6.4); --apply installs it with swiftly
+#   --swift VERSION     the Swift toolchain the simulator needs (default 6.4); --apply installs it with swiftly
 #   --ycode-version V   the Ycode release to install the simulator service from (aarch64 tarball)
 #   --release-base URL  where that release's files are (default: its GitHub release)
 #   --sim-tree DIR      a built simulator tree to use instead (YCODE_SIM_TREE)
@@ -39,7 +39,7 @@ public enum HostSetupScript {
 #   --probe-seconds N   how long the KVM SVE probe runs (default 3); --no-probe skips it
 #
 # A second run after the steps were applied only reports. Every line on
-# standard output starts with YCODE- (Ycode's setup wizard reads them):
+# standard output starts with YCODE- (XIDE's setup wizard reads them):
 # FACT key=value, ROOT id command, USER id command, CHECK id state reason,
 # SVE key=value…, RAN id status, DONE pass|fail.
 
@@ -156,8 +156,8 @@ inspect() {
     check setup.os ok "Linux ($distro)."
 
     case "$arch" in
-    aarch64|arm64) check setup.arch ok "$arch: Ycode's simulator runs here." ;;
-    *) check setup.arch missing "$arch: Ycode's simulator needs arm64 Linux. This machine can only be reported on." ;;
+    aarch64|arm64) check setup.arch ok "$arch: XIDE's simulator runs here." ;;
+    *) check setup.arch missing "$arch: XIDE's simulator needs arm64 Linux. This machine can only be reported on." ;;
     esac
 
     # KVM: the device, your access, the group that owns it.
@@ -179,7 +179,7 @@ inspect() {
         fi
     else
         fact kvm absent
-        check setup.kvm missing "No /dev/kvm: turn on virtualization in the firmware and load the kvm module. Ycode does not change the kernel."
+        check setup.kvm missing "No /dev/kvm: turn on virtualization in the firmware and load the kvm module. XIDE does not change the kernel."
     fi
 
     # Packages: the tools the simulator's build and runs use. A release's tree
@@ -227,12 +227,12 @@ inspect() {
             # swiftly from swift.org's official installer, into the user's home (no root).
             userstep swift 't=$(mktemp -d) && cd "$t" && curl -fsSL "https://download.swift.org/swiftly/linux/swiftly-$(uname -m).tar.gz" -o swiftly.tar.gz && tar -xzf swiftly.tar.gz && ./swiftly init --quiet-shell-followup --assume-yes --skip-install && . "${SWIFTLY_HOME_DIR:-$HOME/.local/share/swiftly}/env.sh" && hash -r && swiftly install --use '"$(q "$swiftver")"' && hash -r && '"$verify"'; rc=$?; cd /; rm -rf "$t"; exit $rc'
         fi
-        check setup.swift missing "${sv:-No Swift}; Ycode needs Swift $swiftver. Apply installs it with swiftly from swift.org, in $user's home (no root)." ;;
+        check setup.swift missing "${sv:-No Swift}; the simulator needs Swift $swiftver. Apply installs it with swiftly from swift.org, in $user's home (no root)." ;;
     esac
 
     # The data folder.
     if [ -z "$data" ]; then
-        check setup.data missing "Choose Ycode's data folder on a volume with ${minfree} GB free."
+        check setup.data missing "Choose XIDE's data folder on a volume with ${minfree} GB free."
     else
         fact data_dir "$data"
         p=$data; while [ ! -e "$p" ] && [ "$p" != / ]; do p=$(dirname "$p"); done
@@ -294,11 +294,11 @@ inspect() {
     if [ -n "$linked" ]; then
         check setup.simhost missing "The simulator tree's ycode-simhost ($linked) is not in $data/bin yet; Apply links it there."
     elif [ "$release" = 1 ]; then
-        check setup.simhost missing "No ycode-simhost ${installed:+for $ycodever }here. Apply downloads Ycode $ycodever for aarch64 from its release, checks it against SHA256SUMS.txt and unpacks it in $data/ycode."
+        check setup.simhost missing "No ycode-simhost ${installed:+for $ycodever }here. Apply downloads version $ycodever for aarch64, checks it against SHA256SUMS.txt and unpacks it in $data/ycode."
     elif [ -n "$simhost" ]; then
-        check setup.simhost ok "$simhost${installed:+ (Ycode $installed)}."
+        check setup.simhost ok "$simhost${installed:+ ($installed)}."
     else
-        check setup.simhost missing "ycode-simhost was not found. Name the Ycode version to install (--ycode-version), or build Ycode on the host (scripts/ycode-sim-serve build) and pass --sim-tree."
+        check setup.simhost missing "ycode-simhost was not found. Name the version to install (--ycode-version), or build it on the host from XIDE's source (ycode/scripts/ycode-sim-serve build) and pass --sim-tree."
     fi
     # The simulator tree: given, configured, the release's, or next to ycode-simhost.
     tree=${simtree:-$(envval YCODE_SIM_TREE)}
@@ -341,7 +341,7 @@ inspect() {
     if [ "$conf_default" = 1 ]; then unitdir="$uhome/.config/systemd/user"; else unitdir="$conf/systemd/user"; fi
     unit="$unitdir/ycode-simhost.service"
     if [ ! -f "$unit" ] && [ -n "$data" ]; then
-        userstep service-unit "mkdir -p $(q "$unitdir") && printf '%s\n' '[Unit]' 'Description=Ycode simulator host' '[Service]' $(q "ExecStart=${simhost:-$data/bin/ycode-simhost} serve --config $envf") 'Restart=on-failure' '[Install]' 'WantedBy=default.target' > $(q "$unit")"
+        userstep service-unit "mkdir -p $(q "$unitdir") && printf '%s\n' '[Unit]' 'Description=XIDE simulator host' '[Service]' $(q "ExecStart=${simhost:-$data/bin/ycode-simhost} serve --config $envf") 'Restart=on-failure' '[Install]' 'WantedBy=default.target' > $(q "$unit")"
     fi
     fact service_unit "$unit"
 
@@ -364,9 +364,9 @@ inspect() {
             [ -e "$r/sbin/launchd_sim" ] || gone="$gone launchd_sim in YCODE_SIM_RUNTIME,"
             [ -x "${h:-/nonexistent}/bin/ycode-sim" ] || gone="$gone the launcher \$YCODE_SIM_HOME/bin/ycode-sim,"
             if [ -n "$gone" ]; then
-                check setup.selftest missing "This ycode-simhost${installed:+ (Ycode $installed)} predates ycode-simhost check, and the files the service needs are not all there:${gone%,}."
+                check setup.selftest missing "This ycode-simhost${installed:+ ($installed)} predates ycode-simhost check, and the files the service needs are not all there:${gone%,}."
             else
-                check setup.selftest unknown "This ycode-simhost${installed:+ (Ycode $installed)} predates ycode-simhost check (it came with 1.0.0-beta.2), so the script checked $envf's keys and files itself."
+                check setup.selftest unknown "This ycode-simhost${installed:+ ($installed)} predates ycode-simhost check (it came with 1.0.0-beta.2), so the script checked $envf's keys and files itself."
             fi
         else
             check setup.selftest missing "ycode-simhost check: $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-300)"
@@ -389,7 +389,7 @@ inspect() {
             check setup.ports missing "In use:${busy%,}. Choose free ports with --tcp-port N --udp-port M (the wizard's Ports field)."
         else
             fact listening no
-            check setup.ports ok "$tcp/tcp and $udp/udp are free (or Ycode's own service holds them)."
+            check setup.ports ok "$tcp/tcp and $udp/udp are free (or the simulator's own service holds them)."
         fi
     else
         check setup.ports unknown "ss is not installed, so the ports could not be checked."

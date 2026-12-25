@@ -108,7 +108,7 @@ extension WorkspaceSession {
     /// Run Without Building found no product to launch.
     package func reportMissingProduct(_ path: String) {
         let name = URL(fileURLWithPath: path).lastPathComponent
-        appendConsole("Ycode: \(name) has not been built. Build the scheme first (Product ▸ Build For ▸ Running).\n")
+        appendConsole("XIDE: \(name) has not been built. Build the scheme first (Product ▸ Build For ▸ Running).\n")
         setActivity(.finished("Run Failed"))
     }
 

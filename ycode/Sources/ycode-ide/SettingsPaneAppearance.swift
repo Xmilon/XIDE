@@ -28,7 +28,7 @@ struct AppearanceSettingsPane: View {
     static let previewCode = """
     /// A greeting, said once.
     struct Greeter {
-        let name = "Ycode" // who to greet
+        let name = "XIDE" // who to greet
         #if DEBUG
         @MainActor func greet(times: Int = 1) { print("Hello, \\(name)") }
         #endif
@@ -89,7 +89,7 @@ struct AppearanceSettingsPane: View {
             run { try prefs.importTheme(from: url) }
         }
         .fileExporter(isPresented: $exporting, document: exporting ? ThemeDocument(theme: theme) : nil, contentType: ThemeDocument.themeType,
-                      defaultFilename: theme.fileName) { result in
+                      defaultFilename: L10n.named(theme.fileName)) { result in
             if case .failure(let e) = result { failure = "Could not export \u{201C}\(theme.name)\u{201D}: \(e.localizedDescription)" }
         }
     }
@@ -108,7 +108,7 @@ struct AppearanceSettingsPane: View {
                                 Button { prefs.themeName = name; choosing = false } label: {
                                     HStack(spacing: 6) {
                                         Text(verbatim: tr(name == prefs.themeName ? "\u{2713}" : " ")).frame(width: 12)
-                                        Text(verbatim: name)
+                                        Text(verbatim: L10n.named(name))
                                     }
                                     .font(SettingsFonts.label)
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -124,7 +124,7 @@ struct AppearanceSettingsPane: View {
                     }
             }
             SettingsFixedRow(title: "Name", height: L.nameRowHeight) {
-                Text(verbatim: theme.name).font(SettingsFonts.label).foregroundStyle(p.label).lineLimit(1).shellTarget("settings theme name")
+                Text(verbatim: L10n.named(theme.name)).font(SettingsFonts.label).foregroundStyle(p.label).lineLimit(1).shellTarget("settings theme name")
             }
         }
         // R7.1: [Foreground, Background, Background Gradient] [Customize All

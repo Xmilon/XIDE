@@ -46,11 +46,11 @@ public enum AppleTrustError: Error, Equatable, CustomStringConvertible {
     public var description: String {
         switch self {
         case .rootUnavailable(let why):
-            "Ycode needs Apple's root certificate (Apple Root CA) to reach Apple's account services from this computer, and could not get it: \(why) "
+            "XIDE needs Apple's root certificate (Apple Root CA) to reach Apple's account services from this computer, and could not get it: \(why) "
                 + "Set \(AppleRootCertificate.overrideVariable) to a copy of the certificate you trust."
         case .fingerprintMismatch(let found):
             "The certificate downloaded from \(AppleRootCertificate.downloadURL.absoluteString) has the SHA-256 fingerprint \(found), "
-                + "not Apple Root CA's \(AppleRootCertificate.sha256). Ycode does not trust it. "
+                + "not Apple Root CA's \(AppleRootCertificate.sha256). XIDE does not trust it. "
                 + "Set \(AppleRootCertificate.overrideVariable) to a copy of the certificate you trust."
         case .request(let what): what
         }
@@ -160,7 +160,7 @@ public final class AppleRootTrust: @unchecked Sendable {
         let der = try await root()
         var text = systemBundles.lazy.compactMap { FileManager.default.contents(atPath: $0) }.first.map { String(decoding: $0, as: UTF8.self) } ?? ""
         if !text.isEmpty, !text.hasSuffix("\n") { text += "\n" }
-        text += "# Apple Root CA, for Ycode's Apple Account requests only\n" + Self.pem(der)
+        text += "# Apple Root CA, for XIDE's Apple Account requests only\n" + Self.pem(der)
         let file = directory.appendingPathComponent(Self.bundleFileName)
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
@@ -270,7 +270,7 @@ public enum AppleHostsTLS {
         #if os(Windows)
         _ = library
         #endif
-        guard let h = ycc_easy_init() else { throw AppleTrustError.request("Ycode cannot use libcurl: \(String(cString: ycc_load_error()))") }
+        guard let h = ycc_easy_init() else { throw AppleTrustError.request("XIDE cannot use libcurl: \(String(cString: ycc_load_error()))") }
         defer { ycc_easy_cleanup(h) }
         let sink = Sink()
         let context = Unmanaged.passUnretained(sink).toOpaque()

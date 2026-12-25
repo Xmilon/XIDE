@@ -19,7 +19,7 @@ struct SourceControlSettingsPane: View {
                 ValueRow(title: "Author Name", value: value(\.name), target: "settings git name")
                 ValueRow(title: "Author Email", value: value(\.email), target: "settings git email")
             }, footer: {
-                FootNote(text: "From git\u{2019}s global configuration (git config --global user.name and user.email); Ycode only reads it.")
+                FootNote(text: "From git\u{2019}s global configuration (git config --global user.name and user.email); XIDE only reads it.")
             })
         }
         .task {
@@ -79,15 +79,16 @@ struct LocationsSettingsPane: View {
     }
 
     #if !os(macOS)
-    static let engineNote = "Packages build with SwiftPM (swift build); projects and workspaces with ycodebuild. Tools are found on the PATH."
+    static let engineNote = "Packages build with SwiftPM (swift build). Tools are found on the PATH."
     #else
-    static let engineNote = "Tools are found on the PATH; ycodebuild also next to Ycode."
+    static let engineNote = "Tools are found on the PATH; ycodebuild also next to XIDE."
     #endif
 
     /// The tools Ycode runs and where they are (nil: not found).
     nonisolated static func locateTools() -> [(title: String, path: String?)] {
         [("Swift", ShellToolchain.locate("swift")), ("Language server", ShellToolchain.locate("sourcekit-lsp")),
-         ("Project builds", TestRunnerSelection.locateYcodebuild()), ("Git", ShellToolchain.locate("git"))]
+         ("Git", ShellToolchain.locate("git"))]
+            + (TestRunnerSelection.locateYcodebuild().map { [("Project builds", $0)] } ?? [])   // XIDE's packages do not have it
     }
 }
 

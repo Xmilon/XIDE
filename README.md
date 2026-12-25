@@ -28,8 +28,9 @@ XIDE is [Ycode](https://github.com/MarcoDotIO/Ycode), an open IDE for Apple-plat
 |---|---|
 | **Run on iPhone**: press Run, and XIDE signs, installs and opens the app, shows what it prints, and stops it | Works, tried on one iPhone with iOS 27 over the cable |
 | **Swift packages** built for the iPhone, with errors on their lines: on Linux with [xtool](https://xtool.sh), on Windows with XIDE's own tool | Works |
+| **New projects** for the iPhone: an app (SwiftUI or UIKit), a game (SpriteKit, SceneKit or Metal), a document app, an AR app, an app with a widget, a library, a tweak. For your computer: a command line tool (Swift, C or C++), a library, a Swift macro, package plug-ins | Every type builds on Linux; Windows is not checked yet |
 | **Windows 11**, without WSL or a virtual machine | New: [what works](#windows) |
-| **Xcode projects** (`.xcodeproj`) built with the xtool 2 beta, without storyboards | Linux only. Tried on one project, unsigned |
+| **Xcode projects** (`.xcodeproj`) built with the xtool 2 beta, without storyboards or .metal files | Linux only. Tried on one project, unsigned |
 | **Setup with one button**: it downloads Swift and the other tools, prepares the iOS SDK and puts [XLauncher](https://github.com/Xmilon/XLauncher) on the iPhone | New: downloads tried here, system packages tried on bare Arch, Fedora 43 and Ubuntu 24.04 |
 | **Your iPhone beside the editor**: see its live screen, touch it with the mouse and type | Works, 30 pictures a second on one iPhone; typing and swipes were tried outside the window only |
 | **iPhone Guide** in the Help menu: what to do on the iPhone and with your Apple account, step by step | New |
@@ -54,7 +55,7 @@ The editor, debugger, source control, tests, coding assistant and the rest come 
 
 **A new project**, and **a tweak** with its guide page:
 
-<img src="docs/xide/images/templates.png" width="330" alt="The templates iPhone App and iPhone Tweak"> <img src="docs/xide/images/tweak.png" width="460" alt="A tweak's code beside the guide page on tweaks">
+<img src="docs/xide/images/templates.png" width="330" alt="The seven kinds of iPhone project"> <img src="docs/xide/images/tweak.png" width="460" alt="A tweak's code beside the guide page on tweaks">
 
 **A preview** beside the code, without a phone:
 
@@ -150,7 +151,7 @@ cargo build --release --manifest-path phone/Cargo.toml
 ycode/.build/release/ycode-ide
 ```
 
-The second line builds `xide-phone`, which talks to the iPhone. On Windows `packaging\xide\build-windows.ps1` builds everything and makes the package. The sources keep saying Ycode, so that its updates merge.
+The second line builds `xide-phone`, which talks to the iPhone. On Windows `packaging\xide\build-windows.ps1` builds everything and makes the package. Before a release, `packaging/xide/templates-check.sh` (Windows: `templates-check.ps1`) builds every type of new project. The sources keep saying Ycode, so that its updates merge.
 
 - [Ycode's README](docs/YCODE-README.md): building, tests, simulators, architecture
 - [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md): the clean-room rules, for people and AI agents

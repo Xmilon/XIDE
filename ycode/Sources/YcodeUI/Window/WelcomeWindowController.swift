@@ -8,7 +8,7 @@ import YcodeIDECore
 @MainActor
 public final class WelcomeWindowController: NSWindowController, NSTableViewDataSource, NSTableViewDelegate {
     public static let size = NSSize(width: 480, height: 632)
-    public static let title = "Welcome to Ycode"
+    public static let title = "Welcome to XIDE"
     public static let recentProjectsTitle = "Recent Projects"
     public static let buttonTitles = ["Open…", "Clone…", "New Project"]
     /// reference-ui-6.md §1.4 (W5): the buttons row's widths, height,
@@ -68,7 +68,7 @@ public final class WelcomeWindowController: NSWindowController, NSTableViewDataS
     public private(set) var entries: [URL] = []
 
     public let iconView = NSImageView()
-    public let nameLabel = NSTextField(labelWithString: "Ycode")
+    public let nameLabel = NSTextField(labelWithString: "XIDE")
     public let versionLabel = NSTextField(labelWithString: "")
     public let openButton: NSButton = WelcomeButton(title: "Open…", target: nil, action: nil)
     public let cloneButton: NSButton = WelcomeButton(title: "Clone…", target: nil, action: nil)
@@ -497,7 +497,7 @@ public final class WelcomeWindowController: NSWindowController, NSTableViewDataS
                 do { try GitRepository.clone(address, into: dest); return nil } catch { return error.localizedDescription }
             }.value
             progress?.end()
-            if let failure { NSApp.presentError(NSError(domain: "Ycode", code: 1, userInfo: [NSLocalizedDescriptionKey: "Could not clone “\(address)”.", NSLocalizedRecoverySuggestionErrorKey: failure])); return }
+            if let failure { NSApp.presentError(NSError(domain: "XIDE", code: 1, userInfo: [NSLocalizedDescriptionKey: "Could not clone “\(address)”.", NSLocalizedRecoverySuggestionErrorKey: failure])); return }
             if let ws = Self.workspace(in: dest) { self?.open(ws) } else if NSApp.isRunning { NSWorkspace.shared.activateFileViewerSelecting([dest]) }
         }
     }
@@ -541,7 +541,7 @@ public final class WelcomeWindowController: NSWindowController, NSTableViewDataS
                                              if let entry = created.entryFile { NewProjectFlow.openEntry(entry, of: created.openURL) }
                                          },
                                          onError: { text in
-                                             NSApp.presentError(NSError(domain: "Ycode", code: 1, userInfo: [NSLocalizedDescriptionKey: text]))
+                                             NSApp.presentError(NSError(domain: "XIDE", code: 1, userInfo: [NSLocalizedDescriptionKey: text]))
                                          })
         guard interactive else { return sheet }
         let cancel = sheet.onCancel

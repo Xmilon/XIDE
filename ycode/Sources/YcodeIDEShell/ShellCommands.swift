@@ -172,7 +172,7 @@ public enum ShellCommand: String, CaseIterable, Sendable {
         case .createSwiftErrorBreakpoint, .createExceptionBreakpoint, .createSymbolicBreakpoint, .toggleNavigateToSourceOnPause,
              .toggleAlwaysShowDisassembly, .viewMemory: "Debug"
         case .welcome, .downloads, .organizer: "Window"
-        case .about: "Ycode"
+        case .about: "XIDE"
         case .help, .releaseNotes, .reportBug, .swiftBook: "Help"
         case .clone: "Integrate"
         case .showSourceControlNavigator, .showTestNavigator, .showReportNavigator: "View"

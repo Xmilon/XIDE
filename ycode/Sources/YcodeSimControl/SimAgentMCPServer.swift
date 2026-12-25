@@ -11,7 +11,7 @@ public enum SimAgentMCPServer {
 
     public static let help = """
         usage: ycrun mcp [--device <device>]
-        Serves Ycode's simulator tools (ui_snapshot, ui_tap, ui_type, ui_wait, ui_expect, device_launch_app, …)
+        Serves XIDE's simulator tools (ui_snapshot, ui_tap, ui_type, ui_wait, ui_expect, device_launch_app, …)
         over stdio as an MCP server. Register it with an agent, e.g. `claude mcp add ycode-sim -- ycrun mcp`.
         --device sets the default device (a UDID or a name; default the first booted one).
         """
@@ -91,7 +91,7 @@ public enum SimAgentMCPServer {
                 return Self.encode(["jsonrpc": "2.0", "id": id, "result": [
                     "protocolVersion": v,
                     "capabilities": ["tools": ["listChanged": false]],
-                    "serverInfo": ["name": "ycrun", "title": "Ycode simulator tools", "version": version],
+                    "serverInfo": ["name": "ycrun", "title": "XIDE simulator tools", "version": version],
                     "instructions": SimAgentTools.instructions,
                 ] as [String: Any]])
             case "ping":

@@ -68,7 +68,7 @@ public enum MainThreadGuard {
             lock.unlock()
         }
         guard mode != .off else { return }
-        let text = "Ycode main-thread guard: blocking call on the main thread: \(v)\n" + v.stack.map { "    \($0)\n" }.joined()
+        let text = "XIDE main-thread guard: blocking call on the main thread: \(v)\n" + v.stack.map { "    \($0)\n" }.joined()
         FileHandle.standardError.write(Data(text.utf8))
         if mode == .trap { fatalError("blocking call on the main thread: \(v)") }
     }

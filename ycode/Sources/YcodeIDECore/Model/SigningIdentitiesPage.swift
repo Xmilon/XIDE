@@ -31,7 +31,7 @@ public enum SigningIdentitiesPage {
     public static let removeLabel = "Remove the signing identity"
     public static let doneTitle = "Done"
     public static let passwordTitle = "Enter the password for \u{201C}%@\u{201D}"
-    public static let passwordNote = "Ycode uses the password once to open the file. It is not saved."
+    public static let passwordNote = "XIDE uses the password once to open the file. It is not saved."
     public static let passwordLabel = "Password:"
     public static let importButton = "Import"
     public static let cancelButton = "Cancel"
@@ -59,7 +59,7 @@ public enum SigningIdentitiesPage {
     /// Where imported identities go, as the sheet's footnote says it.
     public static func storageNote(keychain: Bool, keyLocation: String) -> String {
         keychain ? "Imported identities go into your login keychain."
-            : "Imported identities go into Ycode's identity store, encrypted with a key kept in \(keyLocation)."
+            : "Imported identities go into XIDE's identity store, encrypted with a key kept in \(keyLocation)."
     }
 
     /// One row of the sheet's list.
@@ -91,7 +91,7 @@ public enum SigningIdentitiesPage {
     /// Why an import failed, in words for the sheet.
     public static func message(for error: Error, file: String) -> String {
         if let e = error as? PKCS12Error, e == .wrongPassword { return "The password for \u{201C}\(file)\u{201D} is not correct." }
-        if error is PKCS12Error || error is ASN1Node.ParseError { return "\u{201C}\(file)\u{201D} is not a PKCS #12 (.p12) file Ycode can read." }
+        if error is PKCS12Error || error is ASN1Node.ParseError { return "\u{201C}\(file)\u{201D} is not a PKCS #12 (.p12) file XIDE can read." }
         if let e = error as? CodeSignerError { return "\u{201C}\(file)\u{201D} cannot be used for signing: \(e)" }
         return "\u{201C}\(file)\u{201D} could not be imported: \(error)"
     }
@@ -114,7 +114,7 @@ public struct StoreIdentityLibrary: SigningIdentityLibrary {
     public init(store: YcodeIdentityStore = .user()) { self.store = store }
 
     public func rows(now: Date = Date()) -> [SigningIdentitiesPage.Row] {
-        store.identities().map { SigningIdentitiesPage.row($0, location: "Ycode", removable: true, now: now) }
+        store.identities().map { SigningIdentitiesPage.row($0, location: "XIDE", removable: true, now: now) }
             .sorted { $0.name == $1.name ? $0.hash < $1.hash : $0.name < $1.name }
     }
 
@@ -265,7 +265,7 @@ public struct SigningIdentitiesSheet: Sendable {
         guard let file = pendingFile else { return false }
         defer { password = "" }
         guard let data = FileManager.default.contents(atPath: file.path) else {
-            problem = "Ycode cannot read \u{201C}\(file.lastPathComponent)\u{201D}."
+            problem = "XIDE cannot read \u{201C}\(file.lastPathComponent)\u{201D}."
             return false
         }
         do {

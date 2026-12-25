@@ -24,7 +24,7 @@ import YcodeProject
         #expect(texts.allSatisfy { !$0.contains("Xcode") })
         let ios = try model(sdk: "iphoneos", platforms: "iphoneos iphonesimulator")
         let box = try #require(ios.signingBoxes(target: "App", configuration: "Debug").first)
-        #expect(box.provisioningProfile == "Ycode Managed Profile" && !box.provisioningProfile.contains("Xcode"))
+        #expect(box.provisioningProfile == "XIDE Managed Profile" && !box.provisioningProfile.contains("Xcode"))
         // A device platform without a team still warns.
         #expect(box.status.first == "Signing for \u{201C}App\u{201D} requires a development team.")
     }

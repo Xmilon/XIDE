@@ -14,7 +14,8 @@ public enum XtoolConvert {
     }
 
     /// Writes `xtool.yml` for `container`; never replaces one.
-    public static func makeIOSProject(_ container: BuildRequest.Container, scheme: String?, user: String = NSUserName()) -> Outcome {
+    public static func makeIOSProject(_ container: BuildRequest.Container, scheme: String?, user: String = NSUserName(),
+                                      environment: [String: String] = ProcessInfo.processInfo.environment) -> Outcome {
         let folder = URL(fileURLWithPath: XtoolBuild.folder(of: container)), file = folder.appendingPathComponent("xtool.yml")
         var lines = ["version: 1"], warnings: [String] = []
         switch container {
@@ -28,9 +29,13 @@ public enum XtoolConvert {
             #if os(Windows)
             return .refused(XtoolBuild.missing("xtool2"))
             #else
+            // What is sure to fail is said before a file is added.
+            let found = problems(in: folder)
+            guard found.sure.isEmpty else { return .refused(found.sure.joined(separator: "\n\n")) }
+            guard ShellToolchain.locate("xtool2", environment: environment) != nil else { return .refused(XtoolBuild.missing("xtool2")) }
             lines.append("project: " + quoted((path as NSString).lastPathComponent))
             if let scheme { lines.append("scheme: " + quoted(scheme)) }
-            warnings = problems(in: folder)
+            warnings = found.possible
             #endif
         }
         do {
@@ -54,20 +59,23 @@ public enum XtoolConvert {
         return t.isEmpty ? "app" : t
     }
 
-    /// What xtool cannot build on Linux.
-    static func problems(in folder: URL) -> [String] {
-        var out: [String] = [], interfaces = 0
+    /// What xtool cannot build on Linux, and what it may not build.
+    // shortcut: files of targets that the scheme does not build count too; read the project's targets if that refuses a good project.
+    static func problems(in folder: URL) -> (sure: [String], possible: [String]) {
+        var sure: [String] = [], possible: [String] = [], interfaces = 0, shaders = 0
         let fm = FileManager.default
         for (file, tool) in [("Podfile", "CocoaPods"), ("Cartfile", "Carthage")] where fm.fileExists(atPath: folder.appendingPathComponent(file).path) {
-            out.append("It uses \(tool), which xtool does not run.")
+            possible.append("It uses \(tool), which xtool does not run.")
         }
         let files = fm.enumerator(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
         while let u = files?.nextObject() as? URL {
             if ["Pods", "Carthage", "DerivedData", "xtool"].contains(u.lastPathComponent) { files?.skipDescendants(); continue }
             if ["storyboard", "xib"].contains(u.pathExtension) { interfaces += 1 }
+            if u.pathExtension == "metal" { shaders += 1 }
         }
-        if interfaces > 0 { out.append("It has \(interfaces) storyboard or XIB file\(interfaces == 1 ? "" : "s"). No Linux tool compiles them: the screens must move to SwiftUI or code.") }
-        return out
+        if interfaces > 0 { sure.append("It has \(interfaces) storyboard or XIB file\(interfaces == 1 ? "" : "s"). No Linux tool compiles them: the screens must move to SwiftUI or code.") }
+        if shaders > 0 { sure.append("It has \(shaders) .metal file\(shaders == 1 ? "" : "s"). No Linux tool compiles them: the shaders must move to Swift text that the iPhone compiles, as in a new iPhone Game with Metal.") }
+        return (sure, possible)
     }
 }
 

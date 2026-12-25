@@ -259,7 +259,7 @@ import Testing
         #expect(took < 0.3, "start() took \(took) s")
         #expect(wait(5) { got.count >= 2 })
         poller.stop()
-        #expect(seen.lock.withLock { seen.threads.allSatisfy { $0.hasPrefix("Ycode live picture") } && !seen.threads.isEmpty },
+        #expect(seen.lock.withLock { seen.threads.allSatisfy { $0.hasPrefix("XIDE live picture") } && !seen.threads.isEmpty },
                 "\(seen.lock.withLock { seen.threads })")
         // A stop while the path is being looked up: nothing is asked.
         let fake2 = FakeSimctl()

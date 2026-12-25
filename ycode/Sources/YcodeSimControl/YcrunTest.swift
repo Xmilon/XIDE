@@ -11,8 +11,8 @@ public enum YcrunTest {
         usage: ycrun [--local | --remote | --host <name>] test [--device <name|udid>] [--junit <path>] [--attachments <dir>] [--no-build]
                      [-project <p> | -workspace <w>] [-scheme <s>] [-destination id=<udid>] [other ycodebuild test options]
 
-        Builds the scheme's test bundles and runs them on a Ycode simulator: unit tests inside their host
-        app, UI tests inside the app they test (driven by Ycode's test agent). Results stream like
+        Builds the scheme's test bundles and runs them on an XIDE simulator: unit tests inside their host
+        app, UI tests inside the app they test (driven by XIDE's test agent). Results stream like
         `ycodebuild test`; --junit writes JUnit XML; the status is non-zero when a test fails.
         --device or -destination id=<udid> picks the device (default: the host's device); --no-build runs
         test-without-building; --attachments puts the run's result bundle in <dir>. Status: 0 all tests passed,
@@ -149,7 +149,7 @@ public enum YcrunTest {
         let device = try o.device.map { try simctl.device($0, in: ctx) }
         let extra = try environment(o, context: ctx, device: device, base: env.environment)
         let tool = SimctlFormat.toolPath("ycodebuild", next: env.executable, environment: env.environment)
-        env.err("Testing on \(ctx.label == "local" ? "this machine" : ctx.label)'s Ycode simulator (\(extra["YCODE_SIM_DEVICE"] ?? "its device"))")
+        env.err("Testing on \(ctx.label == "local" ? "this machine" : ctx.label)'s XIDE simulator (\(extra["YCODE_SIM_DEVICE"] ?? "its device"))")
         if extra["YCODE_USER_SDK"] != nil, extra["YCODE_SDK_MACROS"] == nil {
             env.err("No plug-in for the SDK's macros (@State, @Entry, #Preview, @Model): run scripts/ycode-sdk-macros once, or set YCODE_SDK_MACROS")
         }

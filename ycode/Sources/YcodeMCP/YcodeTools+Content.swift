@@ -21,7 +21,7 @@ extension YcodeMCPHost {
                 return .structured(["previews": .array(list)], summary: list.isEmpty ? "No previews in this file." : "\(list.count) previews.")
             },
             tool("preview_render", "Render preview",
-                 "Renders one #Preview of a Swift file to a PNG image headlessly (Ycode's open SwiftUI port; the file must build on its own with SwiftUI). Slow the first time: the renderer is built.",
+                 "Renders one #Preview of a Swift file to a PNG image headlessly (XIDE's open SwiftUI port; the file must build on its own with SwiftUI). Slow the first time: the renderer is built.",
                  input: Schema.object(["workspace": Schema.workspace, "path": Schema.string("A Swift file, relative to the workspace folder."),
                                        "name": Schema.string("The preview's name (default: the first preview).")], required: ["path"])) { h, call in
                 try await h.renderPreview(call)

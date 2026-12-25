@@ -268,7 +268,7 @@ public enum DistributionOutcome: Equatable, Sendable {
         case .exported(let url): "Your app was exported to \(url.lastPathComponent)."
         case .uploaded(_, let state, let build):
             "Build \(build) was uploaded to App Store Connect (\(state == "COMPLETE" ? "processing finished" : "processing")). It appears in TestFlight when App Store Connect has processed it."
-        case .validated(let w): w.isEmpty ? "Your app passed Ycode's checks." : "Your app passed Ycode's checks with \(w.count) warning\(w.count == 1 ? "" : "s")."
+        case .validated(let w): w.isEmpty ? "Your app passed XIDE's checks." : "Your app passed XIDE's checks with \(w.count) warning\(w.count == 1 ? "" : "s")."
         case .failed(let errors): errors.first ?? "The distribution failed."
         }
     }

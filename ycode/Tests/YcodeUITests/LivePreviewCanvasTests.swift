@@ -51,8 +51,8 @@ import YcodeDisplayStream
         let previews = WorkspaceWindowController.previewSimulators(s)
         let titles = previews.map(WorkspaceWindowController.previewDeviceTitle)
         // The run destinations first, then the iPhone 18 Pro that 27.1 also boots.
-        #expect(Array(titles.prefix(runs.count)) == runs && !runs.contains("iPhone 18 Pro (Ycode) 27.1"))
-        #expect(titles.contains("iPhone 18 Pro (Ycode) 27.1"))
+        #expect(Array(titles.prefix(runs.count)) == runs && !runs.contains("iPhone 18 Pro (XIDE) 27.1"))
+        #expect(titles.contains("iPhone 18 Pro (XIDE) 27.1"))
         let pro = previews.first { $0.target?.deviceType.id == "iphone-18-pro" }
         #expect(pro?.previewDevice.remoteDevicePath == "/d/devices/dev-iphone-18-pro-27.1-previews")
         #expect(pro?.target?.deviceTypeArguments == ["--device-type", "iphone-18-pro"])
@@ -91,7 +91,7 @@ import YcodeDisplayStream
         c.setMode(.variants)
         #expect(c.variantKind == .orientation)
         c.setVariants(nil)
-        c.chooseDevice("iPhone 18 Pro (Ycode) 27.0")
+        c.chooseDevice("iPhone 18 Pro (XIDE) 27.0")
         c.setSetting("Color Scheme", true)
         #expect(layouts == before + 6)
         #expect(c.baseVariant.colorScheme == "dark" && c.baseVariant.dynamicType == nil)

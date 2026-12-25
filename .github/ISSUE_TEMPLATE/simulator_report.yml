@@ -5,14 +5,15 @@ body:
   - type: markdown
     attributes:
       value: |
-        The simulator is experimental, and [docs/SIMULATOR.md](https://github.com/MarcoDotIO/Ycode/blob/main/docs/SIMULATOR.md) lists the known problems.
+        The simulator is experimental, and [docs/SIMULATOR.md](https://github.com/Xmilon/XIDE/blob/main/docs/SIMULATOR.md) lists the known problems.
 
         **Don't attach any Apple files:** no runtimes, SDKs, frameworks, or anything copied from a device or a runtime. We can't accept them, and we can't send them to you. Check logs for private names and paths.
   - type: input
     id: version
     attributes:
-      label: Ycode version
-      placeholder: 1.0.0-beta.7
+      label: XIDE version
+      description: From the About window.
+      placeholder: 0.2.0
     validations:
       required: true
   - type: textarea
@@ -74,5 +75,5 @@ body:
     id: logs
     attributes:
       label: Relevant log lines
-      description: Only the lines that matter, from Ycode's own output.
+      description: Only the lines that matter, from XIDE's own output.
       render: text

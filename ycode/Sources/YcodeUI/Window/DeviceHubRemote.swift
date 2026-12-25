@@ -23,7 +23,7 @@ public final class RemoteDisplayLink {
         Self.counter += 1
         localSocket = (NSTemporaryDirectory() as NSString).appendingPathComponent("ycode-hub-\(getpid())-\(Self.counter).sock")
         self.remote = remote
-        let hello = DisplayClientHello(client: "Ycode Device Hub", maxFPS: 60, encoding: "jpeg", quality: 80, downscale: 1)
+        let hello = DisplayClientHello(client: "XIDE Device Hub", maxFPS: 60, encoding: "jpeg", quality: 80, downscale: 1)
         session = DeviceLiveSession(connection: ViewerConnection(address: .unix(localSocket), settings: hello), spec: remote.frameSpec)
         session.displayName = name
         session.osTitle = os
@@ -38,7 +38,7 @@ public final class RemoteDisplayLink {
     public init(address: DisplayAddress, spec: DeviceFrameSpec, name: String, os: String) {
         localSocket = ""
         remote = nil
-        session = DeviceLiveSession(connection: ViewerConnection(address: address, settings: DisplayClientHello(client: "Ycode Device Hub")),
+        session = DeviceLiveSession(connection: ViewerConnection(address: address, settings: DisplayClientHello(client: "XIDE Device Hub")),
                                     spec: spec)
         session.displayName = name
         session.osTitle = os

@@ -207,7 +207,7 @@ extension WorkspaceWindowController {
 
     @objc func destinationFilterChanged(_ f: NSSearchField) { rebuildDestinationMenu(filter: f.stringValue) }
     @objc func manageDevicesChosen(_ sender: Any?) { _ = showDevices(sender) }
-    static let setUpSimulatorTitle = "Set Up Ycode Simulator…"
+    static let setUpSimulatorTitle = "Set Up XIDE Simulator…"
     static let getRuntimeTitle = "Get a Simulator Runtime…"
     @objc func getRuntimeChosen(_ sender: Any?) { RuntimeSetupWindowController.show() }
     @objc func setUpSimulatorChosen(_ sender: Any?) { SettingsWindowController.shared.show(pane: "Simulators") }

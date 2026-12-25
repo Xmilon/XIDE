@@ -320,7 +320,7 @@ extension WorkspaceWindowController {
             var applied = ok && applyProposal(url: url, original: original, proposed: proposed)
             if applied, agentText != nil, let e = editorArea.allEditors.first(where: { $0.fileURL?.standardizedFileURL == url }) {
                 do { try e.save() } catch {
-                    presentAssistantAlert("Ycode could not save \(url.lastPathComponent): \(error.localizedDescription)")
+                    presentAssistantAlert("XIDE could not save \(url.lastPathComponent): \(error.localizedDescription)")
                     applied = false
                 }
             }
@@ -347,7 +347,7 @@ extension WorkspaceWindowController {
                 try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try proposed.write(to: url, atomically: true, encoding: .utf8)
             } catch {
-                presentAssistantAlert("Ycode could not create \(url.lastPathComponent): \(error.localizedDescription)")
+                presentAssistantAlert("XIDE could not create \(url.lastPathComponent): \(error.localizedDescription)")
                 return false
             }
             open(path: url.path, line: nil)

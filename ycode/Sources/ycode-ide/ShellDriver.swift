@@ -630,7 +630,7 @@ enum ShellDriver {
         }
         guard let w = app.workspace else {
             await shot("welcome")
-            await menu("Ycode", "ycode")
+            await menu("XIDE", "ycode")
             await menu("Help", "help")
             app.perform(.about)
             await shot("about")

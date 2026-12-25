@@ -478,7 +478,7 @@ public final class GeneralSettingsPane: SettingsPane {
         heading("Settings Import & Export")
         row("", NSStackView(views: [button("Export…") { [weak self] in self?.exportClicked() }, button("Import…") { [weak self] in self?.importClicked() }]))
 
-        heading("Reset Ycode")
+        heading("Reset XIDE")
         row("Reset Settings:", button("Reset…") { [weak self] in self?.resetClicked() })
         row("\u{201C}Don\u{2019}t ask me\u{201D} warnings:", button("Reset All") { [weak self] in self?.resetWarningsClicked() })
     }
@@ -497,7 +497,7 @@ public final class GeneralSettingsPane: SettingsPane {
         return b
     }
 
-    public static let resetSettingsMessage = "Reset all Ycode settings to their defaults?"
+    public static let resetSettingsMessage = "Reset all XIDE settings to their defaults?"
     public static let resetWarningsMessage = "Show all warnings you chose not to be asked about again?"
 
     /// Asks first (as a sheet), then runs `action`.
@@ -537,7 +537,7 @@ public final class GeneralSettingsPane: SettingsPane {
     @objc func exportClicked() {
         guard let w = view.window, w.isVisible else { return }
         let p = NSSavePanel()
-        p.nameFieldStringValue = "Ycode Settings.json"
+        p.nameFieldStringValue = "XIDE Settings.json"
         p.allowedContentTypes = [.json]
         p.beginSheetModal(for: w) { [weak self] r in
             if r == .OK, let u = p.url { do { try self?.exportSettings(to: u) } catch { NSApp.presentError(error) } }
@@ -736,7 +736,7 @@ public final class AccountsSettingsPane: SettingsPane, NSTableViewDataSource, NS
         do {
             try keyStore.add(key)
         } catch {
-            formProblem = "Ycode could not save the key list (\(error.localizedDescription))."
+            formProblem = "XIDE could not save the key list (\(error.localizedDescription))."
             return false
         }
         form = AccountsPage.KeyForm()
@@ -831,7 +831,7 @@ public final class BehaviorsSettingsPane: SettingsPane {
         }
         heading(category)
         let list = events(in: category)
-        if list.isEmpty { note("Ycode has no events in this category.") }
+        if list.isEmpty { note("XIDE has no events in this category.") }
         // One card per event: its name with a disclosure button, its
         // actions with −, and + to add one.
         for e in list {
@@ -882,7 +882,7 @@ public final class NotificationsSettingsPane: SettingsPane {
                 prefs.setBehavior(b, for: e)
             })
         }
-        footnote("Notifications bounce the Dock icon while Ycode is in the background.")
+        footnote("Notifications bounce the Dock icon while XIDE is in the background.")
     }
 }
 

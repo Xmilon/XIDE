@@ -40,7 +40,7 @@ public enum CodesignHook {
 
     /// `#!/bin/sh` that runs `ycode codesign` with every argument.
     public static func wrapperScript(ycode: String, environment: [String: String] = [:]) -> String {
-        var s = "#!/bin/sh\n# Written by Ycode: the code signer swift-build runs (YCODE_CODE_SIGNER=ycode).\n"
+        var s = "#!/bin/sh\n# Written by XIDE: the code signer swift-build runs (YCODE_CODE_SIGNER=ycode).\n"
         for k in carriedEnvironment {
             if let v = environment[k], !v.isEmpty { s += "\(k)=\(quoted(v)); export \(k)\n" }
         }

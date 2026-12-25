@@ -107,9 +107,9 @@ import YcodeDisplayStream
         // An iPad's OS is iPadOS (device-hub.md §15.5, row 173).
         #expect(s.title == "iPad (A16)" && s.subtitle == "iPadOS 27.1" && s.spec == .iPadA16)
         #expect(s.isLive && s.hasImage && s.problemText == nil)
-        s.displayName = "iPad (A16) (Ycode)"
+        s.displayName = "iPad (A16) (XIDE)"
         s.osTitle = "iOS 27.1"
-        #expect(s.title == "iPad (A16) (Ycode)")
+        #expect(s.title == "iPad (A16) (XIDE)")
         #expect(s.frameGeometry(bezels: true).buttons.map(\.kind) == [.top, .volumeUp, .volumeDown])
         s.close()
     }
@@ -191,7 +191,7 @@ import YcodeDisplayStream
         #expect(canvas.stateDescription == "message: Multiple Devices Selected")
         var started = false
         canvas.onAction = { started = true }
-        canvas.showStopped(spec: .iPhone18Pro, name: "iPhone 18 Pro (Ycode)", os: "iOS 27.0", action: "Start")
+        canvas.showStopped(spec: .iPhone18Pro, name: "iPhone 18 Pro (XIDE)", os: "iOS 27.0", action: "Start")
         #expect(canvas.stateDescription == "stopped" && canvas.controls.isHidden)
         canvas.layoutSubtreeIfNeeded()
         let start = canvas.statusActionButton
@@ -298,7 +298,7 @@ import YcodeDisplayStream
         #expect(view.items.map(\.title) == reference + ["Hide Remote", ""])
         menus.syncRemoteItem(in: view)
         #expect(view.items.count == reference.count + 2)
-        canvas.showStopped(spec: .iPhone18Pro, name: "iPhone 18 Pro (Ycode)", os: "iOS 27.2", action: "Start")
+        canvas.showStopped(spec: .iPhone18Pro, name: "iPhone 18 Pro (XIDE)", os: "iOS 27.2", action: "Start")
         #expect(menus.viewItems().map(\.title) == reference)
         menus.syncRemoteItem(in: view)
         #expect(view.items.map(\.title) == reference + [""])

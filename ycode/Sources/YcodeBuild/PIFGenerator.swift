@@ -73,8 +73,7 @@ public struct PIFGenerator {
         // files and report success.
         if !proj.objects(isa: "PBXFileSystemSynchronizedRootGroup").isEmpty {
             let users = proj.targets.filter { !$0.references("fileSystemSynchronizedGroups").isEmpty }.compactMap { $0.string("name") }
-            throw GenerationError.unsupported("synchronized folders" + (users.isEmpty ? "" : " (target \(users.joined(separator: ", ")))")
-                + "; use the IDE's or ycodebuild's PIF (XcodePIF)")
+            throw GenerationError.unsupported("synchronized folders" + (users.isEmpty ? "" : " (target \(users.joined(separator: ", ")))"))
         }
         var objects: [JSONValue] = [
             .object(["signature": .string(projectSignature()), "type": "project", "contents": try projectContents(targets: targets)]),

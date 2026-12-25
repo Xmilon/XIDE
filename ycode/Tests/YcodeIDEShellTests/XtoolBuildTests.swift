@@ -91,7 +91,25 @@ struct XtoolBuildTests {
     @Test func xtool2ErrorsAreReadAsTheCompilers() {
         #expect(XtoolBuild.compilerLine("error: /a b/App.swift:21:19: cannot: convert") == "/a b/App.swift:21:19: error: cannot: convert")
         for same in ["/a/App.swift:1:2: error: x", "error: Build failed", "error: /a/Assets.xcassets:: Could not parse"] { #expect(XtoolBuild.compilerLine(same) == same) }
+        #expect(XtoolBuild.compilerLine("Path to Xcode.xip: Error: Input ended before a response was received.") == "error: \(XtoolBuild.noSDK)")
     }
+
+    #if !os(Windows)
+    /// A failed build never ends with "No issues".
+    @Test func aFailureWithoutAKnownErrorShowsItsLastErrorLine() async throws {
+        let dir = NSTemporaryDirectory() + "xtool-\(UUID().uuidString)"
+        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        try "version: 1\n".write(toFile: dir + "/xtool.yml", atomically: true, encoding: .utf8)
+        let request = BuildRequest(container: .package(dir), scheme: "x", destination: XtoolBuild.anyDevice.specifier, action: .build)
+        for (says, shown) in [("echo Planning; echo 'Error: The disk is full.'; echo Done", "The disk is full."), ("echo Stopped", "Stopped"),
+                              ("printf 'Path to Xcode.xip: '; echo 'Error: Input ended'", XtoolBuild.noSDK), ("", "The build failed and gave no reason.")] {
+            #expect(FileManager.default.createFile(atPath: dir + "/xtool", contents: Data("#!/bin/sh\n\(says)\nexit 1\n".utf8), attributes: [.posixPermissions: 0o755]))
+            let result = await XtoolEngine(fallback: PackageBuildEngine(), environment: ["PATH": dir]).start(request).run()
+            #expect(result.status == .failed && result.issues.map(\.message) == [shown])
+        }
+    }
+    #endif
 
     @Test func makingAnIOSProjectAddsOneFileAndReplacesNothing() throws {
         let dir = try folder(xtool: false), file = dir + "/xtool.yml"
@@ -108,11 +126,21 @@ struct XtoolBuildTests {
         guard case .refused = XtoolConvert.makeIOSProject(.package(dir), scheme: nil) else { Issue.record("not refused"); return }
         try FileManager.default.removeItem(atPath: file)
         #if !os(Windows)   // Xcode projects are refused there
-        // A project: its name and scheme, and what cannot be built.
+        // A project that cannot be built is refused before a file is added.
+        let project = BuildRequest.Container.project(dir + "/My \"App\".xcodeproj"), tools = dir + "/tools", env = ["PATH": tools]
+        #expect(XtoolConvert.makeIOSProject(project, scheme: nil, environment: env) == .refused(XtoolBuild.missing("xtool2")))
+        try FileManager.default.createDirectory(atPath: tools, withIntermediateDirectories: true)
+        #expect(FileManager.default.createFile(atPath: tools + "/xtool2", contents: nil, attributes: [.posixPermissions: 0o755]))
+        for name in ["Main.storyboard", "Shaders.metal"] {
+            try "".write(toFile: dir + "/" + name, atomically: true, encoding: .utf8)
+            guard case .refused(let why) = XtoolConvert.makeIOSProject(project, scheme: nil, environment: env) else { Issue.record("not refused"); return }
+            #expect(why.hasPrefix("It has 1 ") && !FileManager.default.fileExists(atPath: file))
+            try FileManager.default.removeItem(atPath: dir + "/" + name)
+        }
+        // Else its name and scheme, and what may not build.
         try "".write(toFile: dir + "/Podfile", atomically: true, encoding: .utf8)
-        try "".write(toFile: dir + "/Main.storyboard", atomically: true, encoding: .utf8)
-        guard case .made(_, let warnings) = XtoolConvert.makeIOSProject(.project(dir + "/My \"App\".xcodeproj"), scheme: "S: 1") else { Issue.record("not made"); return }
-        #expect(warnings.count == 2)
+        guard case .made(_, let warnings) = XtoolConvert.makeIOSProject(project, scheme: "S: 1", environment: env) else { Issue.record("not made"); return }
+        #expect(warnings.count == 1)
         #expect(try text() == "version: 1\nproject: \"My \\\"App\\\".xcodeproj\"\nscheme: \"S: 1\"\n")
         #endif
     }

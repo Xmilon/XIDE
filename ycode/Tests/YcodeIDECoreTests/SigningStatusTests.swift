@@ -140,7 +140,7 @@ import YcodeSigning
         #expect(imported2)
         #expect(sheet.password.isEmpty && sheet.pendingFile == nil && sheet.problem == nil)
         #expect(sheet.rows.map(\.name) == ["Apple Development: Ycode Test (YCODETEST1)"])
-        #expect(sheet.rows.first?.team == "YCODETEST1" && sheet.rows.first?.location == "Ycode")
+        #expect(sheet.rows.first?.team == "YCODETEST1" && sheet.rows.first?.location == "XIDE")
         #expect(sheet.selected == sheet.rows.first?.hash && sheet.canRemove)
         // Nothing on disk holds the password.
         for name in try FileManager.default.subpathsOfDirectory(atPath: dir.appendingPathComponent("store").path) {

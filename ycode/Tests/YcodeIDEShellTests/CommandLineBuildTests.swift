@@ -65,11 +65,11 @@ import YcodeBuild
         let noYcodebuild = #expect(throws: CommandLineBuild.Failure.self) {
             try CommandLineBuild.make(.xcodebuild, isLinux: true, locateYcodebuild: { nil })
         }
-        #expect(noYcodebuild?.description == ShellToolchain.noBuildTool)
+        #expect(noYcodebuild?.description == ShellToolchain.noAppleSDK)
         let noSwbuild = #expect(throws: CommandLineBuild.Failure.self) {
             try CommandLineBuild.make(.swiftBuild, isLinux: true, locateSwbuild: { nil })
         }
-        #expect(noSwbuild?.description == "swift-build not found (set YCODE_SWB to Ycode's ycode-swb, or YCODE_SWBUILD to swbuild). Swift packages build with --engine swiftpm, the default here.")
+        #expect(noSwbuild?.description == "swift-build not found (set YCODE_SWB to XIDE's ycode-swb, or YCODE_SWBUILD to swbuild). Swift packages build with --engine swiftpm, the default here.")
     }
 
     /// No `swift` on the host: the build fails at once with the toolchain

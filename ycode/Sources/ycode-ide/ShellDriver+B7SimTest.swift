@@ -37,7 +37,7 @@ extension ShellDriver {
         let env = w.session.simulatorTestEnvironment?(d)
         say("b7simtest destination: \(d.name) → " + (env.map { e in
             ["YCODE_SIM_HOST", "YCODE_SIM_DEVICE", "YCODE_UI_TESTS_IN_APP"].map { "\($0)=\(e[$0] ?? "-")" }.joined(separator: " ")
-        } ?? "no Ycode simulator"))
+        } ?? "no XIDE simulator"))
         await shot("workspace")
 
         // 2. ⌘U (Ctrl+U here).

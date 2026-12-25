@@ -20,7 +20,7 @@ public enum SimctlRemote {
                ycrun simctl remote <device> <button> <button>…
                ycrun simctl remote <device> swipe up|down|left|right [<n>]
                ycrun simctl remote <device> list
-        Presses an Apple TV's remote buttons on a booted Apple TV (Ycode only).
+        Presses an Apple TV's remote buttons on a booted Apple TV (XIDE only).
         Buttons: \(buttons.joined(separator: ", ")) (also back, home, play, enter).
         """
 

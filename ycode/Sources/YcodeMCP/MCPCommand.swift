@@ -15,11 +15,11 @@ import ucrt
 public enum MCPCommand {
     public static let help = """
     usage: ycode mcp [--workspace <path>] [--allow-writes] [--http [<port>]] [--simulator-config <file.json>]
-           ycode mcp install-skill [<folder>]   writes the Ycode skill for agents into <folder>
+           ycode mcp install-skill [<folder>]   writes the XIDE skill for agents into <folder>
                                                 (default: the current folder): .claude/skills/ycode/SKILL.md
                                                 and .agents/skills/ycode/SKILL.md
 
-    Serves Ycode's tools to a coding agent over the Model Context Protocol
+    Serves XIDE's tools to a coding agent over the Model Context Protocol
     (revision 2026-07-28, and 2025-11-25 … 2025-03-26 for older clients).
 
       --workspace <path>   the package folder, Package.swift, .xcodeproj or .xcworkspace
@@ -32,7 +32,7 @@ public enum MCPCommand {
                            <token>": the token is $YCODE_MCP_TOKEN, else a new one
                            printed on standard error.
       --simulator-config <file.json>
-                           the remote Ycode Simulator host: {"destination": "user@host",
+                           the remote XIDE Simulator host: {"destination": "user@host",
                            "dataDirectory": …, "runtimeRoot": …, "launcher": …,
                            "device": …, "additionalArguments": …}. Or set
                            YCODE_MCP_SIM_DESTINATION, YCODE_MCP_SIM_DATA,
@@ -147,7 +147,7 @@ public enum MCPCommand {
             FileHandle.standardError.write(Data("ycode mcp: cannot read the simulator configuration: \(error)\n".utf8))
             exit(2)
         }
-        let server = MCPServer(name: "ycode", version: ycodeVersion, title: "Ycode")
+        let server = MCPServer(name: "ycode", version: ycodeVersion, title: "XIDE")
         server.writePolicy = options.allowWrites ? .allow : .readOnly
         let hostBox = HostBox()
         MainActor.assumeIsolated {

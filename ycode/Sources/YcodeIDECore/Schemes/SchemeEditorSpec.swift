@@ -138,7 +138,7 @@ public enum SchemeEditorSpec {
         ("App Language", "System Language"), ("App Region", "System Region"), ("Distribution", "App Store"),
         ("Simulated Apple Foundation Models Availability", "Off"), ("XPC Services", "Debug XPC services used by app"),
         (viewDebuggingLabel, viewDebuggingTitle),
-        ("Queue Debugging", "Enable backtrace recording"), ("Console", "Ycode (with Standard Input)"),
+        ("Queue Debugging", "Enable backtrace recording"), ("Console", "XIDE (with Standard Input)"),
     ]
     /// Run ▸ Options rows that only apply to iOS-family apps: simulated
     /// location, app data packages, routing coverage, alternative
@@ -198,9 +198,9 @@ public enum SchemeEditorSpec {
     /// The Metal "Validation" radio group (§1): disabled, the first chosen.
     public static let metalValidation = ["Raise Runtime Issues on Error", "Abort on Error"]
     /// Set Breakpoint: disabled (§1); help "Create an Xcode breakpoint for
-    /// shader issues" names the reference IDE, so Ycode's help says Ycode.
+    /// shader issues" names the reference IDE; this help names none.
     public static let setBreakpoint = "Set Breakpoint"
-    public static let setBreakpointHelp = "Create a Ycode breakpoint for shader issues"
+    public static let setBreakpointHelp = "Create a breakpoint for shader issues"
     public static let metalHelp = "Metal validation checks API use (and with shader validation, shader memory access) at run time and "
         + "reports each problem as a runtime issue."
 

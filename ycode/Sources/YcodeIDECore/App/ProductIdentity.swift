@@ -26,6 +26,20 @@ public enum ProductIdentity {
     public static let helpURL = URL(string: "https://github.com/Xmilon/XIDE#readme")!
     // swiftlint:enable force_unwrapping
 
+    /// A folder of the user's data, such as "Themes". What an older version kept under "Ycode" moves here once; if that
+    /// fails, the old folder stays in use.
+    public static func dataFolder(_ name: String,
+                                  in support: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]) -> URL {
+        let folder = support.appendingPathComponent("xide/\(name)"), old = support.appendingPathComponent("Ycode/\(name)")
+        let files = FileManager.default
+        guard files.fileExists(atPath: old.path), !files.fileExists(atPath: folder.path) else { return folder }
+        do {
+            try files.createDirectory(at: folder.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try files.moveItem(at: old, to: folder)
+            return folder
+        } catch { return old }
+    }
+
     /// The bug report form's Platform choice (`.github/ISSUE_TEMPLATE/bug_report.yml`).
     public static var platformOption: String {
         #if os(macOS)
@@ -79,13 +93,13 @@ public enum ProductIdentity {
 public enum ExperimentalNotice {
     public static let label = "Experimental"
     /// The simulator and everything that runs on it.
-    public static let simulator = "The Ycode simulator is experimental. It needs a Linux arm64 host with KVM and a simulator runtime you obtain yourself; "
-        + "Ycode does not include one."
+    public static let simulator = "The XIDE simulator is experimental. It needs a Linux arm64 host with KVM and a simulator runtime you obtain yourself; "
+        + "XIDE does not include one."
     public static let simulatorSetup = "Add a host in Settings ▸ Components ▸ Simulator Host, or pair one with `ycode sim remote pair`."
     /// The runtime wizard (`runtime-onboarding.md` §11.6, #55).
-    public static let runtimes = "Simulator runtimes are Apple software. Ycode includes none and shares none; it gets one from Apple for you only when you ask, or uses one you have."
+    public static let runtimes = "Simulator runtimes are Apple software. XIDE includes none and shares none; it gets one from Apple for you only when you ask, or uses one you have."
     public static let headset = "Viewing a device in a headset is experimental. It needs a Linux PC running the viewer and an OpenXR headset."
-    public static let profiler = "Gauge, the profiler, is experimental. It records CPU samples and a few other tracks, and only apps on the Ycode simulator."
+    public static let profiler = "Gauge, the profiler, is experimental. It records CPU samples and a few other tracks, and only apps on the XIDE simulator."
     public static let interfaceBuilder = "This editor is experimental: it shows and edits common properties, and may not show every object in the file."
 }
 

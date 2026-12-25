@@ -209,7 +209,7 @@ import YcodeIDECore
     @Test func simulatorToolsUseTheRemoteHost() async throws {
         let host = YcodeMCPHost()
         let unset = try await host.server.callTool("simulator_screenshot")
-        #expect(unset.isToolError && unset.resultText.contains("no Ycode Simulator host"))
+        #expect(unset.isToolError && unset.resultText.contains("no XIDE Simulator host"))
         #expect(try await host.server.callTool("simulator_list").structured?["configured"] == false)
 
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("ycode-mcp-ssh-\(UUID().uuidString)")

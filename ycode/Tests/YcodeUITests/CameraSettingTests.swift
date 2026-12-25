@@ -49,8 +49,8 @@ import Testing
         defer { t.remove() }
         var s = RemoteSimulatorSettings(destination: "u@h", dataDirectory: "/d", runtimeRoot: "/r/iOS-27.1-24A94401/RuntimeRoot", simdPath: "/s")
         s.save(t.defaults)
-        let ycode = DeviceRow(name: "iPhone 18 Pro (Ycode)", identifier: "u@h:/d/devices/x", platform: "iOS", osVersion: "27.1",
-                              state: "Shutdown", model: "Ycode Simulator (Linux)", isAvailable: true, isYcodeRemote: true)
+        let ycode = DeviceRow(name: "iPhone 18 Pro (XIDE)", identifier: "u@h:/d/devices/x", platform: "iOS", osVersion: "27.1",
+                              state: "Shutdown", model: "XIDE Simulator (Linux)", isAvailable: true, isYcodeRemote: true)
         let other = DeviceRow(name: "iPhone", identifier: "UDID", platform: "iOS", osVersion: "27.1", state: "Shutdown",
                               model: "iPhone", isAvailable: true)
         let c = DevicesController(devices: [], simulators: [ycode, other])

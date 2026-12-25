@@ -61,10 +61,10 @@ import YcodeProject
         AppCommands.shared.reportBug(report)
         #expect(opened.last?.absoluteString.contains("issues/new") == true)
         #expect(opened.last?.absoluteString.contains(ProductIdentity.version) == true)
-        #expect(help.item(withTitle: "Ycode Help")?.target === AppCommands.shared)
+        #expect(help.item(withTitle: "XIDE Help")?.target === AppCommands.shared)
         #expect(help.item(withTitle: "Release Notes")?.target === AppCommands.shared)
-        let ycode = try #require(bar.item(withTitle: "Ycode")?.submenu)
-        #expect(ycode.item(withTitle: "About Ycode")?.target === AppCommands.shared)
+        let ycode = try #require(bar.item(withTitle: "XIDE")?.submenu)
+        #expect(ycode.item(withTitle: "About XIDE")?.target === AppCommands.shared)
     }
 
     @Test func welcomeShowsTheAppIconAndVersion() {

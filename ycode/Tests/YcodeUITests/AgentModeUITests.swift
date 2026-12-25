@@ -109,7 +109,7 @@ final class FakeAgent: AgentAttachable, @unchecked Sendable {
         try #require(wc.reviewProposal(p, message: message, conversation: id)).reject()
         await model.response(id)?.value
         let done = try #require(model.conversation(id)?.messages.last)
-        #expect(done.text.contains("edit: The change was rejected in Ycode's review"), "\(done.text)")
+        #expect(done.text.contains("edit: The change was rejected in XIDE's review"), "\(done.text)")
         #expect(done.text.contains("permission: cancelled"))
         #expect(try String(contentsOf: env.modelURL, encoding: .utf8).contains("var value = 1"))
     }

@@ -96,7 +96,7 @@ public struct Simctl {
         if r.status == 255 { throw YcrunError("cannot reach \(ctx.shell.title) with ssh: \(r.errorText.trimmingCharacters(in: .whitespacesAndNewlines))") }
         guard r.ok else {
             throw YcrunError(ctx.entry.isLocal
-                ? "Ycode's simulator is not set up on this machine (no launcher at \(ctx.settings.simdPath)): run `ycrun remote setup --local`."
+                ? "XIDE's simulator is not set up on this machine (no launcher at \(ctx.settings.simdPath)): run `ycrun remote setup --local`."
                 : "\(ctx.label) has no launcher at \(ctx.settings.simdPath): run `ycrun remote setup` for it again.")
         }
     }
@@ -307,7 +307,7 @@ public struct Simctl {
         let rest = try a.filter { x in
             if x == "--wait" || x == "-w" { wait = true; return false }
             if x.hasPrefix("--arch=") {
-                guard x == "--arch=arm64" else { throw YcrunError.unsupported("`boot \(x)`", "Ycode's devices are arm64") }
+                guard x == "--arch=arm64" else { throw YcrunError.unsupported("`boot \(x)`", "XIDE's devices are arm64") }
                 return false
             }
             if x.hasPrefix("--disabledJob=") || x.hasPrefix("--enabledJob=") || x == "--checked-allocations" {
@@ -405,7 +405,7 @@ public struct Simctl {
     func stop(_ d: SimDevice, _ ctx: SimHostContext) throws {
         let r = ctx.shell.run(Self.stopCommand(d, ctx, grace: shutdownGrace), timeout: TimeInterval(shutdownGrace + 60))
         if r.status == 3 {
-            throw YcrunError("\(d.name) was not booted by ycrun (Ycode's IDE or another program runs it): shut it down there")
+            throw YcrunError("\(d.name) was not booted by ycrun (XIDE or another program runs it): shut it down there")
         }
         guard r.ok else { throw YcrunError("could not shut down \(d.name): \(SimctlFormat.lastLines(r))") }
         if r.text.contains("YCRUN-KILLED") { env.err("\(d.name) did not stop within \(shutdownGrace) s and was ended without a save.") }
@@ -459,7 +459,7 @@ public struct Simctl {
         let line = id + "\t" + remotePath
         let rec = ctx.shell.run("touch \(apps) && { grep -v \(shq("^" + NSRegularExpression.escapedPattern(for: id) + "\t")) \(apps); printf '%s\\n' \(shq(line)); } > \(apps).new && mv \(apps).new \(apps)", timeout: 30)
         guard rec.ok else { throw YcrunError("could not record the app on \(ctx.shell.title): \(SimctlFormat.lastLines(rec))") }
-        env.err("\(id) is on \(d.name)'s host; Ycode's simulator installs it when it is launched (`ycrun simctl launch \(a[0]) \(id)`).")
+        env.err("\(id) is on \(d.name)'s host; XIDE's simulator installs it when it is launched (`ycrun simctl launch \(a[0]) \(id)`).")
     }
 
     func launch(_ a: [String]) throws {
@@ -472,10 +472,10 @@ public struct Simctl {
             case "--terminate-running-process": break
             case "-a":
                 i += 1
-                guard i < a.count, a[i] == "arm64" else { throw YcrunError.unsupported("`launch -a \(i < a.count ? a[i] : "")`", "Ycode's devices are arm64") }
+                guard i < a.count, a[i] == "arm64" else { throw YcrunError.unsupported("`launch -a \(i < a.count ? a[i] : "")`", "XIDE's devices are arm64") }
             case "--arch=arm64": break
             case "--checked-allocations": throw YcrunError.unsupported("`launch --checked-allocations`")
-            case "-w", "--wait-for-debugger": throw YcrunError.unsupported("`launch --wait-for-debugger`", "run the app under the debugger from Ycode instead")
+            case "-w", "--wait-for-debugger": throw YcrunError.unsupported("`launch --wait-for-debugger`", "run the app under the debugger from XIDE instead")
             case "--console", "--console-pty": throw YcrunError.unsupported("`launch \(x)`", "the app's output is in the device's run log")
             default:
                 if x.hasPrefix("--stdout=") || x.hasPrefix("--stderr=") { throw YcrunError.unsupported("`launch \(x.split(separator: "=")[0])`", "the app's output is in the device's run log") }
@@ -497,7 +497,7 @@ public struct Simctl {
             throw YcrunError("\(id) is not installed on \(d.name): install it first with `ycrun simctl install \(rest[0]) <App.app>`")
         }
         if d.state != .shutdown {
-            env.err("Restarting \(d.name) to launch \(id): Ycode's simulator installs and launches apps as the device starts (with warm boot it resumes in seconds).")
+            env.err("Restarting \(d.name) to launch \(id): XIDE's simulator installs and launches apps as the device starts (with warm boot it resumes in seconds).")
             try stop(d, ctx)
             d.state = .shutdown
         }
@@ -557,7 +557,7 @@ public struct Simctl {
         switch s {
         case nil, "internal", "primary", "1", "Internal-1": return "active"
         case "active", "LCD", "LCD-1": return s!
-        case "external": throw YcrunError.unsupported("`--display=external`", "Ycode's devices have no external display")
+        case "external": throw YcrunError.unsupported("`--display=external`", "XIDE's devices have no external display")
         default: throw YcrunError.usage("--display=internal|LCD|LCD-1")
         }
     }

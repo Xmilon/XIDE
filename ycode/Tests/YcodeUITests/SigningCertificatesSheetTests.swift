@@ -91,7 +91,7 @@ import YcodeSigning
         _ = c.view
         #expect(c.table?.numberOfRows == 0 && c.emptyLabel?.isHidden == false && c.removeButton?.isEnabled == false)
         #expect(c.table?.tableColumns.map(\.title) == SigningIdentitiesPage.columns)
-        #expect(c.noteLabel?.stringValue.hasPrefix("Imported identities go into Ycode's identity store") == true)
+        #expect(c.noteLabel?.stringValue.hasPrefix("Imported identities go into XIDE's identity store") == true)
         let file = try #require(Self.p12(in: dir, password: "test-pass"), "openssl made no test identity")
         c.choose(file)
         let (alert, field) = c.makePasswordAlert()

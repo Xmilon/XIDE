@@ -69,6 +69,26 @@ import Testing
         }
     }
 
+    /// The data of a version that called its folder "Ycode" moves over once, and nothing is ever replaced.
+    @Test func dataMovesOutOfTheOldFolder() throws {
+        let files = FileManager.default, support = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? files.removeItem(at: support) }
+        func put(_ path: String, _ text: String) throws {
+            let url = support.appendingPathComponent(path)
+            try files.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(text.utf8).write(to: url)
+        }
+        func themes() -> URL { ProductIdentity.dataFolder("Themes", in: support) }
+        #expect(themes().path.hasSuffix("xide/Themes") && !files.fileExists(atPath: themes().path))   // nothing old: nothing is made
+        try put("Ycode/Themes/a", "old")
+        #expect(try String(contentsOf: themes().appendingPathComponent("a"), encoding: .utf8) == "old")
+        #expect(!files.fileExists(atPath: support.path + "/Ycode/Themes"))
+        try put("Ycode/Themes/a", "older version again")
+        #expect(try String(contentsOf: themes().appendingPathComponent("a"), encoding: .utf8) == "old")
+        try put("Ycode/Conversations/b", "kept"); try files.removeItem(at: support.appendingPathComponent("xide")); try put("xide", "a file in the way")
+        #expect(ProductIdentity.dataFolder("Conversations", in: support).path.hasSuffix("Ycode/Conversations"))
+    }
+
     /// The views draw the icon from `ProductIconGeometry`; its source is the SVG.
     @Test func iconGeometryMatchesTheSVG() throws {
         typealias G = ProductIconGeometry

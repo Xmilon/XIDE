@@ -102,12 +102,13 @@
 "app install:"
 "ylaunch: installed"
 "ylaunch: launched"
-"Ycode: the build made no .app in %@/Products/Debug-iphonesimulator."
-"Ycode: signing %@ failed: %@"
-"Ycode: stopped before %@ was launched."
-"Ycode: copying the app failed: %@"
-"Ycode Simulator stopped\n"
-"Ycode Simulator ended with status %@\n"
+"%@: the build made no .app in %@/Products/Debug-iphonesimulator."
+"%@: signing %@ failed: %@"
+"%@: stopped before %@ was launched."
+"%@: %@ is not set up on this computer any more."
+"%@: copying the app failed: %@"
+"XIDE Simulator stopped\n"
+"XIDE Simulator ended with status %@\n"
 # ShellRunIOSSigning.swift
 "the signature of %@ does not verify: "
 "Signed %@ (%@, by the build)\n"
@@ -265,7 +266,7 @@
 "LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]"
 "DEBUG $(inherited)"
 # TestRepetition.swift
-"Ycode: %@: %@, %@."
+"XIDE: %@: %@, %@."
 # TextCommands.swift
 "<#Description#>"
 "/// - Parameter %@: <#%@ description#>"
@@ -439,7 +440,7 @@
 "ssh mkdir failed (%@): %@"
 "rsync failed (%@): %@"
 "kill -%@ %@"
-"Ycode Simulator ended with status %@ (see ycode-simd's exit codes)\n"
+"XIDE Simulator ended with status %@\n"
 # RemoteSimulator+DeviceHub.swift
 "mkdir -p %@; echo YCODE-REMOTE-PID $$; exec %@%@"
 # RemoteSimulator+Previews.swift
@@ -473,7 +474,7 @@
 "launched %@ on %@"
 "openApp failed: %@"
 # SimctlDeviceControl+LivePoller.swift
-"Ycode live picture %@"
+"XIDE live picture %@"
 # SimctlDeviceControl.swift
 "Could not %@ the simulator"
 # SimulatorRun.swift
@@ -601,7 +602,7 @@
 "Ycode_ycode-ide.%@/Languages"
 "%@ stash.patch"
 "XCTFail"
-"Ycode: read %@ tests from %@"
+"XIDE: read %@ tests from %@"
 "$(TeamIdentifierPrefix)*"
 "version: 1"
 "com.%@.%@"
@@ -653,3 +654,22 @@
 "/phone/securitycode failed: HTTP 4"
 "Timeout"
 "Connection re"
+# Windows: paths, commands and package names
+"{\"t\":\"sound\",\"on\":%@}"
+"C:/Program Files/Common Files"
+"/Apple/Mobile Device Support"
+"Git.Git"
+"Swift.Toolchain"
+"wt.exe -d \"%@\""
+"powershell.exe -NoLogo"
+"powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"irm https://raw.githubusercontent.com/Xmilon/XIDE/main/install.ps1 | iex; Read-Host 'Press Enter'\""
+"Windows x86-64"
+"Windows %@ (%@)"
+"(?:~|/|[A-Za-z]:/)?"
+"file ("
+"(?:[\\w.+\\-]+/)*[\\w.+\\-]+\\.[A-Za-z][\\w]*), line (\\d+)"
+"/$Recycle.Bin"
+"Esc"
+"Del"
+# CodingAssistantModel.swift: a folder
+"Conversations"

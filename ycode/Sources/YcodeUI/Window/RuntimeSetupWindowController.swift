@@ -115,7 +115,7 @@ public final class RuntimeSetupWindowController: NSWindowController, NSWindowDel
         dataField.stringValue = h.dataDirectory
         dataField.placeholderString = "/data/ycode"
         linkField.stringValue = h.linkName
-        linkField.placeholderString = "The host's name on Ycode's link"
+        linkField.placeholderString = "The host's name on XIDE's link"
         portsField.stringValue = "\(h.tcpPort)/\(h.udpPort)"
         portsField.placeholderString = "47800/47801"
         for (f, id) in [(hostField, "runtime-host"), (dataField, "runtime-data"), (linkField, "runtime-link"), (portsField, "runtime-ports")] {
@@ -323,10 +323,10 @@ public final class RuntimeSetupWindowController: NSWindowController, NSWindowDel
             for s in setup.rootSteps { out.append(stepLine(s)) }
             let prep = button("Show Terminal Command…", #selector(rootStepsClicked), id: "runtime-setup-root")
             out.append(prep)
-            out.append(commandLine(session.rootCommand, note: "sudo asks for your password in your terminal; Ycode never sees it."))
+            out.append(commandLine(session.rootCommand, note: "sudo asks for your password in your terminal; XIDE never sees it."))
         }
         if !setup.userSteps.isEmpty {
-            out.append(heading("Ycode can do as you"))
+            out.append(heading("XIDE can do as you"))
             for s in setup.userSteps { out.append(stepLine(s)) }
             let apply = button("Apply…", #selector(applyClicked), id: "runtime-setup-apply", primary: true)
             apply.isEnabled = session.running == nil
@@ -399,7 +399,7 @@ public final class RuntimeSetupWindowController: NSWindowController, NSWindowDel
         if let used = rec.lastUsed { details.append("last used \(used.prefix(10))") }
         switch rec.owner {
         case .coreSimulator: details.append("installed by Xcode; manage it in Xcode")
-        case .ycode: details.append("copied by Ycode")
+        case .ycode: details.append("copied by XIDE")
         case .external: details.append("configured on the host")
         }
         if !rec.isUsable { details.append(rec.availabilityError ?? rec.state) }
@@ -438,7 +438,7 @@ public final class RuntimeSetupWindowController: NSWindowController, NSWindowDel
         pick.isEnabled = session.running == nil
         out.append(pick)
         if session.machine.isMac && !session.choices.useHost {
-            out.append(note("A runtime disk image (.dmg) you downloaded yourself. Ycode adds it with xcrun simctl runtime add after you confirm the command."))
+            out.append(note("A runtime disk image (.dmg) you downloaded yourself. XIDE adds it with xcrun simctl runtime add after you confirm the command."))
         } else {
             out.append(note("A .simruntime bundle, or its RuntimeRoot, from your own Xcode installation."))
         }

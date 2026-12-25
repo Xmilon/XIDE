@@ -132,7 +132,7 @@ public struct SigningEnvironment: Sendable {
         #if os(macOS)
         "the keychain"
         #else
-        "Ycode's identity store"
+        "XIDE's identity store"
         #endif
     }
 
@@ -270,7 +270,7 @@ public enum ProvisioningResolver {
         let candidates = IdentitySelector.candidates(r.identity, team: team, in: env.identities(), now: env.now)
         guard !candidates.isEmpty else {
             let teamText = team.map { " matching team ID \"\($0)\"" } ?? ""
-            return .failure("No signing certificate \"\(r.identity)\" found: No \"\(r.identity)\" signing certificate\(teamText) with a private key was found in \(SigningEnvironment.identitySourceName). Ycode does not create certificates; \(SigningEnvironment.addIdentityAdvice).")
+            return .failure("No signing certificate \"\(r.identity)\" found: No \"\(r.identity)\" signing certificate\(teamText) with a private key was found in \(SigningEnvironment.identitySourceName). XIDE does not create certificates; \(SigningEnvironment.addIdentityAdvice).")
         }
         let base = base(r)
         let restricted = r.takesEntitlements ? EntitlementPolicy.restrictedKeys(base, on: platform) : []
@@ -284,7 +284,7 @@ public enum ProvisioningResolver {
             if r.style == .manual || specified {
                 let (named, spec) = named(r, in: profiles)
                 if let spec, named == nil {
-                    return .failure("No profile for team '\(team ?? "")' matching '\(spec)' found: Ycode found no installed provisioning profile matching '\(spec)'. Install the profile, or choose another one in the Signing & Capabilities editor.")
+                    return .failure("No profile for team '\(team ?? "")' matching '\(spec)' found: XIDE found no installed provisioning profile matching '\(spec)'. Install the profile, or choose another one in the Signing & Capabilities editor.")
                 }
                 if let named {
                     if let why = problem(with: named, r, team: team, platform: platform, identities: candidates, now: env.now) { return .failure(why) }
@@ -296,7 +296,7 @@ public enum ProvisioningResolver {
                 let usable = profiles.filter { problem(with: $0, r, team: team, platform: platform, identities: candidates, now: env.now) == nil }
                 profile = usable.min { better($0, $1, debuggable: r.debuggable) }
                 if profile == nil && needsProfile {
-                    return .failure("No profiles for '\(r.bundleIdentifier)' were found: Ycode found no installed provisioning profile for team '\(team ?? "")' matching '\(r.bundleIdentifier)'\(restricted.isEmpty ? "" : " with the entitlements the target needs"). Ycode does not create or download profiles (automatic provisioning through Apple's developer services is not supported); install a matching profile (Settings \u{203A} Accounts \u{203A} Import Profiles\u{2026}), or sign to run locally.")
+                    return .failure("No profiles for '\(r.bundleIdentifier)' were found: XIDE found no installed provisioning profile for team '\(team ?? "")' matching '\(r.bundleIdentifier)'\(restricted.isEmpty ? "" : " with the entitlements the target needs"). XIDE does not create or download profiles (automatic provisioning through Apple's developer services is not supported); install a matching profile (Settings \u{203A} Accounts \u{203A} Import Profiles\u{2026}), or sign to run locally.")
                 }
             }
         }

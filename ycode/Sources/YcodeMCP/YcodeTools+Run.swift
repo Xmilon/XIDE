@@ -6,11 +6,11 @@ import YcodeSubprocess
 
 extension YcodeMCPHost {
     var runTools: [MCPTool] {
-        let simulatorArg = Schema.string("The Ycode Simulator destination's name or id (default: the first; see simulator_list).")
+        let simulatorArg = Schema.string("The XIDE Simulator destination's name or id (default: the first; see simulator_list).")
         let execute = MCPToolAnnotations(readOnly: false)
         return [
             tool("run", "Run",
-                 "Builds the scheme and runs its product: on this computer (the program's output is captured; see run_output), or, for a Ycode Simulator destination, installs and launches the app on the remote device.",
+                 "Builds the scheme and runs its product: on this computer (the program's output is captured; see run_output), or, for an XIDE Simulator destination, installs and launches the app on the remote device.",
                  input: Schema.object([
                      "workspace": Schema.workspace, "scheme": Schema.string("The scheme (default: the selected one)."),
                      "destination": Schema.string("A run destination's name or id (default: the selected one)."),
@@ -28,24 +28,24 @@ extension YcodeMCPHost {
                 try h.runOutput(call)
             },
             tool("stop", "Stop",
-                 "Stops a run (default: the latest): the program on this computer, or the app on the Ycode Simulator (the device is saved for the next run when warm boot is on).",
+                 "Stops a run (default: the latest): the program on this computer, or the app on the XIDE Simulator (the device is saved for the next run when warm boot is on).",
                  input: Schema.object(["runId": Schema.string("The run (default: the latest).")]),
                  output: Schema.output(["runId": Schema.str, "state": Schema.str]), annotations: execute) { h, call in
                 try await h.stop(call)
             },
             tool("simulator_list", "List simulators",
-                 "The Ycode Simulator devices on the remote simulator host (device type and runtime) and whether each is running. Empty when no host is set up.",
+                 "The XIDE Simulator devices on the remote simulator host (device type and runtime) and whether each is running. Empty when no host is set up.",
                  input: Schema.object([:]), output: Schema.output(["simulators": Schema.anyArray, "configured": Schema.bool])) { h, _ in
                 h.simulatorList()
             },
             tool("simulator_boot", "Boot simulator",
-                 "Starts a Ycode Simulator device without an app (as Device Hub's Start). Use simulator_screenshot to see it.",
+                 "Starts an XIDE Simulator device without an app (as Device Hub's Start). Use simulator_screenshot to see it.",
                  input: Schema.object(["simulator": simulatorArg]),
                  output: Schema.output(["simulator": Schema.str, "state": Schema.str]), annotations: execute) { h, call in
                 try await h.simulatorBoot(call)
             },
             tool("simulator_launch_app", "Install and launch app",
-                 "Installs a built app bundle (.app) on a Ycode Simulator device and launches it (the device boots, or restores, first). To build and launch a scheme's app in one step, use run with the simulator as destination.",
+                 "Installs a built app bundle (.app) on an XIDE Simulator device and launches it (the device boots, or restores, first). To build and launch a scheme's app in one step, use run with the simulator as destination.",
                  input: Schema.object(["simulator": simulatorArg, "appPath": Schema.string("The .app bundle (absolute, or relative to the workspace folder)."),
                                        "waitSeconds": Schema.integer("Wait this long for the app to launch (default 60, at most 600).", minimum: 0)],
                                       required: ["appPath"]),
@@ -53,19 +53,19 @@ extension YcodeMCPHost {
                 try await h.simulatorLaunch(call)
             },
             tool("simulator_shutdown", "Shut down simulator",
-                 "Shuts a Ycode Simulator device down (it is saved for the next start when warm boot is on).",
+                 "Shuts an XIDE Simulator device down (it is saved for the next start when warm boot is on).",
                  input: Schema.object(["simulator": simulatorArg]),
                  output: Schema.output(["simulator": Schema.str, "state": Schema.str]), annotations: execute) { h, call in
                 try await h.simulatorShutdown(call)
             },
             tool("simulator_screenshot", "Simulator screenshot",
-                 "A PNG of a running Ycode Simulator device's screen, as an image.",
+                 "A PNG of a running XIDE Simulator device's screen, as an image.",
                  input: Schema.object(["simulator": simulatorArg,
                                        "display": Schema.string("Which panel: active (default), LCD or LCD-1 (a foldable's inner panel).", oneOf: ["active", "LCD", "LCD-1"])])) { h, call in
                 try await h.simulatorScreenshot(call)
             },
             tool("simulator_logs", "Simulator logs",
-                 "The Ycode Simulator launcher's and the app's latest console lines.",
+                 "The XIDE Simulator launcher's and the app's latest console lines.",
                  input: Schema.object(["tail": Schema.integer("Only the last N lines (default 100).", minimum: 1)]),
                  output: Schema.output(["lines": Schema.anyArray])) { h, call in
                 let lines = h.simulatorLines(tail: call.int("tail") ?? 100)
@@ -188,7 +188,7 @@ extension YcodeMCPHost {
 
     func remoteSettings() throws -> RemoteSimulatorSettings {
         guard let r = remoteSimulator, r.isConfigured else {
-            throw MCPToolError("no Ycode Simulator host is set up. In the IDE: Settings ▸ Components ▸ Simulator Host. For `ycode mcp`: --simulator-config <file.json> or the YCODE_MCP_SIM_* variables (see `ycode mcp --help`).")
+            throw MCPToolError("no XIDE Simulator host is set up. In the IDE: Settings ▸ Components ▸ Simulator Host. For `ycode mcp`: --simulator-config <file.json> or the YCODE_MCP_SIM_* variables (see `ycode mcp --help`).")
         }
         return r
     }
@@ -201,12 +201,12 @@ extension YcodeMCPHost {
             return r
         }
         if let r = all.first(where: { $0.destination.name.lowercased().hasPrefix(name.lowercased()) }) { return r }
-        throw MCPToolError("no Ycode Simulator \"\(name)\"; there are: \(all.map(\.destination.name).joined(separator: ", "))")
+        throw MCPToolError("no XIDE Simulator \"\(name)\"; there are: \(all.map(\.destination.name).joined(separator: ", "))")
     }
 
     func simulatorList() -> MCPToolResult {
         guard let settings = remoteSimulator, settings.isConfigured else {
-            return MCPToolResult(content: [.textBlock("No Ycode Simulator host is set up.")], structured: ["simulators": [], "configured": false])
+            return MCPToolResult(content: [.textBlock("No XIDE Simulator host is set up.")], structured: ["simulators": [], "configured": false])
         }
         let list: [AnyJSON] = RemoteSimulator.all(settings).map { r in
             ["name": .string(r.destination.name), "id": .optional(r.destination.identifier), "runtime": .optional(r.runtimeVersion),

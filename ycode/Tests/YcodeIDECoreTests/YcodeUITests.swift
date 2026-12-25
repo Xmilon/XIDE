@@ -70,7 +70,7 @@ private let worktreeYcode = URL(fileURLWithPath: #filePath).deletingLastPathComp
         #expect(CommandTable.command(titled: "Show Inspector")?.shortcutText == "")
         #expect(CommandTable.command(titled: "Show Coding Tools…")?.shortcutText == "⌥⌘0")
         #expect(CommandTable.command(titled: "Breakpoints")?.shortcutText == "⌘8")
-        #expect(CommandTable.menus.map(\.0) == ["Ycode", "File", "Edit", "View", "Find", "Navigate", "Editor", "Product", "Debug", "Integrate", "Window", "Help"])
+        #expect(CommandTable.menus.map(\.0) == ["XIDE", "File", "Edit", "View", "Find", "Navigate", "Editor", "Product", "Debug", "Integrate", "Window", "Help"])
     }
 
     @Test func projectNavigatorTree() throws {

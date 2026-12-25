@@ -119,7 +119,7 @@ extension WorkspaceShellModel {
         }
     }
 
-    public static let setUpSimulatorTitle = "Set Up Ycode Simulator…"
+    public static let setUpSimulatorTitle = "Set Up XIDE Simulator…"
     public static let setUpSimulatorKey = "command:setUpSimulator"
 
     /// Types into the chooser's Filter field.

@@ -118,7 +118,7 @@ struct FileGlyphView: View {
         case .json: "JSON"
         case .markdown: "Markdown"
         case .folder: "folder"
-        case .ycodeMark: tr("Ycode project")
+        case .ycodeMark: tr("XIDE project")
         case .image: "image"
         case .symbol(let s): s
         }
@@ -187,7 +187,7 @@ struct YcodeSmallMark: View {
             line(G.caret).stroke(YcodeMark.color(G.caretColor), style: style)
         }
         .frame(width: size, height: size)
-        .accessibilityLabel(tr("Ycode project"))
+        .accessibilityLabel(tr("XIDE project"))
     }
 }
 

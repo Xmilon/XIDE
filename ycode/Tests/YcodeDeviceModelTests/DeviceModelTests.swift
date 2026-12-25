@@ -148,11 +148,11 @@ import Testing
 
 @Suite struct HubSidebarTests {
     static let devices = [
-        HubDevice(id: "a", name: "iPhone Duo (Ycode)", platform: "iOS", osVersion: "27.1", family: .phone, isSimulator: true, isRunning: true),
-        HubDevice(id: "b", name: "iPad (A16) (Ycode)", platform: "iOS", osVersion: "27.1", family: .pad, isSimulator: true, isRunning: false),
+        HubDevice(id: "a", name: "iPhone Duo (XIDE)", platform: "iOS", osVersion: "27.1", family: .phone, isSimulator: true, isRunning: true),
+        HubDevice(id: "b", name: "iPad (A16) (XIDE)", platform: "iOS", osVersion: "27.1", family: .pad, isSimulator: true, isRunning: false),
         HubDevice(id: "c", name: "Test iPhone", platform: "iOS", osVersion: "26.4.1", family: .phone, isSimulator: false,
                   model: "iPhone 12 Pro Max", isRunning: false, isAvailable: false),
-        HubDevice(id: "d", name: "iPhone 18 Pro (Ycode)", platform: "iOS", osVersion: "27.0", family: .phone, isSimulator: true, isRunning: false),
+        HubDevice(id: "d", name: "iPhone 18 Pro (XIDE)", platform: "iOS", osVersion: "27.0", family: .phone, isSimulator: true, isRunning: false),
     ]
 
     @Test func sectionsByAvailability() {

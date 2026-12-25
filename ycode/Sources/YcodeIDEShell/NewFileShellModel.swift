@@ -59,6 +59,7 @@ public final class NewFileShellModel {
         } else {
             let dir = model.kind == .package ? model.url : model.url.deletingLastPathComponent()
             groups = [Group(title: dir.lastPathComponent, depth: 0, directory: dir)]
+            if model.kind == .package { groups += Self.sourceFolders(of: dir) }
         }
         // The group of the selection's folder (else the first).
         if let selectedFile {
@@ -67,7 +68,30 @@ public final class NewFileShellModel {
             let dir = (exists && isDir.boolValue ? selectedFile : selectedFile.deletingLastPathComponent()).standardizedFileURL.path
             groupIndex = groups.lastIndex { $0.directory.standardizedFileURL.path == dir } ?? 0
         }
+        // SwiftPM compiles nothing in a package's top folder.
+        if model.kind == .package, groupIndex == 0 { groupIndex = Self.mainFolder(groups) }
         reload()
+    }
+
+    /// The folders in a package's Sources and Tests, at any depth, without bundles such as asset catalogs.
+    static func sourceFolders(of package: URL) -> [Group] {
+        func folders(_ dir: URL, _ depth: Int) -> [Group] {
+            ((try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles)) ?? [])
+                .filter { $0.pathExtension.isEmpty && (try? $0.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true }
+                .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+                .flatMap { [Group(title: $0.lastPathComponent, depth: depth, directory: $0)] + folders($0, depth + 1) }
+        }
+        return ["Sources", "Tests"].flatMap { name -> [Group] in
+            let dir = package.appendingPathComponent(name), inside = folders(dir, 2)
+            return inside.isEmpty ? [] : [Group(title: name, depth: 1, directory: dir)] + inside
+        }
+    }
+
+    /// The target folder named like the package, else the first one, else the package's own.
+    static func mainFolder(_ groups: [Group]) -> Int {
+        func plain(_ s: String) -> String { s.lowercased().filter { $0.isLetter || $0.isNumber } }
+        let targets = groups.indices.filter { groups[$0].depth == 2 && groups[$0].directory.deletingLastPathComponent().lastPathComponent == "Sources" }
+        return targets.first { plain(groups[$0].title) == plain(groups[0].title) } ?? targets.first ?? 0
     }
 
     public var heading: String { FileTemplateCatalog.heading }
@@ -75,6 +99,7 @@ public final class NewFileShellModel {
 
     /// The platform tab the sheet opens on: the product's platform.
     static func preferredPlatform(_ model: WorkspaceModel) -> String {
+        if model.kind == .package, XtoolBuild.isProject(.package(model.url.path)) { return "iOS" }
         let proj = model.projects.keys.sorted().first.flatMap { model.projects[$0] }
         let p = proj.map { DestinationMenuModel.platforms(of: $0).platforms } ?? []
         return ["iOS", "macOS", "watchOS", "tvOS", "visionOS"].first { p.contains($0) } ?? (model.kind == .package ? "macOS" : "iOS")

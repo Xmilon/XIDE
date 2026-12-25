@@ -175,24 +175,24 @@ public enum RuntimeSetupStep: Int, Sendable, CaseIterable, Codable {
     public func summary(machine: SetupMachine, target: RuntimeTarget) -> String {
         switch self {
         case .target:
-            return "Choose the platforms you build for and where their simulators run. Ycode uses the runtimes you have, or gets one from Apple when you ask."
+            return "Choose the platforms you build for and where their simulators run. XIDE uses the runtimes you have, or gets one from Apple when you ask."
         case .runtimes:
             if target.isHost { return "The runtimes on the simulator host, and the ones here that can be copied to it." }
             return machine.isMac ? "The simulator runtimes registered on this Mac. Runtimes that Xcode installed are listed here; manage them in Xcode."
-                : "The runtimes in Ycode's folder on this computer. Ycode's simulator boots a runtime's RuntimeRoot."
+                : "The runtimes in XIDE's folder on this computer. XIDE's simulator boots a runtime's RuntimeRoot."
         case .add:
             if target.isHost { return "Copy a runtime you have to the simulator host. A copy that stops resumes where it left off." }
-            return machine.isMac ? "Add a runtime disk image you downloaded yourself. Ycode shows the command and runs it only when you confirm."
-                : "Copy a runtime bundle or RuntimeRoot from your own Xcode installation into Ycode's folder."
+            return machine.isMac ? "Add a runtime disk image you downloaded yourself. XIDE shows the command and runs it only when you confirm."
+                : "Copy a runtime bundle or RuntimeRoot from your own Xcode installation into XIDE's folder."
         case .host:
-            return "The arm64 Linux machine with KVM that runs the simulator. Ycode logs in with an ssh key and pairs over its own link."
+            return "The arm64 Linux machine with KVM that runs the simulator. XIDE logs in with an ssh key and pairs over its own link."
         case .prepare:
             return "A setup script for the host. It only reports until you choose to apply it. Steps that need root run in your own terminal with sudo."
         case .finish:
             return "What is ready, and the run destinations it gives you."
         case .download:
-            return machine.isMac ? "Get a runtime from Apple: with Xcode's own tool, or downloaded by Ycode. Each starts only after you confirm, and Cancel stops it."
-                : "Get a runtime from Apple: Ycode downloads it for you, checks it and puts its RuntimeRoot in its folder. It starts only after you confirm."
+            return machine.isMac ? "Get a runtime from Apple: with Xcode's own tool, or downloaded by XIDE. Each starts only after you confirm, and Cancel stops it."
+                : "Get a runtime from Apple: XIDE downloads it for you, checks it and puts its RuntimeRoot in its folder. It starts only after you confirm."
         }
     }
 
@@ -334,12 +334,12 @@ public struct RuntimeSetupChecker: Sendable {
 
     func checkMachine() -> RuntimeCheck {
         if machine.isMac { return RuntimeCheck("machine", "This Mac", .ok, "Simulators run here with the runtimes registered with CoreSimulator.") }
-        if machine.isARM64 { return RuntimeCheck("machine", "This computer", .ok, "arm64 Linux: Ycode's simulator can run here with KVM.") }
+        if machine.isARM64 { return RuntimeCheck("machine", "This computer", .ok, "arm64 Linux: XIDE's simulator can run here with KVM.") }
         if choices.useHost {
             return RuntimeCheck("machine", "This computer", .ok, "\(machine.architecture) Linux: the simulator runs on the host you choose.")
         }
         return RuntimeCheck("machine", "This computer", .missing,
-                            "Ycode's simulator needs arm64 Linux with KVM; this computer is \(machine.architecture). Run it on another machine.",
+                            "XIDE's simulator needs arm64 Linux with KVM; this computer is \(machine.architecture). Run it on another machine.",
                             fix: .step(.host))
     }
 
@@ -408,13 +408,13 @@ public struct RuntimeSetupChecker: Sendable {
             let fix: RuntimeFix = bad.isRemovable ? .action(.remove(bad)) : .instructions("Delete it in the IDE that installed it and add it again.")
             return RuntimeCheck(id, title, .missing, "\(bad.title) cannot be used: \(why).", fix: fix)
         }
-        let whereText = host.map { "on \($0)" } ?? (machine.isMac ? "on this Mac" : "in Ycode's folder")
+        let whereText = host.map { "on \($0)" } ?? (machine.isMac ? "on this Mac" : "in XIDE's folder")
         return RuntimeCheck(id, title, .missing, "No \(p.title) runtime \(whereText).", fix: .step(.download))
     }
 
     /// Where Xcode would offer a download (§11.6): the routes, in order (#55).
     public static func acquisitionNote(_ p: SimPlatform) -> String {
-        "Get a Runtime downloads one from Apple when you ask: with Xcode on a Mac (xcodebuild -downloadPlatform \(p.downloadName)), or with Ycode's own download. A runtime you already have is added here."
+        "Get a Runtime downloads one from Apple when you ask: with Xcode on a Mac (xcodebuild -downloadPlatform \(p.downloadName)), or with XIDE's own download. A runtime you already have is added here."
     }
 }
 

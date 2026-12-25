@@ -235,7 +235,7 @@ struct AssetDetail: View {
                             if set.kind.slotKey != nil {
                                 SlotGrid(model: model)
                             } else {
-                                Text(verbatim: tr("Ycode edits this kind of set in its folder; its contents are kept as they are."))
+                                Text(verbatim: tr("XIDE edits this kind of set in its folder; its contents are kept as they are."))
                                     .font(ShellFonts.small).foregroundStyle(c.secondaryLabel)
                             }
                         }

@@ -143,8 +143,8 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
 
         // The row: "<device name> <runtime version>"; identity by identifier.
         let d = RemoteSimulator.destination(runtimeVersion: "27.1")
-        #expect(d.name == "Ycode Simulator" && d.osVersion == "27.1" && d.isYcodeRemoteSimulator && RemoteSimulator.destination.isYcodeRemoteSimulator)
-        #expect(DestinationMenuModel.submenuTitle(d) == "Ycode Simulator 27.1")
+        #expect(d.name == "XIDE Simulator" && d.osVersion == "27.1" && d.isYcodeRemoteSimulator && RemoteSimulator.destination.isYcodeRemoteSimulator)
+        #expect(DestinationMenuModel.submenuTitle(d) == "XIDE Simulator 27.1")
         #expect(!sim("iPhone 17", "27.1").isYcodeRemoteSimulator)
     }
 
@@ -153,17 +153,17 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         let model = DestinationMenuModel(current: nil, devices: [], simulators: sims + [RemoteSimulator.destination(runtimeVersion: "27.1")],
                                          platforms: ["iOS"], designedForIPad: true)
         #expect(model.sections.map(\.title) == ["Devices", "Simulators", "Build"])
-        #expect(model.rows("Simulators").map(DestinationMenuModel.submenuTitle) == ["iPhone 18 27.1", "iPad Air 27.1", "Ycode Simulator 27.1", "iPhone 17 26.4"])
+        #expect(model.rows("Simulators").map(DestinationMenuModel.submenuTitle) == ["iPhone 18 27.1", "iPad Air 27.1", "XIDE Simulator 27.1", "iPhone 17 26.4"])
         // An older runtime sorts lower.
         let older = DestinationMenuModel(current: nil, devices: [], simulators: sims + [RemoteSimulator.destination(runtimeVersion: "26.0")], platforms: ["iOS"])
         #expect(older.rows("Simulators").last?.isYcodeRemoteSimulator == true)
         // Version unknown: with the newest runtime, and the row has no version.
         let unknown = DestinationMenuModel(current: nil, devices: [], simulators: sims + [RemoteSimulator.destination], platforms: ["iOS"])
-        #expect(unknown.rows("Simulators").map(DestinationMenuModel.submenuTitle) == ["iPhone 18 27.1", "iPad Air 27.1", "Ycode Simulator", "iPhone 17 26.4"])
+        #expect(unknown.rows("Simulators").map(DestinationMenuModel.submenuTitle) == ["iPhone 18 27.1", "iPad Air 27.1", "XIDE Simulator", "iPhone 17 26.4"])
         // A Mac product: incompatible, like the other iOS simulators.
         let mac = DestinationMenuModel(current: nil, devices: [], simulators: sims + [RemoteSimulator.destination(runtimeVersion: "27.1")], platforms: ["macOS"])
         #expect(mac.rows("Simulators").isEmpty)
-        #expect(mac.incompatible.contains { $0.isYcodeRemoteSimulator && $0.name == "Ycode Simulator (mismatched platform)" })
+        #expect(mac.incompatible.contains { $0.isYcodeRemoteSimulator && $0.name == "XIDE Simulator (mismatched platform)" })
     }
 
     @Test func destinationMenusListTheRemoteSimulatorUnderSimulators() async throws {
@@ -179,20 +179,20 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             let menu = try #require(wc.destinationPopUp.menu)
             let titles = menu.items.map { $0.isSeparatorItem ? "—" : $0.title }
             // No section of its own (§11.5).
-            #expect(!titles.contains("Ycode"))
+            #expect(!titles.contains("XIDE"))
             let simsHeader = try #require(titles.firstIndex(of: "Simulators"))
             let buildHeader = try #require(titles.firstIndex(of: "Build"))
             let remoteIndex = try #require(menu.items.firstIndex { ($0.representedObject as? String) == RemoteSimulator.identifier })
             #expect(remoteIndex > simsHeader && remoteIndex < buildHeader)
             // The menu row (while the menu is open, reference-ui-6.md §2.4):
             // the name, then the version right-aligned.
-            #expect(menu.items[remoteIndex].title.hasPrefix("iPhone Duo (Ycode)"))
+            #expect(menu.items[remoteIndex].title.hasPrefix("iPhone Duo (XIDE)"))
             menu.delegate?.menuNeedsUpdate?(menu)
-            #expect(menu.items[remoteIndex].attributedTitle?.string == "iPhone Duo (Ycode)\t27.1")
+            #expect(menu.items[remoteIndex].attributedTitle?.string == "iPhone Duo (XIDE)\t27.1")
             // Newest runtime first: iPhone 18 (27.1), the remote's rows (27.1: its
             // device types, phones before iPads), iPhone 17 (26.4).
             let rowTitles = menu.items[(simsHeader + 1)..<buildHeader].filter { !$0.isSeparatorItem }.map { $0.title.components(separatedBy: "\t")[0] }
-            #expect(rowTitles == ["iPhone 18", "iPhone Duo (Ycode)", "iPad (A16) (Ycode)", "iPad Pro 13-inch (M5) (Ycode)", "iPhone 17"])
+            #expect(rowTitles == ["iPhone 18", "iPhone Duo (XIDE)", "iPad (A16) (XIDE)", "iPad Pro 13-inch (M5) (XIDE)", "iPhone 17"])
 
             // Product ▸ Destination: the same row, "<name> <version>", under Simulators.
             let bar = MainMenu.make()
@@ -200,9 +200,9 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             DynamicMenus.fillDestinations(sub, model: wc.destinationMenuModel(), current: wc.session.destination, target: wc)
             let subTitles = sub.items.map { $0.isSeparatorItem ? "—" : $0.title }
             let s = try #require(subTitles.firstIndex(of: "Simulators"))
-            #expect(Array(subTitles[(s + 1)...(s + 5)]) == ["iPhone 18 27.1", "iPhone Duo (Ycode) 27.1", "iPad (A16) (Ycode) 27.1",
-                                                          "iPad Pro 13-inch (M5) (Ycode) 27.1", "iPhone 17 26.4"])
-            #expect(subTitles.filter { $0.contains("(Ycode)") }.count == 3)
+            #expect(Array(subTitles[(s + 1)...(s + 5)]) == ["iPhone 18 27.1", "iPhone Duo (XIDE) 27.1", "iPad (A16) (XIDE) 27.1",
+                                                          "iPad Pro 13-inch (M5) (XIDE) 27.1", "iPhone 17 26.4"])
+            #expect(subTitles.filter { $0.contains("(XIDE)") }.count == 3)
 
             // Choosing it selects the remote simulator (with its version).
             wc.selectDestinationRow(RemoteSimulator.identifier)
@@ -266,7 +266,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         let app = try app(in: r.root)
         s.simulatorRun = SimulatorRunState(target: .remote(destination: "tester@fakehost"), app: try #require(AppBundle(url: app)))
         let (ok3, m3) = await s.eraseRemoteSimulator(remote: r.remote)
-        #expect(!ok3 && m3 == "Stop the run on Ycode Simulator before erasing it.")
+        #expect(!ok3 && m3 == "Stop the run on XIDE Simulator before erasing it.")
         s.simulatorRun = nil
     }
 
@@ -281,7 +281,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             wc.configureYcodeRemoteDevice(c, defaults: p.defaults, ssh: r.settings.ssh)
             c.view.frame = NSRect(x: 0, y: 0, width: 820, height: 480)
             c.show(.simulators)
-            #expect(c.simulators.map(\.name) == ["Phone A", "iPhone Duo (Ycode)", "iPad (A16) (Ycode)", "iPad Pro 13-inch (M5) (Ycode)"])
+            #expect(c.simulators.map(\.name) == ["Phone A", "iPhone Duo (XIDE)", "iPad (A16) (XIDE)", "iPad Pro 13-inch (M5) (XIDE)"])
             let row = try #require(c.simulators.dropFirst().first)
             #expect(row.isYcodeRemote && row.osVersion == "27.1" && row.state == "Shutdown" && row.identifier == "tester@fakehost:\(r.data.path)/devices/dev1")
 
@@ -300,7 +300,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             var asked: [String] = []
             c.confirmErase = { asked.append($0.name); return false }
             #expect(c.erase(row: 1) == nil)
-            #expect(asked == ["iPhone Duo (Ycode)"] && !r.log.contains("--erase"))
+            #expect(asked == ["iPhone Duo (XIDE)"] && !r.log.contains("--erase"))
             #expect(c.erase(row: 0) == nil && asked.count == 1)
 
             // Confirmed: the launcher erases the device.
@@ -351,11 +351,11 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         #expect(!s.consoleText(.target).contains("ycode-sim:") && s.consoleText(.target).contains("hello from the remote app"))
         let pid = try #require(s.simulatorRun?.remotePID)
         s.stopSimulatorRun(remote: r.remote)
-        #expect(s.activity == .running("Stopping Remote — saving Ycode Simulator…"))
+        #expect(s.activity == .running("Stopping Remote — saving XIDE Simulator…"))
         #expect(await waitUntil(20) { s.simulatorRun == nil })
         #expect(r.log.contains("tester@fakehost kill -INT \(pid)"))
         #expect(s.consoleText(.debugger).contains("ycode-sim: warm boot: the device was saved"))
-        #expect(s.console.contains("Ycode Simulator stopped"))
+        #expect(s.console.contains("XIDE Simulator stopped"))
         #expect(s.activity == .finished("Finished running Remote on \(r.remote.destination.name)"))
     }
 

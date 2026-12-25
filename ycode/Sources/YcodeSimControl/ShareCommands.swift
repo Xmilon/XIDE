@@ -33,7 +33,7 @@ public struct ShareCommands {
                ycrun share revoke <device> <link id>|all [-j]                           end a link (its viewers are disconnected)
                ycrun share stop <device>|all [-j]                                       stop sharing
 
-        A link opens Ycode's web viewer in any browser: the device's screen live, and with --mode control
+        A link opens XIDE's web viewer in any browser: the device's screen live, and with --mode control
         its touches, keys and buttons. Links expire (default 1 hour, at most 7 days). The server listens on
         this machine only (http://127.0.0.1) unless --bind names a network; then it uses TLS with a
         self-signed certificate: compare the SHA-256 fingerprint ycrun prints with the browser's.

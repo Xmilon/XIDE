@@ -26,7 +26,7 @@ public enum SimTreeParts {
     public static let all: [Part] = [
         Part(id: "simd", title: "ycode-simd", paths: [".build/release/ycode-simd"], build: simdBuild),
         Part(id: "shim", title: "the EL1 shim (SimShim)", paths: ["SimShim/out/shim.bin", "SimShim/out/host_stubs.bin"], build: "sh SimShim/build.sh"),
-        Part(id: "hostlibs", title: "Ycode's host libraries (SimHostLibs)",
+        Part(id: "hostlibs", title: "XIDE's host libraries (SimHostLibs)",
              paths: ["SimHostLibs/out/libsystem_kernel.dylib", "SimHostLibs/out/libsystem_platform.dylib", "SimHostLibs/out/libsystem_pthread.dylib"],
              build: "{ [ -x .build/release/ycode ] || swift build -c release -j \"$J\" --product ycode; } && YCODE=\"$PWD/.build/release/ycode\" sh SimHostLibs/build.sh"),
         Part(id: "frameworks", title: "the guest frameworks (SimGuestFrameworks)", paths: ["SimGuestFrameworks/out/SimHID.framework"],
@@ -106,9 +106,9 @@ public enum SimTreeParts {
     }
 
     /// What to say when the host has no guest tools and none were given.
-    public static let guestToolsAdvice = "the host has no guest tools (ylaunch and Ycode's guest agents): devices boot, but cannot install or launch apps "
-        + "or change settings. They build only on a Mac with the iOS simulator SDK: run `packaging/flatpak/build-guest-tools.sh <dir>` from Ycode's "
-        + "source there, then the setup again with `--guest-tools <dir>` (Ycode's aarch64 release tree already has them)"
+    public static let guestToolsAdvice = "the host has no guest tools (ylaunch and XIDE's guest agents): devices boot, but cannot install or launch apps "
+        + "or change settings. They build only on a Mac with the iOS simulator SDK: run `packaging/flatpak/build-guest-tools.sh <dir>` from XIDE's "
+        + "source there, then the setup again with `--guest-tools <dir>` (XIDE's aarch64 release tree already has them)"
 
     /// Appends `KEY=value` lines a file lacks (existing values stay).
     public static func ensureKeysCommand(file: String, _ pairs: [(String, String)]) -> String {

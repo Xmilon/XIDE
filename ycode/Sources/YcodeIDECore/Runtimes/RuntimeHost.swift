@@ -126,8 +126,8 @@ public struct RuntimeHostChecker: Sendable {
     public func run() async -> RuntimeSetupReport {
         var report = RuntimeSetupReport()
         guard host.isComplete else {
-            report.checks.append(RuntimeCheck("host.reach", "Host", .missing, "Name the simulator host and Ycode's data folder on it.",
-                                              fix: .instructions("Enter its ssh destination (user@host) and a folder on a volume with room for runtimes. Ycode logs in with a key only and never asks for a password.")))
+            report.checks.append(RuntimeCheck("host.reach", "Host", .missing, "Name the simulator host and XIDE's data folder on it.",
+                                              fix: .instructions("Enter its ssh destination (user@host) and a folder on a volume with room for runtimes. XIDE logs in with a key only and never asks for a password.")))
             return report
         }
         guard host.dataDirectory.hasPrefix("/") else {
@@ -141,7 +141,7 @@ public struct RuntimeHostChecker: Sendable {
             report.checks.append(RuntimeCheck("host.reach", "Reachable", .unknown,
                                               "\(host.destination) did not answer, or does not accept your ssh key. The host may be offline.",
                                               fix: .command("ssh-copy-id \(host.destination)")))
-            for (id, title) in [("host.link", "Ycode's link"), ("host.platform", "arm64 Linux"), ("host.kvm", "KVM"), ("host.version", "Ycode version"), ("host.disk", "Disk space")] {
+            for (id, title) in [("host.link", "XIDE's link"), ("host.platform", "arm64 Linux"), ("host.kvm", "KVM"), ("host.version", "Simulator version"), ("host.disk", "Disk space")] {
                 report.checks.append(RuntimeCheck(id, title, .unknown, "The host is offline."))
             }
             for p in SimPlatform.allCases where choices.platforms.contains(p) {
@@ -173,8 +173,8 @@ public struct RuntimeHostChecker: Sendable {
     }
 
     func checkLink() -> RuntimeCheck {
-        if pairedHosts.contains(host.peerName) { return RuntimeCheck("host.link", "Ycode's link", .ok, "Paired as \(host.peerName).") }
-        return RuntimeCheck("host.link", "Ycode's link", .missing,
+        if pairedHosts.contains(host.peerName) { return RuntimeCheck("host.link", "XIDE's link", .ok, "Paired as \(host.peerName).") }
+        return RuntimeCheck("host.link", "XIDE's link", .missing,
                             "Not paired. On the host run ycode-simhost pair; it prints a one-time code. Then run the command here with that code.",
                             fix: .command("ycode sim remote pair \(host.hostName) <code> --name \(host.peerName)"))
     }
@@ -185,7 +185,7 @@ public struct RuntimeHostChecker: Sendable {
         let os = words.first ?? "", arch = words.last ?? ""
         if os == "Linux", ["aarch64", "arm64"].contains(arch) { return RuntimeCheck("host.platform", "arm64 Linux", .ok, "Linux on \(arch).") }
         return RuntimeCheck("host.platform", "arm64 Linux", .missing,
-                            "The host runs \(os) on \(arch); Ycode's simulator needs arm64 Linux with KVM (a Jetson-class board, for example).",
+                            "The host runs \(os) on \(arch); XIDE's simulator needs arm64 Linux with KVM (a Jetson-class board, for example).",
                             fix: .instructions("Choose an arm64 Linux machine as the simulator host."))
     }
 
@@ -203,11 +203,11 @@ public struct RuntimeHostChecker: Sendable {
         let r = await runner.run(Command.version(host.ycodePath, dataDirectory: host.dataDirectory))
         let theirs = Self.version(inVersionOutput: r.output)
         guard r.ok, let theirs else {
-            return RuntimeCheck("host.version", "Ycode version", .unknown, "No ycode on the host yet; Prepare Host installs Ycode \(localVersion) there.",
+            return RuntimeCheck("host.version", "Simulator version", .unknown, "No simulator on the host yet; Prepare Host installs version \(localVersion) there.",
                                 fix: .step(.prepare))
         }
-        if theirs == localVersion { return RuntimeCheck("host.version", "Ycode version", .ok, "\(theirs) on both.") }
-        return RuntimeCheck("host.version", "Ycode version", .missing, "The host has \(theirs), this machine \(localVersion). Prepare Host installs Ycode \(localVersion) there.",
+        if theirs == localVersion { return RuntimeCheck("host.version", "Simulator version", .ok, "\(theirs) on both.") }
+        return RuntimeCheck("host.version", "Simulator version", .missing, "The host has \(theirs), this machine \(localVersion). Prepare Host installs version \(localVersion) there.",
                             fix: .step(.prepare))
     }
 

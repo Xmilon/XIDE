@@ -195,7 +195,7 @@ final class AccountsKeys {
         do {
             try store.add(key)
         } catch {
-            problem = "Ycode could not save the key list (\(error.localizedDescription))."
+            problem = "XIDE could not save the key list (\(error.localizedDescription))."
             return false
         }
         revision += 1

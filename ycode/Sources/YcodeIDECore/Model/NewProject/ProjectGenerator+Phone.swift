@@ -8,39 +8,10 @@ extension ProjectGenerator {
     static let phoneIgnore = "/.build\n/.bsp\n/xtool\n/build\n"
 
     static func phoneApp(_ c: GenContext) -> GeneratedProject {
+        guard c.swiftUI else { return phoneUIKitApp(c) }
         let m = c.module
-        let files: [(String, String)] = [
-            ("Package.swift", """
-            // swift-tools-version: 6.0
-            import PackageDescription
-
-            let package = Package(
-                name: "\(m)",
-                platforms: [.iOS(.v17)],
-                products: [
-                    // The app: exactly one library product.
-                    .library(name: "\(m)", targets: ["\(m)"]),
-                ],
-                targets: [
-                    .target(name: "\(m)"),
-                ]
-            )
-
-            """),
-            ("xtool.yml", "version: 1\nbundleID: \(c.bundleID)\n"),
-            ("Sources/\(m)/\(c.t)App.swift", """
-            import SwiftUI
-
-            @main
-            struct \(c.t)App: App {
-                var body: some Scene {
-                    WindowGroup {
-                        ContentView()
-                    }
-                }
-            }
-
-            """),
+        return phonePackage(c, [PhoneTarget(name: m)], entry: "Sources/\(m)/ContentView.swift", files: [
+            ("Sources/\(m)/\(c.t)App.swift", phoneAppFile(c.t)),
             ("Sources/\(m)/ContentView.swift", """
             import SwiftUI
 
@@ -69,9 +40,7 @@ extension ProjectGenerator {
             }
 
             """),
-            (".gitignore", phoneIgnore),
-        ]
-        return GeneratedProject(folderName: c.n, files: files, project: nil, projectName: c.n, entryFile: "Sources/\(m)/ContentView.swift")
+        ])
     }
 
     static func phoneTweak(_ c: GenContext) -> GeneratedProject {

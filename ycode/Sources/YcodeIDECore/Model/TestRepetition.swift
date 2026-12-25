@@ -48,6 +48,6 @@ public struct TestRepetition: Equatable, Sendable {
     public static func summary(iterations: Int, failedIterations: Int, mode: Mode) -> String {
         let runs = iterations == 1 ? "1 iteration" : "\(iterations) iterations"
         let fails = failedIterations == 0 ? "no failures" : (failedIterations == 1 ? "1 with failures" : "\(failedIterations) with failures")
-        return "Ycode: \(mode.rawValue): \(runs), \(fails)."
+        return "XIDE: \(mode.rawValue): \(runs), \(fails)."
     }
 }

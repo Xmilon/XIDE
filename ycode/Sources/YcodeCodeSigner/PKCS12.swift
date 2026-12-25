@@ -27,7 +27,7 @@ public enum PKCS12Error: Error, Equatable, CustomStringConvertible {
     public var description: String {
         switch self {
         case .malformed(let what): "The file is not a valid PKCS #12 file (\(what))."
-        case .unsupported(let what): "The PKCS #12 file uses \(what), which Ycode cannot read."
+        case .unsupported(let what): "The PKCS #12 file uses \(what), which XIDE cannot read."
         case .wrongPassword: "The password is wrong, or the file is damaged."
         case .noKey: "The file has no private key."
         }

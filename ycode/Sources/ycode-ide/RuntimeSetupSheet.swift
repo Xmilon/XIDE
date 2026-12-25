@@ -283,7 +283,7 @@ struct RuntimeSetupSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack { label("Host:", c, width: RuntimeSetupLayout.labelWidth); field("user@sim-host", $host, "runtime host", width: RuntimeSetupLayout.fieldWidth) }
             HStack { label("Data folder:", c, width: RuntimeSetupLayout.labelWidth); field("/data/ycode", $data, "runtime data", width: RuntimeSetupLayout.fieldWidth) }
-            HStack { label("Link name:", c, width: RuntimeSetupLayout.labelWidth); field("The host's name on Ycode's link", $link, "runtime link", width: RuntimeSetupLayout.fieldWidth) }
+            HStack { label("Link name:", c, width: RuntimeSetupLayout.labelWidth); field("The host's name on XIDE's link", $link, "runtime link", width: RuntimeSetupLayout.fieldWidth) }
             HStack { label("Ports (TCP/UDP):", c, width: RuntimeSetupLayout.labelWidth); field("47800/47801", $ports, "runtime ports", width: RuntimeSetupLayout.portsWidth) }
             HStack(alignment: .top) {
                 Spacer().frame(width: RuntimeSetupLayout.labelWidth + 8)
@@ -326,10 +326,10 @@ struct RuntimeSetupSheet: View {
                     heading("Needs root (run in your terminal)", c)
                     ForEach(setup.rootSteps) { s in stepLine(s, c) }
                     Button("Show Terminal Command") { session.prepareRootSteps() }.buttonStyle(.bordered).shellTarget("runtime setup root")
-                    commandLine(session.rootCommand, note: "sudo asks for your password in your terminal; Ycode never sees it.", c)
+                    commandLine(session.rootCommand, note: "sudo asks for your password in your terminal; XIDE never sees it.", c)
                 }
                 if !setup.userSteps.isEmpty {
-                    heading("Ycode can do as you", c)
+                    heading("XIDE can do as you", c)
                     ForEach(setup.userSteps) { s in stepLine(s, c) }
                     Button("Apply…") { session.request(.provisionApply) }.buttonStyle(.borderedProminent)
                         .disabled(session.running != nil).shellTarget("runtime setup apply")
@@ -401,7 +401,7 @@ struct RuntimeSetupSheet: View {
         if let used = r.lastUsed { details.append("last used \(used.prefix(10))") }
         switch r.owner {
         case .coreSimulator: details.append("installed by Xcode; manage it in Xcode")
-        case .ycode: details.append("copied by Ycode")
+        case .ycode: details.append("copied by XIDE")
         case .external: details.append("configured on the host")
         }
         if !r.isUsable { details.append(r.availabilityError ?? r.state) }

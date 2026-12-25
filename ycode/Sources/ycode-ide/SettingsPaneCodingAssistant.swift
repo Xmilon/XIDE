@@ -78,8 +78,8 @@ struct CodingAssistantSettingsPane: View {
                 }
             }, footer: {
                 FootNote(text: s.openAIAuth == .chatGPT
-                    ? "Uses OpenAI's sign-in for open-source apps: your browser opens OpenAI's page, and eligible requests use your ChatGPT plan. Tokens are kept in Ycode's secrets folder, readable only by you."
-                    : "Requests are billed to the API key's organization. The key is kept in Ycode's secrets folder (~/.config/ycode/secrets), readable only by you.")
+                    ? "Uses OpenAI's sign-in for open-source apps: your browser opens OpenAI's page, and eligible requests use your ChatGPT plan. Tokens are kept in XIDE's secrets folder, readable only by you."
+                    : "Requests are billed to the API key's organization. The key is kept in XIDE's secrets folder (~/.config/ycode/secrets), readable only by you.")
             })
             SettingsSection("Agent Tools", content: {
                 ForEach(CLIAgentKind.allCases, id: \.self) { agent in
@@ -101,7 +101,7 @@ struct CodingAssistantSettingsPane: View {
                     }
                 }
             }, footer: {
-                FootNote(text: "Ycode runs these tools in the workspace folder with their own editing turned off; they answer with proposals you review. Ycode never reads their sign-in or settings. Sign in to each tool once in a terminal.")
+                FootNote(text: "XIDE runs these tools in the workspace folder with their own editing turned off; they answer with proposals you review. XIDE never reads their sign-in or settings. Sign in to each tool once in a terminal.")
             })
             SettingsSection("ACP Agent", content: {
                 CommitField(title: "Command", value: s.acpCommand, placeholder: "<agent> <arguments for its ACP mode>", target: "settings assistant acp") {
@@ -115,9 +115,9 @@ struct CodingAssistantSettingsPane: View {
                 FootNote(text: "An agent that speaks the Agent Client Protocol, started with this command line in the workspace folder. Its file writes are proposals you review.")
             })
             SettingsSection("Agent Mode", content: {
-                CheckRow(title: "Let agents use Ycode's tools and change files", isOn: value(\.agentMode), target: "settings assistant agent mode")
+                CheckRow(title: "Let agents use XIDE's tools and change files", isOn: value(\.agentMode), target: "settings assistant agent mode")
             }, footer: {
-                FootNote(text: "The macOS IDE attaches its MCP server to agents in this mode. In the Linux IDE agents run read-only and propose changes; to give an agent you run yourself Ycode's tools, add `ycode mcp` to it (claude mcp add ycode -- ycode mcp).")
+                FootNote(text: "Here agents run read-only and propose changes. To give an agent XIDE's tools, start it with the Agent button of the terminal.")
             })
             SettingsSection("Context") {
                 CommitField(title: "Context limit (tokens)", value: String(s.contextLimit), placeholder: "32768", target: "settings assistant context limit") {
@@ -155,7 +155,7 @@ struct CodingAssistantSettingsPane: View {
     that fits), the other open files and the issue list, plus the earlier messages of the conversation. With Ollama or \
     llama.cpp this stays on the address you set (this computer by default). With OpenAI it goes to OpenAI. With an agent \
     tool it goes to that tool, which may also read files in the workspace folder and sends what it reads to its own \
-    service. Conversations are saved in Ycode's data folder (~/.local/share/Ycode), not in the workspace. Changes are \
+    service. Conversations are saved in XIDE's data folder (~/.local/share/xide), not in the workspace. Changes are \
     only applied when you accept them.
     """
 
@@ -193,7 +193,7 @@ struct CodingAssistantSettingsPane: View {
         let account = services.account
         Task {
             let revoked = await account.signOut()
-            changed(revoked ? "Signed out." : "Signed out on this computer. Ycode could not confirm the revocation; disconnect Ycode in ChatGPT settings.")
+            changed(revoked ? "Signed out." : "Signed out on this computer. XIDE could not confirm the revocation; disconnect the app in ChatGPT settings.")
         }
     }
 }

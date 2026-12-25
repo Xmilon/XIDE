@@ -126,8 +126,6 @@ import YcodeBuild
         for await e in op.events { if case .finished(let r) = e { result = r } }
         #expect(result?.status == .failed)
         #expect(result?.issues.first?.message.contains("Swift toolchain") == true)
-        let tool = MissingToolEngine(message: ShellToolchain.noBuildTool)
-        #expect(tool.executablePath(for: BuildRequest(container: .project("/x.xcodeproj"), scheme: "x", action: .build)) == nil)
         // `swift test` ends a failed build with this line; it repeats the failure.
         #expect(SwiftPMRun.isSummary(Diagnostic(severity: .error, message: "fatalError")))
     }
@@ -139,7 +137,7 @@ import YcodeBuild
             var name: String { "stub" }
             func start(_ request: BuildRequest) -> BuildOperation { PackageBuildEngine.failed("reached the tool") }
         }
-        let e = LinuxProjectEngine(inner: Stub())
+        var e = LinuxProjectEngine(inner: Stub())
         func first(_ r: BuildRequest) async -> (String, [Diagnostic]) {
             var line = "", issues: [Diagnostic] = []
             for await event in e.start(r).events {
@@ -150,9 +148,20 @@ import YcodeBuild
         }
         let host = ShellBuildSetup.hostDestination.specifier
         let (_, issues) = await first(BuildRequest(container: .project("/x.xcodeproj"), scheme: "x", destination: host, action: .build))
+        #if os(Windows)
+        #expect(issues.first?.message == XtoolBuild.missing("xtool2"))
+        #else
         #expect(issues.first?.message == ShellToolchain.noAppleSDK)
+        #endif
         #expect(await first(BuildRequest(container: .project("/x.xcodeproj"), scheme: "x", destination: "generic/platform=iOS Simulator", action: .build)).0 == "reached the tool")
         #expect(await first(BuildRequest(container: .project("/x.xcodeproj"), scheme: "x", destination: host, action: .clean)).0 == "reached the tool")
+        // Without ycodebuild, as in XIDE's packages, no text names it.
+        e = LinuxProjectEngine(inner: nil)
+        for destination in [host, "generic/platform=iOS Simulator"] {
+            let r = BuildRequest(container: .project("/x.xcodeproj"), scheme: "x", destination: destination, action: .build)
+            #expect(await first(r).1.first?.message == issues.first?.message && e.executablePath(for: r) == nil)
+        }
+        #expect(await first(BuildRequest(container: .project("/x.xcodeproj"), scheme: "x", destination: host, action: .clean)).0.contains("cannot"))
     }
 
     #if !os(Windows)   // for the simulator, which is not on Windows

@@ -449,7 +449,7 @@ public enum ComponentsPage {
         let predictive = predictiveEnabled ? (predictiveModel.isEmpty ? predictiveBackend : "\(predictiveBackend), \(predictiveModel)") : "Off"
         return [
             ComponentsRow(kind: .predictiveCompletion, glyph: .sparkles, title: "Predictive Code Completion", subtitle: predictive, lastUsed: nil,
-                          details: ["Suggestions from a local model server you run (Ycode includes no model). Settings \u{25B8} Editing \u{25B8} Completion sets it up."]),
+                          details: ["Suggestions from a local model server you run (XIDE includes no model). Settings \u{25B8} Editing \u{25B8} Completion sets it up."]),
             ComponentsRow(kind: .simulatorHost, glyph: .simulatorHost, title: SimulatorHostPage.title,
                           subtitle: SimulatorHostPage.subtitle(destination: hostDestination), lastUsed: nil, details: [SimulatorHostPage.summary]),
         ]
@@ -507,10 +507,10 @@ public enum ComponentsPage {
 /// runtime wizard's host and the macOS IDE's run host at once.
 public enum SimulatorHostPage {
     public static let title = "Simulator Host"
-    public static let summary = "The arm64 Linux machine with KVM that runs Ycode\u{2019}s simulators. Ycode logs in with an ssh key only and never asks for a password."
+    public static let summary = "The arm64 Linux machine with KVM that runs XIDE\u{2019}s simulators. XIDE logs in with an ssh key only and never asks for a password."
     public static let notSetUp = "Not set up"
     public static let runtimesButton = "Simulator Runtimes\u{2026}"
-    public static let runtimesHelp = "Copies runtimes to the host, checks it and removes runtimes Ycode copied."
+    public static let runtimesHelp = "Copies runtimes to the host, checks it and removes runtimes XIDE copied."
 
     /// Under the title on the page and in Components: the host, or "Not set up".
     public static func subtitle(destination: String) -> String { destination.isEmpty ? notSetUp : destination }
@@ -551,7 +551,7 @@ public enum SimulatorHostPage {
         public var help: String? {
             switch self {
             case .dataFolder: "Holds runtimes and devices; choose a volume with room for them (about 16 GB per iOS runtime)."
-            case .linkName: "The host\u{2019}s name on Ycode\u{2019}s link, when it differs from its ssh name."
+            case .linkName: "The host\u{2019}s name on XIDE\u{2019}s link, when it differs from its ssh name."
             case .otherRuntimeRoots: RemoteSimulatorSettings.runtimesHelp
             default: nil
             }
@@ -664,5 +664,5 @@ public enum RuntimeSetupLayout {
     public static let fieldHeight: CGFloat = 22
     public static let fieldRadius: CGFloat = 6
     public static let fieldPadding: CGFloat = 6
-    public static let hostNote = "Ycode logs in with an ssh key only and never asks for a password. The data folder holds runtimes and devices; choose a volume with room for them (about 16 GB per iOS runtime)."
+    public static let hostNote = "XIDE logs in with an ssh key only and never asks for a password. The data folder holds runtimes and devices; choose a volume with room for them (about 16 GB per iOS runtime)."
 }

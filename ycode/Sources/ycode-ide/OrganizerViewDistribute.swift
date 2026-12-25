@@ -157,7 +157,7 @@ struct DistributeAppSheet: View {
     @ViewBuilder
     func resign(_ f: DistributionFlow, _ c: ShellColors) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            radios([("automatic", "Automatically manage signing", "Ycode picks an installed certificate and profile for each item."),
+            radios([("automatic", "Automatically manage signing", "XIDE picks an installed certificate and profile for each item."),
                     ("manual", "Manually manage signing", "Choose the certificate and the profiles.")],
                    selected: f.automaticSigning ? "automatic" : "manual", c) { s in
                 model.update { $0.automaticSigning = s == "automatic"; if s == "automatic" { $0.manualCertificate = nil } }

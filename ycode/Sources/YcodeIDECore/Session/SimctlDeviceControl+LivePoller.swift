@@ -123,7 +123,7 @@ public final class SimctlLivePoller: @unchecked Sendable {
         // (a busy app, or a test run, could leave none free for it).
         for i in 0..<Self.requestsInFlight {
             let t = Thread { [self] in loop(gen) }
-            t.name = "Ycode live picture \(i + 1)"
+            t.name = "XIDE live picture \(i + 1)"
             t.qualityOfService = .userInitiated
             t.start()
         }

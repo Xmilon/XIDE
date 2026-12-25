@@ -116,7 +116,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         pane.view.layoutSubtreeIfNeeded()
         w.contentView?.superview?.layoutSubtreeIfNeeded()
         #expect(pane.headers.map(\.stringValue) == ["Starting Points", "Navigation and Files", "Issues", "Test Parallelization", "Report Navigator",
-                                                   "Settings Import & Export", "Reset Ycode"])
+                                                   "Settings Import & Export", "Reset XIDE"])
         #expect(pane.cards.count == 7)
         for c in pane.cards {
             let r = rect(c, in: w)

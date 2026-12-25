@@ -141,7 +141,7 @@ extension ShellDriver {
         if let hash = state.sheet.rows.first?.hash {
             state.sheet.selected = hash
             state.removeSelected()
-            check(state.sheet.rows.isEmpty, "− removes the identity from Ycode's store")
+            check(state.sheet.rows.isEmpty, "− removes the identity from XIDE's store")
         }
         prefs.appearance = appearance
         say(failures.isEmpty ? "b7signbuild: ok" : "b7signbuild: FAILED \(failures)")

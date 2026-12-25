@@ -164,7 +164,7 @@ public actor OpenAIAccount {
         let issued = query["client_id"]
         if a.isRegistration {
             guard let issued, !issued.isEmpty, issued != OpenAIAuthConfiguration.registrationClientID else {
-                throw AssistantError.signIn("OpenAI did not finish registering Ycode. Try again.")
+                throw AssistantError.signIn("OpenAI did not finish registering XIDE. Try again.")
             }
             return (code, issued)
         }
@@ -193,7 +193,7 @@ public actor OpenAIAccount {
         guard let url = Self.authorizationURL(configuration, attempt: attempt, registration: reg) else {
             throw AssistantError.signIn("The sign-in address is not valid.")
         }
-        guard openURL(url) else { throw AssistantError.signIn("Ycode could not open the browser.") }
+        guard openURL(url) else { throw AssistantError.signIn("XIDE could not open the browser.") }
         let query = try await box.wait(timeout: signInTimeout)
         let (code, clientID) = try Self.validateCallback(query, attempt: attempt)
         let response = try await exchange([
@@ -219,9 +219,9 @@ public actor OpenAIAccount {
     }
 
     static func callbackPage(error: String?) -> String {
-        let message = error == nil ? "Sign-in complete. You can close this window and return to Ycode."
-                                   : "Sign-in did not complete. You can close this window and return to Ycode."
-        return "<!doctype html><html><head><meta charset=\"utf-8\"><title>Ycode</title></head>"
+        let message = error == nil ? "Sign-in complete. You can close this window and return to XIDE."
+                                   : "Sign-in did not complete. You can close this window and return to XIDE."
+        return "<!doctype html><html><head><meta charset=\"utf-8\"><title>XIDE</title></head>"
             + "<body style=\"font-family: -apple-system, sans-serif; margin: 3em\"><p>\(message)</p></body></html>"
     }
 

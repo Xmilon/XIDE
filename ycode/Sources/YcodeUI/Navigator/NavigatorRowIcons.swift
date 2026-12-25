@@ -46,7 +46,7 @@ enum NavigatorRowImages {
         case .json: "JSON"
         case .markdown: "Markdown"
         case .folder: "folder"
-        case .ycodeMark: "Ycode project"
+        case .ycodeMark: "XIDE project"
         case .image: "image"
         case .symbol(let s): s
         }
@@ -153,7 +153,7 @@ enum NavigatorRowImages {
             }
             return true
         }
-        image.accessibilityDescription = "Ycode project"
+        image.accessibilityDescription = "XIDE project"
         return image
     }
 

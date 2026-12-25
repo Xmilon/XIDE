@@ -116,7 +116,7 @@ import YcodeIDECore
         #expect(status == 0)
         #expect(h.foregrounds == [["/opt/ycode/bin/ycodebuild", "test", "-scheme", "App", "-destination", RemoteSimulator.testDestination]]
                 || h.foregrounds == [["ycodebuild", "test", "-scheme", "App", "-destination", RemoteSimulator.testDestination]])
-        #expect(h.err.contains { $0.contains("Ycode simulator") })
+        #expect(h.err.contains { $0.contains("XIDE simulator") })
         #endif
         #expect(Ycrun.main(["test", "--help"], env: h.env(Harness.mac)) == 0)
         #expect(h.out.contains { $0.contains("usage: ycrun") && $0.contains("test") })

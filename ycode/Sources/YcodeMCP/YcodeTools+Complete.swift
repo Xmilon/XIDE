@@ -8,7 +8,7 @@ extension YcodeMCPHost {
     var completionTools: [MCPTool] {
         [
             tool("complete", "Predict code",
-                 "The code Ycode's predictive completion suggests at a position of a file (what the editor shows as grey text after the caret), from the local model server in Ycode's settings (Ollama by default). Line and column are 1-based.",
+                 "The code XIDE's predictive completion suggests at a position of a file (what the editor shows as grey text after the caret), from the local model server in XIDE's settings (Ollama by default). Line and column are 1-based.",
                  input: Schema.object(["workspace": Schema.workspace, "path": Schema.string("A file, relative to the workspace folder."),
                                        "line": Schema.integer("1-based line.", minimum: 1), "column": Schema.integer("1-based column (characters).", minimum: 1),
                                        "maxTokens": Schema.integer("The most tokens to generate (default: the setting).", minimum: 1)],

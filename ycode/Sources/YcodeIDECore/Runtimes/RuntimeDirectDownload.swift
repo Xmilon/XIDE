@@ -29,7 +29,7 @@ public enum RuntimeDownloadPhase: Sendable, Equatable {
         case .verifying(let d, let t): "Checking the SHA-256: \(RuntimeSize.format(d)) of \(RuntimeSize.format(t))"
         case .decrypting(let d, let t): "Decrypting and unpacking: \(RuntimeSize.format(d))" + (t.map { " of \(RuntimeSize.format($0))" } ?? "")
         case .readingImage: "Reading the disk image…"
-        case .installing: "Putting the runtime in Ycode's folder…"
+        case .installing: "Putting the runtime in XIDE's folder…"
         case .finished(let r): "\(r.title) is ready."
         case .stopped(let p): "Stopped as asked; the result is at \(p)."
         }

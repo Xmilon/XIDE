@@ -116,9 +116,9 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             // The visionOS runtime gives a fixed row and enables the item;
             // the iPhone rows and run destinations are unchanged.
             let s = RemoteSimulatorSettings.load(defaults)
-            #expect(s.visionTargets.map(\.name) == ["Apple Vision Pro (Ycode)"])
+            #expect(s.visionTargets.map(\.name) == ["Apple Vision Pro (XIDE)"])
             #expect(s.targets.allSatisfy { $0.deviceType.platform == "iOS" })
-            #expect(c.rows.contains { $0.name == "Apple Vision Pro (Ycode)" && $0.platform == "visionOS" })
+            #expect(c.rows.contains { $0.name == "Apple Vision Pro (XIDE)" && $0.platform == "visionOS" })
             let add = DeviceHubToolbar.addItems(target: nil, hub: c)
             let item = try #require(add.first { $0.title == "Apple Vision Pro…" })
             #expect(item.isEnabled && item.action == #selector(DevicesController.newVisionDeviceChosen(_:)))

@@ -77,7 +77,7 @@ public final class YcodeMCPHost {
     /// folder; the previous workspace's session is dropped.
     @discardableResult
     public func open(_ url: URL) throws -> WorkspaceSession {
-        guard !sharesIDESession else { throw MCPToolError("this server belongs to an open Ycode workspace window; open other workspaces in Ycode") }
+        guard !sharesIDESession else { throw MCPToolError("this server belongs to an open XIDE workspace window; open other workspaces in XIDE") }
         var model = try WorkspaceModel(url: url)
         model.destinationGroups = Self.destinationGroups(for: model, remote: remoteSimulator)
         let s = WorkspaceSession(model: model)
@@ -94,7 +94,7 @@ public final class YcodeMCPHost {
     static func destinationGroups(for model: WorkspaceModel, remote: RemoteSimulatorSettings?) -> [DestinationGroup] {
         var groups = ShellBuildSetup.destinationGroups(for: model)
         if let remote, remote.isConfigured {
-            groups.append(DestinationGroup(title: "Ycode Simulator", destinations: RemoteSimulator.destinations(remote)))
+            groups.append(DestinationGroup(title: "XIDE Simulator", destinations: RemoteSimulator.destinations(remote)))
         }
         return groups
     }

@@ -46,8 +46,8 @@ import YcodeProject
         let win = try #require(w.window)
         #expect(win.frame.size == WelcomeWindowController.size)
         #expect(WelcomeWindowController.size == NSSize(width: 480, height: 632))
-        #expect(win.title == "Welcome to Ycode" && win.titleVisibility == .hidden)
-        #expect(w.nameLabel.stringValue == "Ycode" && w.versionLabel.stringValue.hasPrefix("Version "))
+        #expect(win.title == "Welcome to XIDE" && win.titleVisibility == .hidden)
+        #expect(w.nameLabel.stringValue == "XIDE" && w.versionLabel.stringValue.hasPrefix("Version "))
         #expect([w.openButton.title, w.cloneButton.title, w.newProjectButton.itemTitles.first] == ["Open…", "Clone…", "New Project"])
         #expect(w.newProjectButton.pullsDown)
         // reference-ui-6.md §1.5 (R45, W6): a separator before Choose Template….
@@ -57,7 +57,7 @@ import YcodeProject
     }
 
     @Test func welcomeShortcutAndAction() throws {
-        let c = try #require(CommandTable.command(titled: "Welcome to Ycode"))
+        let c = try #require(CommandTable.command(titled: "Welcome to XIDE"))
         #expect(c.key == "1" && c.modifiers == [.command, .shift] && c.action == "showWelcomeWindow:")
         #expect(AppDelegate.instancesRespond(to: NSSelectorFromString(c.action)))
         _ = NSApplication.shared

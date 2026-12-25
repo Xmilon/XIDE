@@ -127,8 +127,8 @@ import YcodeSubprocess
         }
     }
 
-    static let row = DeviceRow(name: "Apple Vision Pro (Ycode)", identifier: "tester@sim-host:/data/devices/vp", platform: "visionOS", osVersion: "27.0",
-                               state: "Booted", model: "Apple Vision Pro, Ycode Simulator (Linux)", isAvailable: true, isYcodeRemote: true,
+    static let row = DeviceRow(name: "Apple Vision Pro (XIDE)", identifier: "tester@sim-host:/data/devices/vp", platform: "visionOS", osVersion: "27.0",
+                               state: "Booted", model: "Apple Vision Pro, XIDE Simulator (Linux)", isAvailable: true, isYcodeRemote: true,
                                deviceTypeID: "vision-pro", deviceDirectory: "vp")
 
     /// Waits on the main actor's own time (README "Tests in a full run").

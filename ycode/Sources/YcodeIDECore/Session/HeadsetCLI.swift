@@ -13,7 +13,7 @@ public enum HeadsetCLI {
                ycode sim headset view <device> [--viewer-host user@host] [--viewer PATH] [--wait S] ROUTE [-- viewer options]
                ycode sim headset desktop <device> [--viewer-host user@host]
                ycode sim headset state <device> [--viewer-host user@host]
-          ROUTE: --link [--host N]                     the viewer reaches the device over Ycode's link
+          ROUTE: --link [--host N]                     the viewer reaches the device over XIDE's link
                  --ssh <user@simhost> --socket <path>  …or through an ssh forward to the device's display socket
           view starts ycode-xr-viewer detached and waits until the headset has the device (it takes the
           display over; the device keeps running); desktop ends it (the desktop viewer takes the display back).

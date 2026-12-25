@@ -102,7 +102,7 @@ import YcodeSubprocess
         for _ in 0..<40 where !w.recorded.contains(where: { $0.milliseconds >= 200 }) { try await Task.sleep(nanoseconds: 50_000_000) }
         let stall = try #require(w.recorded.first { $0.milliseconds >= 200 }, "\(w.recorded.map(\.milliseconds))")
         #expect(!stall.samples.isEmpty)
-        #expect(stall.description.hasPrefix("Ycode main-thread watchdog: main thread blocked for "))
+        #expect(stall.description.hasPrefix("XIDE main-thread watchdog: main thread blocked for "))
     }
 
     /// Blocks the main thread for 300 ms; another thread samples its stack

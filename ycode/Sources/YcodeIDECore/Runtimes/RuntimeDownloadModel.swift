@@ -161,7 +161,7 @@ public final class RuntimeDownloadModel {
                 if r.ok, path.hasSuffix(".app/Contents/Developer") {
                     out.append(RuntimeCheck("download.xcode", "Xcode", .ok, "xcodebuild from \(path.replacingOccurrences(of: "/Contents/Developer", with: "")) downloads runtimes from Apple and installs them on this Mac."))
                 } else {
-                    out.append(RuntimeCheck("download.xcode", "Xcode", .missing, "Xcode is not selected (\(r.ok ? path : "no developer directory")). Install Xcode and select it, or use Ycode's download below.",
+                    out.append(RuntimeCheck("download.xcode", "Xcode", .missing, "Xcode is not selected (\(r.ok ? path : "no developer directory")). Install Xcode and select it, or use XIDE's download below.",
                                             fix: .command("sudo xcode-select -s /Applications/Xcode.app")))
                 }
             }
@@ -173,7 +173,7 @@ public final class RuntimeDownloadModel {
                 out.append(RuntimeCheck("download.decryptor", "Decryptor", .ok, "\(r.output.trimmed) (MIT), run as a separate program."))
             } else {
                 out.append(RuntimeCheck("download.decryptor", "Decryptor", .missing,
-                                        "Ycode decrypts with python-aea (MIT) in a Python environment of its own. It is not set up yet.",
+                                        "XIDE decrypts with python-aea (MIT) in a Python environment of its own. It is not set up yet.",
                                         fix: .action(.installDecryptor)))
             }
         } else {
@@ -182,14 +182,14 @@ public final class RuntimeDownloadModel {
         if let reader = RuntimeImageReaders.standard(environment: environment) {
             out.append(RuntimeCheck("download.reader", "Disk image reader", .ok, reader.title + "."))
         } else {
-            out.append(RuntimeCheck("download.reader", "Disk image reader", .missing, "Ycode reads the runtime's disk image with 7-Zip 23 or later, which is not installed.",
+            out.append(RuntimeCheck("download.reader", "Disk image reader", .missing, "XIDE reads the runtime's disk image with 7-Zip 23 or later, which is not installed.",
                                     fix: .command("sudo apt install 7zip")))
         }
         let need = (chosen?.fileSize ?? platform.typicalImageBytes) * 4
         if let free = RuntimeDirectDownload.freeBytes(folder) {
             out.append(free >= need
-                ? RuntimeCheck("download.disk", "Disk space", .ok, "\(RuntimeSize.format(free)) free in Ycode's runtime folder; a download needs about \(RuntimeSize.format(need)) while it unpacks.")
-                : RuntimeCheck("download.disk", "Disk space", .missing, "\(RuntimeSize.format(free)) free in Ycode's runtime folder; a download needs about \(RuntimeSize.format(need)) while it unpacks.",
+                ? RuntimeCheck("download.disk", "Disk space", .ok, "\(RuntimeSize.format(free)) free in XIDE's runtime folder; a download needs about \(RuntimeSize.format(need)) while it unpacks.")
+                : RuntimeCheck("download.disk", "Disk space", .missing, "\(RuntimeSize.format(free)) free in XIDE's runtime folder; a download needs about \(RuntimeSize.format(need)) while it unpacks.",
                                fix: .instructions("Free some space, or choose another folder with YCODE_DATA.")))
         }
         checks = out
@@ -219,7 +219,7 @@ public final class RuntimeDownloadModel {
     public func confirmation(for action: RuntimeAction) -> RuntimeConfirmation? {
         switch action {
         case .downloadWithXcode(let d):
-            var m = "Ycode will run Apple's own tool. Xcode downloads the \(d.platform.title) runtime from Apple and installs it on this Mac"
+            var m = "XIDE will run Apple's own tool. Xcode downloads the \(d.platform.title) runtime from Apple and installs it on this Mac"
             m += d.exportPath.map { ", and saves a copy in \($0) for a Linux computer or a simulator host." } ?? "."
             m += " Progress shows here, and Cancel stops it."
             return RuntimeConfirmation(title: "Download \(d.platform.title) with Xcode?", message: m, command: d.shownCommand, confirmTitle: "Download", action: action)
@@ -230,15 +230,15 @@ public final class RuntimeDownloadModel {
             let reader = RuntimeImageReaders.standard(environment: environment)?.title ?? "7-Zip"
             let expander = RuntimeExpanders.standard(folder: folder, environment: environment).title
             let m = """
-                Ycode will ask Apple's asset service for \(name), describing this computer as \(host.summary). \
-                It then downloads \(size) from Apple into Ycode's folder (a stopped download resumes), checks its size and SHA-256, \
+                XIDE will ask Apple's asset service for \(name), describing this computer as \(host.summary). \
+                It then downloads \(size) from Apple into XIDE's folder (a stopped download resumes), checks its size and SHA-256, \
                 decrypts it with the key Apple returns to you (\(expander)), reads its disk image (\(reader)) and puts its RuntimeRoot in \(folder). \
                 The archive is removed afterwards. Nothing is shared or kept for anyone else.
                 """
             return RuntimeConfirmation(title: "Download \(name) from Apple?", message: m, command: directCommand(r), confirmTitle: "Download", action: action)
         case .installDecryptor:
             return RuntimeConfirmation(title: "Set Up the Decryptor?",
-                                       message: "Ycode will make a Python environment in its runtime folder and install python-aea \(PythonAEAExpander.version) (MIT) from PyPI into it. It needs Python 3.11 or later and no root.",
+                                       message: "XIDE will make a Python environment in its runtime folder and install python-aea \(PythonAEAExpander.version) (MIT) from PyPI into it. It needs Python 3.11 or later and no root.",
                                        command: PythonAEAExpander.installCommand(folder: folder), confirmTitle: "Set Up", action: action)
         default:
             return nil
@@ -345,7 +345,7 @@ public final class RuntimeDownloadModel {
                 guard let self else { return }
                 try? await Task.sleep(nanoseconds: 50_000_000)
                 var a = self.activity!
-                a.state = .finished("\(rec?.title ?? "The runtime") is in Ycode's folder: \(rec?.runtimeRoot ?? self.folder).")
+                a.state = .finished("\(rec?.title ?? "The runtime") is in XIDE's folder: \(rec?.runtimeRoot ?? self.folder).")
                 a.title = "\(rec?.title ?? "The runtime") is ready"
                 a.phase = a.state == .running ? a.phase : "Done."
                 a.fraction = 1

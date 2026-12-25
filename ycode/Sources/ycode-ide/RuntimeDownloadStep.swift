@@ -58,9 +58,9 @@ extension RuntimeSetupSheet {
 
     @ViewBuilder
     func directSection(busy: Bool, _ c: ShellColors) -> some View {
-        heading("Downloaded by Ycode", c)
-        note("Ycode asks Apple for the runtime, describing this computer as it is (\(downloads.host.summary)), downloads it (a stopped download resumes), "
-             + "checks its size and SHA-256, decrypts it with the key Apple returns, and puts its RuntimeRoot in Ycode's folder.", c)
+        heading("Downloaded by XIDE", c)
+        note("XIDE asks Apple for the runtime, describing this computer as it is (\(downloads.host.summary)), downloads it (a stopped download resumes), "
+             + "checks its size and SHA-256, decrypts it with the key Apple returns, and puts its RuntimeRoot in XIDE's folder.", c)
         switch downloads.indexState {
         case .idle:
             Button("Show Versions") { downloads.loadIndex() }.buttonStyle(.bordered).shellTarget("runtime download versions")
@@ -76,7 +76,7 @@ extension RuntimeSetupSheet {
             let list = Array(downloads.candidates.prefix(24))
             let rec = downloads.recommended
             if list.isEmpty {
-                note("Apple's index lists no arm64 \(downloads.platform.title) runtime Ycode can fetch.", c)
+                note("Apple's index lists no arm64 \(downloads.platform.title) runtime XIDE can fetch.", c)
             } else {
                 HStack(spacing: 8) {
                     Text(verbatim: tr("Version:")).font(.system(size: 13)).foregroundStyle(c.label)

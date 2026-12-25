@@ -23,18 +23,11 @@ import Testing
         })
     }
 
-    /// Creates a macOS Command Line Tool through the sheet and opens it.
+    /// Creates a macOS Command Line Tool, an Xcode project, and opens it.
     func makeProject(_ app: ShellAppModel, in dir: URL, name: String = "Walk Tool") throws {
-        app.showNewProject(row: 1)
-        let m = try #require(app.newProject)
-        #expect(m.step == .options)
-        m.setOption(TemplateOptionID.productName, name)
-        m.setOption(TemplateOptionID.organizationIdentifier, "org.ycode.b5")
-        m.next()
-        #expect(m.step == .save)
-        m.location = dir.path
-        m.createGitRepository = false
-        #expect(app.createNewProject() != nil)
+        let d = try #require(ProjectTemplates.find("macos.command-line-tool"))
+        let form = d.makeForm([TemplateOptionID.productName: name, TemplateOptionID.organizationIdentifier: "org.ycode.b5"])
+        #expect(app.open(path: try ProjectGenerator.create(d, form, in: dir).path))
         #expect(app.workspace != nil)
     }
 
@@ -52,13 +45,17 @@ import Testing
         app.showNewProjectPicker()
         app.chooseNewProjectRow(0)
         #expect(app.newProject?.step == .options && app.newProject?.flow.selected?.id == "ios.iphone-app")
-        // Command Line Tool: its options; Package…: the package chooser.
+        // Command Line Tool: its options; Package…: the packages.
         app.showNewProjectPicker()
         app.chooseNewProjectRow(1)
+        #if os(macOS)
         #expect(app.newProject?.step == .options && app.newProject?.flow.selected?.id == "macos.command-line-tool")
+        #else
+        #expect(app.newProject?.step == .options && app.newProject?.flow.selected?.id == "computer.command-line-tool")
+        #endif
         app.showNewProjectPicker()
         app.chooseNewProjectRow(2)
-        #expect(app.newProject?.flow.chooser == .package)
+        #expect(app.newProject?.step == .template && app.newProject?.flow.selected?.id == "package.library")
         #expect(NewProjectPicker.lastRow(defaults) == 2)
         // Choose Template… from the menu (⌥⇧⌘N) skips the picker.
         app.cancelNewProject()
@@ -77,6 +74,23 @@ import Testing
         #expect(!m.offersNewWorkspace && m.newWorkspaceForProject)
         m.addToOpenContainer = true
         #expect(m.offersNewWorkspace)
+    }
+
+    /// In a package a new file goes where SwiftPM compiles it, not into the top folder.
+    @Test func newFileInAPackageGoesToTheAppsFolder() throws {
+        let (app, _, dir, cleanUp) = try fixture()
+        defer { cleanUp() }
+        let d = try #require(ProjectTemplates.find("ios.iphone-app-with-widget"))
+        let form = d.makeForm([TemplateOptionID.productName: "My 2nd App", TemplateOptionID.organizationIdentifier: "org.ycode.b5"])
+        #expect(app.open(path: try ProjectGenerator.create(d, form, in: dir).path))
+        app.showNewFile()
+        let f = try #require(app.newFile)
+        #expect(f.platform == "iOS" && f.groups.first?.depth == 0 && f.groups.contains { $0.title == "Sources" })
+        #expect(f.directory.lastPathComponent == "My_2nd_App" && f.directory.deletingLastPathComponent().lastPathComponent == "Sources", "\(f.directory)")
+        f.select("Swift File")
+        f.next()
+        let file = try #require(app.createNewFile()?.first)
+        #expect(file.deletingLastPathComponent().lastPathComponent == "My_2nd_App" && FileManager.default.fileExists(atPath: file.path))
     }
 
     @Test func newFileSheetCreatesAFileInTheProject() throws {

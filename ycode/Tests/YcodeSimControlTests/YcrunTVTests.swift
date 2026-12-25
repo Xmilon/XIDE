@@ -9,7 +9,7 @@ import YcodeIDECore
 @Suite struct YcrunTVTests {
     static let tvRoot = "/data/ycode/runtimes/tvOS-27.2-24K150/RuntimeRoot"
     static let tvDir = "ycode-device-apple-tv-4k-3rd-gen-1080p-27.2"
-    static let tvName = "Apple TV 4K (3rd generation) (at 1080p) (Ycode)"
+    static let tvName = "Apple TV 4K (3rd generation) (at 1080p) (XIDE)"
 
     /// The IDE's host with its iOS 27.1 runtime and a tvOS 27.2 one.
     func harness(tvBooted: Bool = true) -> Harness {
@@ -40,7 +40,7 @@ import YcodeIDECore
         #expect(Ycrun.main(["simctl", "list", "devices"], env: h.env(Harness.mac)) == 0)
         let i = try #require(h.out.firstIndex { $0.hasPrefix("-- tvOS 27.2 (") })
         #expect(h.out[i + 1].hasPrefix("    \(Self.tvName) (") && h.out[i + 1].hasSuffix("(Booted)"))
-        #expect(h.out[i + 2].hasPrefix("    Apple TV 4K (3rd generation) (Ycode) ("))
+        #expect(h.out[i + 2].hasPrefix("    Apple TV 4K (3rd generation) (XIDE) ("))
         h.out = []
         #expect(Ycrun.main(["simctl", "list", "-j", "runtimes"], env: h.env(Harness.mac)) == 0)
         let o = try JSONSerialization.jsonObject(with: Data(h.out.joined().utf8)) as! [String: Any]
@@ -83,7 +83,7 @@ import YcodeIDECore
         let h = harness(tvBooted: false)
         h.runner.on("--control 'remote' 'tv'", 0, "error: remote: the guest's HID bundle is not registered\n")
         // Not a TV.
-        #expect(Ycrun.main(["simctl", "remote", "iPhone Duo (Ycode)", "select"], env: h.env()) == 1)
+        #expect(Ycrun.main(["simctl", "remote", "iPhone Duo (XIDE)", "select"], env: h.env()) == 1)
         #expect(h.err.last?.contains("is not an Apple TV") == true)
         // Not booted.
         #expect(Ycrun.main(["simctl", "remote", Self.tvName, "select"], env: h.env()) == 1)

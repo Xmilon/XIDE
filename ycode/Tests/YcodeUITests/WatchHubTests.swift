@@ -39,7 +39,7 @@ import YcodeDeviceModel
         #expect(watches.map(\.deviceType.id).first == "apple-watch-series-12-46mm" && watches.count == 5)
         #expect(watches.allSatisfy { $0.runtimeRoot == Self.watchRoot && !$0.isPrimary && $0.runtimeVersion == "27.0" })
         #expect(watches.first?.deviceDirectoryName == "ycode-device-apple-watch-series-12-46mm-27.0")
-        #expect(watches.first?.name == "Apple Watch Series 12 (46mm) (Ycode)")
+        #expect(watches.first?.name == "Apple Watch Series 12 (46mm) (XIDE)")
         // Its start command names the watch type and the watch runtime.
         let remote = RemoteSimulator.hub(s)[s.targets.count]
         #expect(remote.startCommand.contains("'--device-type' 'apple-watch-series-12-46mm'"), "\(remote.startCommand)")

@@ -35,8 +35,8 @@ public struct SimAgentTool: Sendable {
 
 public enum SimAgentTools {
     public static let instructions = """
-    Ycode simulator tools: the screen of the app on a Ycode simulator device as text, and a tester's hands. \
-    Start with ui_snapshot (or device_launch_app, which opens an app with Ycode's UI agent and returns its screen). \
+    XIDE simulator tools: the screen of the app on an XIDE simulator device as text, and a tester's hands. \
+    Start with ui_snapshot (or device_launch_app, which opens an app with XIDE's UI agent and returns its screen). \
     Each element has a reference like @e12 that stays while the element does; actions take a reference, a label, \
     a query (identifier, role, contains, match) or x/y points, and return what they did and the next screen. \
     Use ui_wait for things that take time and ui_expect to check. Text an app draws as pixels without an \
@@ -246,7 +246,7 @@ public enum SimAgentTools {
 
     static let deviceTools: [SimAgentTool] = [
         SimAgentTool(name: "device_launch_app", title: "Launch app",
-                     description: "Opens an app (a system app such as com.apple.Preferences, or an installed one) with Ycode's UI agent, relaunching it; returns its first screen.",
+                     description: "Opens an app (a system app such as com.apple.Preferences, or an installed one) with XIDE's UI agent, relaunching it; returns its first screen.",
                      inputSchema: schema(["bundleID": str("The app's bundle identifier."), "url": str("A URL for the app to open.")], required: ["bundleID"]),
                      readOnly: false, destructive: false) { a, c in
             guard let id = string(a, "bundleID") else { throw YcrunError.usage("bundleID is required") }

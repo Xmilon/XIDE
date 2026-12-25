@@ -244,7 +244,7 @@ struct ProductSigningStep {
             if w.hasPrefix("--options=") { names += w.dropFirst(10).split(separator: ",").map(String.init); i += 1; continue }
             if w == "--keychain" { i += 2; continue }
             if harmless.contains(w) || w.hasPrefix("--timestamp=") || w.hasPrefix("--preserve-metadata") { i += 1; continue }
-            issues.append(SigningIssue(.warning, "OTHER_CODE_SIGN_FLAGS: Ycode's signer ignores \"\(w)\"."))
+            issues.append(SigningIssue(.warning, "OTHER_CODE_SIGN_FLAGS: XIDE's signer ignores \"\(w)\"."))
             i += 1
         }
         let known: Set<String> = ["runtime", "kill", "hard", "expires", "restrict", "library"]

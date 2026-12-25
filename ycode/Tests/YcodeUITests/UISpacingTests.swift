@@ -171,8 +171,8 @@ import YcodeProject
         _ = NSApplication.shared
         let prefs = IsolatedPreferences("ui-spacing-hub")
         defer { prefs.restore() }
-        let row = DeviceRow(name: "Phone (Ycode)", identifier: "spacing-1", platform: "iOS", osVersion: "27.1", state: "Shutdown",
-                            model: "Ycode Simulator", isAvailable: true, isYcodeRemote: true, isFoldable: false)
+        let row = DeviceRow(name: "Phone (XIDE)", identifier: "spacing-1", platform: "iOS", osVersion: "27.1", state: "Shutdown",
+                            model: "XIDE Simulator", isAvailable: true, isYcodeRemote: true, isFoldable: false)
         let hub = DevicesController(devices: [], simulators: [row])
         let w = hub.makeWindow()
         w.setFrameAutosaveName("")

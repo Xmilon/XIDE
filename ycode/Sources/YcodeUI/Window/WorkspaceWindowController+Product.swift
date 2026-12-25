@@ -58,12 +58,12 @@ extension WorkspaceWindowController {
     @objc public func profileWithoutBuilding(_ sender: Any?) { profileScheme(building: false) }
 
     /// The text shown when the destination cannot be profiled yet.
-    static let profilingUnavailable = "Gauge records apps on the Ycode simulator (experimental); it cannot record apps on this Mac yet. Choose a Ycode simulator destination."
+    static let profilingUnavailable = "Gauge records apps on XIDE's simulator (experimental); it cannot record apps on this Mac yet. Choose a simulator destination."
 
     @discardableResult
     func profileScheme(building: Bool, rate: Int = GaugeSettings.sampleRate) -> GaugeWindowController? {
         guard let d = session.destination, d.isYcodeRemoteSimulator else {
-            session.appendConsole("Ycode: Gauge: \(Self.profilingUnavailable)\n", kind: .debugger)
+            session.appendConsole("XIDE: Gauge: \(Self.profilingUnavailable)\n", kind: .debugger)
             // A sheet on a shown window; never an application-modal alert.
             if let window, window.isVisible {
                 let alert = NSAlert()

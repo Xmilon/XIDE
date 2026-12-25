@@ -46,7 +46,7 @@ $env:SWIFTTERM_BUILD_DIRTY = '0'
 $rc = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\rc.exe" | Sort-Object FullName | Select-Object -Last 1
 [IO.File]::WriteAllText("$work\xide.rc", '1 ICON "' + "$root\packaging\icon\xide.ico".Replace('\', '\\') + '"')
 Invoke-Tool "`"$($rc.FullName)`" /nologo /fo $work\xide.res $work\xide.rc"
-$flags = "-c release --debug-info-format none -j $Jobs -Xlinker $work\xide.res -Xswiftc -file-prefix-map -Xswiftc $root=xide -Xcc -ffile-prefix-map=$root=xide -Xcxx -ffile-prefix-map=$root=xide"
+$flags = "-c release -debug-info-format none -j $Jobs -Xlinker $work\xide.res -Xswiftc -file-prefix-map -Xswiftc $root=xide -Xcc -ffile-prefix-map=$root=xide -Xcxx -ffile-prefix-map=$root=xide"
 foreach ($part in @{ In = "$root\ycode"; Tools = 'ycode-ide', 'ycode-bsp', 'xide-ios' }, @{ In = "$root\ycode\Tools\ycode-sdk-macros"; Tools = 'ycode-sdk-macros', 'ycode-foundation-macros' }) {
     foreach ($tool in $part.Tools) { Invoke-Tool "swift build --package-path $($part.In) $flags --product $tool" }
     $bin = cmd.exe /d /c "swift build --package-path $($part.In) -c release --show-bin-path 2>nul" | Select-Object -Last 1

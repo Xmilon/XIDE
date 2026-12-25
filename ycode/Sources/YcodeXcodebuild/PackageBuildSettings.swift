@@ -31,7 +31,7 @@ enum PackageBuildSettings {
     static func provider(_ ctx: XcodebuildContext) throws(XcodebuildFailure) -> SettingsProvider {
         if let p = ctx.settingsProvider { return p }
         guard let helper = SwiftBuildSettingsProvider.locate(environment: ctx.environment, executableDirectory: ctx.executableDirectory) else {
-            throw XcodebuildFailure("Showing a Swift package's build settings needs the ycode-swb helper (swift-build), which was not found. It ships with Ycode; set YCODE_SWB to its path.",
+            throw XcodebuildFailure("Showing a Swift package's build settings needs the ycode-swb helper (swift-build), which was not found. XIDE's packages do not contain it: build ycode/Tools/ycode-swb from XIDE's source and set YCODE_SWB to its path.",
                                     exitCode: ExitCode.software)
         }
         return SwiftBuildSettingsProvider(helper: helper)

@@ -81,7 +81,7 @@ public final class AboutWindowController: NSWindowController {
         guard let content = window?.contentView else { return }
         let icon = NSImageView(image: ProductIcon.image)
         icon.imageScaling = .scaleProportionallyUpOrDown
-        icon.setAccessibilityLabel("Ycode icon")
+        icon.setAccessibilityLabel("XIDE icon")
         NSLayoutConstraint.activate([icon.widthAnchor.constraint(equalToConstant: 112), icon.heightAnchor.constraint(equalToConstant: 112)])
         let name = NSTextField(labelWithString: ProductIdentity.name)
         name.font = .systemFont(ofSize: 24, weight: .bold)

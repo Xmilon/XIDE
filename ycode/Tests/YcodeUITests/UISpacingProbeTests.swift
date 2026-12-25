@@ -87,8 +87,8 @@ import YcodeSubprocess
         sw.close()
 
         // Device Hub with one shut-down simulator row (no simctl).
-        let row = DeviceRow(name: "Phone (Ycode)", identifier: "probe-1", platform: "iOS", osVersion: "27.1", state: "Shutdown",
-                            model: "Ycode Simulator", isAvailable: true, isYcodeRemote: true, isFoldable: false)
+        let row = DeviceRow(name: "Phone (XIDE)", identifier: "probe-1", platform: "iOS", osVersion: "27.1", state: "Shutdown",
+                            model: "XIDE Simulator", isAvailable: true, isYcodeRemote: true, isFoldable: false)
         let hub = DevicesController(devices: [], simulators: [row])
         let hw = hub.makeWindow()
         hw.setFrameAutosaveName("")

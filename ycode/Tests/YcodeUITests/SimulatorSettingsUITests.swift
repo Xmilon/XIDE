@@ -32,8 +32,8 @@ import YcodeSimFeatures
         """
 
     func row(booted: Bool) -> DeviceRow {
-        DeviceRow(name: "iPhone Duo (Ycode)", identifier: "h:/data/ycode/devices/ycode-device", platform: "iOS", osVersion: "27.1",
-                  state: booted ? "Booted" : "Shutdown", model: "Ycode Simulator (Linux)", isAvailable: true,
+        DeviceRow(name: "iPhone Duo (XIDE)", identifier: "h:/data/ycode/devices/ycode-device", platform: "iOS", osVersion: "27.1",
+                  state: booted ? "Booted" : "Shutdown", model: "XIDE Simulator (Linux)", isAvailable: true,
                   isYcodeRemote: true, isFoldable: false)
     }
 
@@ -141,7 +141,7 @@ import YcodeSimFeatures
 
     @Test func simulateLocationMenu() async {
         let d = DebugAreaController()
-        #expect(d.simulateLocationMenu().items.last?.title == "Location simulation needs a run on the Ycode simulator")
+        #expect(d.simulateLocationMenu().items.last?.title == "Location simulation needs a run on the XIDE simulator")
         var words: [[String]] = []
         d.simulatorRunKey = { "dev.x#1" }
         d.simulateLocationHandler = { w in words.append(w); return (true, "ok") }

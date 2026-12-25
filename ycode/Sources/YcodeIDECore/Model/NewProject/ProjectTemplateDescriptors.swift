@@ -130,8 +130,8 @@ public enum ProjectTemplates {
     }
 
     static let id = TemplateFields.identity
-    static let objcUnavailable = "Ycode writes this template in Swift only."
-    static let metal4Unavailable = "Ycode has no Metal 4 renderer yet."
+    static let objcUnavailable = "XIDE writes this template in Swift only."
+    static let metal4Unavailable = "XIDE has no Metal 4 renderer yet."
 
     /// Language: Swift, with Objective-C drawn disabled (Ycode writes Swift only).
     static let swiftOnlyLanguage = TemplateOptionField(ID.language, "Language", .popUp(["Swift", TemplateChoice("Objective-C", unavailable: objcUnavailable)]),
@@ -178,7 +178,7 @@ public enum ProjectTemplates {
     static let audioUnitFields: [TemplateOptionField] = id + [
         TemplateOptionField(ID.organizationName, "Organization Name", .text, placeholder: "Your Company", required: true),
         TemplateOptionField(ID.audioUnitType, "Audio Unit Type", .popUp(["Instrument", "Generator", "Effect", "Music Effect", "MIDI Processor",
-                                                                         TemplateChoice("Speech Synthesizer", unavailable: "Ycode has no speech synthesizer unit yet.")]),
+                                                                         TemplateChoice("Speech Synthesizer", unavailable: "XIDE has no speech synthesizer unit yet.")]),
                             default: "MIDI Processor"),
         TemplateOptionField(ID.subtypeCode, "Subtype Code", .text, placeholder: "Exactly 4 characters", required: true, persisted: false),
         TemplateOptionField(ID.manufacturerCode, "Manufacturer Code", .text, placeholder: "Exactly 4 characters, at least one upper-case",
@@ -199,7 +199,7 @@ public enum ProjectTemplates {
               id + [TemplateFields.testing, documentStorage(false)], "documentApp"),
             d(mp, appSection, "Foveated Streaming App", 10, "An iOS sender app and a visionOS receiver app that stream to each other", "eye",
               id + [platform(ID.iOSPlatform, "Include iOS Application"), platform(ID.visionOSPlatform, "Include visionOS Application")],
-              "unavailable", unavailable: "Ycode cannot create this template yet: it needs a streaming package Ycode does not have."),
+              "unavailable", unavailable: "XIDE cannot create this template yet: it needs a streaming package XIDE does not have."),
             d(mp, appSection, "Game", 10, "A game for iOS, tvOS, macOS and visionOS in the chosen game technology", "gamecontroller",
               id + [gameType(["RealityKit", "SceneKit", "SpriteKit", "Metal 4", "Metal"], default: "RealityKit"), swiftOnlyLanguage,
                     platform(ID.iOSPlatform, "Include iOS Application"),
@@ -223,7 +223,7 @@ public enum ProjectTemplates {
             d(ios, appSection, "Augmented Reality App", 11, "An iOS AR app (RealityKit, SceneKit, SpriteKit or Metal)", "camera.viewfinder",
               id + [TemplateOptionField(ID.contentTechnology, "Content Technology", .popUp([
                         "RealityKit", TemplateChoice("SceneKit", title: "SceneKit (Deprecated)"), "SpriteKit",
-                        TemplateChoice("Metal", unavailable: "Ycode has no AR Metal renderer yet."),
+                        TemplateChoice("Metal", unavailable: "XIDE has no AR Metal renderer yet."),
                     ]), default: "RealityKit"),
                     TemplateFields.interface.with(choices: [TemplateChoice("SwiftUI", requires: [.is(ID.contentTechnology, "RealityKit")]),
                                                             TemplateChoice("Storyboard", requires: [.not(ID.contentTechnology, "RealityKit")])]),
@@ -231,9 +231,17 @@ public enum ProjectTemplates {
             d(ios, appSection, "App Playground", 12, "A Swift Playgrounds app package (.swiftpm)", "play.rectangle",
               [TemplateFields.productName.with(label: "App Name"), TemplateFields.team, TemplateFields.organization, TemplateFields.bundleIdentifier],
               "appPlayground", save: "My App"),
-            // XIDE: ProjectGenerator+Phone.swift
-            d(ios, phone, "iPhone App", 1, "A SwiftUI app that XIDE builds here and runs on your iPhone", "iphone", id, "phoneApp"),
-            d(ios, phone, "iPhone Tweak", 2, "A change to another app, built as a .deb for XLauncher", "puzzlepiece.extension",
+            // XIDE: ProjectGenerator+Phone.swift, ProjectGenerator+PhoneKinds.swift
+            d(ios, phone, "iPhone App", 1, "A SwiftUI or UIKit app that XIDE builds here and runs on your iPhone", "iphone",
+              id + [TemplateFields.interface.with(choices: ["SwiftUI", "UIKit"])], "phoneApp"),
+            d(ios, phone, "iPhone Game", 2, "A game with SpriteKit, SceneKit or Metal", "gamecontroller",
+              id + [gameType(["SpriteKit", "SceneKit", "Metal"], default: "SpriteKit")], "phoneGame"),
+            d(ios, phone, "iPhone Document App", 3, "An app that opens and saves its own kind of file", "doc.richtext", id, "phoneDocumentApp"),
+            d(ios, phone, "iPhone AR App", 4, "An app that places 3D objects in the camera’s picture", "camera.viewfinder", id, "phoneARApp"),
+            d(ios, phone, "iPhone App with Widget", 5, "An app and its Home Screen widget. The widget does not work inside XLauncher.",
+              "square.grid.2x2", id, "phoneWidgetApp"),
+            d(ios, phone, "iPhone Library", 6, "Swift code for several apps, with a small app to try it", "shippingbox", id, "phoneLibrary"),
+            d(ios, phone, "iPhone Tweak", 7, "A change to another app, built as a .deb for XLauncher", "puzzlepiece.extension",
               id + [TemplateFields.language], "phoneTweak"),
             d(ios, appSection, "Sticker Pack App", 30, "A Messages sticker pack with no code", "face.smiling", id, "stickerPackApp"),
             d(ios, appSection, "iMessage App", 31, "A Messages-only app with an iMessage extension", "message", id + [swiftOnlyLanguage], "iMessageApp"),
@@ -257,12 +265,12 @@ public enum ProjectTemplates {
               id + [renderer.with(default: "Metal", choices: ["Metal", TemplateChoice("Metal 4", unavailable: metal4Unavailable)]),
                     TemplateOptionField(ID.immersiveSpace, "Immersive Space", .popUp(["Progressive", "Full"]), default: "Full"),
                     TemplateFields.testing], "unavailable",
-              unavailable: "Ycode cannot create this template yet: it has no remote immersive-space renderer."),
+              unavailable: "XIDE cannot create this template yet: it has no remote immersive-space renderer."),
             d(mac, appSection, "Command Line Tool", 50, "A command-line tool (Swift, Objective-C, C++ or C)", "terminal",
               id + [TemplateFields.language.with(choices: ["Swift", "Objective-C", "C++", "C"])], "commandLineTool"),
             d(mac, appSection, "Safari Extension App", nil, "A macOS app with a Safari web or app extension", "globe",
               id + [TemplateOptionField(ID.safariExtensionType, "Type", .popUp([
-                        TemplateChoice("Safari App Extension", unavailable: "Ycode writes Safari Web Extensions only."), "Safari Web Extension",
+                        TemplateChoice("Safari App Extension", unavailable: "XIDE writes Safari Web Extensions only."), "Safari Web Extension",
                     ]), default: "Safari Web Extension"), swiftOnlyLanguage, TemplateFields.testing], "safariExtensionApp"),
             d(mac, lib, "Framework", 1, "A macOS framework", "shippingbox", id + libraryLanguage, "framework"),
             d(mac, lib, "Library", 10, "A dynamic or static library (Cocoa, C++ STL or plain C)", "building.columns",
@@ -351,6 +359,24 @@ public enum ProjectTemplates {
             p("macOS", "Executable", "Command-Line Tool", 100, "tool", [], "MyTool", "terminal.fill", "A command-line tool with argument parsing"),
             p("macOS", "Executable", "Executable", 200, "executable", [], "MyExecutable", "play", "An executable package"),
         ])
+    }()
+
+    /// XIDE: this computer's tab; the destination that builds and runs these packages has the same name.
+    static let computer = "My Computer"
+
+    /// XIDE: what New Project offers on Linux and Windows. Only Apple's tools
+    /// build the other kinds; these are all Swift packages.
+    public static let buildable: TemplateChooserCatalog = {
+        let tool = ProjectTemplateDescriptor(id: "computer.command-line-tool", platform: computer, section: "Executable", title: "Command Line Tool", sortKey: 1,
+                                             summary: "A program for the terminal (Swift, C or C++)", symbol: "terminal",
+                                             fields: [TemplateFields.productName, TemplateFields.language.with(choices: ["Swift", "C", "C++"])],
+                                             generator: "commandLinePackage")
+        let others = packages.templates(platform: "Multiplatform").map { d in
+            var d = d
+            d.platform = computer
+            return d
+        }
+        return TemplateChooserCatalog(tabs: ["iOS", computer], templates: all.filter { $0.section == phone } + [tool] + others)
     }()
 
     public static func templates(platform: String) -> [ProjectTemplateDescriptor] { projects.templates(platform: platform) }

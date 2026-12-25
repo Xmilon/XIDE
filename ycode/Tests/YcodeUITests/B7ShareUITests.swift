@@ -157,7 +157,7 @@ private let worktree = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         let c = DevicesController(devices: [], simulators: [])
         var row = DeviceRow(name: "iPhone Duo", identifier: "host:/data/devices/iphone-duo", platform: "iOS", osVersion: "27.1", state: "Booted",
                             model: "iPhone Duo", isAvailable: true)
-        #expect(c.shareMenuItems(for: row).isEmpty, "not a Ycode simulator")
+        #expect(c.shareMenuItems(for: row).isEmpty, "not a XIDE simulator")
         row.isYcodeRemote = true
         let items = c.shareMenuItems(for: row)
         #expect(items.count == 2 && items[0].isSeparatorItem && items[1].title == "Share…" && items[1].isEnabled)

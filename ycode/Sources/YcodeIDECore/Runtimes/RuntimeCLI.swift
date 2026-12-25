@@ -9,7 +9,7 @@ public enum RuntimeCLI {
     public static let usage = """
         usage: ycode sim runtimes check [--platform iOS|watchOS|tvOS|visionOS]... [--min VERSION] [--host user@host --data DIR]
                ycode sim runtimes script
-          check   prints the checklist: this machine's runtimes (CoreSimulator's on a Mac, Ycode's folder on Linux), and with
+          check   prints the checklist: this machine's runtimes (CoreSimulator's on a Mac, XIDE's folder on Linux), and with
                   --host the host's checks and runtimes (ssh with a key; never a password)
           script  prints the simulator host's setup script (bash; --report changes nothing): ycode sim runtimes script > ycode-host-setup
         """
@@ -66,7 +66,7 @@ public enum RuntimeCLI {
                 let who: String
                 switch x.owner {
                 case .coreSimulator: who = "Xcode's (read-only)"
-                case .ycode: who = "Ycode's"
+                case .ycode: who = "XIDE's"
                 case .external: who = "configured"
                 }
                 out.append("  \(x.title)  \(x.sizeText)  \(x.isUsable ? "ready" : x.availabilityError ?? x.state)  \(who)")

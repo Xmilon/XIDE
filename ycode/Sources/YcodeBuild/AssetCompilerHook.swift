@@ -43,7 +43,7 @@ public enum AssetCompilerHook {
 
     /// `#!/bin/sh` that runs `ycode assets compile` with every argument.
     public static func wrapperScript(ycode: String) -> String {
-        "#!/bin/sh\n# Written by Ycode: the asset catalog compiler swift-build runs (YCODE_ASSET_COMPILER=ycode).\n"
+        "#!/bin/sh\n# Written by XIDE: the asset catalog compiler swift-build runs (YCODE_ASSET_COMPILER=ycode).\n"
             + "exec '\(ycode.replacingOccurrences(of: "'", with: "'\\''"))' assets compile \"$@\"\n"
     }
 

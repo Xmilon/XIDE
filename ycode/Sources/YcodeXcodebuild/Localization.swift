@@ -151,7 +151,7 @@ enum Localization {
         return out
     }
 
-    static let toolAttributes = "tool-id=\"org.ycode.ycodebuild\" tool-name=\"Ycode\" tool-version=\"\(YcodeVersion.version)\" build-num=\"\(YcodeVersion.build)\""
+    static let toolAttributes = "tool-id=\"org.ycode.ycodebuild\" tool-name=\"XIDE\" tool-version=\"\(YcodeVersion.version)\" build-num=\"\(YcodeVersion.build)\""
 
     static func xliff(files: [(original: String, units: [Unit])], sourceLanguage: String, targetLanguage: String) -> String {
         var x = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -279,7 +279,7 @@ enum Localization {
                 }
                 let contents: [String: Any] = [
                     "developmentRegion": development, "project": project.url.lastPathComponent, "targetLocale": lang, "version": "1.0",
-                    "toolInfo": ["toolBuildNumber": YcodeVersion.build, "toolID": "org.ycode.ycodebuild", "toolName": "Ycode", "toolVersion": YcodeVersion.version],
+                    "toolInfo": ["toolBuildNumber": YcodeVersion.build, "toolID": "org.ycode.ycodebuild", "toolName": "XIDE", "toolVersion": YcodeVersion.version],
                 ]
                 try JSONText.render(contents).write(toFile: bundle + "/contents.json", atomically: true, encoding: .utf8)
             } catch {

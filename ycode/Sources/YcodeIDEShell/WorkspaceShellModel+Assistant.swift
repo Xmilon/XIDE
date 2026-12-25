@@ -119,7 +119,7 @@ extension WorkspaceShellModel {
                 try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try diff.proposed.write(to: url, atomically: true, encoding: .utf8)
             } catch {
-                return "Ycode could not create \(url.lastPathComponent): \(error.localizedDescription)"
+                return "XIDE could not create \(url.lastPathComponent): \(error.localizedDescription)"
             }
             open(path)
             return nil
@@ -135,7 +135,7 @@ extension WorkspaceShellModel {
             return "\(e.name) changed since the review; ask again or review the proposal again."
         }
         Self.replaceChangedPart(of: e.buffer, with: diff.proposed)
-        if save, !saveCurrent() { return "Ycode could not save \(e.name)." }
+        if save, !saveCurrent() { return "XIDE could not save \(e.name)." }
         return nil
     }
 

@@ -234,7 +234,7 @@ extension IBDocument {
         out.append(IBInspectorSection("User Defined Runtime Attributes",
                                       runtimeAttributes(of: id).map { .runtimeAttribute(keyPath: $0.keyPath, type: $0.type, value: $0.value) }))
         out.append(IBInspectorSection("Document", [
-            .text(label: "Label", target: id, attribute: "userLabel", value: o.attribute("userLabel") ?? "", placeholder: "Ycode Specific Label"),
+            .text(label: "Label", target: id, attribute: "userLabel", value: o.attribute("userLabel") ?? "", placeholder: "XIDE Specific Label"),
             .info(label: "Object ID", value: o.id),
             .info(label: "Lock", value: "Inherited - (Nothing)"),
             .text(label: "Localizer Hint", target: id, attribute: "comment", value: o.attribute("comment") ?? "", placeholder: "Comment For Localizer"),

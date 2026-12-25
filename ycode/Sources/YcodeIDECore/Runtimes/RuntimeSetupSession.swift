@@ -254,29 +254,29 @@ public final class RuntimeSetupSession {
     func confirmationFor(_ action: RuntimeAction) -> RuntimeConfirmation {
         switch action {
         case .importImage(let path, let tool):
-            return RuntimeConfirmation(title: "Add Runtime to This Mac", message: "Ycode will run this command to add \((path as NSString).lastPathComponent) to CoreSimulator. It may take several minutes.",
+            return RuntimeConfirmation(title: "Add Runtime to This Mac", message: "XIDE will run this command to add \((path as NSString).lastPathComponent) to CoreSimulator. It may take several minutes.",
                                        command: RuntimeCommands.line(tool.command(file: path)), confirmTitle: "Add Runtime", action: action)
         case .copyToThisMachine(let source, let r):
-            return RuntimeConfirmation(title: "Copy \(r.title)", message: "Ycode will copy the RuntimeRoot (\(r.sizeText)) into its folder on this computer.",
+            return RuntimeConfirmation(title: "Copy \(r.title)", message: "XIDE will copy the RuntimeRoot (\(r.sizeText)) into its folder on this computer.",
                                        command: RuntimeCommands.copyLocal(source: source, folder: folder, record: r, markerJSON: "<ycode-runtime.json>", rsync: "rsync"),
                                        confirmTitle: "Copy", action: action)
         case .copyToHost(let source, let r, let host):
             let t = transferFor(source: source, record: r)
             let resumes = report?.check("transfer") != nil
             return RuntimeConfirmation(title: resumes ? "Resume Copy to \(host)" : "Copy \(r.title) to \(host)",
-                                       message: "Ycode will copy the RuntimeRoot (\(RuntimeSize.format(t.totalBytes))) to \(choices.host.runtimesFolder) on the host with your ssh key. If the copy stops, copying again resumes it.",
+                                       message: "XIDE will copy the RuntimeRoot (\(RuntimeSize.format(t.totalBytes))) to \(choices.host.runtimesFolder) on the host with your ssh key. If the copy stops, copying again resumes it.",
                                        command: t.shownCommand(), confirmTitle: resumes ? "Resume" : "Copy", action: action)
         case .remove(let r):
             let path = removalPath(r) ?? "?"
             let cmd = RuntimeCommands.remove(path: path, folder: r.location == .thisMachine ? folder : choices.host.runtimesFolder) ?? "(refused)"
             let shown = r.location == .thisMachine ? cmd : "ssh \(choices.host.destination.shellQuoted) \(cmd.shellQuoted)"
-            return RuntimeConfirmation(title: "Remove \(r.title)?", message: "Ycode copied this runtime; removing it frees \(r.sizeText) on \(r.location.title). Devices that use it stop working until it is copied again.",
+            return RuntimeConfirmation(title: "Remove \(r.title)?", message: "XIDE copied this runtime; removing it frees \(r.sizeText) on \(r.location.title). Devices that use it stop working until it is copied again.",
                                        command: shown, confirmTitle: "Remove", isDestructive: true, action: action)
         case .downloadWithXcode, .downloadDirect, .installDecryptor:
             return downloads.confirmation(for: action)!
         case .provisionApply:
             let steps = hostSetup?.userSteps.map { "# \($0.id)\n\($0.command)" }.joined(separator: "\n") ?? ""
-            return RuntimeConfirmation(title: "Apply Setup on \(choices.host.hostName)", message: "Ycode will run the setup script with --apply on the host, as your user. It runs these steps and none that need root:",
+            return RuntimeConfirmation(title: "Apply Setup on \(choices.host.hostName)", message: "XIDE will run the setup script with --apply on the host, as your user. It runs these steps and none that need root:",
                                        command: steps.isEmpty ? "ssh \(choices.host.destination) " + setupInvocation.streamedCommand(mode: "apply") : steps,
                                        confirmTitle: "Apply", action: action)
         }
@@ -442,10 +442,10 @@ public final class RuntimeSetupSession {
         var out: [String] = []
         if machine.isMac {
             let named = RemoteSimulatorSettings.load(defaults).destination == host.destination
-            out.append(named ? "Settings ▸ Components ▸ Simulator Host names \(host.destination): the runtimes Ycode copies there become run destinations."
+            out.append(named ? "Settings ▸ Components ▸ Simulator Host names \(host.destination): the runtimes XIDE copies there become run destinations."
                              : "Name \(host.destination) in Settings ▸ Components ▸ Simulator Host to run on its devices.")
         } else {
-            out.append("Pair this computer with the host over Ycode's link (ycode sim remote pair) to see its devices as run destinations.")
+            out.append("Pair this computer with the host over XIDE's link (ycode sim remote pair) to see its devices as run destinations.")
         }
         if let root = report?.host.first(where: { $0.isUsable && $0.isRemovable })?.runtimeRoot {
             out.append("Over the link, the host boots the runtimes its simhost.env names, for example YCODE_SIM_RUNTIME=\(root)")

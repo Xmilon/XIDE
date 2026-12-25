@@ -270,7 +270,7 @@ struct StandInIssuer {
         let forged = OpenAIAccount(configuration: issuer.config, store: MemorySecretStore(), openURL: issuer.browser(wrongState: true))
         await #expect(throws: AssistantError.self) { try await forged.signIn() }
         let noBrowser = OpenAIAccount(configuration: issuer.config, store: MemorySecretStore()) { _ in false }
-        await #expect(throws: AssistantError.signIn("Ycode could not open the browser.")) { try await noBrowser.signIn() }
+        await #expect(throws: AssistantError.signIn("XIDE could not open the browser.")) { try await noBrowser.signIn() }
         let silent = OpenAIAccount(configuration: issuer.config, store: MemorySecretStore()) { _ in true }
         await silent.setSignInTimeout(0.3)
         await #expect(throws: AssistantError.signIn("Sign-in timed out. Try again.")) { try await silent.signIn() }

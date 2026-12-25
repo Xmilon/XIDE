@@ -93,7 +93,7 @@ public struct RuntimeInstaller: Sendable {
             }
             let dest = folder + "/" + record.folderName
             if fm.fileExists(atPath: dest) {
-                guard replace else { throw RuntimeDownloadError.install("\(record.title) is already in Ycode's folder (\(dest)); remove it first") }
+                guard replace else { throw RuntimeDownloadError.install("\(record.title) is already in XIDE's folder (\(dest)); remove it first") }
             }
             let incoming = dest + RuntimeFolders.incomingSuffix
             try? fm.removeItem(atPath: incoming)

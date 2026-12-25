@@ -88,7 +88,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             #expect(!wc.navigator.showsCodingAssistant && wc.leftPanesControl.isSelected(forSegment: 0))
             // Menus: Integrate, bookmarks, unavailable items disabled.
             #expect(CommandTable.command(titled: "Add Line Bookmark") != nil && CommandTable.command(titled: "Jump to Next Bookmark") != nil)
-            let unavailable = CommandTable.command(titled: "Ycode Extensions…")
+            let unavailable = CommandTable.command(titled: "XIDE Extensions…")
             #expect(unavailable?.action.hasPrefix("ycodeUnavailable") == true)
             #expect(!wc.responds(to: Selector(unavailable!.action)))
             _ = try WindowSnapshotTests().render(wc.window!.contentView!.superview!, to: "reference-toolbar.png")

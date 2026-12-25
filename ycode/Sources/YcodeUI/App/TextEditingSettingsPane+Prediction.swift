@@ -97,7 +97,7 @@ extension TextEditingSettingsPane {
     }
 
     static let predictionPrivacyNote = """
-    Suggestions come from a model you run. Ycode sends the code around the insertion point (and short parts of other open files) to the address above, nothing else, and only while the switch is on. With the default address this stays on this Mac. Tab accepts what is shown, Option-Tab all of it, Control-Tab the next word; Escape dismisses; hold Option to see every line.
+    Suggestions come from a model you run. XIDE sends the code around the insertion point (and short parts of other open files) to the address above, nothing else, and only while the switch is on. With the default address this stays on this Mac. Tab accepts what is shown, Option-Tab all of it, Control-Tab the next word; Escape dismisses; hold Option to see every line.
     """
 
     /// Test: asks the backend whether it answers and which models it has.

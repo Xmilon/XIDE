@@ -80,9 +80,9 @@ import YcodeSimFeatures
 
     @Test func deviceErrorsAndUsageErrorsAreReadable() {
         let h = booted()
-        h.runner.on("'agent' 'act'", 0, "error: no app with Ycode's UI agent is running\n")
+        h.runner.on("'agent' 'act'", 0, "error: no app with XIDE's UI agent is running\n")
         #expect(Ycrun.main(["ui", "snapshot"], env: h.env()) == 1)
-        #expect(h.err.joined().contains("no app with Ycode's UI agent is running"))
+        #expect(h.err.joined().contains("no app with XIDE's UI agent is running"))
         #expect(Ycrun.main(["ui", "tap"], env: h.env()) == YcrunExit.usage)
         #expect(Ycrun.main(["ui", "frobnicate"], env: h.env()) == YcrunExit.usage)
     }

@@ -101,7 +101,7 @@ public enum FleetPause {
         switch r.status {
         case 0: return parse(r.text) ?? Timing()
         case 6: throw YcrunError("\(d.name) is still settling after its start (the launcher watches a new run for up to a minute or two): try again shortly")
-        case 3: throw YcrunError("\(d.name) was not started by ycrun (Ycode's IDE or another program runs it): only devices ycrun started can be paused")
+        case 3: throw YcrunError("\(d.name) was not started by ycrun (XIDE or another program runs it): only devices ycrun started can be paused")
         case 5: throw YcrunError("\(d.name) is already paused")
         default: throw YcrunError("could not pause \(d.name): \(SimctlFormat.lastLines(r))")
         }

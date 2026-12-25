@@ -77,7 +77,7 @@ enum B7TVOSIDEDriver {
         func device(_ name: String, _ type: String, _ rt: String) -> Destination {
             ShellRemoteRun.destination(host: "stand-in", device: LinkDeviceInfo(name: name, deviceType: type, runtime: rt, state: "shutdown"))
         }
-        let host = DestinationGroup(title: "Ycode Simulator, \(ExperimentalNotice.label) (stand-in)", destinations: [
+        let host = DestinationGroup(title: "XIDE Simulator, \(ExperimentalNotice.label) (stand-in)", destinations: [
             device("iPhone-18-Pro", "iphone-18-pro", "/stand-in/iOS-27.2-24B8117/RuntimeRoot"),
             device("Apple-TV-4K-1080p", YcodeSimulatorDeviceType.appleTV4K1080p.id, runtime),
             device("Apple-TV-4K", YcodeSimulatorDeviceType.appleTV4K.id, runtime),
@@ -102,11 +102,11 @@ enum B7TVOSIDEDriver {
         await ShellDriver.pause(0.3)
 
         // Device Hub: the TVs and the iPhone on the stand-in host.
-        let tvs = [DeviceHubDevice(host: "stand-in", name: "Apple TV 4K (3rd generation) (at 1080p) (Ycode)",
+        let tvs = [DeviceHubDevice(host: "stand-in", name: "Apple TV 4K (3rd generation) (at 1080p) (XIDE)",
                                    deviceType: YcodeSimulatorDeviceType.appleTV4K1080p.id, runtime: runtime, state: "shutdown"),
-                   DeviceHubDevice(host: "stand-in", name: "Apple TV 4K (3rd generation) (Ycode)",
+                   DeviceHubDevice(host: "stand-in", name: "Apple TV 4K (3rd generation) (XIDE)",
                                    deviceType: YcodeSimulatorDeviceType.appleTV4K.id, runtime: runtime, state: "shutdown"),
-                   DeviceHubDevice(host: "stand-in", name: "iPhone 18 Pro (Ycode)", deviceType: "iphone-18-pro",
+                   DeviceHubDevice(host: "stand-in", name: "iPhone 18 Pro (XIDE)", deviceType: "iphone-18-pro",
                                    runtime: "/stand-in/iOS-27.2-24B8117/RuntimeRoot", state: "shutdown")]
         let hub = app.deviceHub
         hub.backend = DeviceHubStandInBackend(devices: tvs)

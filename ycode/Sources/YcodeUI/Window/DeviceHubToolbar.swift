@@ -38,7 +38,7 @@ final class DeviceHubToolbar: NSObject, NSToolbarDelegate, NSMenuDelegate, NSToo
     static let resize = NSToolbarItem.Identifier("hub.resizeMode")
     /// The inspector tabs' symbols: sliders, a document, a plain "i" (§11.4).
     static let tabSymbols = ["slider.horizontal.3", "doc.text", "info"]
-    static let resizeHelp = "Enter resize mode (not available: Ycode’s simulator does not resize apps yet)"
+    static let resizeHelp = "Enter resize mode (not available: XIDE’s simulator does not resize apps yet)"
     static let zoom = NSToolbarItem.Identifier("hub.zoom")
     static let open = NSToolbarItem.Identifier("hub.openInNewWindow")
     static let more = NSToolbarItem.Identifier("hub.more")

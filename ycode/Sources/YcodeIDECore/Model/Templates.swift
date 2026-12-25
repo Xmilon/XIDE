@@ -434,15 +434,22 @@ public enum NewProjectPicker {
         public var subtitle: String
     }
     /// The picker rows, in order; see `template(forRow:)`.
-    public static let rows: [Row] = [
-        Row(title: "App", subtitle: "SwiftUI app for your iPhone"),
-        Row(title: "Command Line Tool", subtitle: "Terminal program for macOS"),
-        Row(title: "Package…", subtitle: "Swift package library"),
-        Row(title: "Playground", subtitle: "Explore previews & playgrounds in a Swift file"),
-        Row(title: "Choose Template…", subtitle: "Other apps, libraries, and games…"),
-    ]
+    public static let rows: [Row] = {
+        var rows = [
+            Row(title: "App", subtitle: "SwiftUI app for your iPhone"),
+            Row(title: "Command Line Tool", subtitle: "Terminal program for macOS"),
+            Row(title: "Package…", subtitle: "Swift package library"),
+            Row(title: "Playground", subtitle: "Explore previews & playgrounds in a Swift file"),
+            Row(title: "Choose Template…", subtitle: "Other apps, libraries, and games…"),
+        ]
+        #if !os(macOS)   // XIDE: only Apple's tools build an App Playground
+        rows[1].subtitle = "Terminal program for this computer"
+        rows.remove(at: 3)
+        #endif
+        return rows
+    }()
     /// The index in `rows` of "Choose Template…", which opens the full sheet.
-    public static let chooseTemplateIndex = 4
+    public static let chooseTemplateIndex = rows.count - 1
 
     /// Ycode's own template behind a row (nil: the template sheet).
     public static func template(forRow i: Int) -> ProjectTemplate? {

@@ -144,7 +144,7 @@ public struct HealthValidationError: Error, Equatable, CustomStringConvertible, 
 public enum HealthValidation {
     /// What a read-only type gets at import.
     public static func readOnlyMessage(_ type: HealthType) -> String {
-        "\(type.identifier) is read-only for apps: HealthKit refuses to save it (health-simulation.md §3.2), so Ycode's agent "
+        "\(type.identifier) is read-only for apps: HealthKit refuses to save it (health-simulation.md §3.2), so XIDE's agent "
             + "cannot write it. Seed it into a shut-down device instead: ycode-sim --device DEV --health seed <file> (HEALTH-3)."
     }
 

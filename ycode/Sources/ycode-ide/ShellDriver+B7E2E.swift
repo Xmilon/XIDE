@@ -11,9 +11,7 @@ import OVPlatform
 // whole way in the Linux IDE on arm64 Linux, the simulator on the same
 // machine (docs/E2E-LINUX.md):
 //
-//   new-project, new-project-options, new-project-save
-//                     File ▸ New ▸ Project… ▸ iOS ▸ App, its options, Save
-//   workspace         the new project open, ContentView.swift in the editor
+//   workspace         a new iOS ▸ App project open, ContentView.swift in the editor
 //   destination-menu  Product ▸ Destination with this computer's devices
 //   running           after Run (⌘R): the build, the launch, the console
 //   device            the device's screen (the app's first frame settled)
@@ -46,27 +44,15 @@ extension ShellDriver {
         let size = (env["YCODE_B7E2E_SIZE"] ?? "1800x1190").split(separator: "x").compactMap { Double($0) }
         if size.count == 2 { OpenViewsAutomation.resize(to: CGSize(width: size[0], height: size[1])); await pause(0.5) }
 
-        // 1. File ▸ New ▸ Project… ▸ iOS ▸ App.
+        // 1. An iOS ▸ App project (the sheet offers no Xcode projects here).
         if app.workspace == nil || env["YCODE_B7E2E_NEW"] == "1" {
             try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
             let target = dir + "/" + name
             if FileManager.default.fileExists(atPath: target) { try? FileManager.default.removeItem(atPath: target) }
-            app.showNewProject()
-            guard let m = app.newProject else { say("b7e2e: no New Project sheet"); return }
-            m.setPlatform("iOS")
-            m.select("ios.app")
-            await shot("new-project")
-            m.next()
-            m.setOption(TemplateOptionID.productName, name)
-            m.setOption(TemplateOptionID.organizationIdentifier, "com.example")
-            await shot("new-project-options")
-            m.next()
-            m.location = dir
-            m.saveAs = name
-            m.createGitRepository = false
-            await shot("new-project-save")
-            guard let created = app.createNewProject() else { say("b7e2e: Create failed: \(m.error ?? "no reason")"); return }
-            say("b7e2e created: \(created.openURL.path)")
+            var made = ""
+            guard NewProjectCLI.run(["--template", "ios.app", "--name", name, "--org", "com.example", "--option", "testingSystem=Swift Testing", dir],
+                                    out: { made = $0 }, err: { say("b7e2e: \($0)") }) == 0, app.open(path: made) else { say("b7e2e: Create failed"); return }
+            say("b7e2e created: \(made)")
             await pause(1.5)
         }
         guard let w = app.workspace else { say("b7e2e: no workspace"); return }
@@ -100,7 +86,7 @@ extension ShellDriver {
         let first = w.localSimRun?.timings ?? ShellIOSRunTimings()
 
         // 4. An edit, then Run again: an incremental build and a restored device.
-        edit(w, path: content, replace: "Text(\"\(name)\")", with: "Text(\"Hello from Ycode on Linux\")")
+        edit(w, path: content, replace: "Text(\"\(name)\")", with: "Text(\"Hello from XIDE on Linux\")")
         guard await runOnce(w, label: "-2", prefix: prefix, timeout: timeout, shot: shot) else { return }
         let second = w.localSimRun?.timings ?? ShellIOSRunTimings()
         say("b7e2e load now: \(loadAverage())")

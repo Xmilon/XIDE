@@ -43,7 +43,7 @@ extension WorkspaceWindowController {
         }
         p.pairDevices = { [weak self] phoneRow, watchRow in
             guard let phone = remote(phoneRow), let watch = remote(watchRow) else { return (false, "Set the remote simulator in Settings ▸ Components ▸ Simulator Host first.") }
-            self?.session.appendConsole("Ycode: pairing \(watchRow.name) with \(phoneRow.name)\n", kind: .debugger)
+            self?.session.appendConsole("XIDE: pairing \(watchRow.name) with \(phoneRow.name)\n", kind: .debugger)
             let (status, out) = await Task.detached { phone.runPairing(phone.pairCommand(watch: watch)) }.value
             let text = out.trimmingCharacters(in: .whitespacesAndNewlines)
             if !text.isEmpty { self?.session.appendConsole(text + "\n", kind: .debugger) }
@@ -55,7 +55,7 @@ extension WorkspaceWindowController {
         p.unpairPair = { [weak self] pair in
             let s = settings()
             let r = RemoteSimulator(settings: s)
-            self?.session.appendConsole("Ycode: unpairing \(pair.id) (the watch is shut down and erased)\n", kind: .debugger)
+            self?.session.appendConsole("XIDE: unpairing \(pair.id) (the watch is shut down and erased)\n", kind: .debugger)
             let (status, out) = await Task.detached { r.runPairing(r.unpairCommand(pair.id)) }.value
             let text = out.trimmingCharacters(in: .whitespacesAndNewlines)
             if !text.isEmpty { self?.session.appendConsole(text + "\n", kind: .debugger) }
@@ -72,7 +72,7 @@ extension WorkspaceWindowController {
         p.deleteDevice = { [weak self, weak c] row in
             guard let r = remote(row), let dir = row.deviceDirectory else { return (false, "Unknown device") }
             if RemoteDeviceSessions.shared.isRunning(r) { return (false, "Shut \(row.name) down first.") }
-            self?.session.appendConsole("Ycode: deleting \(row.name) (\(r.remoteDevicePath))\n", kind: .debugger)
+            self?.session.appendConsole("XIDE: deleting \(row.name) (\(r.remoteDevicePath))\n", kind: .debugger)
             let (status, out) = await Task.detached { r.erase() }.value
             guard status == 0 else { return (false, "Erase failed (status \(status)): \(out.trimmingCharacters(in: .whitespacesAndNewlines))") }
             RemoteSimulatorSettings.removeCreatedDevice(directory: dir, defaults)

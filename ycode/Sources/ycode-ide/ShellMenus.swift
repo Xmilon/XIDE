@@ -30,7 +30,7 @@ struct ShellMenus: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
-            MenuSpecItems(app: app, items: Self.items("Ycode").filter { if case .command(let c) = $0 { return c.action != "terminate:" }; return true })
+            MenuSpecItems(app: app, items: Self.items("XIDE").filter { if case .command(let c) = $0 { return c.action != "terminate:" }; return true })
         }
         CommandGroup(replacing: .appVisibility) {}
         CommandGroup(replacing: .newItem) { MenuSpecItems(app: app, items: Self.items("File")) }

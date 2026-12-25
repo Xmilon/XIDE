@@ -29,8 +29,8 @@ import Testing
     @Test func anIOSRootUnderAVisionNamedDirectoryHasRunDestinations() throws {
         let s = settings("/Users/u/src/visionos-r10b/ycode/.build-ide/r37-r42-1a2b3c4d/rr")
         let target = try #require(RemoteSimulator(settings: s).target)
-        #expect(target.name.hasSuffix("(Ycode)"))
-        #expect(RemoteSimulator(settings: s).destination.name.hasSuffix("(Ycode)"))
+        #expect(target.name.hasSuffix("(XIDE)"))
+        #expect(RemoteSimulator(settings: s).destination.name.hasSuffix("(XIDE)"))
         #expect(s.visionTargets.isEmpty && s.watchTargets.isEmpty)
     }
 }

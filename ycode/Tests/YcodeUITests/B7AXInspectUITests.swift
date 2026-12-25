@@ -44,7 +44,7 @@ import Testing
         _ = NSApplication.shared
         #expect(AppCommands.handles("showAccessibilityInspector:"))
         #expect(AppCommands.shared.responds(to: NSSelectorFromString("showAccessibilityInspector:")))
-        let tools = try #require(MainMenu.make().item(withTitle: "Ycode")?.submenu?.item(withTitle: "Open Developer Tool")?.submenu)
+        let tools = try #require(MainMenu.make().item(withTitle: "XIDE")?.submenu?.item(withTitle: "Open Developer Tool")?.submenu)
         let item = try #require(tools.item(withTitle: "Accessibility Inspector"))
         #expect(item.target === AppCommands.shared && item.action == NSSelectorFromString("showAccessibilityInspector:"))
         // Apple's own tool of that name is not listed twice.

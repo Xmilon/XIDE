@@ -47,10 +47,10 @@ public enum AXInspectorConstants {
     public static let targetChanged = "Target application changed."
     /// How long the target-changed note stays (§2: default 3 s).
     public static let noteSeconds = 3.0
-    public static let noTargets = "No running Ycode simulators"
+    public static let noTargets = "No running XIDE simulators"
     /// The live source's answer for the home screen (SpringBoard is not
     /// readable yet) and for a device with no app under Ycode's UI agent.
-    public static let homeScreen = "The home screen can't be inspected yet. Open an app with Ycode's UI agent (run it from Ycode, or `ycrun ui launch <bundle id>`), then choose it again."
+    public static let homeScreen = "The home screen can't be inspected yet. Run an app from XIDE, then choose it."
     /// A Ycode simulator with no inspectable app in front (the target menu's
     /// second line).
     public static let homeScreenTitle = "Home Screen"
@@ -107,7 +107,7 @@ public enum AXInspectorConstants {
 
     public static let dynamicTypeTitle = "Dynamic Type"
     /// The tooltip of a switch whose simulator setting isn't known (§8).
-    public static let unknownGuestSetting = "Not available for Ycode simulators yet: the simulator's setting for this is not known."
+    public static let unknownGuestSetting = "Not available for XIDE simulators yet: the simulator's setting for this is not known."
 
     // MARK: Color Contrast Calculator (spec §6)
 

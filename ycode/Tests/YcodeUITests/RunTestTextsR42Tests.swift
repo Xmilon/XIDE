@@ -174,7 +174,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         let session = try SimulatorSideR37Tests().session()
         let seen = record(session)
         let device = r.remote.destination.name
-        #expect(device.hasSuffix("(Ycode)"))
+        #expect(device.hasSuffix("(XIDE)"))
         await session.runOnRemoteSimulator(app: try SimulatorSideR37Tests().app(in: r.root), remote: r.remote)
         #expect(await waitUntil(20) { session.console.contains("hello from the remote app") && session.simulatorRun?.remotePID != nil })
         #expect(session.activity == .running("Running Remote on \(device)"))

@@ -127,7 +127,7 @@ import Testing
         #expect(outcome.errors == ["App exited with status 139 before its tests finished (while running UnitTests/testCrash)."])
         var none = TestActions.Outcome()
         TestActions.collect(HostRunCollector(session: "S", targets: []) { _ in }, status: .noAgent, hostName: "App", into: &none)
-        #expect(none.errors.first?.contains("did not load Ycode's test agent") == true)
+        #expect(none.errors.first?.contains("did not load XIDE's test agent") == true)
     }
 
     @Test func agentErrorsAreReported() {

@@ -384,7 +384,7 @@ public enum AnisetteSetup {
     public static var serverAllowed: Bool { true }
 
     /// Why sign-in cannot work here (only when `serverAllowed` is off).
-    public static let unavailable = "Ycode cannot sign in to an Apple Account here: it has no way to get the device data "
+    public static let unavailable = "XIDE cannot sign in to an Apple Account here: it has no way to get the device data "
         + "(anisette data) Apple's sign-in requires. Add an App Store Connect API key instead."
     /// Why sign-in cannot work until a server is set up.
     public static let needsServer = "Signing in requires an anisette server, which you choose below. "

@@ -121,7 +121,7 @@ import YcodeIDECore
         let env = h.env(Harness.mac)
         #expect(Ycrun.main(["simctl", "list", "devices"], env: env) == 0)
         #expect(h.out.contains { $0.hasPrefix("-- iOS 27.1 (on sim-host, me@sim-host) --") })
-        #expect(h.out.contains { $0.contains("iPhone Duo (Ycode) (") && $0.hasSuffix("(Booted)") })
+        #expect(h.out.contains { $0.contains("iPhone Duo (XIDE) (") && $0.hasSuffix("(Booted)") })
         h.out = []
         #expect(Ycrun.main(["simctl", "list", "-j", "devices"], env: env) == 0)
         let o = try JSONSerialization.jsonObject(with: Data(h.out.joined().utf8)) as! [String: Any]
@@ -168,7 +168,7 @@ import YcodeIDECore
         let h = Harness()
         h.configureRemote()
         h.runner.on("st() {", 0, "ycode-device Shutdown\n")
-        #expect(Ycrun.main(["simctl", "boot", "iPhone Duo (Ycode)"], env: h.env()) == 0)
+        #expect(Ycrun.main(["simctl", "boot", "iPhone Duo (XIDE)"], env: h.env()) == 0)
         let start = h.runner.commands.first { $0.contains("nohup setsid") }!
         #expect(start.contains("/data/ycode/ycrun/ycode-device.pid"))
         #expect(start.contains("--display-server"))
@@ -225,7 +225,7 @@ import YcodeIDECore
         for verb in ["terminate", "openurl", "push", "status_bar"] {
             h.err = []
             #expect(Ycrun.main(["simctl", verb, "booted", "x"], env: h.env()) == YcrunExit.unsupported)
-            #expect(h.err.joined().contains("not supported by Ycode's simulator yet"))
+            #expect(h.err.joined().contains("not supported by XIDE's simulator yet"))
         }
         #expect(Ycrun.main(["simctl", "frobnicate"], env: h.env()) == YcrunExit.usage)
     }
@@ -289,7 +289,7 @@ import YcodeIDECore
         for v in ["list", "create", "boot", "launch", "io", "terminate"] {
             #expect(Ycrun.main(["simctl", "help", v], env: h.env()) == 0)
         }
-        #expect(h.out.contains { $0.contains("not supported by Ycode's simulator yet") })
+        #expect(h.out.contains { $0.contains("not supported by XIDE's simulator yet") })
     }
 
     @Test func localPlacementRunsWithoutSSH() {

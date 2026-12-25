@@ -301,7 +301,7 @@ public final class DistributeAppSheetController: NSViewController {
     }
 
     func resignPage() -> NSView {
-        let stack = radioPage([("automatic", "Automatically manage signing", "Ycode picks an installed certificate and profile for each item."),
+        let stack = radioPage([("automatic", "Automatically manage signing", "XIDE picks an installed certificate and profile for each item."),
                                ("manual", "Manually manage signing", "Choose the certificate and the profiles.")],
                               selected: flow.automaticSigning ? "automatic" : "manual") { [weak self] s in
             self?.update { $0.automaticSigning = s == "automatic"; if s == "automatic" { $0.manualCertificate = nil } }

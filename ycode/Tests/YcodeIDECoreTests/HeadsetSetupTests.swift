@@ -173,7 +173,7 @@ struct StandInRunner: HeadsetCommandRunner {
         guard case .installClient(let p)? = missing.check(.clientApp)?.fix else { Issue.record("no install offer"); return }
         #expect(p.version == "26.9" && p.url == "https://github.com/WiVRn/WiVRn/releases/download/v26.9/WiVRn-release.apk")
         #expect(p.sha256 == "1df6649ec77224fcc821af0ab4897222bdf3d7eb6ce6ad636461336724111331")
-        #expect(p.explanation.contains("GPLv3") && p.explanation.contains("not part of Ycode") && p.explanation.contains("Meta Store"))
+        #expect(p.explanation.contains("GPLv3") && p.explanation.contains("not part of XIDE") && p.explanation.contains("Meta Store"))
         // Only the older app: a version mismatch with the matching install offered.
         let old = await check(StandInRunner.ready(with: [("pm list packages", StandInRunner.ok("package:org.meumeu.wivrn\n"))]))
         #expect(old.check(.clientApp)?.state == .ok && old.clientPackage == "org.meumeu.wivrn")

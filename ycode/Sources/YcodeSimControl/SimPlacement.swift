@@ -115,20 +115,20 @@ public enum SimPlacementPolicy {
     public static func localSupport(_ m: SimMachine, macOSRunsLocally: Bool = macOSRunsLocally) -> (supported: Bool, reason: String) {
         switch m.os {
         case .macOS:
-            if macOSRunsLocally && m.isARM64 { return (true, "Ycode's simulator runs on this Mac.") }
-            return (false, "Ycode's simulator does not run on \(m.title) yet; this Mac uses a remote simulator host (ycrun remote setup).")
+            if macOSRunsLocally && m.isARM64 { return (true, "XIDE's simulator runs on this Mac.") }
+            return (false, "XIDE's simulator does not run on \(m.title) yet; this Mac uses a remote simulator host (ycrun remote setup).")
         case .linux:
             guard m.isARM64 else {
-                return (false, "Ycode's simulator needs arm64 Linux; this is \(m.title), so it uses a remote simulator host (ycrun remote setup).")
+                return (false, "XIDE's simulator needs arm64 Linux; this is \(m.title), so it uses a remote simulator host (ycrun remote setup).")
             }
             switch m.kvm {
             case .usable: return (true, "arm64 Linux with /dev/kvm: devices run on this machine.")
             case .denied: return (false, "/dev/kvm is here but this user cannot open it. " + kvmFix)
-            case .absent: return (false, "This machine has no /dev/kvm: turn on virtualization and load the kvm module (Ycode does not change the kernel).")
+            case .absent: return (false, "This machine has no /dev/kvm: turn on virtualization and load the kvm module (XIDE does not change the kernel).")
             case .notApplicable: return (false, "KVM state unknown.")
             }
         case .other:
-            return (false, "Ycode's simulator runs on arm64 Linux; this machine uses a remote simulator host.")
+            return (false, "XIDE's simulator runs on arm64 Linux; this machine uses a remote simulator host.")
         }
     }
 

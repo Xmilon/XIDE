@@ -251,10 +251,10 @@ public enum KVMSVEProbe {
             return RuntimeCheck("setup.sve", title, .ok, "No SVE state was lost in \(runs) KVM runs: the kernel has the fix.\(kernel)")
         case .affected(let lost, let runs):
             return RuntimeCheck("setup.sve", title, .missing,
-                                "The kernel lost the SVE predicate registers in \(lost) of \(runs) KVM runs. Without the upstream fix (commit fbc7e61195e2), copies made by the simulator's threads can silently not happen. Ycode's built-in mitigations are on, so the simulator still runs correctly; a fixed kernel removes the risk.\(kernel)",
+                                "The kernel lost the SVE predicate registers in \(lost) of \(runs) KVM runs. Without the upstream fix (commit fbc7e61195e2), copies made by the simulator's threads can silently not happen. XIDE's built-in mitigations are on, so the simulator still runs correctly; a fixed kernel removes the risk.\(kernel)",
                                 fix: .instructions("How to get a kernel with the fix: \(postmortem)"))
         case .unknown(let why):
-            return RuntimeCheck("setup.sve", title, .unknown, why + kernel + " Ycode's mitigations are on either way.")
+            return RuntimeCheck("setup.sve", title, .unknown, why + kernel + " XIDE's mitigations are on either way.")
         }
     }
 }

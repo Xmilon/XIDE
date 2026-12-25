@@ -379,7 +379,7 @@ extension DevicesController {
     /// Add Device ▸ Apple Watch…: a new watch simulator.
     @discardableResult
     public func presentNewWatch() -> HubDeviceForm {
-        let form = HubDeviceForm(kind: .newWatch, title: "New Watch Simulator", message: "A watch simulator of Ycode's. Pair it with an iPhone from the iPhone's context menu.",
+        let form = HubDeviceForm(kind: .newWatch, title: "New Watch Simulator", message: "A watch simulator of XIDE's. Pair it with an iPhone from the iPhone's context menu.",
                                  button: "Create", phoneChoices: [], watchRuntimeChoices: pairing.runtimeChoices?("watchOS") ?? [])
         present(form) { [weak self] ok in
             guard ok, let self, let row = self.create(form.watch) else { return }
@@ -393,7 +393,7 @@ extension DevicesController {
     @discardableResult
     public func presentNewPairedPhone() -> HubDeviceForm {
         let form = HubDeviceForm(kind: .newPairedPhone, title: "New iPhone with Paired Watch",
-                                 message: "Creates an iPhone simulator and a watch simulator of Ycode's and pairs them.",
+                                 message: "Creates an iPhone simulator and a watch simulator of XIDE's and pairs them.",
                                  button: "Create", phoneChoices: pairing.runtimeChoices?("iOS") ?? [], watchRuntimeChoices: pairing.runtimeChoices?("watchOS") ?? [])
         present(form) { [weak self] ok in
             guard ok, let self else { return }
@@ -412,7 +412,7 @@ extension DevicesController {
     @discardableResult
     public func presentNewVisionDevice() -> HubDeviceForm {
         let form = HubDeviceForm(kind: .newVision, title: "New Apple Vision Pro Simulator",
-                                 message: "An Apple Vision Pro simulator of Ycode's. Start it to boot it to its room.",
+                                 message: "An Apple Vision Pro simulator of XIDE's. Start it to boot it to its room.",
                                  button: "Create", phoneChoices: [], watchRuntimeChoices: [],
                                  visionRuntimeChoices: pairing.runtimeChoices?("visionOS") ?? [])
         present(form) { [weak self] ok in

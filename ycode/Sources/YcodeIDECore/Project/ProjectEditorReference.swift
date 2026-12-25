@@ -92,9 +92,9 @@ extension ProjectEditorModel {
     /// Ycode's own name, never the reference's (AGENTS rule 5, P-096).
     /// Ycode chooses installed profiles and certificates; it does not create
     /// them (`signing.md` §7).
-    public static let automaticSigningCaption = "Ycode will choose matching installed profiles and certificates."
+    public static let automaticSigningCaption = "XIDE will choose matching installed profiles and certificates."
     /// The Provisioning Profile value with automatic signing.
-    public static let managedProfileTitle = "Ycode Managed Profile"
+    public static let managedProfileTitle = "XIDE Managed Profile"
     /// The Provisioning Profile value of a Mac box that signs to run
     /// locally (no team): nothing is required (P-096, P-097).
     public static let noProfileRequiredTitle = "None Required"

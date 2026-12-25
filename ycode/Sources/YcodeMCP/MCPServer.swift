@@ -306,7 +306,7 @@ public final class MCPServer: @unchecked Sendable {
     public var resources: MCPResourceSource?
     public var prompts: [MCPPrompt] = []
 
-    public init(name: String = "ycode", version: String = "1.0", title: String = "Ycode", instructions: String = "") {
+    public init(name: String = "ycode", version: String = "1.0", title: String = "XIDE", instructions: String = "") {
         self.name = name
         self.version = version
         self.title = title
@@ -437,11 +437,11 @@ public final class MCPServer: @unchecked Sendable {
     }
 
     public static func readOnlyMessage(_ tool: String) -> String {
-        "\(tool) changes files, and this Ycode MCP server is read-only. Start it with `ycode mcp --allow-writes`, or use agent mode in the Ycode IDE, where each change is reviewed as a proposal."
+        "\(tool) changes files, and this XIDE MCP server is read-only. Start it with `ycode mcp --allow-writes`, or use agent mode in XIDE, where each change is reviewed as a proposal."
     }
 
     /// The text a write tool returns when the review rejects its change.
-    public static let rejectedMessage = "The change was rejected in Ycode's review; nothing was written."
+    public static let rejectedMessage = "The change was rejected in XIDE's review; nothing was written."
 
     /// Runs a tool under the write policy; failures become `isError` results.
     public func run(_ tool: MCPTool, _ call: MCPToolCall) async -> MCPToolResult {

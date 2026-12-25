@@ -180,7 +180,7 @@ public final class SimulatorPreviewEngine: PreviewCanvasEngine, @unchecked Senda
                     + (tail.isEmpty ? "" : ": " + tail.joined(separator: " "))))
             }
         } catch {
-            return .failure(.host("The simulator host \(hostName) did not answer on Ycode's link: \(error)"))
+            return .failure(.host("The simulator host \(hostName) did not answer on XIDE's link: \(error)"))
         }
         progress("Waiting for the preview device")
         let shot = workDirectory.appendingPathComponent("Shot-\(generation).png")

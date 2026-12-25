@@ -42,12 +42,12 @@ public enum L10n {
     /// `english` as the interface shows it.
     public static func text(_ english: String) -> String { named(table?.text(english) ?? english) }
 
-    /// The texts say "Ycode", as in the project XIDE is based on (so its
-    /// updates merge); the interface shows this app's name. Credits, file
-    /// names and paths keep theirs.
-    static func named(_ text: String) -> String {
+    /// Stored names (the theme "Ycode Dusk") and texts merged from the project
+    /// XIDE is based on still say "Ycode"; the interface shows this app's
+    /// name. Credits, Ycode's version, file names and paths keep theirs.
+    public static func named(_ text: String) -> String {
         guard text.utf8.count <= 1200, text.contains("Ycode"), !text.contains("Ycode contributors"), !text.contains("based on Ycode"), !text.contains("basato su Ycode") else { return text }
-        return text.replacing(/(^|[^\w\/.\-])Ycode(?![\w\/\-]|\.\w)/) { "\($0.1)\(ProductIdentity.name)" }
+        return text.replacing(/(^|[^\w\/.\-])Ycode(?! \d|[\w\/\-]|\.\w)/) { "\($0.1)\(ProductIdentity.name)" }
     }
 
     /// Only whole entries of the table: for lists that mix interface words

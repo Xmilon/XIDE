@@ -11,11 +11,11 @@ import YcodeSimFeatures
 
 extension YcodeMCPHost {
     var netTools: [MCPTool] {
-        let simulatorArg = Schema.string("The Ycode Simulator destination's name or id (default: the first; see simulator_list).")
+        let simulatorArg = Schema.string("The XIDE Simulator destination's name or id (default: the first; see simulator_list).")
         let write = MCPToolAnnotations(readOnly: false)
         return [
             tool("network_requests", "Network requests",
-                 "The HTTP(S) requests apps made on a Ycode Simulator device (URLSession, recorded in the app, HTTPS readable): id, method, URL, status, duration, size, mock rule. Use network_request for headers, bodies and timing.",
+                 "The HTTP(S) requests apps made on an XIDE Simulator device (URLSession, recorded in the app, HTTPS readable): id, method, URL, status, duration, size, mock rule. Use network_request for headers, bodies and timing.",
                  input: Schema.object(["simulator": simulatorArg, "filter": Schema.string("Only requests whose URL, method, status or type contain these words."),
                                        "app": Schema.string("Only this app's requests (bundle identifier)."),
                                        "sockets": Schema.boolean("Also connections made outside URLSession (connection-level metadata)."),

@@ -69,7 +69,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             let menu = try #require(wc.destinationPopUp.menu)
             // The primary row (the runtime's default device type) keeps the old identifier.
             let primary = RemoteSimulator(settings: remote).destination
-            #expect(primary.name == "iPhone Duo (Ycode)")
+            #expect(primary.name == "iPhone Duo (XIDE)")
             let remoteIndex = try #require(menu.items.firstIndex { $0.title == primary.name })
             let anySimIndex = try #require(menu.items.firstIndex { $0.title.hasPrefix("Any iOS Simulator Device") })
             #expect(menu.items[remoteIndex].representedObject as? String == "ycode-remote-simulator")
@@ -118,7 +118,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             "# Test Parallelization", "Testing on Mac", "Testing on Simulator",
             "# Report Navigator", "Local report history",
             "# Settings Import & Export", "Export…",
-            "# Reset Ycode", "Reset Settings", "\u{201C}Don\u{2019}t ask me\u{201D} warnings",
+            "# Reset XIDE", "Reset Settings", "\u{201C}Don\u{2019}t ask me\u{201D} warnings",
         ])
         func items(_ row: String) -> [String] { pane.control(NSPopUpButton.self, inRow: row)?.itemTitles ?? [] }
         #expect(items("Restore open projects and workspaces") == ["Use System Setting", "Always", "Never"])

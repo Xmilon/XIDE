@@ -160,7 +160,7 @@ enum SignBuildFixtures {
     @Test func otherCodeSignFlagsAndExpansion() {
         let (flags, issues) = ProductSigningStep.flags(otherFlags: "--timestamp -o runtime,library --deep --frobnicate", hardenedRuntime: false)
         #expect(flags.contains(.runtime) && flags.contains(.libraryValidation))
-        #expect(issues == [SigningIssue(.warning, "OTHER_CODE_SIGN_FLAGS: Ycode's signer ignores \"--frobnicate\".")])
+        #expect(issues == [SigningIssue(.warning, "OTHER_CODE_SIGN_FLAGS: XIDE's signer ignores \"--frobnicate\".")])
         #expect(ProductSigningStep.flags(otherFlags: "", hardenedRuntime: true).0 == [.runtime])
         let s = ["PRODUCT_BUNDLE_IDENTIFIER": "org.ycode.My App", "TARGET_NAME": "Demo"]
         #expect(ProductSigningStep.expand("$(PRODUCT_BUNDLE_IDENTIFIER:rfc1034identifier).${TARGET_NAME:lower}.$(AppIdentifierPrefix)", s)

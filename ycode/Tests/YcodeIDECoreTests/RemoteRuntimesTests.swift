@@ -30,8 +30,8 @@ import YcodeProject
     @Test func targetsRowsAndDeviceDirectories() {
         let s = settings()
         let t = s.targets
-        #expect(t.map(\.name) == ["iPhone Duo (Ycode)", "iPad (A16) (Ycode)", "iPad Pro 13-inch (M5) (Ycode)",
-                                  "iPhone 18 Pro (Ycode)", "iPad (A16) (Ycode)", "iPad Pro 13-inch (M5) (Ycode)"])
+        #expect(t.map(\.name) == ["iPhone Duo (XIDE)", "iPad (A16) (XIDE)", "iPad Pro 13-inch (M5) (XIDE)",
+                                  "iPhone 18 Pro (XIDE)", "iPad (A16) (XIDE)", "iPad Pro 13-inch (M5) (XIDE)"])
         #expect(t.map(\.runtimeVersion) == ["27.1", "27.1", "27.1", "27.0", "27.0", "27.0"])
         // The primary target keeps the identifier and device of a single runtime.
         #expect(t[0].isPrimary && t[0].identifier == RemoteSimulator.identifier && t[0].deviceDirectoryName == "ycode-device")
@@ -43,7 +43,7 @@ import YcodeProject
         let rows = RemoteSimulator.destinations(s)
         #expect(rows.allSatisfy { $0.isYcodeRemoteSimulator })
         let titles = rows.map { DestinationMenuModel.submenuTitle($0) }
-        #expect(titles[3] == "iPhone 18 Pro (Ycode) 27.0")
+        #expect(titles[3] == "iPhone 18 Pro (XIDE) 27.0")
         // A destination finds its target; an unknown one falls back to the primary.
         #expect(s.target(for: rows[5])?.deviceDirectoryName == "ycode-device-ipad-pro-13-m5-27.0")
         #expect(s.target(for: nil)?.isPrimary == true)

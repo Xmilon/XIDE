@@ -37,11 +37,11 @@ enum Schema {
 extension YcodeMCPHost {
     /// The server's instructions (what an agent reads first).
     public static let instructions = """
-    Ycode's tools for Apple-platform and Swift projects (Swift packages, .xcodeproj, .xcworkspace), on macOS and Linux. \
+    XIDE's tools for Apple-platform and Swift projects (Swift packages, .xcodeproj, .xcworkspace), on macOS and Linux. \
     Start with workspace_open (or workspace_describe when one is open). Typical loop: build → issues → file_read → \
     file_edit → build → test. Paths are relative to the workspace folder. Writes (file_write, file_edit, strings_set) \
-    are refused when the server is read-only; in the Ycode IDE each change is shown to the user as a proposal, and \
-    the tool answers only after they accept or reject it. The simulator_* tools drive the Ycode Simulator on its \
+    are refused when the server is read-only; in XIDE each change is shown to the user as a proposal, and \
+    the tool answers only after they accept or reject it. The simulator_* tools drive the XIDE Simulator on its \
     remote Linux host (when one is set up); simulator_screenshot returns an image.
     """
 
@@ -74,12 +74,12 @@ extension YcodeMCPHost {
         MCPPrompt(name: "build_and_fix", title: "Build and fix",
                   description: "Build the scheme, read the errors and fix them until the build succeeds.",
                   arguments: [.init("scheme", "The scheme to build (default: the workspace's first).")]) { args in
-            "Build \(args["scheme"].map { "the scheme \($0)" } ?? "the workspace") with Ycode's build tool. For each error, read the file around the issue's line with file_read, fix it with file_edit, and build again until the build succeeds. Then run the tests with the test tool and report the result."
+            "Build \(args["scheme"].map { "the scheme \($0)" } ?? "the workspace") with XIDE's build tool. For each error, read the file around the issue's line with file_read, fix it with file_edit, and build again until the build succeeds. Then run the tests with the test tool and report the result."
         },
         MCPPrompt(name: "run_tests", title: "Run tests",
                   description: "Run the tests and explain each failure.",
                   arguments: [.init("tests", "Optional test identifiers (Suite/name), comma-separated.")]) { args in
-            "Run \(args["tests"].map { "the tests \($0)" } ?? "all tests") with Ycode's test tool. For each failure, read the test and the code it checks, and explain the cause."
+            "Run \(args["tests"].map { "the tests \($0)" } ?? "all tests") with XIDE's test tool. For each failure, read the test and the code it checks, and explain the cause."
         },
     ]
 }

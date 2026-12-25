@@ -72,7 +72,7 @@ public enum GaugeTraceCodec {
         guard root["format"] as? String == GaugeTrace.format else { throw Failure("not a Gauge trace (format is not \(GaugeTrace.format))") }
         let version = int(root["version"]) ?? 0
         guard version >= 1, version <= GaugeTrace.version else {
-            throw Failure("Gauge trace version \(version) is newer than this Ycode reads (\(GaugeTrace.version)); update Ycode")
+            throw Failure("Gauge trace version \(version) is newer than this XIDE reads (\(GaugeTrace.version)); update XIDE")
         }
         let r = root["recording"] as? [String: Any] ?? [:]
         let recording = GaugeTrace.Recording(

@@ -185,7 +185,7 @@ public final class ACPConnection: @unchecked Sendable {
                         throw JSONRPCError.invalidParams("fs/write_text_file needs an absolute path and content")
                     }
                     guard try await h.writeTextFile(path, content) else {
-                        throw JSONRPCError(code: -32003, message: "The change to \((path as NSString).lastPathComponent) was not accepted in Ycode's review; nothing was written.")
+                        throw JSONRPCError(code: -32003, message: "The change to \((path as NSString).lastPathComponent) was not accepted in XIDE's review; nothing was written.")
                     }
                     return [:]
                 }
@@ -236,14 +236,14 @@ public final class ACPConnection: @unchecked Sendable {
         let r = try await peer.request("initialize", [
             "protocolVersion": .int(Self.protocolVersion),
             "clientCapabilities": ["fs": ["readTextFile": true, "writeTextFile": true], "terminal": false],
-            "clientInfo": ["name": "ycode", "title": "Ycode", "version": "0.27"],
+            "clientInfo": ["name": "ycode", "title": "XIDE", "version": "0.27"],
         ])
         lock.withLock {
             agentInfo = r["agentInfo"]
             agentCapabilities = r["agentCapabilities"]
         }
         if let v = r["protocolVersion"]?.int, v != Self.protocolVersion {
-            throw AssistantError.tool(name: "ACP agent", message: "it speaks ACP version \(v); Ycode speaks version \(Self.protocolVersion)")
+            throw AssistantError.tool(name: "ACP agent", message: "it speaks ACP version \(v); XIDE speaks version \(Self.protocolVersion)")
         }
         return r
     }

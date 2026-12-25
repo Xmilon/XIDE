@@ -29,7 +29,7 @@ public struct YcrunError: Error, Equatable, CustomStringConvertible {
 
     /// "<what> is not supported by Ycode's simulator yet", with the reason or the alternative.
     public static func unsupported(_ what: String, _ why: String = "") -> YcrunError {
-        YcrunError("\(what) is not supported by Ycode's simulator yet" + (why.isEmpty ? "." : ": " + why), status: YcrunExit.unsupported)
+        YcrunError("\(what) is not supported by XIDE's simulator yet" + (why.isEmpty ? "." : ": " + why), status: YcrunExit.unsupported)
     }
 }
 

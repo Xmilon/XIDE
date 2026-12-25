@@ -68,7 +68,7 @@ public enum GrandSlamError: Error, Equatable, CustomStringConvertible {
         case .refused(let code, let message) where code == Self.wrongPasswordCode:
             "Your Apple Account or password was incorrect. (\(message.isEmpty ? "\(code)" : message))"
         case .refused(let code, let message): message.isEmpty ? "Apple's sign-in service refused the request (\(code))." : "\(message) (\(code))"
-        case .badAnswer(let what): "Apple's sign-in service sent an answer Ycode cannot read (\(what))."
+        case .badAnswer(let what): "Apple's sign-in service sent an answer XIDE cannot read (\(what))."
         case .incorrectCode: "The verification code is incorrect."
         case .secondFactorFailed: "Two-factor authentication could not be completed."
         case .noAppToken: "Apple's sign-in service did not send a developer-services token."

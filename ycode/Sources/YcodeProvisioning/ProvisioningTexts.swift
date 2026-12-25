@@ -25,7 +25,7 @@ public enum ProvisioningTexts {
     }
 
     /// The Provisioning Profile row's value for a profile Ycode manages.
-    public static let managedProfileTitle = "Ycode Managed Profile"
+    public static let managedProfileTitle = "XIDE Managed Profile"
 
     /// The common name a new certificate's request carries (Apple replaces it).
     public static func csrCommonName(_ kind: ProvisioningCertificateKind) -> String { "Ycode \(kind.identityKind)" }
@@ -85,7 +85,7 @@ public enum ProvisioningTexts {
     /// The CLI without `-allowProvisioningUpdates` (or the IDE with no account) and no usable profile.
     public static func updatesNotAllowed(_ type: ProvisioningProfileType?, _ bundleIdentifier: String, tool: String) -> String {
         let kind = type.map { typeTitle($0) + " " } ?? ""
-        return "No profiles for '\(bundleIdentifier)' were found: Ycode couldn't find any \(kind)provisioning profiles matching "
+        return "No profiles for '\(bundleIdentifier)' were found: XIDE couldn't find any \(kind)provisioning profiles matching "
             + "'\(bundleIdentifier)'. Automatic signing is disabled and unable to generate a profile. To enable automatic signing, "
             + "pass -allowProvisioningUpdates to \(tool)."
     }
@@ -109,7 +109,7 @@ public enum ProvisioningTexts {
                 + "Identifiers & Profiles, or pass -allowProvisioningDeviceRegistration with a connected device."
         case .rejected(let status, let detail):
             "The developer account refused the request (\(status))\(detail.isEmpty ? "" : ": " + detail)."
-        case .transport(let detail): "Ycode could not reach the developer account: \(detail)"
+        case .transport(let detail): "XIDE could not reach the developer account: \(detail)"
         case .dryRun: dryRun
         case .unsupported(let detail): detail
         }

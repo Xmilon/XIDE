@@ -84,7 +84,7 @@ import YcodeDisplayStream
         let c = canvas()
         var started = false
         c.onAction = { started = true }
-        c.showStopped(spec: .iPhone18Pro, name: "iPhone 18 Pro (Ycode)", os: "iOS 27.1", action: "Start")
+        c.showStopped(spec: .iPhone18Pro, name: "iPhone 18 Pro (XIDE)", os: "iOS 27.1", action: "Start")
         c.layoutSubtreeIfNeeded()
         // No text on the canvas names the device or its OS (§11.2).
         let texts = Self.visibleTexts(in: c)
@@ -98,7 +98,7 @@ import YcodeDisplayStream
         c.statusActionButton.performClick(nil)
         #expect(started)
         // Starting: a spinner and "Starting…" in the same capsule.
-        c.showStopped(spec: .iPhone18Pro, name: "iPhone 18 Pro (Ycode)", os: "iOS 27.1", action: nil, busy: true)
+        c.showStopped(spec: .iPhone18Pro, name: "iPhone 18 Pro (XIDE)", os: "iOS 27.1", action: nil, busy: true)
         c.layoutSubtreeIfNeeded()
         #expect(Self.visibleTexts(in: c) == ["Starting…"] && !c.statusActionCapsule.isHidden)
         // A simulator Ycode does not operate: no Start (round 4: its capsules disabled, DeviceCanvasR4Tests).

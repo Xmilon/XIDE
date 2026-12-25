@@ -173,7 +173,7 @@ enum TestActions {
     static func remoteSimulator(_ inv: Invocation, context ctx: XcodebuildContext) throws(XcodebuildFailure) -> RemoteTestHost.Settings? {
         guard inv.destinations.contains(where: RemoteTestHost.isYcodeSimulator) else { return nil }
         guard let s = RemoteTestHost.Settings.from(environment: ctx.environment) else {
-            throw XcodebuildFailure("The Ycode simulator destination needs its host: set YCODE_SIM_HOST, YCODE_SIM_DATA, YCODE_SIM_RUNTIME and YCODE_SIM_SIMD (specs/xcodebuild/test-actions.md).",
+            throw XcodebuildFailure("The XIDE simulator destination needs its host: set YCODE_SIM_HOST, YCODE_SIM_DATA, YCODE_SIM_RUNTIME and YCODE_SIM_SIMD (specs/xcodebuild/test-actions.md).",
                                     exitCode: ExitCode.usage)
         }
         return s
@@ -359,7 +359,7 @@ enum TestActions {
             t.arguments += languageArguments(t)
             if t.testHost != nil || t.isUITest, t.platform != "macosx" {
                 if remoteSimulator != nil { remote.append(t) } else {
-                    outcome.errors.append("\(t.blueprintName) runs inside an app on the \(t.platform) platform: choose the Ycode simulator (-destination 'platform=iOS Simulator,name=Ycode Simulator') and describe its host in the YCODE_SIM_* variables (specs/xcodebuild/test-actions.md).")
+                    outcome.errors.append("\(t.blueprintName) runs inside an app on the \(t.platform) platform: choose the XIDE simulator (-destination 'platform=iOS Simulator,name=Ycode Simulator') and describe its host in the YCODE_SIM_* variables (specs/xcodebuild/test-actions.md).")
                 }
                 continue
             }

@@ -24,8 +24,14 @@ import Testing
         #expect(m.step == .picker)
         app.chooseNewProjectRow(NewProjectPicker.chooseTemplateIndex)
         #expect(m.step == .template && m.heading == "Choose a template for your new project:")
-        m.setPlatform("macOS")
-        m.select("macos.command-line-tool")
+        #if os(macOS)
+        let tab = "macOS", tool = "macos.command-line-tool", opened = "Shell Tool/Shell Tool.xcodeproj", source = "Shell Tool/Shell Tool/main.swift"
+        #else
+        let tab = "My Computer", tool = "computer.command-line-tool", opened = "/Shell Tool", source = "Shell Tool/Sources/Shell_Tool/main.swift"
+        #expect(m.flow.tabs == ["iOS", tab] && m.flow.selected?.id == "ios.iphone-app")
+        #endif
+        m.setPlatform(tab)
+        m.select(tool)
         #expect(m.isNextEnabled)
         m.next()
         #expect(m.step == .options && !m.isNextEnabled)
@@ -38,16 +44,16 @@ import Testing
         m.createGitRepository = false
         let created = try #require(app.createNewProject())
         #expect(app.newProject == nil)
-        #expect(created.openURL.path.hasSuffix("Shell Tool/Shell Tool.xcodeproj"))
-        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("Shell Tool/Shell Tool/main.swift").path))
+        #expect(created.openURL.path.hasSuffix(opened))
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent(source).path))
         #expect(app.workspace != nil)
         // Remembered: the tab, the template and the save folder.
         let again = NewProjectShellModel(defaults: defaults)
-        #expect(again.flow.platform == "macOS" && again.flow.selected?.id == "macos.command-line-tool" && again.location == dir.path)
+        #expect(again.flow.platform == tab && again.flow.selected?.id == tool && again.location == dir.path)
         #expect(!again.createGitRepository)
-        // Package… is the package chooser.
+        // Package… starts at the packages.
         app.showNewProject(row: 2)
-        #expect(app.newProject?.flow.chooser == .package)
+        #expect(app.newProject?.flow.selected?.id == "package.library")
         app.cancelNewProject()
         #expect(app.newProject == nil)
     }

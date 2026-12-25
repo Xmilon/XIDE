@@ -55,7 +55,7 @@ import YcodeDeviceModel
         let s = settings()
         #expect(s.targets.allSatisfy { $0.runtimeRoot == Self.iosRoot && $0.deviceType.platform == "iOS" })
         let tvs = s.tvTargets
-        #expect(tvs.map(\.name) == ["Apple TV 4K (3rd generation) (at 1080p) (Ycode)", "Apple TV 4K (3rd generation) (Ycode)"])
+        #expect(tvs.map(\.name) == ["Apple TV 4K (3rd generation) (at 1080p) (XIDE)", "Apple TV 4K (3rd generation) (XIDE)"])
         #expect(tvs.map(\.deviceDirectoryName) == ["dev-apple-tv-4k-3rd-gen-1080p-27.2", "dev-apple-tv-4k-3rd-gen-27.2"])
         #expect(s.hubTargets.suffix(2).map(\.identifier) == tvs.map(\.identifier))
         let d = tvs[0].destination
@@ -90,7 +90,7 @@ import YcodeDeviceModel
         let rows = RemoteSimulator.destinations(settings())
         let tv = DestinationMenuModel(current: nil, devices: [], simulators: rows, platforms: ["tvOS"], deploymentTargets: ["tvOS": "27.0"])
         #expect(tv.sections.map(\.title) == ["Simulators", "Build"])
-        #expect(tv.rows("Simulators").map(\.name) == ["Apple TV 4K (3rd generation) (at 1080p) (Ycode)", "Apple TV 4K (3rd generation) (Ycode)"])
+        #expect(tv.rows("Simulators").map(\.name) == ["Apple TV 4K (3rd generation) (at 1080p) (XIDE)", "Apple TV 4K (3rd generation) (XIDE)"])
         #expect(tv.rows("Build").map(\.name) == ["Any tvOS Device (arm64)", "Any tvOS Simulator Device (arm64, x86_64)"])
         #expect(tv.incompatible.allSatisfy { $0.platform != "tvOS" && $0.name.hasSuffix("(mismatched platform)") }, "\(tv.incompatible.map(\.name))")
         #expect(tv.incompatible.contains { $0.platform == "iOS" })
@@ -98,7 +98,7 @@ import YcodeDeviceModel
         // Below the deployment target: Incompatible with its reason.
         let old = DestinationMenuModel(current: nil, devices: [], simulators: rows, platforms: ["tvOS"], deploymentTargets: ["tvOS": "28.0"])
         #expect(old.rows("Simulators").isEmpty)
-        #expect(old.incompatible.contains { $0.name == "Apple TV 4K (3rd generation) (Ycode) (OS version lower than deployment target)" })
+        #expect(old.incompatible.contains { $0.name == "Apple TV 4K (3rd generation) (XIDE) (OS version lower than deployment target)" })
         let ios = DestinationMenuModel(current: nil, devices: [], simulators: rows, platforms: ["iOS"], designedForIPad: true)
         #expect(!ios.rows("Simulators").contains { $0.platform == "tvOS" })
         #expect(ios.incompatible.filter { $0.platform == "tvOS" }.count == 2)

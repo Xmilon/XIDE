@@ -54,7 +54,7 @@ import YcodeDisplayStream
         c.perform(.screenshot)
         #expect(c.bannerText == DeviceCanvasView.notOperatedReason)
         // A stopped Ycode simulator keeps Start in their place instead.
-        c.showStopped(spec: .iPhoneDuo, name: "iPhone Duo (Ycode)", os: "iOS 27.1", action: "Start")
+        c.showStopped(spec: .iPhoneDuo, name: "iPhone Duo (XIDE)", os: "iOS 27.1", action: "Start")
         c.layoutSubtreeIfNeeded()
         #expect(c.controls.isHidden && !c.statusActionCapsule.isHidden)
         // A watch: its own group, disabled.

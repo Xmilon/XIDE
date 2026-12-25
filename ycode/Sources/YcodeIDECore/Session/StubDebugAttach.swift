@@ -40,7 +40,7 @@ extension WorkspaceSession {
             setActivity(.running(RunActivityText.launching(app.executable)))
             let launched = await waitForLaunch()
             guard launched, !cancelled() else {
-                if !cancelled() { appendConsole("Ycode: \(app.executable) did not launch on \(device); the debugger was not attached.\n", kind: .debugger) }
+                if !cancelled() { appendConsole("XIDE: \(app.executable) did not launch on \(device); the debugger was not attached.\n", kind: .debugger) }
                 finishStubAttach(app: app.executable, device: device)
                 return cancelled() ? .cancelled : .failed("not launched")
             }
@@ -54,20 +54,20 @@ extension WorkspaceSession {
         }
         guard !cancelled() else { finishStubAttach(app: app.executable, device: device); return .cancelled }
         guard ready else {
-            appendConsole("Ycode: the debugger could not reach the app on \(device) (no debug stub at \(socketPath))\n", kind: .debugger)
+            appendConsole("XIDE: the debugger could not reach the app on \(device) (no debug stub at \(socketPath))\n", kind: .debugger)
             finishStubAttach(app: app.executable, device: device)
             return .failed("no debug stub")
         }
         let forward: StubForward
         do { forward = try StubForward(unixSocket: socketPath) } catch {
-            appendConsole("Ycode: the debugger's forward did not start: \(error)\n", kind: .debugger)
+            appendConsole("XIDE: the debugger's forward did not start: \(error)\n", kind: .debugger)
             finishStubAttach(app: app.executable, device: device)
             return .failed("\(error)")
         }
         let transport: DAPTransport
         if let adapter { transport = adapter } else {
             guard let path = await Task.detached(operation: { LLDBDAP.locate() }).value else {
-                appendConsole("Ycode: lldb-dap was not found.\n")
+                appendConsole("XIDE: lldb-dap was not found.\n")
                 forward.close()
                 finishStubAttach(app: app.executable, device: device)
                 return .failed("lldb-dap was not found")
@@ -100,7 +100,7 @@ extension WorkspaceSession {
             attachingSimulatorApp = false
             if stoppedThread != nil, debugClient === client { await continueOrPause() }
         } catch {
-            appendConsole("Ycode: attach failed: \(error)\n")
+            appendConsole("XIDE: attach failed: \(error)\n")
             forward.close()
             if let c = debugClient { c.close() }
             return .failed("\(error)")

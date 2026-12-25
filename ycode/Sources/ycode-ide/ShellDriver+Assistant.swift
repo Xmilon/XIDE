@@ -38,7 +38,7 @@ extension ShellDriver {
 
     ```swift file=Sources/Demo/main.swift
     import DemoCore
-    print(Greeting(name: "Ycode").text)
+    print(Greeting(name: "XIDE").text)
     ```
     """
 

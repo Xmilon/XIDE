@@ -157,7 +157,7 @@ public struct AppStoreConnectDistribution: Sendable {
         if a.isSimulatorBuild {
             out.append(DistributionIssue(.error, "The archive was built for the \(a.platform) platform. App Store Connect accepts builds for devices only: archive for Any iOS Device (generic/platform=iOS)."))
         }
-        if !a.isFlatBundle { out.append(DistributionIssue(.error, "Ycode uploads iOS, tvOS, watchOS and visionOS apps; this archive holds a macOS app.")) }
+        if !a.isFlatBundle { out.append(DistributionIssue(.error, "XIDE uploads iOS, tvOS, watchOS and visionOS apps; this archive holds a macOS app.")) }
         func numeric(_ s: String, max: Int) -> Bool {
             let parts = s.split(separator: ".", omittingEmptySubsequences: false)
             return !parts.isEmpty && parts.count <= max && parts.allSatisfy { !$0.isEmpty && $0.allSatisfy(\.isNumber) }

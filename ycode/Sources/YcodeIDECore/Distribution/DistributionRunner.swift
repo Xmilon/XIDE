@@ -158,7 +158,7 @@ public struct DistributionRunner: Sendable {
         if !packageErrors.isEmpty { return .failed(packageErrors) }
         guard let asc else {
             return .validated(warnings: (local + packageIssues).filter { $0.severity == .warning }.map(\.message)
-                + ["App Store Connect has no public validation service; only Ycode's checks ran."])
+                + ["App Store Connect has no public validation service; only XIDE's checks ran."])
         }
         progress("Uploading…", 0.5)
         do {

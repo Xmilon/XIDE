@@ -62,7 +62,7 @@ extension DynamicMenus {
         m.removeAllItems()
         m.autoenablesItems = false
         guard let wc else {
-            let note = NSMenuItem(title: "Location simulation needs a run on the Ycode simulator", action: nil, keyEquivalent: "")
+            let note = NSMenuItem(title: "Location simulation needs a run on the XIDE simulator", action: nil, keyEquivalent: "")
             note.isEnabled = false
             m.addItem(note)
             return

@@ -57,10 +57,11 @@ public struct PackageBuildEngine: BuildEngine {
 
     public func start(_ request: BuildRequest) -> BuildOperation {
         guard let args = Self.arguments(for: request) else {
-            return Self.failed("ycode: this engine builds Swift packages only; open the package folder.")
+            return Self.failed("XIDE: this engine builds Swift packages only; open the package folder.")
         }
         if swift == ["/usr/bin/env", "swift"], ShellToolchain.locate("swift", environment: environment) == nil { return Self.failed(issue: ShellToolchain.noSwift) }
-        return SwiftPMRun.start(swift + args, currentDirectory: request.container.path)
+        // A failed test run explains itself in the test navigator.
+        return SwiftPMRun.start(swift + args, currentDirectory: request.container.path, explains: ![.test, .testWithoutBuilding].contains(request.action))
     }
 
     /// The executable product Run launches: the product named like the
@@ -132,7 +133,8 @@ public struct PackageBuildEngine: BuildEngine {
 /// failed with a nonzero exit code") are issues only when nothing else
 /// failed.
 enum SwiftPMRun {
-    static func start(_ args: [String], currentDirectory: String) -> BuildOperation {
+    /// `explains`: a failure without a recognised error gets one from the log.
+    static func start(_ args: [String], currentDirectory: String, explains: Bool = true) -> BuildOperation {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: args[0])
         process.arguments = Array(args.dropFirst())
@@ -176,7 +178,7 @@ enum SwiftPMRun {
                 process.standardError = pipe.childEnd
                 try process.runWithSignalsUnblocked(closingChildEndsOf: pipe)
             } catch {
-                continuation.yield(.output("ycode: cannot run \(args[0]): \(error)"))
+                continuation.yield(.output("XIDE: cannot run \(args[0]): \(error)"))
                 continuation.yield(.finished(BuildResult(status: .failed, exitCode: -1, issues: [])))
                 continuation.finish()
                 return
@@ -197,7 +199,8 @@ enum SwiftPMRun {
                 }
             }
             let code = process.terminationStatus
-            if let d = toolMissing(status: code, log: log, issues: issues) {
+            if let d = toolMissing(status: code, log: log, issues: issues)
+                ?? (explains && code != 0 && !cancelled.isSet && !issues.contains { $0.severity == .error } ? lastError(in: log) : nil) {
                 issues.append(d)
                 continuation.yield(.issue(d))
             }
@@ -221,6 +224,14 @@ enum SwiftPMRun {
         guard status == 127, !issues.contains(where: { $0.severity == .error }) else { return nil }
         let text = log.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ")
         return Diagnostic(severity: .error, message: text.isEmpty ? ShellToolchain.noSwift : text, location: nil)
+    }
+
+    /// What to show for a failure that no line explains in a known form: the
+    /// last line that says "error", else the last line.
+    static func lastError(in log: [String]) -> Diagnostic {
+        let lines = log.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let text = lines.last { $0.localizedCaseInsensitiveContains("error") } ?? lines.last ?? "The build failed and gave no reason."
+        return Diagnostic(severity: .error, message: text.replacing(#/^[Ee]rror: /#, with: ""), location: nil)
     }
 
     /// A location-less error that only says a step or the build failed.
@@ -255,11 +266,19 @@ enum SwiftPMRun {
 
 /// What the Linux shell needs from the machine, and what it says without it.
 public enum ShellToolchain {
-    public static let noSwift = "Ycode could not find a Swift toolchain. Install Swift 6 or later (swift.org/install), make sure `swift` is on your PATH, then build again."
-    public static let noBuildTool = "Ycode could not find its build tool, ycodebuild. It ships with Ycode; if you built Ycode from source, build the ycodebuild product too."
+    public static let noSwift = "XIDE could not find a Swift toolchain. Install Swift 6 or later (swift.org/install), make sure `swift` is on your PATH, then build again."
+    public static let noAppleSDK = "My Computer cannot build an Xcode project. Choose Product, Make iOS Project: XIDE first checks for what cannot be built here, such as storyboards and .metal files."
+    static let iPhoneProject = "My Computer cannot build an iPhone project. Choose your iPhone or Any iOS Device at the top of the window, then build again."
 
-    public static let noAppleSDK = "This project is for Apple platforms, and My Computer cannot build it here: that takes the platform's SDK, which Ycode does not include. "
-        + "Swift packages build and run on this computer. Building for a Ycode simulator host is experimental and needs your own SDK; see the README."
+    /// Why this build of an Xcode project does not start, and what to do.
+    static func xcodeProject(_ r: BuildRequest) -> String {
+        #if os(Windows)
+        return XtoolBuild.missing("xtool2")
+        #else
+        if r.action == .clean { return "XIDE cannot clean Xcode projects yet." }
+        return XtoolBuild.isProject(r.container) ? iPhoneProject : noAppleSDK
+        #endif
+    }
 
     /// The program's path on `PATH`.
     public static func locate(_ tool: String, environment: [String: String] = ProcessInfo.processInfo.environment) -> String? {
@@ -268,26 +287,21 @@ public enum ShellToolchain {
 }
 
 /// Projects and workspaces on Linux: the host is no destination for them
-/// (their targets are Apple platforms), so a build for it says what it takes
+/// (their targets are Apple platforms), so a build for it says what to do
 /// instead of the build tool's "no such destination".
 struct LinuxProjectEngine: BuildEngine {
-    var inner: BuildEngine
-    var name: String { inner.name }
+    /// `ycodebuild`; nil without it, as in XIDE's packages: then no build starts.
+    var inner: BuildEngine?
+    var name: String { inner?.name ?? "missing" }
     func start(_ request: BuildRequest) -> BuildOperation {
-        guard request.destination == ShellBuildSetup.hostDestination.specifier, request.action != .clean else { return inner.start(request) }
-        return PackageBuildEngine.failed(issue: ShellToolchain.noAppleSDK)
+        guard let inner, request.destination != ShellBuildSetup.hostDestination.specifier || request.action == .clean else {
+            return PackageBuildEngine.failed(issue: ShellToolchain.xcodeProject(request))
+        }
+        return inner.start(request)
     }
     func executablePath(for request: BuildRequest) -> String? {
-        request.destination == ShellBuildSetup.hostDestination.specifier ? nil : inner.executablePath(for: request)
+        request.destination == ShellBuildSetup.hostDestination.specifier ? nil : inner?.executablePath(for: request)
     }
-}
-
-/// An engine for a tool that is not there: every build fails, saying so.
-struct MissingToolEngine: BuildEngine {
-    var name: String { "missing" }
-    var message: String
-    func start(_ request: BuildRequest) -> BuildOperation { PackageBuildEngine.failed(issue: message) }
-    func executablePath(for request: BuildRequest) -> String? { nil }
 }
 
 /// The build engine and destinations the shell uses on this host.
@@ -321,8 +335,7 @@ public enum ShellBuildSetup {
     /// macOS: the engine chosen in Settings, as in the AppKit shell.
     public static func engine(environment: [String: String] = ProcessInfo.processInfo.environment) -> BuildEngine {
         #if !os(macOS)
-        let ycodebuild: BuildEngine = TestRunnerSelection.locateYcodebuild(environment: environment).map { LinuxProjectEngine(inner: XcodebuildEngine(command: [$0])) }
-            ?? MissingToolEngine(message: ShellToolchain.noBuildTool)
+        let ycodebuild = LinuxProjectEngine(inner: TestRunnerSelection.locateYcodebuild(environment: environment).map { XcodebuildEngine(command: [$0]) })
         if environment["YCODE_IDE_ENGINE"] == "ycodebuild" { return ycodebuild }
         let engine = XtoolEngine(fallback: FallbackEngine(primary: PackageBuildEngine(), fallback: ycodebuild) { r in
             if case .package = r.container { return true }

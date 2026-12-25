@@ -124,7 +124,7 @@ extension MenuBarDelegate {
         switch (menu as? CommandMenu)?.path {
         case "File": MainMenu.removeSystemRecentMenus(in: menu)
         case "Help": MainMenu.removeSystemFeedbackItem(in: menu)
-        case "Ycode": removeSystemQuitAlternates(in: menu)
+        case "XIDE": removeSystemQuitAlternates(in: menu)
         default: break
         }
     }
@@ -143,13 +143,13 @@ enum DynamicMenus {
     /// (schemes, test plans), a process list or the developer directory:
     /// skipped in a key-equivalent search (P-209), done when shown.
     static let keylessFills: Set<String> = [
-        "Ycode ▸ Open Developer Tool", "Product ▸ Scheme", "Product ▸ Destination", "Product ▸ Test Plan",
+        "XIDE ▸ Open Developer Tool", "Product ▸ Scheme", "Product ▸ Destination", "Product ▸ Test Plan",
         "Debug ▸ Simulate Location", "Debug ▸ Attach to Process",
     ]
 
     static func fill(_ m: CommandMenu, controller wc: WorkspaceWindowController?) {
         switch m.path {
-        case "Ycode ▸ Open Developer Tool": fillDeveloperTools(m, tools: DeveloperTools.installed.filter { $0.name != AXInspectorConstants.menuTitle })   // Ycode's own (B7-AXINSPECT)
+        case "XIDE ▸ Open Developer Tool": fillDeveloperTools(m, tools: DeveloperTools.installed.filter { $0.name != AXInspectorConstants.menuTitle })   // Ycode's own (B7-AXINSPECT)
         // P-006 (council round 11, B02): with only Welcome, Show Inspector
         // alone (disabled); in a workspace with no file open, File, History
         // and Quick Help before it.

@@ -61,7 +61,11 @@ public enum QuickNewProject {
     public static let rowInset = 10.0
     public static let rowCornerRadius = 12.0
     /// The rows' glyphs (neutral shapes), in `NewProjectPicker.rows` order.
+    #if os(macOS)
     public static let symbols = ["app.dashed", "terminal", "shippingbox", "play.rectangle", "square.grid.2x2"]
+    #else
+    public static let symbols = ["app.dashed", "terminal", "shippingbox", "square.grid.2x2"]
+    #endif
     public static let headerSymbol = "plus"
 
     public struct Row: Equatable, Sendable {

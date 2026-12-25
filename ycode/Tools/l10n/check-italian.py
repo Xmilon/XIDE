@@ -48,8 +48,8 @@ SKIPPED = {
     "build setting, build rule, capability and file type names (kept in English)":
         "BuildSettingsTable CapabilityBadges CapabilityPayloads SystemBuildRules FileTypeRoles SDKPlatforms",
     "answers to AI agents and the files that connect them (English for every agent)": "AgentModeModel",
-    "code and files Ycode writes":
-        "ProjectGenerator ProjectGenerator+Libraries ProjectGenerator+Apps ProjectGenerator+Games ProjectRecipe IOSAppTemplate "
+    "code and files XIDE writes":
+        "ProjectGenerator ProjectGenerator+Libraries ProjectGenerator+Apps ProjectGenerator+Games ProjectGenerator+PhoneKinds ProjectRecipe IOSAppTemplate "
         "TemplateContents TargetTemplates InterfaceBuilderFiles HostSetupScript PreviewRenderer",
     "build output": "BuildLogTitles",
     "theme and logo data": "EditorTheme EditorTheme+More LanguageLogoData",
@@ -67,7 +67,7 @@ IDENTIFIER = re.compile(
 # The form of code, markup, commands, keys, colours, patterns and console output.
 CODE = re.compile(
     r"</|<\w+ |=\"|--[a-z]|&&|\t|^[a-z][\w ]*$|\$\{|\n.*\n.*\n|^[%@\W\d]*$|^\S+\.(png|swift|json|plist|xc\w+)$|^[a-z]+ [a-z]+ %@$"
-    r"|^Ycode: .*\n$|^ycode|INFOPLIST|^#[0-9A-F]{6}$|=%@|^\w+=\S*$", re.S)
+    r"|^(?:XIDE|%@): .*\n$|^ycode|INFOPLIST|^#[0-9A-F]{6}$|=%@|^\w+=\S*$", re.S)
 SPECIFIER = re.compile(r"%%(@|\.?\d*\.?\d*(?:l*[dux]|f)\b)(?!%)")  # of String(format:)
 PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?\^?@")
 

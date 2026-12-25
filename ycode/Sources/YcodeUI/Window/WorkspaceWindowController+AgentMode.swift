@@ -22,7 +22,7 @@ extension WorkspaceWindowController: YcodeMCPHostDelegate {
     /// The MCP tools over this window's session (made on first use).
     public var mcpHost: YcodeMCPHost {
         if let h = agentModeHolder.host { return h }
-        let h = YcodeMCPHost(server: MCPServer(name: "ycode", version: MCPCommand.ycodeVersion, title: "Ycode"), session: session)
+        let h = YcodeMCPHost(server: MCPServer(name: "ycode", version: MCPCommand.ycodeVersion, title: "XIDE"), session: session)
         h.delegate = self
         agentModeHolder.host = h
         return h
@@ -126,13 +126,13 @@ extension WorkspaceWindowController: YcodeMCPHostDelegate {
             do {
                 try AgentSkill.install(into: folder, tools: mcpHost.server.tools)
             } catch {
-                presentAssistantAlert("Ycode could not write the skill: \(error.localizedDescription)")
+                presentAssistantAlert("XIDE could not write the skill: \(error.localizedDescription)")
             }
         }
         guard let w = window, w.isVisible else { write(); return }
         let alert = NSAlert()
-        alert.messageText = "Install the Ycode skill in “\(session.model.displayName)”?"
-        alert.informativeText = "Agents that read skills learn Ycode's tools and the build-and-run workflow from it. Ycode writes:\n" + paths.joined(separator: "\n")
+        alert.messageText = "Install the XIDE skill in “\(session.model.displayName)”?"
+        alert.informativeText = "Agents that read skills learn XIDE's tools and the build-and-run workflow from it. XIDE writes:\n" + paths.joined(separator: "\n")
         alert.addButton(withTitle: "Install")
         alert.addButton(withTitle: "Cancel")
         alert.beginSheetModal(for: w) { r in if r == .alertFirstButtonReturn { write() } }

@@ -86,7 +86,7 @@ final class PreviewWindowFrameView: NSView {
     static let titleBarHeight: CGFloat = 28
     static let radius: CGFloat = 10
     /// The title bar's text (Ycode's previews, as the reference names its own).
-    static let title = "Ycode Previews"
+    static let title = "XIDE Previews"
     let titleLabel = NSTextField(labelWithString: PreviewWindowFrameView.title)
 
     init(content: NSView) {

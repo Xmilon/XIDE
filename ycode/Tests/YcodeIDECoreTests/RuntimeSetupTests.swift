@@ -273,7 +273,7 @@ import Testing
         answers[2] = ("--version", R.ok("ycode 1.0.0-beta.1\n"))
         let r = await RuntimeHostChecker(host: Self.host, choices: choices([.iOS], host: true), runner: R(answers: answers), localVersion: "1.0.0-beta.2").run()
         #expect(r.check("host.platform")?.state == .missing)
-        #expect(r.check("host.version")?.reason == "The host has 1.0.0-beta.1, this machine 1.0.0-beta.2. Prepare Host installs Ycode 1.0.0-beta.2 there.")
+        #expect(r.check("host.version")?.reason == "The host has 1.0.0-beta.1, this machine 1.0.0-beta.2. Prepare Host installs version 1.0.0-beta.2 there.")
         #expect(r.check("host.link")?.fix == .command("ycode sim remote pair sim-host <code> --name sim-host"))
         #expect(RuntimeHostChecker.version(inVersionOutput: "ycode 1.0.0-beta.1 (117f08e)") == "1.0.0-beta.1")
     }

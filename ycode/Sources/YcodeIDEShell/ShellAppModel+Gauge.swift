@@ -28,7 +28,7 @@ extension ShellAppModel {
     @discardableResult
     public func openGaugeTrace(_ path: String) -> Bool {
         let ok = gauge.open(traceAt: path)
-        if !ok { notice = ShellNotice("Cannot Open", "\((path as NSString).lastPathComponent) is not a Gauge trace Ycode can read.") }
+        if !ok { notice = ShellNotice("Cannot Open", "\((path as NSString).lastPathComponent) is not a Gauge trace XIDE can read.") }
         showGauge()
         return ok
     }
@@ -93,7 +93,7 @@ public enum GaugeProfiling {
     public static let unavailable = "Gauge cannot record programs on Windows yet."
     #else
     public static let unavailable = "Gauge records programs on this computer (experimental); "
-        + "it cannot record apps on a Ycode simulator from the Linux IDE yet. Choose My Computer."
+        + "it cannot record apps on the simulator from the Linux IDE yet. Choose My Computer."
     #endif
 }
 

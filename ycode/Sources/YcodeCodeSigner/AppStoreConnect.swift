@@ -38,7 +38,7 @@ public struct AppStoreConnectKey: Equatable, Sendable {
 
         public var description: String {
             switch self {
-            case .unreadable(let file): "Ycode cannot read the key file \(file)."
+            case .unreadable(let file): "XIDE cannot read the key file \(file)."
             case .notAP256Key: "The file is not an App Store Connect API key (a P-256 private key in a .p8 file)."
             case .badKeyID: "A key ID is 10 letters and digits, as App Store Connect shows it."
             case .badIssuerID: "An issuer ID is a UUID, as App Store Connect shows it."

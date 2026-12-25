@@ -250,7 +250,7 @@ extension TestActions {
             return
         }
         guard let agent = TestHostProtocol.agent(sdk: "macosx", environment: ctx.environment, executableDirectory: ctx.executableDirectory) else {
-            outcome.errors.append("\(t.blueprintName) runs inside \(URL(fileURLWithPath: app).lastPathComponent), which needs Ycode's test agent: build it (swift build --product YcodeTestAgent) next to ycodebuild, or set YCODE_TEST_AGENT to its path.")
+            outcome.errors.append("\(t.blueprintName) runs inside \(URL(fileURLWithPath: app).lastPathComponent), which needs XIDE's test agent: build it (swift build --product YcodeTestAgent) next to ycodebuild, or set YCODE_TEST_AGENT to its path.")
             return
         }
         let sel = hostedSelection(t)
@@ -380,7 +380,7 @@ extension TestActions {
         let culprit = c.running.map { " (while running \($0))" } ?? ""
         switch status {
         case .noAgent:
-            outcome.errors.append("\(hostName) did not load Ycode's test agent. A host built with the hardened runtime needs the \"Allow DYLD Environment Variables\" and \"Disable Library Validation\" exceptions for its test builds (ENABLE_HARDENED_RUNTIME, specs/ide/testing.md).")
+            outcome.errors.append("\(hostName) did not load XIDE's test agent. A host built with the hardened runtime needs the \"Allow DYLD Environment Variables\" and \"Disable Library Validation\" exceptions for its test builds (ENABLE_HARDENED_RUNTIME, specs/ide/testing.md).")
         case .timedOut:
             outcome.errors.append("\(hostName) did not finish its tests in time\(culprit).")
         case .couldNotStart(let why):

@@ -348,7 +348,7 @@ extension WorkspaceSession {
             // The scheme or destination changed while the server started.
             buildContextChanged()
         } catch {
-            appendConsole("Ycode: the language server did not start: \(error)\n")
+            appendConsole("XIDE: the language server did not start: \(error)\n")
         }
     }
 

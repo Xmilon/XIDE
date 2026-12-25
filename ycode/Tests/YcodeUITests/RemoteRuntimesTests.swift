@@ -53,8 +53,8 @@ import YcodeProject
         let wc = try window()
         wc.setDestinationGroups(DestinationCatalog.groups(devices: [], simulators: []))
         let sub = wc.destinationMenuModel().rows("Simulators").map { DestinationMenuModel.submenuTitle($0) }
-        #expect(sub == ["iPhone Duo (Ycode) 27.1", "iPad (A16) (Ycode) 27.1", "iPad Pro 13-inch (M5) (Ycode) 27.1",
-                        "iPhone 18 Pro (Ycode) 27.0", "iPad (A16) (Ycode) 27.0", "iPad Pro 13-inch (M5) (Ycode) 27.0"])
+        #expect(sub == ["iPhone Duo (XIDE) 27.1", "iPad (A16) (XIDE) 27.1", "iPad Pro 13-inch (M5) (XIDE) 27.1",
+                        "iPhone 18 Pro (XIDE) 27.0", "iPad (A16) (XIDE) 27.0", "iPad Pro 13-inch (M5) (XIDE) 27.0"])
         let pad27 = "ycode-remote-simulator:ipad-pro-13-m5@/rt/iOS-27.0-24A434/RuntimeRoot"
         wc.selectDestinationRow(pad27)
         #expect(wc.session.destination?.identifier == pad27 && wc.session.destination?.osVersion == "27.0")
@@ -67,9 +67,9 @@ import YcodeProject
         // The Devices window lists one row per runtime and type.
         let c = DevicesController(devices: [], simulators: [])
         again.configureYcodeRemoteDevice(c, defaults: p.defaults)
-        #expect(c.simulators.map { "\($0.name) \($0.osVersion)" } == ["iPhone Duo (Ycode) 27.1", "iPad (A16) (Ycode) 27.1",
-                                                                      "iPad Pro 13-inch (M5) (Ycode) 27.1", "iPhone 18 Pro (Ycode) 27.0",
-                                                                      "iPad (A16) (Ycode) 27.0", "iPad Pro 13-inch (M5) (Ycode) 27.0"])
+        #expect(c.simulators.map { "\($0.name) \($0.osVersion)" } == ["iPhone Duo (XIDE) 27.1", "iPad (A16) (XIDE) 27.1",
+                                                                      "iPad Pro 13-inch (M5) (XIDE) 27.1", "iPhone 18 Pro (XIDE) 27.0",
+                                                                      "iPad (A16) (XIDE) 27.0", "iPad Pro 13-inch (M5) (XIDE) 27.0"])
         #expect(Set(c.simulators.map(\.identifier)).count == 6)
     }
 }

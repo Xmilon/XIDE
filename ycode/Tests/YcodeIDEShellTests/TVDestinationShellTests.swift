@@ -98,7 +98,7 @@ import YcodeSimLink
         let hub = DeviceHubShellModel(backend: DeviceHubSimHostBackend(environment: env))
         await hub.refresh()?.value
         let tvs = hub.rows.compactMap(\.device).filter { $0.family == .tv }
-        #expect(tvs.map(\.name).sorted() == ["Apple TV 4K (3rd generation) (Ycode)", "Apple TV 4K (3rd generation) (at 1080p) (Ycode)"],
+        #expect(tvs.map(\.name).sorted() == ["Apple TV 4K (3rd generation) (XIDE)", "Apple TV 4K (3rd generation) (at 1080p) (XIDE)"],
                 "\(hub.rows.compactMap(\.device).map(\.name))")
         #expect(tvs.allSatisfy { $0.platform == "tvOS" && $0.osTitle == "tvOS 27.2" && $0.subtitle == "Simulator" })
         let tvDevices = hub.devices.filter { $0.spec.family == .tv }

@@ -126,7 +126,7 @@ func writeInfoPlist(_ app: URL, id: String, exe: String) throws {
         session.stopSimulatorRun(remote: remote)
         #expect(await waitUntil(20) { session.simulatorRun == nil })
         #expect(session.console.contains("stopped by SIGINT"))
-        #expect(session.console.contains("Ycode Simulator ended with status"))
+        #expect(session.console.contains("XIDE Simulator ended with status"))
         let log = try String(contentsOf: root.appendingPathComponent("ssh.log"), encoding: .utf8)
         #expect(log.contains("tester@fakehost kill -INT \(pid)"))
         #expect(!log.contains("password"))

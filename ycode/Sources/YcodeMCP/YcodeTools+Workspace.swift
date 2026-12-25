@@ -27,7 +27,7 @@ extension YcodeMCPHost {
                 return .structured(d, summary: "Opened \(d["name"]?.string ?? path).")
             },
             tool("workspace_describe", "Describe workspace",
-                 "The open workspace: kind, folder, schemes, targets, configurations, run destinations (including the Ycode Simulator when set up), the selected scheme and destination, and test plans.",
+                 "The open workspace: kind, folder, schemes, targets, configurations, run destinations (including the XIDE Simulator when set up), the selected scheme and destination, and test plans.",
                  input: Schema.object(["workspace": Schema.workspace]), output: Self.describeSchema) { h, call in
                 .structured(try h.describe(h.session(for: call)))
             },
@@ -49,7 +49,7 @@ extension YcodeMCPHost {
                 try h.readFile(call)
             },
             tool("search", "Search workspace",
-                 "Searches every text file of the workspace (Ycode's Find in Workspace): plain text by default, or a regular expression.",
+                 "Searches every text file of the workspace (XIDE's Find in Workspace): plain text by default, or a regular expression.",
                  input: Schema.object(["workspace": Schema.workspace, "query": Schema.string("The text or pattern."),
                                        "regex": Schema.boolean("Treat the query as a regular expression."),
                                        "ignoreCase": Schema.boolean("Ignore case (default true)."),

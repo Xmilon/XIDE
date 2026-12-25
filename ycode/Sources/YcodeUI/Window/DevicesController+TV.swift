@@ -19,7 +19,7 @@ extension DevicesController {
     @discardableResult
     public func presentNewTVDevice() -> HubDeviceForm {
         let form = HubDeviceForm(kind: .newTV, title: "New Apple TV Simulator",
-                                 message: "An Apple TV simulator of Ycode's. Start it to boot it to its home screen; the remote is beside it.",
+                                 message: "An Apple TV simulator of XIDE's. Start it to boot it to its home screen; the remote is beside it.",
                                  button: "Create", phoneChoices: [], watchRuntimeChoices: [],
                                  visionRuntimeChoices: pairing.runtimeChoices?("tvOS") ?? [])
         present(form) { [weak self] ok in

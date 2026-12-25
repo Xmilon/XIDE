@@ -11,9 +11,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Ycode version
-      description: From the About window, or `ycode --version`.
-      placeholder: 1.0.0-beta.7
+      label: XIDE version
+      description: From the About window.
+      placeholder: 0.2.0
     validations:
       required: true
   - type: dropdown

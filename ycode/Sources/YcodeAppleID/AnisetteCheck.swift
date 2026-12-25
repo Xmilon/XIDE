@@ -36,10 +36,10 @@ public enum AnisetteStage: String, CaseIterable, Codable, Sendable {
     public var summary: String {
         switch self {
         case .clientInfo: "GET /v3/client_info (anisette server)"
-        case .lookup: "GrandSlam lookup (Apple, sent by Ycode)"
-        case .startProvisioning: "start machine provisioning (Apple, sent by Ycode)"
+        case .lookup: "GrandSlam lookup (Apple, sent by XIDE)"
+        case .startProvisioning: "start machine provisioning (Apple, sent by XIDE)"
         case .session: "WebSocket /v3/provisioning_session: identifier and Apple's start data (anisette server)"
-        case .finishProvisioning: "finish machine provisioning (Apple, sent by Ycode)"
+        case .finishProvisioning: "finish machine provisioning (Apple, sent by XIDE)"
         case .sessionResult: "WebSocket: Apple's answer in, provisioning data out (anisette server)"
         case .getHeaders: "POST /v3/get_headers (anisette server)"
         }
@@ -363,7 +363,7 @@ public enum AnisetteCheck {
     /// The report as the command prints it.
     public static func text(_ r: AnisetteCheckReport) -> [String] {
         var lines = ["anisette-check: \(r.server)",
-                     "  The server is a third party: it sees the device data of the requests Ycode sends to Apple, never a password or code.",
+                     "  The server is a third party: it sees the device data of the requests XIDE sends to Apple, never a password or code.",
                      "  provisioning state: \(r.stateNote)"]
         for s in r.steps {
             let result = s.result == .ok ? "ok" : s.result == .failed ? "FAILED" : "skipped"
@@ -394,7 +394,7 @@ public enum AnisetteCheck {
             if let ec = q.ec { answer += ", Status ec \(ec)" + (q.em.map { ", em \"\($0)\"" } ?? "") }
             if let e = q.error, q.status == nil { answer += ": \(e)" }
             lines.append("    \(i + 1). \(q.method) \(q.host)\(q.path) → \(answer)")
-            lines.append("       headers set by Ycode: " + q.headerNames.joined(separator: ", "))
+            lines.append("       headers set by XIDE: " + q.headerNames.joined(separator: ", "))
             if let wire = q.wireHeaderNames {
                 lines.append("       sent by libcurl\(q.wireProtocol.map { " (\($0))" } ?? ""): " + wire.joined(separator: ", "))
             }
@@ -424,7 +424,7 @@ public enum AppleIDCLI {
     public static let usage = """
     usage: ycode appleid anisette-check --server <url> [--json] [--fresh] [--verbose]
       Checks an anisette v3 server as Apple Account sign-in uses it: client info, the provisioning
-      session (Apple's requests sent by Ycode), one set of headers. Prints each stage's time and the
+      session (Apple's requests sent by XIDE), one set of headers. Prints each stage's time and the
       header names, never their values. The address is https://, or http:// on this computer only.
       --fresh   provision again, in memory only, even when this server's provisioning is saved
       --json    the report as JSON

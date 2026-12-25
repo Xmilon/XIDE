@@ -19,10 +19,10 @@ import YcodeSubprocess
 /// server, e.g. forwarded from the simulator host) the canvas shows it live.
 @MainActor
 @Suite(.serialized) struct DeviceHubR3Tests {
-    static let duo = DeviceRow(name: "iPhone Duo (Ycode)", identifier: "h:/data/devices/b3-devwin-duo", platform: "iOS", osVersion: "27.1",
-                               state: "Booted", model: "iPhone Duo, Ycode Simulator (Linux)", isAvailable: true,
+    static let duo = DeviceRow(name: "iPhone Duo (XIDE)", identifier: "h:/data/devices/b3-devwin-duo", platform: "iOS", osVersion: "27.1",
+                               state: "Booted", model: "iPhone Duo, XIDE Simulator (Linux)", isAvailable: true,
                                isYcodeRemote: true, isFoldable: true, deviceTypeID: "iphone-duo")
-    static let stopped = DeviceRow.shutDownYcodeSimulator(name: "iPhone 18 Pro (Ycode)", identifier: "h:/data/devices/b3-devwin-stopped")
+    static let stopped = DeviceRow.shutDownYcodeSimulator(name: "iPhone 18 Pro (XIDE)", identifier: "h:/data/devices/b3-devwin-stopped")
     static let other = DeviceRow(name: "iPhone 17", identifier: "UDID-OTHER", platform: "iOS", osVersion: "26.4", state: "Shutdown",
                                  model: "iPhone 17", isAvailable: true)
 

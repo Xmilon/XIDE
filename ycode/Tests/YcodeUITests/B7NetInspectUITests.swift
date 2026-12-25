@@ -107,7 +107,7 @@ private let worktree = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         let wc = NetInspectorWindowController()
         wc.window?.appearance = NSAppearance(named: appearance)
         wc.pasteboard = NSPasteboard(name: NSPasteboard.Name("ycode-b7net-\(UUID().uuidString)"))
-        wc.show(store: NetDeviceStore(access: LocalNetAccess(device: dir.path)), device: "Ycode Simulator 27.1")
+        wc.show(store: NetDeviceStore(access: LocalNetAccess(device: dir.path)), device: "XIDE Simulator 27.1")
         wc.present()
         await wc.refresh()
         wc.window?.contentView?.layoutSubtreeIfNeeded()
@@ -160,7 +160,7 @@ private let worktree = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         defer { try? FileManager.default.removeItem(at: dir) }
         let wc = try await inspector(dir)
         defer { wc.close() }
-        #expect(wc.window?.title == "Network — Ycode Simulator 27.1")
+        #expect(wc.window?.title == "Network — XIDE Simulator 27.1")
         #expect(wc.window?.frame.size.width == CGFloat(NetInspectorLayout.windowWidth))
         #expect(wc.isPolling)
         let table = wc.requests.table

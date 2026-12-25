@@ -35,7 +35,7 @@ public enum ZipArchive {
             case .tooLarge(let p): "\(p) is larger than a ZIP archive without ZIP64 allows (4 GiB)"
             case .notAZipArchive: "the file is not a ZIP archive"
             case .corrupt(let why): "the ZIP archive is damaged (\(why))"
-            case .unsupportedMethod(let m): "the ZIP archive uses compression method \(m), which Ycode cannot read"
+            case .unsupportedMethod(let m): "the ZIP archive uses compression method \(m), which XIDE cannot read"
             case .noZlib: "the system's zlib could not be loaded to inflate the archive"
             }
         }

@@ -142,7 +142,7 @@ public enum AppleIDProvisioningError: Error, Equatable, CustomStringConvertible 
 
     public var description: String {
         switch self {
-        case .revocationDeclined: "Ycode needs a new development certificate, and the team's existing one must be revoked first."
+        case .revocationDeclined: "XIDE needs a new development certificate, and the team's existing one must be revoked first."
         case .noCertificateContent: "Apple's developer services did not return the new certificate."
         case .noProfileContent: "Apple's developer services did not return the profile's content."
         case .appIDNotFound(let id): "No App ID for \(id) was found or created."

@@ -61,8 +61,8 @@ public enum ShellIOSSDK {
         public var description: String {
             switch self {
             case .notSet:
-                return "Ycode builds iOS apps on Linux with your own copy of the iOS Simulator SDK, which Ycode does not include. "
-                    + "Choose its folder in Settings ▸ Locations ▸ iOS Simulator SDK (or start Ycode with YCODE_USER_SDK set to it): "
+                return "XIDE builds iOS apps on Linux with your own copy of the iOS Simulator SDK, which XIDE does not include. "
+                    + "Choose its folder in Settings ▸ Locations ▸ iOS Simulator SDK (or start XIDE with YCODE_USER_SDK set to it): "
                     + "a folder holding Platforms/iPhoneSimulator.platform and Toolchains/XcodeDefault.xctoolchain, copied from your own Xcode."
             case .noPlatform(let dir):
                 return "The iOS Simulator SDK folder \(dir) has no Platforms/iPhoneSimulator.platform. "
@@ -71,12 +71,12 @@ public enum ShellIOSSDK {
                 return "The iOS Simulator SDK folder \(dir) has no Toolchains/XcodeDefault.xctoolchain with usr/lib/swift and "
                     + "usr/lib/clang/<version>/lib/darwin/libclang_rt.iossim.a. Copy them from your own Xcode next to Platforms/."
             case .noLinker:
-                return "No linker for iOS apps: Ycode links them with an upstream LLD started as ld64.lld (the lld in the Swift "
+                return "No linker for iOS apps: XIDE links them with an upstream LLD started as ld64.lld (the lld in the Swift "
                     + "toolchain does not link Apple platforms), and found none in Settings ▸ Locations ▸ Linker, YCODE_LD64 or "
                     + "/usr/lib/llvm-*/bin/ld64.lld. Install your distribution's lld package, or point the setting at an "
                     + "ld64.lld, or at a link named ld64.lld to another upstream LLD (rust-lld from a Rust toolchain works)."
             case .noBuildScript(let path):
-                return "Ycode's iOS build script was not found at \(path). Reinstall Ycode, or set YCODE_IOS_BUILD to its scripts/ycode-ios-build-linux."
+                return "XIDE's iOS build script was not found at \(path). XIDE's packages do not contain it: get XIDE's source and set YCODE_IOS_BUILD to its ycode/scripts/ycode-ios-build-linux."
             }
         }
     }

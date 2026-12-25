@@ -33,7 +33,7 @@ public enum ShareViewerAssets {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
     <meta name="referrer" content="no-referrer">
     <meta name="color-scheme" content="dark">
-    <title>Shared Device — Ycode</title>
+    <title>Shared Device — XIDE</title>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/viewer.css">
     </head>
@@ -154,7 +154,7 @@ public enum ShareViewerAssets {
       swipeLatencies: [], expires: null,
     };
 
-    // ---- Icons (Ycode's own drawings) ----
+    // ---- Icons (XIDE's own drawings) ----
     const ICON = {
       home: '<circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/>',
       lock: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>',
@@ -537,11 +537,11 @@ public enum ShareViewerAssets {
       }
     }
     function pausedSheet(reason) {
-      sheet('Paused', reason || 'The device’s own window in Ycode has the screen.', 'Resume', () => { S.ws && S.ws.send(JSON.stringify({ type: 'resume' })); });
+      sheet('Paused', reason || 'The device’s own window in XIDE has the screen.', 'Resume', () => { S.ws && S.ws.send(JSON.stringify({ type: 'resume' })); });
     }
     function deviceHello(h) {
       S.hello = h; $('name').textContent = h.deviceName; $('os').textContent = h.osVersion || h.model || '';
-      document.title = h.deviceName + ' — Shared from Ycode'; layout(); buildControls();
+      document.title = h.deviceName + ' — Shared from XIDE'; layout(); buildControls();
     }
 
     // ---- Self-test (?autotest=1): the first frame, then swipes, then a report to the server ----

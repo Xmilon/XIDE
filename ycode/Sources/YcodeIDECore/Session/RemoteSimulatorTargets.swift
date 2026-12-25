@@ -175,7 +175,7 @@ public struct RemoteSimulatorTarget: Equatable, Sendable {
 
     /// The row's name: "<device type> (Ycode)"; the row title adds the
     /// runtime version ("iPhone Duo (Ycode) 27.1").
-    public var name: String { customName ?? "\(deviceType.name) (Ycode)" }
+    public var name: String { customName ?? "\(deviceType.name) (XIDE)" }
 
     /// The destination row. A watch builds for the generic watchOS
     /// simulator (`watchos.md` §8: the `watchsimulator` SDK).

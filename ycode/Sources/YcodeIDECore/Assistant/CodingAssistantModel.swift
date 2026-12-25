@@ -80,8 +80,7 @@ public final class CodingAssistantModel {
     /// workspace (never inside the workspace).
     public static func archiveURL(forWorkspace url: URL) -> URL {
         let id = SHA256.hash(Data(url.standardizedFileURL.path.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
-        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Ycode/Conversations/\(id).json")
+        return ProductIdentity.dataFolder("Conversations").appendingPathComponent("\(id).json")
     }
 
     public var selected: Conversation? { conversations.first { $0.id == selectedID } }
@@ -275,7 +274,7 @@ public final class CodingAssistantModel {
                 provider = attached
                 instructions = PromptBuilder.agentInstructions
                 attachmentCleanups[id] = cleanup
-                appendActivity(id, "Agent mode: Ycode's tools are attached; each change is a proposal you review")
+                appendActivity(id, "Agent mode: XIDE's tools are attached; each change is a proposal you review")
             } else {
                 cleanup()
             }

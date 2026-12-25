@@ -477,7 +477,7 @@ public final class DevicesController: NSSplitViewController, NSTableViewDataSour
         return nil
     }
 
-    static let compactWindowNotOperated = "Ycode doesn\u{2019}t run this device, so it has no window of its own."
+    static let compactWindowNotOperated = "XIDE doesn\u{2019}t run this device, so it has no window of its own."
     static let compactWindowUnavailable = "This simulator\u{2019}s display isn\u{2019}t available yet."
 
     @objc func openInNewWindowChosen(_ sender: Any?) {
@@ -1104,7 +1104,7 @@ public final class DevicesController: NSSplitViewController, NSTableViewDataSour
         edit.centerXAnchor.constraint(equalTo: group.centerXAnchor).isActive = true
     }
 
-    static let noSettingsMessage = "No settings are available for the selected device. Ycode changes the settings of its own simulators."
+    static let noSettingsMessage = "No settings are available for the selected device. XIDE changes the settings of its own simulators."
 
     static func secondary(_ text: String) -> NSTextField {
         let l = NSTextField(wrappingLabelWithString: text)

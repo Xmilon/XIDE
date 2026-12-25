@@ -177,7 +177,7 @@ public enum ArgumentParser {
         value("-derivedDataPath", "PATH", "directory for build products and intermediates"),
         value("-archivePath", "PATH", "where archives are written or read"),
         flag("-exportArchive", "export an archive (.app copy, or an .ipa for iOS methods; upload to App Store Connect)"),
-        flag("--dry-run", "with -exportArchive and destination upload: print the App Store Connect requests instead of sending them (Ycode)"),
+        flag("--dry-run", "with -exportArchive and destination upload: print the App Store Connect requests instead of sending them (XIDE)"),
         flag("-exportNotarizedApp", "(notarized export; not supported)"),
         value("-exportOptionsPlist", "PATH", "archive export options"),
         value("-enableCodeCoverage", "YES|NO", "turn code coverage on or off for tests"),

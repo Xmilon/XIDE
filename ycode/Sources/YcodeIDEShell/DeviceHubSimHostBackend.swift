@@ -109,7 +109,7 @@ public final class DeviceHubSimHostBackend: DeviceHubBackend, @unchecked Sendabl
 
     /// Shut Down of a device another program runs (a run, or the macOS IDE).
     public static func notOurs(_ name: String) -> String {
-        "\(name) was started by a run or another program, not from Device Hub or ycrun: stop it there."
+        "\(name) was started by a run or another program, not from Device Hub: stop it there."
     }
 
     public func log(_ d: DeviceHubDevice, lines: Int) -> [String] {

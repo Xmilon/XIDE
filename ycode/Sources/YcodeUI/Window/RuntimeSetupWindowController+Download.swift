@@ -16,9 +16,9 @@ extension RuntimeSetupWindowController {
         let busy = downloads.activity?.isRunning == true || session.running != nil
         if session.machine.isMac {
             out += xcodeSection(busy: busy)
-            out += directSection(busy: busy, title: "Downloaded by Ycode")
+            out += directSection(busy: busy, title: "Downloaded by XIDE")
         } else {
-            out += directSection(busy: busy, title: "Downloaded by Ycode")
+            out += directSection(busy: busy, title: "Downloaded by XIDE")
             out.append(heading("With Xcode on a Mac"))
             out.append(note(downloads.macRouteNote(downloads.platform), id: "runtime-download-mac-note"))
         }
@@ -52,7 +52,7 @@ extension RuntimeSetupWindowController {
 
     private func xcodeSection(busy: Bool) -> [NSView] {
         var out: [NSView] = [heading("With Xcode (recommended on a Mac)")]
-        out.append(note("Apple's own tool downloads the runtime and installs it on this Mac, where Xcode and Ycode both use it."))
+        out.append(note("Apple's own tool downloads the runtime and installs it on this Mac, where Xcode and XIDE both use it."))
         let d = downloads.xcodeDownload
         let cmd = NSTextField(wrappingLabelWithString: d.shownCommand)
         cmd.preferredMaxLayoutWidth = SetupAssistant.columnWidth
@@ -87,8 +87,8 @@ extension RuntimeSetupWindowController {
     private func directSection(busy: Bool, title: String) -> [NSView] {
         var out: [NSView] = [heading(title)]
         out.append(note(session.machine.isMac
-            ? "Ycode fetches the runtime from Apple for you, checks its size and SHA-256, decrypts it with the key Apple returns, and keeps its RuntimeRoot in Ycode's folder (for a Linux computer or a simulator host)."
-            : "Ycode asks Apple for the runtime, describing this computer as it is, downloads it (a stopped download resumes), checks its size and SHA-256, decrypts it with the key Apple returns, and puts its RuntimeRoot in Ycode's folder."))
+            ? "XIDE fetches the runtime from Apple for you, checks its size and SHA-256, decrypts it with the key Apple returns, and keeps its RuntimeRoot in XIDE's folder (for a Linux computer or a simulator host)."
+            : "XIDE asks Apple for the runtime, describing this computer as it is, downloads it (a stopped download resumes), checks its size and SHA-256, decrypts it with the key Apple returns, and puts its RuntimeRoot in XIDE's folder."))
         switch downloads.indexState {
         case .idle:
             out.append(button("Show Versions", #selector(showVersionsClicked), id: "runtime-download-versions"))
@@ -101,7 +101,7 @@ extension RuntimeSetupWindowController {
         case .loaded:
             let list = downloads.candidates
             if list.isEmpty {
-                out.append(note("Apple's index lists no arm64 \(downloads.platform.title) runtime Ycode can fetch."))
+                out.append(note("Apple's index lists no arm64 \(downloads.platform.title) runtime XIDE can fetch."))
             } else {
                 let pop = NSPopUpButton(frame: .zero, pullsDown: false)
                 let rec = downloads.recommended

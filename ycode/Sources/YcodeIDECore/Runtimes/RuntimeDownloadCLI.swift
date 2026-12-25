@@ -12,10 +12,10 @@ public enum RuntimeDownloadCLI {
                ycode runtime download metal-toolchain [--build B] [--keep] [--yes]
                ycode runtime import <exportedBundle or .dmg> [--replace]
                ycode runtime xcodebuild <platform> [--export DIR] [--build-version V] [--yes]   (a Mac with Xcode)
-          list        the runtimes in Ycode's folder ($YCODE_RUNTIMES_DIR, $YCODE_DATA/runtimes, or the default)
+          list        the runtimes in XIDE's folder ($YCODE_RUNTIMES_DIR, $YCODE_DATA/runtimes, or the default)
           available   the arm64 runtimes Apple's index offers for a platform, newest first
-          download    route B: Ycode fetches the runtime from Apple for you, checks its size and SHA-256, decrypts it
-                      with the key Apple's asset service returns, and puts its RuntimeRoot in Ycode's folder.
+          download    route B: XIDE fetches the runtime from Apple for you, checks its size and SHA-256, decrypts it
+                      with the key Apple's asset service returns, and puts its RuntimeRoot in XIDE's folder.
                       --stop-after queried|downloaded|expanded [--to DIR] stops early (the Metal Toolchain always stops
                       after unpacking: it is macOS software, listed for information)
           import      route A: an exported bundle (xcodebuild -downloadPlatform P -exportPath DIR on a Mac) or its disk image
@@ -59,7 +59,7 @@ public enum RuntimeDownloadCLI {
                 let data = (try? JSONSerialization.data(withJSONObject: rows, options: [.prettyPrinted, .sortedKeys])) ?? Data()
                 out(String(decoding: data, as: UTF8.self))
             } else {
-                out("Ycode's runtimes in \(folder):")
+                out("XIDE's runtimes in \(folder):")
                 if list.isEmpty { out("  (none)") }
                 for r in list { out("  \(r.title)  \(r.sizeText)  \(r.architectures.joined(separator: ","))  \(r.runtimeRoot ?? "")") }
             }
@@ -74,7 +74,7 @@ public enum RuntimeDownloadCLI {
                     var list = RuntimeSelection.candidates(index, platform: p, host: d.selectionHost)
                     if !flags.contains("--all") { list = Array(list.prefix(8)) }
                     out("\(p.title):")
-                    if list.isEmpty { out("  (none Ycode can fetch)") }
+                    if list.isEmpty { out("  (none XIDE can fetch)") }
                     for e in list { out("  \(e.title)  \(RuntimeSize.format(e.fileSize))") }
                 }
                 if let m = index.metalToolchain() { out("Metal Toolchain (information): \(m.name), \(RuntimeSize.format(m.fileSize))") }
@@ -106,7 +106,7 @@ public enum RuntimeDownloadCLI {
             do {
                 let index = try await d.index()
                 let chosen = try d.resolve(target, index: index)
-                out("Ycode will download \(chosen.name) (\(RuntimeSize.format(chosen.size))) from Apple for you:")
+                out("XIDE will download \(chosen.name) (\(RuntimeSize.format(chosen.size))) from Apple for you:")
                 out("  1. ask \(RuntimeAssetQuery.url.host ?? "") for it, describing this computer as: \(d.host.summary)")
                 out("  2. download it into \(folder)/.partial (resumable) and check its size and SHA-256")
                 out("  3. decrypt it with the key Apple returns, using \(d.expander.title)")
@@ -149,7 +149,7 @@ public enum RuntimeDownloadCLI {
             let dl = XcodebuildDownload(platform: p, exportPath: opts["--export"], buildVersion: opts["--build-version"])
             let tool = XcodebuildDownload.tool()
             guard FileManager.default.isExecutableFile(atPath: tool) else { out("xcodebuild was not found: install Xcode, or use ycode runtime download."); return 1 }
-            out("Ycode will run Apple's tool to download the runtime:\n  \(dl.shownCommand)")
+            out("XIDE will run Apple's tool to download the runtime:\n  \(dl.shownCommand)")
             guard flags.contains("--yes") || ask("Continue? [y/N] ") else { out("Nothing was run."); return 1 }
             let run = XcodebuildDownloadRun(dl, tool: tool)
             let sigint = interruptHandler { run.cancel() }

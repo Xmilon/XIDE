@@ -86,8 +86,8 @@ import YcodeProfiler
         defer { w.close() }
         var stopped = false
         w.onStop = { stopped = true }
-        w.beginRecording(target: "Demo on iPhone 18 Pro (Ycode)", rate: 1000)
-        #expect(w.recordingView.stringValue.hasPrefix("Recording Demo on iPhone 18 Pro (Ycode)"))
+        w.beginRecording(target: "Demo on iPhone 18 Pro (XIDE)", rate: 1000)
+        #expect(w.recordingView.stringValue.hasPrefix("Recording Demo on iPhone 18 Pro (XIDE)"))
         #expect(w.recordButton.isEnabled)
         w.recordButton.performClick(nil)
         #expect(stopped)

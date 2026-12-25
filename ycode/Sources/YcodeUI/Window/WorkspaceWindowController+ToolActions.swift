@@ -99,7 +99,7 @@ extension WorkspaceWindowController {
     @discardableResult
     public func deleteDerivedData(at folder: URL) -> Bool {
         let ok = IDEToolActions.deleteDerivedData(folder)
-        if ok { session.appendConsole("Ycode: deleted the derived data at \(folder.path)\n", kind: .debugger) } else { NSSound.beep() }
+        if ok { session.appendConsole("XIDE: deleted the derived data at \(folder.path)\n", kind: .debugger) } else { NSSound.beep() }
         return ok
     }
 
@@ -142,7 +142,7 @@ extension WorkspaceWindowController {
             openReportPage(0, "Tests")
             return r
         } catch {
-            session.appendConsole("Ycode: cannot read \(bundle.lastPathComponent): \(error)\n", kind: .debugger)
+            session.appendConsole("XIDE: cannot read \(bundle.lastPathComponent): \(error)\n", kind: .debugger)
             if let window, window.isVisible {
                 let alert = NSAlert()
                 alert.messageText = "\u{201C}\(bundle.lastPathComponent)\u{201D} could not be read"

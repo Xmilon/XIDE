@@ -33,7 +33,7 @@ public enum DistributionWalkSupport {
         var ids: [ExportIdentity] = []
         var certs: [Data] = []
         for kind in ["Apple Distribution", "Apple Development"] {
-            let made = try SelfSignedCertificate.make(commonName: "\(kind): Ycode Walk (\(team))", organizationalUnit: team, days: 30)
+            let made = try SelfSignedCertificate.make(commonName: "\(kind): XIDE Walk (\(team))", organizationalUnit: team, days: 30)
             let id = try CodeSigningIdentity(certificate: made.certificate, key: made.key)
             ids.append(ExportIdentity(identity: made.certificate.signingIdentity, signer: id))
             certs.append(Data(made.certificate.der))
@@ -41,7 +41,7 @@ public enum DistributionWalkSupport {
         var profiles: [ProvisioningProfile] = []
         for (name, kind) in [("App Store", ProvisioningProfile.Kind.distribution), ("Ad Hoc", .adHoc), ("In House", .enterprise), ("Development", .development)] {
             var d: [String: Any] = [
-                "UUID": UUID().uuidString, "Name": "Walk \(name)", "TeamIdentifier": [team], "TeamName": "Ycode Walk Team", "Platform": ["iOS"],
+                "UUID": UUID().uuidString, "Name": "Walk \(name)", "TeamIdentifier": [team], "TeamName": "XIDE Walk Team", "Platform": ["iOS"],
                 "CreationDate": Date(), "ExpirationDate": Date().addingTimeInterval(86_400 * 30),
                 "DeveloperCertificates": kind == .development ? [certs[1]] : [certs[0]],
                 "Entitlements": ["application-identifier": "\(team).\(bundlePrefix).*", "com.apple.developer.team-identifier": team,

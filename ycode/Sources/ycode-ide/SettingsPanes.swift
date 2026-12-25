@@ -78,7 +78,7 @@ struct GeneralSettingsPane: View {
             }, footer: {
                 if let failure { FootNote(text: failure) }
             })
-            SettingsSection("Reset Ycode") {
+            SettingsSection("Reset XIDE") {
                 SettingsRow("Reset Settings") {
                     Button("Reset…") { confirmReset = true }.buttonStyle(.bordered).controlSize(.small).shellTarget("settings reset")
                 }
@@ -97,10 +97,10 @@ struct GeneralSettingsPane: View {
                 try Preferences.shared.importSettings(Data(contentsOf: url))
                 failure = nil
             } catch {
-                failure = "\u{201C}\(url.lastPathComponent)\u{201D} is not a Ycode settings file."
+                failure = "\u{201C}\(url.lastPathComponent)\u{201D} is not a settings file of XIDE."
             }
         }
-        .alert("Reset all Ycode settings to their defaults?", isPresented: $confirmReset) {
+        .alert("Reset all XIDE settings to their defaults?", isPresented: $confirmReset) {
             Button("Reset", role: .destructive) { Preferences.shared.resetSettings() }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -128,7 +128,7 @@ struct GeneralSettingsPane: View {
         + "System Settings \u{25B8} Desktop & Dock."
     #endif
     /// The help under Interface language, in both languages: it must be found from either.
-    static let languageHelp = "System follows the desktop's language. A change applies the next time you open Ycode."
+    static let languageHelp = "System follows the desktop's language. A change applies the next time you open XIDE."
     /// The help under Window tabs have independent sidebar widths.
     static let sidebarWidthsHelp = "Each tab of a window keeps its own navigator and inspector widths, so the tab bar moves when you "
         + "switch between tabs."
@@ -209,7 +209,7 @@ struct NotificationsSettingsPane: View {
                     }
                 }
             }
-            SettingsNote(text: "A notification is the result bezel over the workspace window, or a desktop notification when Ycode is not in front.")
+            SettingsNote(text: "A notification is the result bezel over the workspace window, or a desktop notification when XIDE is not in front.")
         }
     }
 }
@@ -241,7 +241,7 @@ struct BehaviorsSettingsPane: View {
                         }
                     }
                 }
-                SettingsNote(text: "Ycode raises no events in \(Preferences.behaviorCategories.filter { !Self.categories.contains($0) }.joined(separator: ", ")) yet.")
+                SettingsNote(text: "XIDE raises no events in \(Preferences.behaviorCategories.filter { !Self.categories.contains($0) }.joined(separator: ", ")) yet.")
             }
         }
     }

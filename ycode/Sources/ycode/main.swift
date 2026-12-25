@@ -35,9 +35,9 @@ func usage() -> Never {
            ycode build <path.xcodeproj|.xcworkspace|dir> [-scheme S] [-configuration C]
                        [-destination D] [-derivedDataPath P] [--clean|--test|--build-for-testing|--test-without-building] [--quiet]
                        [--engine xcodebuild|swift-build|swiftpm] [NAME=value]...
-           ycode test [--device D] [--junit P] [--no-build] [ycodebuild test options]   an app's unit and UI tests on a Ycode simulator (as ycrun test)
+           ycode test [--device D] [--junit P] [--no-build] [test options]   an app's unit and UI tests on the simulator (needs ycrun, which XIDE's packages do not contain)
            ycode pif <path.xcodeproj>
-           ycode results <bundle.xcresult> [--json]     the tests a result bundle records (ycodebuild's bundles)
+           ycode results <bundle.xcresult> [--json]     the tests a result bundle records
            ycode codesign sign|verify|display ...   sign a bundle without codesign (ycode codesign for details)
            ycode provision --bundle-id ID --team T [--dry-run] ...   automatic signing assets (ycode provision --help)
            ycode appleid anisette-check --server <url> [--json] [--fresh]   check an anisette server for Apple Account sign-in
@@ -52,7 +52,7 @@ func usage() -> Never {
            ycode mcp [--workspace P] [--allow-writes] [--http [PORT]]   the MCP server for coding agents (ycode mcp --help)
            ycode complete --file F --line L --column C [--backend ollama|llama-server|openai] [--model M] ...   predictive completion (ycode complete --help)
            ycode compare <left> <right> [--ancestor <base> [--merge <output>]]   unified diff, or a three-way merge
-           ycode sim remote pair|devices|boot|run|view ...   a simulator host over Ycode's own link (ycode sim remote for details)
+           ycode sim remote pair|devices|boot|run|view ...   a simulator host over XIDE's own link (ycode sim remote for details)
            ycode sim headset check|view|desktop|state ...     a visionOS device in a headset and back (ycode sim headset for details)
            ycode sim runtimes check|script ...   simulator runtimes and host setup (ycode sim runtimes for details)
            ycode runtime list|available|download|import|xcodebuild ...   get a simulator runtime (ycode runtime for details)

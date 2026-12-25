@@ -184,7 +184,7 @@ public struct RemoteTestHost {
             return
         }
         guard let agent = TestHostProtocol.agent(sdk: sdk, environment: context.environment, executableDirectory: context.executableDirectory) else {
-            outcome.errors.append("\(hostName) needs Ycode's test agent for \(sdk): build it with SimGuestAgents/build-test-agent.sh into \(sdk)/ next to ycodebuild, or set YCODE_TEST_AGENT_\(sdk.uppercased()).")
+            outcome.errors.append("\(hostName) needs XIDE's test agent for \(sdk): build it with SimGuestAgents/build-test-agent.sh into \(sdk)/ next to ycodebuild, or set YCODE_TEST_AGENT_\(sdk.uppercased()).")
             return
         }
         guard let bundleID = TestActions.bundleIdentifier(ofApp: app) else {
@@ -267,7 +267,7 @@ public struct RemoteTestHost {
         TestActions.collect(collector, status: status, hostName: hostName, into: &outcome)
         if !collector.isFinished {
             let last = tail.lines.suffix(12)
-            if !last.isEmpty { outcome.errors.append("The Ycode simulator's last lines:\n\t\t" + last.joined(separator: "\n\t\t")) }
+            if !last.isEmpty { outcome.errors.append("The XIDE simulator's last lines:\n\t\t" + last.joined(separator: "\n\t\t")) }
         }
     }
 

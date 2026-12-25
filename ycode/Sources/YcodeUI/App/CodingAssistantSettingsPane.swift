@@ -54,7 +54,7 @@ public final class CodingAssistantSettingsPane: SettingsPane {
         })
         if s.openAIAuth == .chatGPT {
             row("Account:", accountRow())
-            note("Uses OpenAI's sign-in for open-source apps: your browser opens OpenAI's page, and eligible requests use your ChatGPT plan (Plus or Pro). Ycode registers itself with OpenAI on the first sign-in; there is no client ID to enter. Tokens are kept in the keychain. Manage usage in ChatGPT settings.")
+            note("Uses OpenAI's sign-in for open-source apps: your browser opens OpenAI's page, and eligible requests use your ChatGPT plan (Plus or Pro). XIDE registers itself with OpenAI on the first sign-in; there is no client ID to enter. Tokens are kept in the keychain. Manage usage in ChatGPT settings.")
         } else {
             row("API key:", secretRow(SecretAccount.openAIKey, placeholder: "sk-…"))
             note("Requests are billed to the API key's organization. The key is kept in the keychain.")
@@ -62,7 +62,7 @@ public final class CodingAssistantSettingsPane: SettingsPane {
         row("OpenAI address:", field(s.openAIURL, width: 260) { [weak self] v in self?.settings.openAIURL = v.isEmpty ? OpenAIProvider.defaultBaseURL : v })
 
         heading("Agent Tools")
-        note("Ycode runs these tools in the workspace folder with their own editing turned off; in agent mode (below) they change files through Ycode's tools, each change reviewed by you. Ycode never reads their sign-in or settings. Sign in to each tool once in Terminal.")
+        note("XIDE runs these tools in the workspace folder with their own editing turned off; in agent mode (below) they change files through XIDE's tools, each change reviewed by you. XIDE never reads their sign-in or settings. Sign in to each tool once in Terminal.")
         for agent in CLIAgentKind.allCases {
             let kind = agent.providerKind
             let found = services.locator.find(agent.executableName, override: s.toolPaths[kind.rawValue])
@@ -87,7 +87,7 @@ public final class CodingAssistantSettingsPane: SettingsPane {
         }
 
         heading("ACP Agent")
-        note("An agent that speaks the Agent Client Protocol, started with this command line in the workspace folder. Its messages, tool calls, plans and permission requests show in the Coding Assistant pane; its file reads and writes go through Ycode, and each write is a proposal you review.")
+        note("An agent that speaks the Agent Client Protocol, started with this command line in the workspace folder. Its messages, tool calls, plans and permission requests show in the Coding Assistant pane; its file reads and writes go through XIDE, and each write is a proposal you review.")
         row("Command:", field(s.acpCommand, width: 260, placeholder: "<agent> <arguments for its ACP mode>") { [weak self] v in
             self?.settings.acpCommand = v
             self?.rebuild()
@@ -99,20 +99,20 @@ public final class CodingAssistantSettingsPane: SettingsPane {
         row("", acpStatus)
 
         heading("Agent Mode")
-        row("", check("Let agents use Ycode's tools and change files", s.agentMode) { [weak self] on in self?.settings.agentMode = on })
+        row("", check("Let agents use XIDE's tools and change files", s.agentMode) { [weak self] on in self?.settings.agentMode = on })
         note(Self.agentModeText)
-        row("Ycode MCP server:", copyField(Self.mcpCommandLine()))
+        row("XIDE MCP server:", copyField(Self.mcpCommandLine()))
         row("Claude Code:", copyField("claude mcp add ycode -- \(Self.mcpCommandLine())"))
         row("Codex:", copyField("codex mcp add ycode -- \(Self.mcpCommandLine())"))
-        note("Paste one of these into a terminal to give an agent you run yourself Ycode's tools (build, test, run, simulator screenshots, previews, String Catalogs). Add --allow-writes to let it change files; without it the server is read-only.")
+        note("Paste one of these into a terminal to give an agent you run yourself XIDE's tools (build, test, run, simulator screenshots, previews, String Catalogs). Add --allow-writes to let it change files; without it the server is read-only.")
         let install = ClosureButton(title: "Install in Workspace…", target: nil, action: nil)
         install.bezelStyle = .rounded
         install.onChange = { _ in
             let w = NSApp.orderedWindows.lazy.compactMap { $0.windowController as? WorkspaceWindowController }.first
             if let w { w.installYcodeSkill(nil) } else { NSSound.beep() }
         }
-        row("Ycode skill:", install)
-        note("Writes a short skill file describing Ycode's tools and the build-and-run workflow into the front workspace (.claude/skills/ycode/SKILL.md and .agents/skills/ycode/SKILL.md), for agents that read skills.")
+        row("XIDE skill:", install)
+        note("Writes a short skill file describing XIDE's tools and the build-and-run workflow into the front workspace (.claude/skills/ycode/SKILL.md and .agents/skills/ycode/SKILL.md), for agents that read skills.")
 
         heading("Context")
         row("Context limit (tokens):", number(s.contextLimit) { [weak self] n in self?.settings.contextLimit = max(1024, n) })
@@ -153,7 +153,7 @@ public final class CodingAssistantSettingsPane: SettingsPane {
     }
 
     static let agentModeText = """
-    On: Claude Code and Codex get Ycode's MCP server (the workspace's build, test, run and project tools) and may change \
+    On: Claude Code and Codex get XIDE's MCP server (the workspace's build, test, run and project tools) and may change \
     files only through it; ACP agents get it too when they take MCP servers over HTTP. Each change shows in the \
     conversation as a proposal; the agent waits until you accept it (the file is saved) or reject it. The server listens \
     on 127.0.0.1 only, with a new token for each request. Off: agents only read and propose, as before.
@@ -195,7 +195,7 @@ public final class CodingAssistantSettingsPane: SettingsPane {
     that fits), the other open files and the issue list, plus the earlier messages of the conversation. With Ollama or \
     llama.cpp this stays on the address you set (this Mac by default). With OpenAI it goes to OpenAI. With an agent tool \
     it goes to that tool, which may also read files in the workspace folder and sends what it reads to its own service. \
-    Conversations are saved in Ycode's folder in Application Support, not in the workspace. Changes are only applied when \
+    Conversations are saved in XIDE's folder in Application Support, not in the workspace. Changes are only applied when \
     you accept them.
     """
 
@@ -308,7 +308,7 @@ public final class CodingAssistantSettingsPane: SettingsPane {
         let account = services.account
         signInTask = Task { [weak self] in
             let revoked = await account.signOut()
-            self?.accountMessage = revoked ? "Signed out." : "Signed out on this Mac. Ycode could not confirm the revocation; disconnect Ycode in ChatGPT settings."
+            self?.accountMessage = revoked ? "Signed out." : "Signed out on this Mac. XIDE could not confirm the revocation; disconnect the app in ChatGPT settings."
             self?.settingsChangedExternally()
             self?.rebuild()
         }
@@ -319,7 +319,7 @@ public final class CodingAssistantSettingsPane: SettingsPane {
         guard let w = view.window, w.isVisible else { return }
         let a = NSAlert()
         a.messageText = "You're using your ChatGPT plan"
-        a.informativeText = "Eligible requests from Ycode's coding assistant use your ChatGPT plan. You can manage usage in ChatGPT settings."
+        a.informativeText = "Eligible requests from XIDE's coding assistant use your ChatGPT plan. You can manage usage in ChatGPT settings."
         a.addButton(withTitle: "Got it")
         a.beginSheetModal(for: w)
     }

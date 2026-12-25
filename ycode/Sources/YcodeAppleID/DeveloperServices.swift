@@ -179,7 +179,7 @@ public enum DeveloperServicesError: Error, Equatable, CustomStringConvertible {
         case .refused(let code, let reason): reason.isEmpty ? "Apple's developer services refused the request (\(code))." : "\(reason) (\(code))"
         case .http(let status, let detail): "Apple's developer services answered \(status)\(detail.isEmpty ? "" : ": " + detail)."
         case .conflict(let detail): detail
-        case .badAnswer(let what): "Apple's developer services sent an answer Ycode cannot read (\(what))."
+        case .badAnswer(let what): "Apple's developer services sent an answer XIDE cannot read (\(what))."
         case .sessionExpired: "The Apple Account's session has expired. Sign in again in Settings ▸ Accounts."
         }
     }

@@ -61,6 +61,30 @@ import YcodeIDECore
     @Test func theInterfaceSaysXIDEAndKeepsCreditsAndFiles() {
         #expect(L10n.named("Welcome to Ycode") == "Welcome to XIDE" && L10n.named("Ycode") == "XIDE")
         #expect(L10n.named("Quit Ycode. Let agents use Ycode's tools") == "Quit XIDE. Let agents use XIDE's tools")
-        for same in ["Copyright the Ycode contributors", "XIDE is based on Ycode.", "Open Ycode.swift", "~/Ycode/a", "/srv/Ycode", "YcodeKit", "Ycode-1"] { #expect(L10n.named(same) == same) }
+        for same in ["Copyright the Ycode contributors", "XIDE is based on Ycode.", "Version 0.2.0 (Ycode 1.0.0-beta.7)", "Open Ycode.swift", "~/Ycode/a", "/srv/Ycode", "YcodeKit", "Ycode-1"] { #expect(L10n.named(same) == same) }
+    }
+
+    /// New texts say XIDE themselves: the string literals of the interface and
+    /// its models, and the Italian table. Kept: stored names and version lines.
+    @Test func noTextSaysYcode() throws {
+        let kept = ["(Ycode ", "\"Ycode Default\"", "\"Ycode Paper\"", "\"Ycode Dusk\"", "\"Ycode High Contrast\"", "\"Ycode.", "Ycode Test", "name=Ycode Simulator",
+                    "contains(\"Ycode\")", "Ycode(?!"]
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../Sources").standardized
+        var files = 0
+        for folder in ["YcodeIDEShell", "ycode-ide", "YcodeUI", "YcodeIDECore"] {
+            let all = try #require(FileManager.default.enumerator(at: sources.appendingPathComponent(folder), includingPropertiesForKeys: nil))
+            for case let url as URL in all where ["swift", "strings"].contains(url.pathExtension) {
+                files += 1
+                var inBlock = false   // """ … """, where "#" starts a script's comment
+                for (n, line) in try String(contentsOf: url, encoding: .utf8).components(separatedBy: "\n").enumerated() {
+                    let start = line.drop { $0 == " " }
+                    let comment = start.hasPrefix(inBlock ? "#" : "//") || start.hasPrefix("/*")
+                    if line.components(separatedBy: "\"\"\"").count % 2 == 0 { inBlock.toggle() }
+                    guard !comment, line.contains("Ycode"), let code = line.components(separatedBy: " // ").first else { continue }
+                    #expect(L10n.named(code) == code || kept.contains { code.contains($0) }, "\(url.lastPathComponent):\(n + 1) says Ycode")
+                }
+            }
+        }
+        #expect(files > 100)
     }
 }

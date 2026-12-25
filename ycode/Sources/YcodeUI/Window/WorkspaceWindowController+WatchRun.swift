@@ -43,7 +43,7 @@ extension WorkspaceWindowController {
             let watchScheme = session.scheme ?? ""
             // The companion iOS app's scheme; a watch app without one runs on the watch alone.
             guard let companion = session.model.companionScheme(watchScheme: watchScheme) else {
-                session.appendConsole("Ycode: no iOS app embeds \(watchScheme); running it on \(watch.destination.name) alone\n", kind: .debugger)
+                session.appendConsole("XIDE: no iOS app embeds \(watchScheme); running it on \(watch.destination.name) alone\n", kind: .debugger)
                 await runWatchOnly(watch: watch, destination: watchT.destination, building: building)
                 return
             }
@@ -58,7 +58,7 @@ extension WorkspaceWindowController {
             let app = URL(fileURLWithPath: Self.remoteProductPath(fromExecutablePath: exe, watch: false))
             guard FileManager.default.fileExists(atPath: app.path) else { session.reportMissingProduct(app.path); return }
             guard let watchApp = RemoteSimulator.embeddedWatchApp(in: app) else {
-                session.appendConsole("Ycode: \(app.lastPathComponent) has no watch app in Watch/\n")
+                session.appendConsole("XIDE: \(app.lastPathComponent) has no watch app in Watch/\n")
                 return
             }
             await session.runOnPairedRemoteSimulators(phone: phone, watch: watch,

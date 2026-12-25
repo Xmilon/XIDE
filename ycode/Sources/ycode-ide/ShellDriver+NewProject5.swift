@@ -12,7 +12,7 @@ import YcodeIDEShell
 //   3. The template step: 720 × 480, five columns, the 202-point filter;
 //      Right twice moves the selection; Tab to the filter, "Lib", Tab
 //      back (P-181)
-//   4. macOS ▸ Command Line Tool, Next: the options step (P-182), typed
+//   4. My Computer ▸ Command Line Tool, Next: the options step (P-182), typed
 //   5. Next: the save step with the new-workspace choice (L-154); Create
 //   6. ⌘N: the New File sheet (P-187); Swift File, Next, Create
 //   7. File ▸ New ▸ Window: a second window on the workspace; Close
@@ -68,14 +68,14 @@ extension ShellDriver {
         await waitFor("the template step") { m.step == .template }
 
         // 3. The template step and its keyboard.
-        m.setPlatform("iOS")   // XIDE's own section is at the end
+        m.setPlatform("iOS")
         await pause(0.4)
         await shot("templates-ios")
-        m.setPlatform("macOS")
+        m.setPlatform("My Computer")
         await pause(0.4)
         await shot("templates")
         say("newproject5 templates: \(frameText("new project filter")) \(frameText("new project tabs")) "
-            + "\(frameText("template Framework")) \(frameText("template Library")) \(frameText("template Metal Library"))")
+            + "\(frameText("template Command Line Tool")) \(frameText("template Library")) \(frameText("template Empty"))")
         let before = m.flow.selected?.title ?? "none"
         OpenViewsAutomation.press(.rightArrow)
         await pause(0.2)
@@ -90,7 +90,7 @@ extension ShellDriver {
         say("newproject5 filter: \"\(m.flow.filter)\" shows \(m.flow.sections.flatMap(\.entries).map(\.title))")
         await shot("templates-filter")
         m.setFilter("")
-        m.select("macos.command-line-tool")
+        m.select("computer.command-line-tool")
         await pause(0.3)
 
         // 4. Options.
@@ -99,10 +99,6 @@ extension ShellDriver {
         await pause(0.6)
         await shot("options")
         OpenViewsAutomation.type("Walk Tool")
-        await pause(0.2)
-        OpenViewsAutomation.press(.tab)
-        await pause(0.2)
-        OpenViewsAutomation.type("org.ycode.walk")
         await pause(0.4)
         let rows = m.flow.form.visibleFields.map(\.id).compactMap { frame("option row \($0)") }
         let pitches = zip(rows.dropFirst(), rows).map { Int(($0.midY - $1.midY).rounded()) }

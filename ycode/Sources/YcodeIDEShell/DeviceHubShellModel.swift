@@ -290,7 +290,7 @@ public final class DeviceHubShellModel {
     public static let noSettingsMessage = "Start the simulator to customize behavior and appearance."
     /// The canvas with no devices: how to get one.
     public static let noDevicesTitle = "No Devices"
-    public static let noDevicesMessage = "Set up a Ycode simulator host with \u{201C}ycrun remote setup\u{201D}, pair one with \u{201C}ycode sim remote pair\u{201D}, or set one up from Window \u{25B8} Downloads, "
+    public static let noDevicesMessage = "Pair a simulator host with \u{201C}ycode sim remote pair\u{201D}, or set one up from Window \u{25B8} Downloads, "
         + "then create a device by running an app on it."
 
     public func showBanner(_ text: String, seconds: Double = 2) {

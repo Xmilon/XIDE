@@ -131,7 +131,7 @@ public enum DistributionValues {
         }
         public static func noProfiles(_ bundleID: String) -> String { "No profiles for '\(bundleID)' were found" }
         public static func noProfilesRecovery(type: String, bundleID: String) -> String {
-            "Ycode couldn't find any \(type) provisioning profiles matching '\(bundleID)'. Automatic signing is disabled and unable to generate a profile. To enable automatic signing, pass -allowProvisioningUpdates to xcodebuild."
+            "XIDE couldn't find any \(type) provisioning profiles matching '\(bundleID)'. Automatic signing is disabled and unable to generate a profile. To enable automatic signing, pass -allowProvisioningUpdates to xcodebuild."
         }
         public static func deprecatedMethod(_ old: String, _ new: String) -> String { "Command line name \"\(old)\" is deprecated. Use \"\(new)\" instead." }
         public static let uploadNeedsKey = "exportArchive: Uploading requires an App Store Connect API key."

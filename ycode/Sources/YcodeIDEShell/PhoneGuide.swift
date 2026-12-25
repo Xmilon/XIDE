@@ -95,7 +95,8 @@ public enum PhoneGuide: String, CaseIterable, Sendable {
             "Tap your Apple Account under Developer App, then Trust.",
         ]
         case .run: [
-            "Choose File, New, Project, then App. Or open a project you have: if it is not made for the iPhone yet, choose Product, Make iOS Project.",
+            "Choose File, New, Project, then App. Choose Template also has a game, a document app, an augmented reality app, an app with a widget, a library and a tweak.",
+            "Or open a project you have: if it is not made for the iPhone yet, choose Product, Make iOS Project.",
             "Choose your iPhone at the top of the window.",
             "Leave the iPhone unlocked and press Run. XIDE builds, installs and opens the app.",
             "The panel shows the iPhone live. Click to tap, drag to swipe.",
@@ -127,12 +128,12 @@ public enum PhoneGuide: String, CaseIterable, Sendable {
             "Rust has to be installed once, from rustup.rs. XIDE runs cargo before every build.",
         ]
         case .xcodeProject: [
-            "Open the .xcodeproj or .xcworkspace file and choose Product, Make iOS Project. XIDE adds one file, xtool.yml, and says what may not build.",
+            "Open the .xcodeproj or .xcworkspace file and choose Product, Make iOS Project. XIDE checks first what cannot be built here, then adds one file, xtool.yml.",
             "Xcode projects are built with a test version of xtool, called xtool2. Installing them on the iPhone was not tried yet.",
             "To take an app made here to a Mac, choose Product, Create Xcode Project.",
         ]
         case .limits: [
-            "Storyboards and XIB files: no Linux tool compiles them. Make the screens in SwiftUI or in code.",
+            "Storyboards, XIB files and .metal files: only Apple's tools compile them. Make the screens in SwiftUI or in code. A new iPhone Game with Metal shows how the iPhone compiles shaders itself.",
             "SwiftData, and apps that need CocoaPods or Carthage.",
             "Asset catalogs in a package. Put pictures beside the code and list them as resources in Package.swift. In Xcode projects asset catalogs work.",
             "With a free account: push notifications, Siri, NFC, VPN and associated domains.",

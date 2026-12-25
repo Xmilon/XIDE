@@ -11,8 +11,9 @@ import YcodeWorkspace
 /// template's form) and what the next New Project starts from.
 public struct NewProjectFlowModel: Equatable, Sendable {
     public enum Step: Equatable, Sendable { case template, options }
-    /// The New Project chooser or the Package… chooser.
-    public enum Chooser: String, Equatable, Sendable { case project, package }
+    /// The New Project chooser, the Package… chooser, or XIDE's New Project
+    /// on Linux and Windows, which offers what builds there.
+    public enum Chooser: String, Equatable, Sendable { case project, package, buildable }
 
     /// The save step's remembered folder and Git checkbox (§ Persistence, § Save step).
     public static let saveFolderKey = Keys.saveFolder
@@ -23,8 +24,8 @@ public struct NewProjectFlowModel: Equatable, Sendable {
 
     /// § Persistence keys (Ycode's own names).
     enum Keys {
-        static func tab(_ c: Chooser) -> String { c == .project ? "YcodeNewProjectTab" : "YcodeNewPackageTab" }
-        static func template(_ c: Chooser, _ tab: String) -> String { "\(c == .project ? "YcodeNewProjectTemplate" : "YcodeNewPackageTemplate").\(tab)" }
+        static func tab(_ c: Chooser) -> String { c == .package ? "YcodeNewPackageTab" : "YcodeNewProjectTab" }
+        static func template(_ c: Chooser, _ tab: String) -> String { "\(c == .package ? "YcodeNewPackageTemplate" : "YcodeNewProjectTemplate").\(tab)" }
         static let options = "YcodeNewProjectOptions"
         static let saveFolder = "YcodeNewProjectLocation"
         static let pickerRow = "YcodeNewProjectPickerRow"
@@ -49,12 +50,19 @@ public struct NewProjectFlowModel: Equatable, Sendable {
     /// The Team pop-up's value (rule 8; not a template option).
     public var team = "None"
 
-    var catalog: TemplateChooserCatalog { chooser == .project ? ProjectTemplates.projects : ProjectTemplates.packages }
+    var catalog: TemplateChooserCatalog { Self.catalog(chooser) }
+    static func catalog(_ c: Chooser) -> TemplateChooserCatalog {
+        switch c {
+        case .project: ProjectTemplates.projects
+        case .package: ProjectTemplates.packages
+        case .buildable: ProjectTemplates.buildable
+        }
+    }
 
     public init(chooser: Chooser = .project, platform: String? = nil, template: String? = nil, organization: String = "",
                 sharedValues: [String: String] = [:], perTab: [String: String] = [:]) {
         self.chooser = chooser
-        let catalog = chooser == .project ? ProjectTemplates.projects : ProjectTemplates.packages
+        let catalog = Self.catalog(chooser)
         var shared = sharedValues
         if !organization.isEmpty { shared[TemplateOptionID.organizationIdentifier] = organization }
         self.sharedValues = shared
@@ -76,12 +84,12 @@ public struct NewProjectFlowModel: Equatable, Sendable {
     /// The model the last New Project left (§ Persistence): its tab, that
     /// tab's template, the shared option values.
     public init(defaults: UserDefaults, chooser: Chooser = .project) {
-        let catalog = chooser == .project ? ProjectTemplates.projects : ProjectTemplates.packages
+        let catalog = Self.catalog(chooser)
         var perTab: [String: String] = [:]
         for t in catalog.tabs { if let v = defaults.string(forKey: Keys.template(chooser, t)) { perTab[t] = v } }
         var tab = defaults.string(forKey: Keys.tab(chooser))
         var template: String?
-        if chooser == .project, tab == nil, let raw = defaults.string(forKey: Keys.legacy), let d = ProjectTemplates.find(raw) {
+        if chooser != .package, tab == nil, let raw = defaults.string(forKey: Keys.legacy), let d = ProjectTemplates.find(raw) {
             tab = d.platform
             template = d.id
         }
@@ -100,7 +108,7 @@ public struct NewProjectFlowModel: Equatable, Sendable {
         defaults.set(platform, forKey: Keys.tab(chooser))
         for (t, v) in perTab { defaults.set(v, forKey: Keys.template(chooser, t)) }
         defaults.set(sharedValues.merging(form.persistedValues) { $1 }, forKey: Keys.options)
-        if chooser == .project, let selected { defaults.set(selected.id, forKey: Keys.legacy) }
+        if chooser != .package, let selected { defaults.set(selected.id, forKey: Keys.legacy) }
     }
 
     public var tabs: [String] { catalog.tabs }
@@ -213,7 +221,11 @@ public struct NewProjectFlowModel: Equatable, Sendable {
 /// The compact picker's rows (`templates.md` § "Compact picker rows").
 extension NewProjectPicker {
     /// The rows' internal values, in order.
+    #if os(macOS)
     public static let rowValues = ["app", "commandLineTool", "package", "playground", "template"]
+    #else
+    public static let rowValues = ["app", "commandLineTool", "package", "template"]
+    #endif
 
     /// The template a row opens on the options step: Command Line Tool;
     /// Playground opens App Playground (Ycode's choice: the reference's is

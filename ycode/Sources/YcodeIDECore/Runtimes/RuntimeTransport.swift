@@ -33,7 +33,7 @@ public enum RuntimeDownloadError: Error, Equatable, Sendable, CustomStringConver
         switch self {
         case .badIndex(let s): "Apple's runtime index could not be read: \(s)."
         case .noRuntime(let s): s
-        case .needsSignIn(let s): "\(s) is only offered behind an Apple developer sign-in, which Ycode does not automate. Use Xcode on a Mac, or a runtime you have."
+        case .needsSignIn(let s): "\(s) is only offered behind an Apple developer sign-in, which XIDE does not automate. Use Xcode on a Mac, or a runtime you have."
         case .network(let s): s
         case .refused(let s): "Apple's asset service did not answer this computer: \(s). Get the runtime with Xcode on a Mac instead (xcodebuild -downloadPlatform with -exportPath), then add it here."
         case .noAsset(let s): "Apple's asset service has no download for \(s)."

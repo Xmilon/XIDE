@@ -26,8 +26,8 @@ struct IOSSDKSettingsSection: View {
             }
             ValueRow(title: "Status", value: status)
         }, footer: {
-            FootNote(text: "Ycode does not include Apple's SDK. Copy the iOS Simulator platform and the toolchain's Swift and clang resources "
-                + "from your own Xcode; Run on a Ycode simulator builds with them.")
+            FootNote(text: "XIDE does not include Apple's SDK. Copy the iOS Simulator platform and the toolchain's Swift and clang resources "
+                + "from your own Xcode; Run on the simulator builds with them.")
         })
         .task { refresh() }
         #else
@@ -50,7 +50,7 @@ struct IOSSDKSettingsSection: View {
             case .noPlatform: status = "No iPhoneSimulator.platform in that folder"
             case .noToolchain: status = "No toolchain resources in that folder"
             case .noLinker: status = "No ld64.lld found"
-            case .noBuildScript: status = "Ycode's build script is missing"
+            case .noBuildScript: status = "XIDE's build script is missing"
             }
         }
     }

@@ -16,7 +16,7 @@ import YcodeBuild
                           identifier: "A")
     var extras: [ChooserRow] {
         [ChooserRow(kind: .command, title: "Get a Simulator Runtime…", key: "command:getRuntime"),
-         ChooserRow(kind: .command, title: "Set Up Ycode Simulator…", trailing: "Experimental", key: "command:setUpSimulator")]
+         ChooserRow(kind: .command, title: "Set Up XIDE Simulator…", trailing: "Experimental", key: "command:setUpSimulator")]
     }
 
     @Test func destinationChooserOpensOnTheCheckedRow() {
@@ -25,7 +25,7 @@ import YcodeBuild
         let titles = l.rows.map(\.title)
         // Ycode's rows: the last rows of Simulators, in order, before Build.
         let s = titles.firstIndex(of: "Simulators")!, b = titles.firstIndex(of: "Build")!
-        #expect(Array(titles[s..<b]) == ["Simulators", "iPhone 17", "Get a Simulator Runtime…", "Set Up Ycode Simulator…"])
+        #expect(Array(titles[s..<b]) == ["Simulators", "iPhone 17", "Get a Simulator Runtime…", "Set Up XIDE Simulator…"])
         #expect(l.current?.title == mac.name && l.current?.isChecked == true)
         #expect(titles.filter { $0 == mac.name }.count == 1, "listed once")
     }

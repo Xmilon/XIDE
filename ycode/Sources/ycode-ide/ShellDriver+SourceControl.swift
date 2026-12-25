@@ -44,7 +44,7 @@ extension ShellDriver {
         // repository watcher (no refresh asked for).
         if let root = scm.repository?.root {
             let before = scm.snapshot.changes.count
-            try? "Written outside Ycode.\n".write(to: root.appendingPathComponent("NOTES.txt"), atomically: true, encoding: .utf8)
+            try? "Written outside XIDE.\n".write(to: root.appendingPathComponent("NOTES.txt"), atomically: true, encoding: .utf8)
             for _ in 0..<40 where scm.snapshot.changes.count == before { await pause(0.1) }
             say("scm watcher: changes \(before) -> \(scm.snapshot.changes.count)")
         }

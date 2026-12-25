@@ -79,7 +79,7 @@ public final class AudioPlayer: @unchecked Sendable {
     @discardableResult
     public func start() -> Bool {
         if output == .pulse {
-            pulse = ycodec_pulse_open("Ycode Simulator", "device sound", Int32(Self.rate), Int32(Self.channels), 20)
+            pulse = ycodec_pulse_open("XIDE Simulator", "device sound", Int32(Self.rate), Int32(Self.channels), 20)
             guard pulse != nil else { log("audio: no PulseAudio/PipeWire output; sound off"); return false }
         }
         if let wavPath {

@@ -110,7 +110,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         #expect(found.map(\.name) == ["Instruments", "FileMerge"])
         _ = NSApplication.shared
         let bar = MainMenu.make()
-        let tools = try #require(bar.item(withTitle: "Ycode")?.submenu?.item(withTitle: "Open Developer Tool")?.submenu)
+        let tools = try #require(bar.item(withTitle: "XIDE")?.submenu?.item(withTitle: "Open Developer Tool")?.submenu)
         DynamicMenus.fillDeveloperTools(tools, tools: found)
         DynamicMenus.fillDeveloperTools(tools, tools: found)
         // Ycode's own Device Hub follows the tools found (device-hub.md "Ycode implementation").
@@ -224,7 +224,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             let all = QuickActions.collect(from: bar, controller: wc)
             #expect(all.contains { $0.title == "Build" && $0.path == "Product" && $0.shortcut == "⌘B" })
             // Disabled and hidden commands are not listed, nor the palette itself.
-            #expect(!all.contains { $0.title == "Ycode Extensions…" || $0.title == "Show Quick Actions…" })
+            #expect(!all.contains { $0.title == "XIDE Extensions…" || $0.title == "Show Quick Actions…" })
             #expect(!all.contains { $0.title == "Load Symbols…" })
             let f = QuickActions.filter(all, "clean build")
             #expect(f.first?.title == "Clean Build Folder…")

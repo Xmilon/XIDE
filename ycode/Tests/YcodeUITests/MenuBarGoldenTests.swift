@@ -16,9 +16,9 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
 /// (§2.7/§2.8), is in `EditorMenuGoldenTests.swift`. `reference-ui-6.md`
 /// §8 (R43) changed File ▸ New, Edit ▸ Copy ▸ / Paste ▸ and Help.
 let menuBarGolden = """
-Ycode ▸
-  About Ycode
-  Ycode Extensions…
+XIDE ▸
+  About XIDE
+  XIDE Extensions…
   —
   Settings… | ⌘,
   Behaviors ▸
@@ -35,11 +35,11 @@ Ycode ▸
     More Developer Tools…
   Services ▸
   —
-  Hide Ycode | ⌘H
+  Hide XIDE | ⌘H
   Hide Others | ⌥⌘H
   Show All
   —
-  Quit Ycode | ⌘Q
+  Quit XIDE | ⌘Q
   Quit and Keep Windows | ⌥⌘Q | alt
 File ▸
   New ▸
@@ -595,7 +595,7 @@ Window ▸
   Merge All Windows
   —
   Developer Documentation | ⇧⌘0
-  Welcome to Ycode | ⇧⌘1
+  Welcome to XIDE | ⇧⌘1
   Downloads | ⇧⌘9
   Organizer | ⌥⇧⌘O
   —
@@ -604,7 +604,7 @@ Help ▸
   Developer Documentation | ⇧⌘0
   Human Interface Guidelines | ⇧⌘H
   —
-  Ycode Help
+  XIDE Help
   Release Notes
   The Swift Programming Language
   Report a Bug…
@@ -686,7 +686,7 @@ func canonicalGolden(_ text: String) -> [String] {
     /// conditional items and shortcuts of the whole bar against §2.
     @Test func menuBarMatchesSpec() {
         withFactoryBar { bar in
-            #expect(bar.items.map(\.title) == ["Ycode", "File", "Edit", "View", "Find", "Navigate", "Editor", "Product", "Debug", "Integrate", "Window", "Help"])
+            #expect(bar.items.map(\.title) == ["XIDE", "File", "Edit", "View", "Find", "Navigate", "Editor", "Product", "Debug", "Integrate", "Window", "Help"])
             var actual: [String] = []
             for top in bar.items where top.title != "Editor" {
                 actual.append(top.title + " ▸")

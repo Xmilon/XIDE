@@ -41,7 +41,7 @@ public final class ThemesSettingsPane: SettingsPane {
     public static let previewCode = """
     /// A greeting, said once.
     struct Greeter {
-        let name = "Ycode" // who to greet
+        let name = "XIDE" // who to greet
         #if DEBUG
         @MainActor func greet(times: Int = 1) { print("Hello, \\(name)") }
         #endif

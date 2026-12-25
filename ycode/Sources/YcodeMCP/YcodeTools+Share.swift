@@ -11,7 +11,7 @@ extension YcodeMCPHost {
     var shareTools: [MCPTool] {
         [
             tool("simulator_share", "Share simulator",
-                 "Shares a running Ycode Simulator device by link: anyone with the link sees its screen live in a web browser, and with mode control also touches, types and presses its buttons. "
+                 "Shares a running XIDE Simulator device by link: anyone with the link sees its screen live in a web browser, and with mode control also touches, types and presses its buttons. "
                     + "Actions: start (start sharing and make a link), link (another link), list (links and who is connected), revoke (a link id, or all), stop. "
                     + "Links expire (default 1 hour, at most 7 days). The server listens on this computer only unless network is true (then HTTPS with a self-signed certificate; tell the user its fingerprint).",
                  input: Schema.object([

@@ -50,7 +50,7 @@ extension WorkspaceWindowController {
             guard let remote = remoteFor(row) else { return (false, "Set the remote simulator in Settings ▸ Components ▸ Simulator Host first.") }
             if busy(remote) { return (false, "\(row.name) is running an app.") }
             RemoteDeviceSessions.shared.output = { [weak self] line in self?.session.appendConsole(line + "\n", kind: .debugger) }
-            self?.session.appendConsole("Ycode: starting \(row.name) on \(remote.settings.destination)\n", kind: .debugger)
+            self?.session.appendConsole("XIDE: starting \(row.name) on \(remote.settings.destination)\n", kind: .debugger)
             return RemoteDeviceSessions.shared.start(remote) ? (true, "Started") : (false, "\(row.name) could not be started.")
         }
         c.shutDownDevice = { [weak self, weak c] row, force in

@@ -166,7 +166,7 @@ import Testing
         #expect(RuntimeSetupWindowTests.find("runtime-download-xcode", in: root) != nil)
         // Route C comes first on a Mac, then route B, then route A.
         let texts = RuntimeSetupWindowTests.texts(root)
-        let c = try #require(texts.firstIndex(of: "With Xcode (recommended on a Mac)")), b = try #require(texts.firstIndex(of: "Downloaded by Ycode")),
+        let c = try #require(texts.firstIndex(of: "With Xcode (recommended on a Mac)")), b = try #require(texts.firstIndex(of: "Downloaded by XIDE")),
             a = try #require(texts.firstIndex(of: "A runtime you have"))
         #expect(c < b && b < a)
         try shot(wc, "01-step")

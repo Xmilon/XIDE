@@ -235,7 +235,7 @@ public struct RemoteSimulator: Sendable {
     /// The destination's identifier (its menu key and remembered choice).
     public static let identifier = "ycode-remote-simulator"
     /// The device's name in the destination menu and the Devices window.
-    public static let deviceName = "Ycode Simulator"
+    public static let deviceName = "XIDE Simulator"
     /// The destination shown in the scheme pop-up, without its runtime
     /// version. It is listed with the simulators (`reference-ui-5.md`
     /// §11.5); it builds for the generic iOS Simulator destination, so its
@@ -645,7 +645,7 @@ public struct RemoteSimulator: Sendable {
     /// The activity text while a stopped run ends: with warm boot the
     /// launcher saves the device first (`snapshot.md` §12.2).
     public static func stoppingStatus(app: String, saves: Bool) -> String {
-        saves ? "Stopping \(app) — saving Ycode Simulator…" : "Stopping \(app)…"
+        saves ? "Stopping \(app) — saving XIDE Simulator…" : "Stopping \(app)…"
     }
 
     /// The launcher's last word after a stop: the save is in place (or
@@ -673,12 +673,12 @@ extension WorkspaceSession {
         // (the profiler window would otherwise wait for a trace forever).
         func fail(_ text: String) { onTrace?(.failure(RemoteRunFailure(description: text))) }
         guard let app = AppBundle(url: appURL) else {
-            appendConsole("Ycode: \(appURL.lastPathComponent) is not an application bundle.\n")
+            appendConsole("XIDE: \(appURL.lastPathComponent) is not an application bundle.\n")
             fail("\(appURL.lastPathComponent) is not an application bundle")
             return
         }
         guard remote.settings.isConfigured else {
-            appendConsole("Ycode: set the remote simulator in Settings ▸ Components ▸ Simulator Host first.\n")
+            appendConsole("XIDE: set the remote simulator in Settings ▸ Components ▸ Simulator Host first.\n")
             fail("the remote simulator is not set up (Settings ▸ Components ▸ Simulator Host)")
             return
         }
@@ -690,7 +690,7 @@ extension WorkspaceSession {
         do {
             try await Task.detached { try remote.upload(appURL) }.value
         } catch {
-            appendConsole("Ycode: \(error)\n")
+            appendConsole("XIDE: \(error)\n")
             simulatorRun = nil
             setActivity(.finished("Run failed"))
             fail("the upload failed: \(error)")
@@ -698,7 +698,7 @@ extension WorkspaceSession {
         }
         // Stopped during the upload: nothing was launched.
         if state.stopRequested {
-            appendConsole("Ycode: stopped before \(app.executable) was launched.\n", kind: .debugger)
+            appendConsole("XIDE: stopped before \(app.executable) was launched.\n", kind: .debugger)
             if simulatorRun === state { simulatorRun = nil }
             setActivity(.idle)
             fail("stopped before \(app.executable) was launched")
@@ -707,10 +707,10 @@ extension WorkspaceSession {
         // A device started from Device Hub runs without the app: it is shut
         // down (and saved) first, then the run boots or restores it.
         if RemoteDeviceSessions.shared.isRunning(remote) {
-            appendConsole("Ycode: shutting down \(device) (started in Device Hub) for the run\n", kind: .debugger)
+            appendConsole("XIDE: shutting down \(device) (started in Device Hub) for the run\n", kind: .debugger)
             await RemoteDeviceSessions.shared.shutDown(remote)
         }
-        appendConsole("Ycode: launching \(app.bundleID) on \(remote.settings.destination)\n")
+        appendConsole("XIDE: launching \(app.bundleID) on \(remote.settings.destination)\n")
         var phase = RemoteSimulator.Phase.booting
         // ycode-simd says when its debug stub listens; an older one without
         // the stub (or a stand-in) never does, and no debugger attaches.
@@ -765,15 +765,15 @@ extension WorkspaceSession {
                 guard let self else { return }
                 let stopped = state?.stopRequested == true
                 if state?.closedByIDE == true {
-                    self.appendConsole("Ycode Simulator stopped\n")
+                    self.appendConsole("XIDE Simulator stopped\n")
                 } else {
-                    self.appendConsole("Ycode Simulator ended with status \(status)\(status == 0 || stopped ? "" : " (see ycode-simd's exit codes)")\n")
+                    self.appendConsole("XIDE Simulator ended with status \(status)\n")
                 }
                 if self.simulatorRun === state { self.simulatorRun = nil }
                 self.setActivity(.finished(status == 0 || stopped ? WorkspaceSession.RunActivityText.finished(app.executable, on: device) : "Run failed"))
                 if let profile {
                     // Gauge: copy the trace back, add the build's symbols and lines.
-                    self.appendConsole("Ycode: copying the Gauge trace from \(remote.settings.destination)\n", kind: .debugger)
+                    self.appendConsole("XIDE: copying the Gauge trace from \(remote.settings.destination)\n", kind: .debugger)
                     let products = appURL.deletingLastPathComponent()
                     Task { [weak self] in
                         let result: Result<URL, Error> = await Task.detached {
@@ -785,13 +785,13 @@ extension WorkspaceSession {
                                 return .failure(error)
                             }
                         }.value
-                        if case .failure(let e) = result { self?.appendConsole("Ycode: Gauge: \(e)\n", kind: .debugger) }
+                        if case .failure(let e) = result { self?.appendConsole("XIDE: Gauge: \(e)\n", kind: .debugger) }
                         onTrace?(result)
                     }
                 }
             })
         } catch {
-            appendConsole("Ycode: \(error)\n")
+            appendConsole("XIDE: \(error)\n")
             simulatorRun = nil
             fail("ssh did not start: \(error)")
         }
@@ -816,7 +816,7 @@ extension WorkspaceSession {
         forward.standardOutput = FileHandle.nullDevice
         forward.standardError = FileHandle.nullDevice
         do { try forward.runWithSignalsUnblocked() } catch {
-            appendConsole("Ycode: the debugger's ssh forward did not start: \(error)\n", kind: .debugger)
+            appendConsole("XIDE: the debugger's ssh forward did not start: \(error)\n", kind: .debugger)
             return
         }
         state.debugForward = forward
@@ -827,12 +827,12 @@ extension WorkspaceSession {
         }
         guard forward.isRunning, simulatorRun === state, !state.stopRequested else {
             if forward.isRunning { forward.terminate() }
-            appendConsole("Ycode: the debugger could not reach \(remote.settings.destination)\n", kind: .debugger)
+            appendConsole("XIDE: the debugger could not reach \(remote.settings.destination)\n", kind: .debugger)
             if simulatorRun === state { setActivity(.running(WorkspaceSession.RunActivityText.running(app.executable, on: device))) }
             return
         }
         guard let path = await Task.detached(operation: { LLDBDAP.locate() }).value else {
-            appendConsole("Ycode: lldb-dap was not found.\n")
+            appendConsole("XIDE: lldb-dap was not found.\n")
             forward.terminate()
             return
         }
@@ -855,7 +855,7 @@ extension WorkspaceSession {
             attachingSimulatorApp = false
             if stoppedThread != nil { await continueOrPause() }
         } catch {
-            appendConsole("Ycode: attach failed: \(error)\n")
+            appendConsole("XIDE: attach failed: \(error)\n")
             if forward.isRunning { forward.terminate() }
         }
         if simulatorRun === state, case .running = activity, stoppedThread == nil {
@@ -905,7 +905,7 @@ extension WorkspaceSession {
         guard remote.settings.isConfigured else { return (false, "Set the remote simulator in Settings ▸ Components ▸ Simulator Host first.") }
         let (status, output) = await Task.detached { remote.control(words) }.value
         let text = output.trimmingCharacters(in: .whitespacesAndNewlines)
-        if words.first != "state" && words.first != "settings" { appendConsole("Ycode: \(words.joined(separator: " ")): \(text)\n", kind: .debugger) }
+        if words.first != "state" && words.first != "settings" { appendConsole("XIDE: \(words.joined(separator: " ")): \(text)\n", kind: .debugger) }
         return (status == 0, text)
     }
 
@@ -916,7 +916,7 @@ extension WorkspaceSession {
     public func eraseRemoteSimulator(remote: RemoteSimulator) async -> (Bool, String) {
         guard remote.settings.isConfigured else { return (false, "Set the remote simulator in Settings ▸ Components ▸ Simulator Host first.") }
         if case .remote = simulatorRun?.target { return (false, "Stop the run on \(RemoteSimulator.deviceName) before erasing it.") }
-        appendConsole("Ycode: erasing \(RemoteSimulator.deviceName) (\(remote.remoteDevicePath) on \(remote.settings.destination))\n", kind: .debugger)
+        appendConsole("XIDE: erasing \(RemoteSimulator.deviceName) (\(remote.remoteDevicePath) on \(remote.settings.destination))\n", kind: .debugger)
         let (status, output) = await Task.detached { remote.erase() }.value
         let text = output.trimmingCharacters(in: .whitespacesAndNewlines)
         if !text.isEmpty { appendConsole(text + "\n", kind: .debugger) }

@@ -7,7 +7,7 @@ import Foundation
 /// text) and the icon's description, in Ycode's own words.
 extension MergeSheetText {
     /// The application icon's accessibility description.
-    public static let alertIconDescription = "Ycode application icon"
+    public static let alertIconDescription = "XIDE application icon"
 
     /// The alert's accessibility children, by role, in order.
     public enum AlertChild: String, CaseIterable, Sendable {

@@ -17,11 +17,10 @@ public final class Preferences {
     public let themesDirectory: URL
 
     /// Registers `factoryDefaults` in `defaults`. `themesDirectory` defaults to
-    /// `Application Support/Ycode/Themes`.
+    /// `ProductIdentity.dataFolder("Themes")`.
     public init(defaults: UserDefaults = .standard, themesDirectory: URL? = nil) {
         self.defaults = defaults
-        self.themesDirectory = themesDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Ycode/Themes")
+        self.themesDirectory = themesDirectory ?? ProductIdentity.dataFolder("Themes")
         registerFactoryDefaults()
     }
 

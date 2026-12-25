@@ -110,10 +110,10 @@ import YcodeWorkspace
 
     /// Ycode's own rows sit under the Simulators heading, never at the bottom.
     @Test func ycodeRowsGoUnderSimulators() {
-        let extra = ChooserRow(kind: .command, title: "Set Up Ycode Simulator…", key: "command:setUp")
+        let extra = ChooserRow(kind: .command, title: "Set Up XIDE Simulator…", key: "command:setUp")
         let list = DestinationChooser.list(model: model(), current: .myMac, expanded: false, extras: [extra])
         let s = try? #require(list.rows.firstIndex { $0.kind == .heading && $0.title == "Simulators" })
-        #expect(list.rows[(s ?? 0) + 1].title == "Set Up Ycode Simulator…")
+        #expect(list.rows[(s ?? 0) + 1].title == "Set Up XIDE Simulator…")
         #expect(list.rows.last?.title == "Manage Devices…")
     }
 
@@ -149,7 +149,7 @@ import YcodeWorkspace
         #expect(InWindowPanel.jumpToLine.fieldFrame == CGRect(x: 61, y: 10, width: 560, height: 36))
         #expect(InWindowPanel.jumpToLine.cornerRadius == 27.5 && InWindowPanel.jumpToLine.placeholder == "Line Number")
         #expect(InWindowPanel.quickActions.placeholder == "Quick Actions" && InWindowPanel.quickActions.fieldWidth == 480)
-        #expect(QuickNewProject.height(rows: QuickNewProject.rows.count) == 355)
+        #expect(QuickNewProject.height(rows: 5) == 355 && QuickNewProject.symbols.count == QuickNewProject.rows.count)
     }
 
     @Test func newSchemeSheetButtons() {

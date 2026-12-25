@@ -17,8 +17,8 @@ public struct YcrunUI {
     public static let help = """
         usage: ycrun ui [--device <device>] [--json] [--quiet] <verb> [arguments]
 
-        The screen of the app on a Ycode simulator device as text, and a tester's hands.
-        Apps launched by Ycode (and `ycrun ui launch`) carry Ycode's UI agent, which
+        The screen of the app on an XIDE simulator device as text, and a tester's hands.
+        Apps launched by XIDE (and `ycrun ui launch`) carry XIDE's UI agent, which
         reads their accessibility elements. Each element has a reference (@e12) that
         stays while the element does. Every action prints what it did and the screen
         after it settled; --json prints the result as JSON, --quiet only the first line.
@@ -284,7 +284,7 @@ public struct YcrunUI {
             try Self.noMore(a, verb)
             return showObject(try client.apps(), o) { d in
                 let apps = d["apps"] as? [[String: Any]] ?? []
-                return apps.isEmpty ? "no app with Ycode's UI agent is running"
+                return apps.isEmpty ? "no app with XIDE's UI agent is running"
                     : apps.map { "\($0["bundleID"] ?? "?") pid \($0["pid"] ?? "?") \($0["state"] ?? "")" }.joined(separator: "\n")
             }
         case "logs":

@@ -36,7 +36,7 @@ public struct DeviceRow: Equatable, Sendable {
         return DeviceRow(name: remote.target?.name ?? RemoteSimulator.deviceName, identifier: "\(s.destination):\(remote.remoteDevicePath)",
                          platform: remote.target?.deviceType.platform ?? "iOS", osVersion: remote.runtimeVersion ?? "",
                          state: running ? "Booted" : "Shutdown",
-                         model: remote.target.map { "\($0.deviceType.name), Ycode Simulator (Linux)" } ?? "Ycode Simulator (Linux)",
+                         model: remote.target.map { "\($0.deviceType.name), XIDE Simulator (Linux)" } ?? "XIDE Simulator (Linux)",
                          isAvailable: true, isYcodeRemote: true, isFoldable: remote.isFoldable,
                          deviceTypeID: remote.target?.deviceType.id, deviceDirectory: remote.deviceDirectoryName,
                          isCreated: remote.target?.isCreated ?? false)
@@ -46,7 +46,7 @@ public struct DeviceRow: Equatable, Sendable {
     /// layout probe's Device Hub, `LayoutProbe`).
     public static func shutDownYcodeSimulator(name: String, identifier: String) -> DeviceRow {
         DeviceRow(name: name, identifier: identifier, platform: "iOS", osVersion: "27.1", state: "Shutdown",
-                  model: "Ycode Simulator", isAvailable: true, isYcodeRemote: true, isFoldable: false)
+                  model: "XIDE Simulator", isAvailable: true, isYcodeRemote: true, isFoldable: false)
     }
 }
 public enum DevicesList {

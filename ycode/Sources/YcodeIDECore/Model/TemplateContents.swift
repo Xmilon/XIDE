@@ -162,7 +162,7 @@ enum TemplateContents {
             return [("\(file)/Contents.json", catalogInfo), ("\(file)/Sticker Pack.stickerpack/Contents.json", catalogInfo)]
         case "GeoJSON File": return [(file, "{\n  \"type\" : \"FeatureCollection\",\n  \"features\" : [\n\n  ]\n}\n")]
         case "GPX File":
-            return [(file, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Ycode\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n    <wpt lat=\"37.33182\" lon=\"-122.03118\">\n        <name>\(n)</name>\n    </wpt>\n</gpx>\n")]
+            return [(file, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"XIDE\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n    <wpt lat=\"37.33182\" lon=\"-122.03118\">\n        <name>\(n)</name>\n    </wpt>\n</gpx>\n")]
         case "Module Map": return [(file, "module \(id) {\n    umbrella \".\"\n    export *\n}\n")]
         case "Rich Text File": return [(file, "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Helvetica;}}\n\\f0\\fs24 \\par\n}\n")]
         case "Settings Bundle":

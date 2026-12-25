@@ -16,7 +16,7 @@
 /// `specs/ide/build-pif.md` §Plug-ins.
 enum XcodeProjectPluginSource {
     static let text = #"""
-    // Ycode's XcodeProjectPlugin module (generated; see Ycode's
+    // XIDE's XcodeProjectPlugin module (generated; see XIDE's
     // specs/ide/build-pif.md). Built against the toolchain's PackagePlugin.
     import Foundation
     import PackagePlugin
@@ -116,8 +116,8 @@ enum XcodeProjectPluginSource {
             case .toolNotFound(let n): "no tool named \(n)"
             case .notABuildToolPlugin: "the plug-in does not conform to XcodeBuildToolPlugin"
             case .noTarget: "the request names no target"
-            case .noHost: "YCODE_PLUGIN_COMMANDS is not set: the plug-in host is not Ycode"
-            case .toolLayout: "this PackagePlugin library's tool type is not the one Ycode knows"
+            case .noHost: "YCODE_PLUGIN_COMMANDS is not set: the plug-in host is not XIDE"
+            case .toolLayout: "this PackagePlugin library's tool type is not the one XIDE knows"
             case .record(let s): "unexpected invocation record: \(s)"
             }
         }

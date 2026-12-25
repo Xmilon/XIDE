@@ -82,10 +82,10 @@ public struct PythonAEAExpander: RuntimeArchiveExpander {
     public func expand(_ archive: String, key: RuntimeArchiveKey?, into folder: String, cancel: RuntimeCancellation,
                        progress: @escaping @Sendable (Int64) -> Void) async throws -> AppleArchiveReader.Stats {
         guard let key else {
-            throw RuntimeDownloadError.decryptor("This archive is not encrypted; Ycode expects an encrypted asset archive.")
+            throw RuntimeDownloadError.decryptor("This archive is not encrypted; XIDE expects an encrypted asset archive.")
         }
         guard FileManager.default.isExecutableFile(atPath: python) else {
-            throw RuntimeDownloadError.decryptor("The decryptor (python-aea) is not set up. Set it up in the wizard, or run: \(Self.installCommand(folder: "<Ycode's runtime folder>"))")
+            throw RuntimeDownloadError.decryptor("The decryptor (python-aea) is not set up. Set it up in the wizard, or run: \(Self.installCommand(folder: "<XIDE's runtime folder>"))")
         }
         let python = python
         return try await Task.detached { try Self.decryptAndUnpack(python: python, archive: archive, key: key, folder: folder, cancel: cancel, progress: progress) }.value

@@ -129,7 +129,7 @@ import Testing
 
     @Test func watchRowsHaveTheWatchFamily() {
         #expect(HubDevice.family(platform: "watchOS", name: "Ycode") == .watch)
-        #expect(HubDevice.family(platform: "iOS", name: "Apple Watch Series 12 (46mm) (Ycode)") == .watch)
+        #expect(HubDevice.family(platform: "iOS", name: "Apple Watch Series 12 (46mm) (XIDE)") == .watch)
         #expect(HubDevice.family(platform: "iOS", name: "iPhone 18 Pro") == .phone)
         #expect(HubDevice.family(platform: "visionOS", name: "Apple Vision Pro") == .vision)
     }

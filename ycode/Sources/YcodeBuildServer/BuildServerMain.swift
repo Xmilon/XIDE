@@ -124,7 +124,7 @@ public enum BuildServerMain {
         let helper = SwiftBuildSettingsProvider.locate(environment: env, executableDirectory: Bundle.main.executableURL?.deletingLastPathComponent().path)
         switch o.settings {
         case "swift-build":
-            guard let helper else { throw MainError(description: "--settings swift-build: the ycode-swb helper was not found (YCODE_SWB)") }
+            guard let helper else { throw MainError(description: "--settings swift-build needs the ycode-swb helper, which XIDE's packages do not contain (YCODE_SWB names it)") }
             source = SwiftBuildSettingsSource(helper: helper)
         default:
             source = ResolverSettingsSource()

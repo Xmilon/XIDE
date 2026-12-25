@@ -307,7 +307,7 @@ public final class DeviceCanvasView: NSView, DeviceLiveSessionObserver {
     /// at full contrast, a disabled look only for a control that cannot act,
     /// with its reason). The hub sets it per device.
     public var unavailableControlsReason = DeviceCanvasView.notOperatedReason
-    public static let notOperatedReason = "Ycode doesn\u{2019}t run this device."
+    public static let notOperatedReason = "XIDE doesn\u{2019}t run this device."
 
     private func refreshState() {
         let hasDevice = session != nil || stoppedSpec != nil

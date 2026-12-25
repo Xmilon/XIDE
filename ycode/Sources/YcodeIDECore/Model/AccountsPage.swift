@@ -25,16 +25,16 @@ public enum AccountsPage {
     public static let addTitle = "Add"
     public static let noFileText = "No file chosen"
     /// What a key is for, under the explanation.
-    public static let keyNote = "An App Store Connect API key lets Ycode download your team's provisioning profiles. "
-        + "Ycode records the key ID, the issuer ID and where the .p8 file is, and reads the file only when it signs a request."
+    public static let keyNote = "An App Store Connect API key lets XIDE download your team's provisioning profiles. "
+        + "XIDE records the key ID, the issuer ID and where the .p8 file is, and reads the file only when it signs a request."
 
     /// The sheet's text. On macOS signing uses the keychain's identities; on
     /// Linux there is no keychain, so the identities are the ones Ycode
     /// finds on the computer (certificate and key files the user keeps,
     /// `specs/ide/signing.md` §8).
     public static func explanation(keychain: Bool) -> String {
-        let source = keychain ? "identities already in your keychain" : "identities Ycode finds on this computer"
-        return "An API key does not sign in to an account. Signing uses \(source); Ycode never stores passwords."
+        let source = keychain ? "identities already in your keychain" : "identities XIDE finds on this computer"
+        return "An API key does not sign in to an account. Signing uses \(source); XIDE never stores passwords."
     }
 
     /// The explanation for the platform Ycode runs on.
@@ -92,7 +92,7 @@ public enum AccountsPage {
             }
             guard let keyFile else { return "Choose the key's .p8 file." }
             guard let data = FileManager.default.contents(atPath: keyFile.path), let text = String(data: data, encoding: .utf8) else {
-                return "Ycode cannot read \(keyFile.lastPathComponent)."
+                return "XIDE cannot read \(keyFile.lastPathComponent)."
             }
             if !text.contains("-----BEGIN PRIVATE KEY-----") { return "\(keyFile.lastPathComponent) is not an App Store Connect API key." }
             return nil

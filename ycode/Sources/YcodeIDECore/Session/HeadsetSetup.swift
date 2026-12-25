@@ -128,9 +128,9 @@ public struct HeadsetClientPackage: Sendable, Equatable {
     /// What the confirmation shows before anything is downloaded.
     public var explanation: String {
         "WiVRn's headset app, version \(version), from WiVRn's own releases:\n\(url)\n\n"
-            + "WiVRn is a separate program (\(Self.license)); it is not part of Ycode and Ycode does not bundle it. "
+            + "WiVRn is a separate program (\(Self.license)); it is not part of XIDE and XIDE does not bundle it. "
             + "The app is downloaded on the viewer host and installed with adb install. "
-            + (sha256 == nil ? "Ycode does not know this release's checksum, so the download is not verified."
+            + (sha256 == nil ? "XIDE does not know this release's checksum, so the download is not verified."
                              : "The download is checked against the release's published SHA-256.")
             + " You can install it from the Meta Store instead: \(Self.storeURL)"
     }
@@ -207,7 +207,7 @@ public enum HeadsetSetupStep: Int, Sendable, CaseIterable {
     public var summary: String {
         switch self {
         case .viewerHost: "The headset view runs on a Linux PC with a GPU, next to the headset."
-        case .workstation: "What the viewer host needs. Ycode only looks; system packages are yours to install."
+        case .workstation: "What the viewer host needs. XIDE only looks; system packages are yours to install."
         case .headset: "A Meta Quest in developer mode with WiVRn's app, the same version as the server."
         case .tracking: "What the headset gives the simulator: your hands and, on a Quest Pro, your eyes."
         case .connect: "The headset joins WiVRn; then View in Headset moves the running device to it."
@@ -362,7 +362,7 @@ public struct HeadsetChecker: Sendable {
         case .none:
             return HeadsetCheck(.viewerHost, .missing,
                                 "WiVRn does not run on macOS, so the headset view runs on a Linux PC. Name one you reach with an ssh key.",
-                                fix: .instructions("Enter its ssh destination, such as user@workstation. Ycode logs in with a key only and never asks for a password."))
+                                fix: .instructions("Enter its ssh destination, such as user@workstation. XIDE logs in with a key only and never asks for a password."))
         case .thisMachine, .ssh:
             let r = await runner.run(Command.uname)
             if r.ok, r.output.trimmed == "Linux" { return HeadsetCheck(.viewerHost, .ok, "\(host.title) (Linux)") }
@@ -435,7 +435,7 @@ public struct HeadsetChecker: Sendable {
     func checkViewer() async -> (check: HeadsetCheck, hasControl: Bool) {
         let path = settings.viewerPath.isEmpty ? "ycode-xr-viewer" : settings.viewerPath
         let r = await runner.run("\(path.shellQuoted) --help 2>&1")
-        let build = "Build it on the viewer host (swift build -c release --product ycode-xr-viewer in ycode/) or copy it there, then name its path."
+        let build = "XIDE's packages do not contain it. Build it from XIDE's source on the viewer host (swift build -c release --product ycode-xr-viewer in ycode/) or copy it there, then name its path."
         guard r.ok || r.output.contains("usage: ycode-xr-viewer") else {
             return (HeadsetCheck(.xrViewer, .missing, "\(path) was not found on the viewer host.", fix: .instructions(build)), false)
         }
@@ -450,7 +450,7 @@ public struct HeadsetChecker: Sendable {
         case .none:
             return HeadsetCheck(.simulatorRoute, .unknown, "Select a running visionOS device to check the route.")
         case .link(let device, let host):
-            return HeadsetCheck(.simulatorRoute, .ok, "Ycode's link to \(device)" + (host.map { " on \($0)" } ?? ""))
+            return HeadsetCheck(.simulatorRoute, .ok, "XIDE's link to \(device)" + (host.map { " on \($0)" } ?? ""))
         case .sshSocket(let destination, _):
             let r = await runner.run("ssh -o BatchMode=yes -o ConnectTimeout=5 \(destination.shellQuoted) true")
             return r.ok ? HeadsetCheck(.simulatorRoute, .ok, "ssh to \(destination) with a key")
@@ -465,7 +465,7 @@ public struct HeadsetChecker: Sendable {
         let r = await runner.run(Command.adb)
         if r.ok { return HeadsetCheck(.adb, .ok, r.output.trimmed) }
         if settings.connection == .wifi {
-            return HeadsetCheck(.adb, .unknown, "Not needed over Wi-Fi, but without it Ycode cannot see the headset's app or settings.", fix: .command("sudo apt install adb"))
+            return HeadsetCheck(.adb, .unknown, "Not needed over Wi-Fi, but without it XIDE cannot see the headset's app or settings.", fix: .command("sudo apt install adb"))
         }
         return HeadsetCheck(.adb, .missing, "adb is not installed.", fix: .command("sudo apt install adb"))
     }
@@ -518,7 +518,7 @@ public struct HeadsetChecker: Sendable {
 
     func checkClient(serial: String?, serverVersion: String?) async -> (app: HeadsetCheck, version: HeadsetCheck, package: String?) {
         guard let serial else {
-            let why = settings.connection == .wifi ? "Over Wi-Fi Ycode cannot read the headset; start WiVRn's app there and check it matches the server." : "Connect the headset to check."
+            let why = settings.connection == .wifi ? "Over Wi-Fi XIDE cannot read the headset; start WiVRn's app there and check it matches the server." : "Connect the headset to check."
             return (HeadsetCheck(.clientApp, .unknown, why), HeadsetCheck(.clientVersion, .unknown, why), nil)
         }
         let listed = await runner.run("adb -s \(serial.shellQuoted) shell pm list packages")

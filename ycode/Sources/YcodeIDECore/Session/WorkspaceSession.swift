@@ -679,7 +679,7 @@ public final class WorkspaceSession {
             guard result.status == .succeeded else { return }
         }
         guard let program else {
-            appendConsole("Ycode: the scheme's executable could not be determined.\n")
+            appendConsole("XIDE: the scheme's executable could not be determined.\n")
             return
         }
         guard building || FileManager.default.fileExists(atPath: program) else {
@@ -716,7 +716,7 @@ public final class WorkspaceSession {
         let transport: DAPTransport
         if let adapter { transport = adapter } else {
             guard let path = await Task.detached(operation: { LLDBDAP.locate() }).value else {
-                appendConsole("Ycode: lldb-dap was not found.\n")
+                appendConsole("XIDE: lldb-dap was not found.\n")
                 return
             }
             transport = ProcessTransport(executable: path)
@@ -744,7 +744,7 @@ public final class WorkspaceSession {
             try await client.launch(program: program, cwd: o.workingDirectory ?? URL(fileURLWithPath: program).deletingLastPathComponent().path,
                                     threadFormat: DebugThread.format, arguments: o.arguments, environment: o.environment)
         } catch {
-            appendConsole("Ycode: \(error)\n")
+            appendConsole("XIDE: \(error)\n")
             sessionEnded()
         }
     }
@@ -1158,7 +1158,7 @@ public final class WorkspaceSession {
     public func attach(to target: String, waitFor: Bool = false, adapter: DAPTransport? = nil) async {
         let transport: DAPTransport
         if let adapter { transport = adapter } else {
-            guard let path = await Task.detached(operation: { LLDBDAP.locate() }).value else { appendConsole("Ycode: lldb-dap was not found.\n"); return }
+            guard let path = await Task.detached(operation: { LLDBDAP.locate() }).value else { appendConsole("XIDE: lldb-dap was not found.\n"); return }
             transport = ProcessTransport(executable: path)
         }
         do {
@@ -1177,7 +1177,7 @@ public final class WorkspaceSession {
             if pid != nil { debuggedPID = pid; startGaugeSampling() }
             setActivity(.running("Running \(target)"))
         } catch {
-            appendConsole("Ycode: attach failed: \(error)\n")
+            appendConsole("XIDE: attach failed: \(error)\n")
             sessionEnded()
         }
     }

@@ -128,8 +128,8 @@ final class IdentifierSocket: AppleIDWebSocket, @unchecked Sendable {
         #expect(text.contains("    3. POST gsa.apple.com/grandslam/MidService/finishMachineProvisioning → 401, Status ec -45061, em \"refused <redacted>\""))
         // Header names are case-insensitive; Foundation on Linux title-cases them (X-Apple-I-Md-Lu).
         let lower = text.lowercased()
-        #expect(lower.contains("       headers set by ycode: accept, accept-language, content-type, user-agent, x-apple-i-md-lu, x-mme-client-info, x-mme-device-id")
-                || lower.contains("       headers set by ycode: accept, accept-language, content-type, user-agent, x-apple-i-md-lu, x-mme-client-info, x-mme-country, x-mme-device-id"),
+        #expect(lower.contains("       headers set by xide: accept, accept-language, content-type, user-agent, x-apple-i-md-lu, x-mme-client-info, x-mme-device-id")
+                || lower.contains("       headers set by xide: accept, accept-language, content-type, user-agent, x-apple-i-md-lu, x-mme-client-info, x-mme-country, x-mme-device-id"),
                 "\(text)")
         #expect(text.contains("       body keys: Header{}, Request{}"))
         #expect(text.contains("       body keys: Header{}, Request{cpim}"))

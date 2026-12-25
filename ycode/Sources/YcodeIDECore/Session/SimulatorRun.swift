@@ -261,7 +261,7 @@ extension WorkspaceSession {
     /// its output in the console; with `debug`, launch waiting for the
     /// debugger and attach lldb-dap to the app's process.
     public func runOnSimulator(app appURL: URL, udid: String, debug: Bool, simctl: Simctl = Simctl(), adapter: DAPTransport? = nil) async {
-        guard let app = AppBundle(url: appURL) else { appendConsole("Ycode: \(appURL.lastPathComponent) is not an application bundle.\n"); return }
+        guard let app = AppBundle(url: appURL) else { appendConsole("XIDE: \(appURL.lastPathComponent) is not an application bundle.\n"); return }
         let state = SimulatorRunState(target: .mac(udid: udid), app: app)
         simulatorRun = state
         // reference-ui-6.md §3.3: "Launching <product>" while the simulator
@@ -272,11 +272,11 @@ extension WorkspaceSession {
         setActivity(.running(RunActivityText.launching(app.executable)))
         do {
             try await Task.detached { try simctl.boot(udid) }.value
-            appendConsole("Ycode: simulator \(udid) is booted.\n")
+            appendConsole("XIDE: simulator \(udid) is booted.\n")
             try await Task.detached { try simctl.install(udid, app: appURL) }.value
-            appendConsole("Ycode: installed \(app.bundleID).\n")
+            appendConsole("XIDE: installed \(app.bundleID).\n")
         } catch {
-            appendConsole("Ycode: \(error)\n")
+            appendConsole("XIDE: \(error)\n")
             simulatorRun = nil
             setActivity(.finished("Run failed"))
             return
@@ -309,7 +309,7 @@ extension WorkspaceSession {
                 if self.debugClient == nil { self.setActivity(.finished(RunActivityText.finished(app.executable, on: device))) }
             })
         } catch {
-            appendConsole("Ycode: \(error)\n")
+            appendConsole("XIDE: \(error)\n")
             simulatorRun = nil
             return
         }
@@ -353,7 +353,7 @@ extension WorkspaceSession {
     func attachToSimulatorApp(pid: Int, executable: String, adapter: DAPTransport?) async {
         let transport: DAPTransport
         if let adapter { transport = adapter } else {
-            guard let path = await Task.detached(operation: { LLDBDAP.locate() }).value else { appendConsole("Ycode: lldb-dap was not found.\n"); return }
+            guard let path = await Task.detached(operation: { LLDBDAP.locate() }).value else { appendConsole("XIDE: lldb-dap was not found.\n"); return }
             transport = ProcessTransport(executable: path)
         }
         do {
@@ -373,7 +373,7 @@ extension WorkspaceSession {
             attachingSimulatorApp = false
             if stoppedThread != nil { await continueOrPause() }
         } catch {
-            appendConsole("Ycode: attach failed: \(error)\n")
+            appendConsole("XIDE: attach failed: \(error)\n")
         }
     }
 
@@ -430,13 +430,13 @@ extension WorkspaceSession {
         Task { [weak self] in
             let status = await Task.detached { remote.signalRemote(pid, signal: "INT") }.value
             if status != 0 {
-                self?.appendConsole("Ycode: the stop signal did not reach \(remote.settings.destination) (ssh status \(status)); closing the connection.\n", kind: .debugger)
+                self?.appendConsole("XIDE: the stop signal did not reach \(remote.settings.destination) (ssh status \(status)); closing the connection.\n", kind: .debugger)
                 process?.signal(SIGINT)
                 return
             }
             try? await Task.sleep(for: .seconds(remote.stopGrace))
             if process?.isRunning == true {
-                self?.appendConsole("Ycode: Ycode Simulator did not end \(Int(remote.stopGrace)) s after Stop; closing the connection.\n", kind: .debugger)
+                self?.appendConsole("XIDE: XIDE Simulator did not end \(Int(remote.stopGrace)) s after Stop; closing the connection.\n", kind: .debugger)
                 process?.signal(SIGINT)
             }
         }

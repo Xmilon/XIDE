@@ -79,9 +79,13 @@ public enum XtoolBuild {
     /// xtool 2 writes "error: /file:1:2: text"; compilers, and the parser of
     /// issues, use "/file:1:2: error: text". Other lines come back unchanged.
     static func compilerLine(_ line: String) -> String {
+        // Without the SDK xtool asks for Xcode's file, and nobody can answer in a build.
+        if line.hasPrefix("Path to Xcode.xip:") { return "error: \(noSDK)" }
         guard let m = line.wholeMatch(of: /(error|warning|note): (\/.+?:\d+:\d+): (.*)/) else { return line }
         return "\(m.2): \(m.1): \(m.3)"
     }
+
+    static let noSDK = "The iOS SDK is missing. Click the iPhone in the toolbar and press Set Up, then build again."
 
     static func missing(_ command: String) -> String {
         #if os(Windows)

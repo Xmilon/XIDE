@@ -224,7 +224,7 @@ public final class CommandMenu: NSMenu {
 @MainActor
 public enum MainMenu {
     /// Menus whose contents AppKit or another delegate manages.
-    static let foreignMenus: Set<String> = ["Ycode ▸ Services", "File ▸ Open Recent", "Editor ▸ Refactor"]
+    static let foreignMenus: Set<String> = ["XIDE ▸ Services", "File ▸ Open Recent", "Editor ▸ Refactor"]
 
     public static func make() -> NSMenu {
         // §1.6: no second full-screen item from AppKit (the View menu has ⌃⌘F).
@@ -255,7 +255,7 @@ public enum MainMenu {
                 let i = NSMenuItem(title: t, action: nil, keyEquivalent: "")
                 i.submenu = menu(t, sub, path: path + " ▸ " + t)
                 if t == "Refactor" { i.submenu?.delegate = RefactorMenuDelegate.shared }
-                if path == "Ycode", t == "Services" { NSApp?.servicesMenu = i.submenu }
+                if path == "XIDE", t == "Services" { NSApp?.servicesMenu = i.submenu }
                 if t == "Open Recent" { i.submenu?.delegate = RecentProjectsMenuDelegate.shared }
                 m.addItem(i)
             case .command(let original):

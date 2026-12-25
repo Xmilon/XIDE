@@ -22,7 +22,7 @@ public final class MainThreadWatchdog: @unchecked Sendable {
         /// most the watchdog's `maxSamples`).
         public var samples: [[String]]
         public var description: String {
-            var text = "Ycode main-thread watchdog: main thread blocked for \(Int(milliseconds.rounded())) ms\n"
+            var text = "XIDE main-thread watchdog: main thread blocked for \(Int(milliseconds.rounded())) ms\n"
             for (i, s) in samples.enumerated() {
                 if samples.count > 1 { text += "  sample \(i + 1) of \(samples.count):\n" }
                 text += s.map { "    \($0)\n" }.joined()

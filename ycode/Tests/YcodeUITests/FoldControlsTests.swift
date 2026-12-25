@@ -19,14 +19,14 @@ import YcodeDeviceModel
         return s
     }
 
-    func row(foldable: Bool, booted: Bool, name: String = "iPhone Duo (Ycode)") -> DeviceRow {
+    func row(foldable: Bool, booted: Bool, name: String = "iPhone Duo (XIDE)") -> DeviceRow {
         DeviceRow(name: name, identifier: "h:/data/ycode/devices/\(name)", platform: "iOS", osVersion: "27.1",
-                  state: booted ? "Booted" : "Shutdown", model: "Ycode Simulator (Linux)", isAvailable: true,
+                  state: booted ? "Booted" : "Shutdown", model: "XIDE Simulator (Linux)", isAvailable: true,
                   isYcodeRemote: true, isFoldable: foldable)
     }
 
     @Test func controlsForAFoldableRowOnly() async {
-        let duo = row(foldable: true, booted: true), pad = row(foldable: false, booted: true, name: "iPad (A16) (Ycode)")
+        let duo = row(foldable: true, booted: true), pad = row(foldable: false, booted: true, name: "iPad (A16) (XIDE)")
         let c = DevicesController(devices: [], simulators: [duo, pad])
         var sent: [[String]] = []
         c.foldDevice = { _, words in

@@ -6,16 +6,16 @@ import Foundation
 
 public enum Ycrun {
     public static let usage = """
-        usage: ycrun [--local | --remote | --host <name>] simctl <verb> [arguments]   Ycode's simulators with simctl's verbs
+        usage: ycrun [--local | --remote | --host <name>] simctl <verb> [arguments]   XIDE's simulators with simctl's verbs
                ycrun remote setup|list|status|test|link|remove …                    set up, check and link simulator hosts
                ycrun ui [--device D] [--json] snapshot|tap|type|swipe|scroll|wait|expect|…  the screen as text, a tester's hands (ycrun ui --help)
                ycrun mcp                                                            the simulator tools for coding agents (MCP over stdio)
-               ycrun test [--device <d>] [--junit <path>] [ycodebuild test options]    an app's unit and UI tests on a Ycode simulator
+               ycrun test [--device <d>] [--junit <path>] [ycodebuild test options]    an app's unit and UI tests on an XIDE simulator
                ycrun pool|pause|resume|state|limits …                              warm pools, pause, saved states, limits (`ycrun pool help`)
                ycrun share start|link|list|revoke|stop …                            share a running device by link (a web viewer)
                ycrun [--host <name>] net capture|list|show|clear|har|mock …        the Network inspector: requests, mocks (ycrun net help)
-               ycrun --find <tool>                                                 the path of one of Ycode's tools
-               ycrun <tool> [arguments]                                            run one of Ycode's tools (\(tools.joined(separator: ", ")))
+               ycrun --find <tool>                                                 the path of one of XIDE's tools
+               ycrun <tool> [arguments]                                            run one of XIDE's tools (\(tools.joined(separator: ", ")))
                ycrun --install-link [<dir>]                                        put ycrun on your PATH (a link in /usr/local/bin or ~/.local/bin)
                ycrun --version | --help
 
@@ -104,7 +104,7 @@ public enum Ycrun {
         let dir = directory ?? (isWritable("/usr/local/bin") && environment["FLATPAK_ID"] == nil ? "/usr/local/bin" : home + "/.local/bin")
         let at = dir + "/ycrun"
         if let id = environment["FLATPAK_ID"], !id.isEmpty {
-            return .script(at: at, text: "#!/bin/sh\n# ycrun from the Ycode Flatpak (ycrun --install-link)\nexec flatpak run --command=ycrun \(id) \"$@\"\n")
+            return .script(at: at, text: "#!/bin/sh\n# ycrun from the XIDE Flatpak (ycrun --install-link)\nexec flatpak run --command=ycrun \(id) \"$@\"\n")
         }
         return .symlink(at: at, to: URL(fileURLWithPath: executable).resolvingSymlinksInPath().path)
     }

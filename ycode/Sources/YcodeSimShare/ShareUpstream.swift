@@ -19,7 +19,7 @@ public enum ShareUpstream: Codable, Equatable, Sendable, CustomStringConvertible
         switch self {
         case .socket: "this machine"
         case .ssh(let d, _): "\(d.split(separator: "@").last.map(String.init) ?? d) over ssh"
-        case .link(let h, _): "\(h) over Ycode’s link"
+        case .link(let h, _): "\(h) over XIDE’s link"
         }
     }
 

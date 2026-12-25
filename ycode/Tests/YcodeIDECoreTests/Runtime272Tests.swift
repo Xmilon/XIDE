@@ -57,12 +57,12 @@ import YcodeBuild
     @Test func destinationRowsForEveryRuntime() {
         let s = settings()
         let titles = RemoteSimulator.destinations(s).map { DestinationMenuModel.submenuTitle($0) }
-        #expect(titles.contains("iPhone Duo (Ycode) 27.2"))
-        #expect(titles.contains("iPhone 18 Pro (Ycode) 27.2"))
-        #expect(titles.contains("iPad Pro 13-inch (M5) (Ycode) 27.2"))
-        #expect(titles.contains("iPhone Duo (Ycode) 27.1"))
-        #expect(titles.contains("iPhone 18 Pro (Ycode) 27.0"))
-        #expect(!titles.contains("iPhone 18 Pro (Ycode) 27.1"))
+        #expect(titles.contains("iPhone Duo (XIDE) 27.2"))
+        #expect(titles.contains("iPhone 18 Pro (XIDE) 27.2"))
+        #expect(titles.contains("iPad Pro 13-inch (M5) (XIDE) 27.2"))
+        #expect(titles.contains("iPhone Duo (XIDE) 27.1"))
+        #expect(titles.contains("iPhone 18 Pro (XIDE) 27.0"))
+        #expect(!titles.contains("iPhone 18 Pro (XIDE) 27.1"))
         let t = s.targets
         let phone272 = t.first { $0.runtimeRoot == Self.ios272 && $0.deviceType == .iPhone18Pro }
         #expect(phone272?.deviceDirectoryName == "ycode-device-iphone-18-pro-27.2")

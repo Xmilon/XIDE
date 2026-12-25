@@ -117,7 +117,7 @@ import YcodeWorkspace
         // The two observed lists (reference-ui-3.md §5.4).
         #expect(titles("Multiplatform") == [["App", "Document App", "Foveated Streaming App", "Game", "Audio Unit Extension App", "Safari Extension App"],
                                             ["Framework"]])
-        #expect(titles("iOS") == [["iPhone App", "iPhone Tweak"],   // XIDE's own
+        #expect(titles("iOS") == [["iPhone App", "iPhone Game", "iPhone Document App", "iPhone AR App", "iPhone App with Widget", "iPhone Library", "iPhone Tweak"],   // XIDE's own
                                   ["App", "Document App", "Game", "Augmented Reality App", "App Playground", "Sticker Pack App", "iMessage App",
                                    "Safari Extension App"], ["Framework", "Static Library", "Metal Library"]])
         #expect(ProjectTemplates.sections(platform: "macOS").map(\.title) == ["Application", "Framework & Library", "Other"])
@@ -128,7 +128,7 @@ import YcodeWorkspace
         #expect(!ProjectTemplates.all.contains { $0.title == "Aggregate" || $0.title.hasSuffix("Testing Bundle") || $0.title == "Widget Extension" })
         #expect(Set(ProjectTemplates.all.map(\.id)).count == ProjectTemplates.all.count)
         // The filter: case- and diacritic-insensitive substring of the name.
-        #expect(ProjectTemplates.sections(platform: "iOS", filter: "LIBRÁRY").map(\.title) == ["Framework & Library"])
+        #expect(ProjectTemplates.sections(platform: "iOS", filter: "LIBRÁRY").map(\.title) == [ProjectTemplates.phone, "Framework & Library"])
         #expect(ProjectTemplates.sections(platform: "iOS", filter: "zzz").isEmpty)
         #expect(ProjectTemplates.find("Command Line Tool")?.id == "macos.command-line-tool")
         #expect(ProjectTemplates.find("game", platform: "tvOS")?.id == "tvos.game")
@@ -150,11 +150,11 @@ import YcodeWorkspace
         m.setFilter("zzz")
         #expect(m.selected == nil && !m.isNextEnabled && m.templateCaption == "No templates match “zzz”.")
         m.setFilter("lib")
-        #expect(m.selected?.id == "ios.static-library" || m.selected?.id == "ios.metal-library")
+        #expect(m.selected?.id == "ios.iphone-library")
         m.setFilter("")
         m.setPlatform("Multiplatform")
         _ = m.select("Foveated Streaming App")
-        #expect(m.selected?.id == "multiplatform.foveated-streaming-app" && !m.isNextEnabled && m.templateCaption.hasPrefix("Ycode cannot"))
+        #expect(m.selected?.id == "multiplatform.foveated-streaming-app" && !m.isNextEnabled && m.templateCaption.hasPrefix("XIDE cannot"))
         _ = m.select("multiplatform.app")
         #expect(m.selected?.id == "multiplatform.app")
         _ = m.next()
@@ -172,6 +172,20 @@ import YcodeWorkspace
         m.jump(to: "macos.command-line-tool")
         #expect(m.step == .options && m.selected?.id == "macos.command-line-tool")
         #expect(NewProjectPicker.templateID(forRow: 1) == "macos.command-line-tool" && NewProjectPicker.templateID(forRow: 0) == nil)
+    }
+
+    /// XIDE: on Linux and Windows New Project offers what builds there.
+    @Test func buildableCatalog() {
+        let c = ProjectTemplates.buildable
+        #expect(c.tabs == ["iOS", "My Computer"] && c.tabs.allSatisfy { !c.templates(platform: $0).isEmpty })
+        #expect(c.sections(platform: "iOS").map(\.title) == [ProjectTemplates.phone])
+        #expect(c.sections(platform: "My Computer").map { $0.entries.map(\.title) }
+                == [["Command Line Tool"], ["Library"], ["Empty", "Build Tool Plug-in", "Command Plug-in", "Swift Macro"]])
+        #expect(c.templates.allSatisfy(\.isAvailable) && Set(c.templates.map(\.id)).count == c.templates.count)
+        var m = NewProjectFlowModel(chooser: .buildable, platform: "macOS")
+        #expect(m.platform == "iOS" && m.selected?.id == "ios.iphone-app")
+        let offersApple = m.select("macos.app"), offersTool = m.select("computer.command-line-tool")
+        #expect(!offersApple && offersTool && m.platform == "My Computer")
     }
 
     @Test func flowPersistence() throws {

@@ -53,7 +53,7 @@ public enum StringsCompilerHook {
 
     /// `#!/bin/sh` that runs `ycode strings` with every argument.
     public static func wrapperScript(ycode: String) -> String {
-        "#!/bin/sh\n# Written by Ycode: the String Catalog compiler swift-build runs (YCODE_STRINGS_COMPILER=ycode).\n"
+        "#!/bin/sh\n# Written by XIDE: the String Catalog compiler swift-build runs (YCODE_STRINGS_COMPILER=ycode).\n"
             + "exec '\(ycode.replacingOccurrences(of: "'", with: "'\\''"))' strings \"$@\"\n"
     }
 

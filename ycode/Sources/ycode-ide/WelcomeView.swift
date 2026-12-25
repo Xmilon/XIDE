@@ -73,7 +73,7 @@ struct WelcomeView: View {
         .navigationTitle(tr(Self.windowTitle))
     }
 
-    static let windowTitle = "Welcome to Ycode"
+    static let windowTitle = "Welcome to XIDE"
     /// P-186: the close button's circle and glyph.
     let closeSide: CGFloat = 37, closeGlyphFont: CGFloat = 17
 

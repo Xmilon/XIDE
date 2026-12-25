@@ -40,7 +40,7 @@ public enum ShellRemoteRun {
     }
 
     public static func offlineMessage(host: String) -> String {
-        "The simulator host \(host) did not answer on Ycode's link. Check that it is on and that ycode-simhost serve runs there, "
+        "The simulator host \(host) did not answer on XIDE's link. Check that it is on and that ycode-simhost serve runs there, "
             + "then reopen the project; Window ▸ Downloads checks the host."
     }
 
@@ -53,7 +53,7 @@ public enum ShellRemoteRun {
         for p in store.peers() where p.role == "host" {
             guard let h = LinkHost(p) else { continue }
             guard let c = try? client.control(h) else {
-                groups.append(DestinationGroup(title: "Ycode Simulator, \(ExperimentalNotice.label) (\(h.name))", destinations: [offlineDestination(host: h.name)]))
+                groups.append(DestinationGroup(title: "XIDE Simulator, \(ExperimentalNotice.label) (\(h.name))", destinations: [offlineDestination(host: h.name)]))
                 continue
             }
             defer { c.close() }
@@ -62,10 +62,10 @@ public enum ShellRemoteRun {
                 // A host just set up has no devices: offer one that Run makes.
                 let info = try? c.request(LinkRequest(op: "info"))
                 let row = newDeviceDestination(host: h.name, deviceTypes: info?.deviceTypes ?? [], runtime: info?.runtimes?.first)
-                groups.append(DestinationGroup(title: "Ycode Simulator, \(ExperimentalNotice.label) (\(h.name))", destinations: row.map { [$0] } ?? []))
+                groups.append(DestinationGroup(title: "XIDE Simulator, \(ExperimentalNotice.label) (\(h.name))", destinations: row.map { [$0] } ?? []))
                 continue
             }
-            groups.append(DestinationGroup(title: "Ycode Simulator, \(ExperimentalNotice.label) (\(h.name))", destinations: devices.map { destination(host: h.name, device: $0) }))
+            groups.append(DestinationGroup(title: "XIDE Simulator, \(ExperimentalNotice.label) (\(h.name))", destinations: devices.map { destination(host: h.name, device: $0) }))
         }
         return groups
     }
@@ -135,13 +135,13 @@ public enum ShellRemoteRun {
                              output: @escaping @Sendable (String) -> Void,
                              phase: @escaping @Sendable (RemoteRunPhase) -> Void = { _ in },
                              cancel: RemoteRunCancel = RemoteRunCancel()) async throws -> Started {
-        guard let (hostName, device) = target(of: destination) else { throw Failure(description: "not a Ycode simulator host destination") }
+        guard let (hostName, device) = target(of: destination) else { throw Failure(description: "not a simulator host destination") }
         guard !device.isEmpty else { throw Failure(description: offlineMessage(host: hostName)) }
         phase(.building)
         let derived = derivedDataRoot().appendingPathComponent(scheme).path
         let recipe = buildRecipe(for: destination, packageRoot: packageRoot), script = recipe.script   // b7-tvos: an Apple TV's own script
         guard FileManager.default.isExecutableFile(atPath: script) else {
-            throw Failure(description: "the \(recipe.platformName) build script was not found at \(script); set \(recipe.variable) to scripts/\(recipe.scriptName) of Ycode")
+            throw Failure(description: "the \(recipe.platformName) build script was not found at \(script); it is ycode/scripts/\(recipe.scriptName) in XIDE's source: set \(recipe.variable) to its path")
         }
         output("Building \(scheme) for the \(recipe.platformName)…\n")
         let status = try await runProcess(buildCommand(project: project, scheme: scheme, derivedData: derived, script: script), output: output,

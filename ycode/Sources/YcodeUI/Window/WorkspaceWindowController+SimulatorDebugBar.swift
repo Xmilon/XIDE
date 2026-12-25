@@ -13,13 +13,13 @@ extension WorkspaceWindowController {
         }
         debugArea.applyEnvironmentOverrides = { [weak self] overrides in
             guard let self, let r = self.session.simulatorRun, case .remote = r.target, let remote = r.remote else {
-                return (false, "No app is running on the Ycode simulator.")
+                return (false, "No app is running on the XIDE simulator.")
             }
             return await self.session.controlRemoteSimulator(remote: remote, overrides.commandWords(bundleID: r.app.bundleID))
         }
         debugArea.simulateLocationHandler = { [weak self] words in
             guard let self, let r = self.session.simulatorRun, case .remote = r.target, let remote = r.remote else {
-                return (false, "No app is running on the Ycode simulator.")
+                return (false, "No app is running on the XIDE simulator.")
             }
             return await self.session.controlRemoteSimulator(remote: remote, ["location"] + words)
         }

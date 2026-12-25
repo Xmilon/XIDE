@@ -122,7 +122,7 @@ public enum CodesignCLI {
             }
         }
         if check.isValid {
-            print("\(path): valid on disk (Ycode's static check; trust is not evaluated)")
+            print("\(path): valid on disk (XIDE's static check; trust is not evaluated)")
             return 0
         }
         for p in check.problems { print("\(path): \(p)") }

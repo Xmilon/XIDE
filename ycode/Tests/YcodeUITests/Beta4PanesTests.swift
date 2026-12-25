@@ -388,7 +388,7 @@ import YcodeProject
         c.setState(.rendered([PreviewRenderer.Rendered(name: "Preview", png: png), PreviewRenderer.Rendered(name: "Preview", png: png, scheme: .dark)]))
         func frames(_ v: NSView) -> [NSView] { (v is PreviewWindowFrameView ? [v] : []) + v.subviews.flatMap(frames) }
         let frame = try #require(frames(c.view).first as? PreviewWindowFrameView)
-        #expect(frame.titleLabel.stringValue == "Ycode Previews" && !frame.titleLabel.stringValue.contains("Xcode"))
+        #expect(frame.titleLabel.stringValue == "XIDE Previews" && !frame.titleLabel.stringValue.contains("Xcode"))
     }
 
     // MARK: P-204 — the title area's accessibility

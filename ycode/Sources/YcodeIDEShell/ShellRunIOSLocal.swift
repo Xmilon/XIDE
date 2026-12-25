@@ -29,7 +29,7 @@ import Glibc
 public enum ShellLocalSimulator {
     /// Destination identifiers: "ycode-local:<device directory>".
     public static let prefix = "ycode-local:"
-    public static let groupTitle = "Ycode Simulator (This Computer)"
+    public static let groupTitle = "XIDE Simulator (This Computer)"
 
     /// This machine's simulator setup when devices run here (arm64 Linux
     /// with a usable /dev/kvm) and its launcher is in place; nil otherwise.
@@ -293,7 +293,7 @@ extension WorkspaceShellModel {
         // 3. The device and the copy the launcher installs.
         guard let ctx = await Task.detached(operation: { ShellLocalSimulator.context() }).value,
               let device = ctx.devices.first(where: { $0.directory == dir }) else {
-            return fail("\(ProductIdentity.name): \(d.name) is not set up on this computer any more (`ycrun --local simctl list` lists the devices).")
+            return fail("\(ProductIdentity.name): \(d.name) is not set up on this computer any more.")
         }
         let remote = ctx.remote(device)
         let debug = ShellSimulatorDebug.isEnabled()
@@ -359,7 +359,7 @@ extension WorkspaceShellModel {
                     let tail = run.launcherLines.suffix(12).filter { !ShellLocalSimRun.showsInConsole($0, app: app.executable) }
                     if !tail.isEmpty { session.appendConsole(tail.joined(separator: "\n") + "\n", kind: .debugger) }
                 }
-                session.appendConsole(stopped ? "Ycode Simulator stopped\n" : "Ycode Simulator ended with status \(status)\n", kind: .debugger)
+                session.appendConsole(stopped ? "XIDE Simulator stopped\n" : "XIDE Simulator ended with status \(status)\n", kind: .debugger)
                 if session.isDebuggingSimulatorStub { session.detachFromSimulatorStub() }
                 guard self?.localSimRun === run else { return }
                 session.noteToolActivity(.finished(status == 0 || stopped ? WorkspaceSession.RunActivityText.finished(app.executable, on: device) : "Run failed"))

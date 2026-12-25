@@ -671,7 +671,7 @@ public enum NetHAR {
         return phrases[status] ?? ""
     }
 
-    public static func export(_ records: [NetRecord], creator: String = "Ycode", version: String = "1.0") -> Data {
+    public static func export(_ records: [NetRecord], creator: String = "XIDE", version: String = "1.0") -> Data {
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         func pairs(_ h: [String: String]) -> [[String: Any]] {

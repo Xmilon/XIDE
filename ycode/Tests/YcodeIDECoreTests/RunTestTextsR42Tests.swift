@@ -96,15 +96,15 @@ import YcodeProject
     /// comes first; a newer runtime of the Pro type wins wherever it is.
     @Test func ycodeSimulatorRowsRankWithLocalSimulators() {
         let ycode18 = remoteRow(.iPhone18Pro, "27.0"), duo = remoteRow(.iPhoneDuo, "27.1", root: "/rr2"), ipad = remoteRow(.iPadA16, "27.0")
-        #expect(ycode18.name == "iPhone 18 Pro (Ycode)" && DestinationCatalog.proIPhoneGeneration(of: ycode18) == 18)
+        #expect(ycode18.name == "iPhone 18 Pro (XIDE)" && DestinationCatalog.proIPhoneGeneration(of: ycode18) == 18)
         #expect(DestinationCatalog.proIPhoneGeneration(of: duo) == nil && DestinationCatalog.deviceFamily(of: ipad) == "iPad")
         // Same type and runtime: the local simulator.
         #expect(pick([ycode18, duo, ipad, sim("iPhone 18 Pro", "27.0")]).identifier == "iPhone 18 Pro-27.0")
         // Only an older runtime locally: Ycode's 27.0 row.
         let d = pick([ycode18, duo, ipad, sim("iPhone 18 Pro", "26.5"), sim("iPhone 17 Pro", "26.5")])
-        #expect(d.isYcodeRemoteSimulator && d.name == "iPhone 18 Pro (Ycode)")
+        #expect(d.isYcodeRemoteSimulator && d.name == "iPhone 18 Pro (XIDE)")
         // Ycode's rows alone, no Pro type: the first row (iPhone Duo on 27.1).
-        #expect(pick([duo, ipad]).name == "iPhone Duo (Ycode)")
+        #expect(pick([duo, ipad]).name == "iPhone Duo (XIDE)")
         // A row whose runtime version is not read yet sorts as the newest.
         let unread = remoteRow(.iPhone18Pro, nil)
         #expect(pick([unread, sim("iPhone 18 Pro", "26.5"), sim("iPhone 17", "27.0")]).isYcodeRemoteSimulator)
@@ -128,9 +128,9 @@ import YcodeProject
         #expect(WorkspaceSession.RunActivityText.finished("Tour", on: "iPhone 18 Pro") == "Finished running Tour on iPhone 18 Pro")
         #expect(DebugPresentation.runningTitle("Tour") == "Running Tour" && DebugPresentation.finishedTitle("Tour") == "Finished running Tour")
         for p: RemoteSimulator.Phase in [.booting, .launching(retries: 0), .launching(retries: 2)] {
-            #expect(RemoteSimulator.status(p, app: "Tour", device: "iPhone Duo (Ycode)") == "Launching Tour")
+            #expect(RemoteSimulator.status(p, app: "Tour", device: "iPhone Duo (XIDE)") == "Launching Tour")
         }
-        #expect(RemoteSimulator.status(.running, app: "Tour", device: "iPhone Duo (Ycode)") == "Running Tour on iPhone Duo (Ycode)")
+        #expect(RemoteSimulator.status(.running, app: "Tour", device: "iPhone Duo (XIDE)") == "Running Tour on iPhone Duo (XIDE)")
         // Accepted actions show their names (§3.2).
         #expect(WorkspaceSession.BuildActivityText.accepted(.test) == "Test" && WorkspaceSession.BuildActivityText.accepted(.analyze) == "Analyze")
         #expect(WorkspaceSession.BuildPresentation(action: .analyze, subject: "Tour").running == "Analyze")

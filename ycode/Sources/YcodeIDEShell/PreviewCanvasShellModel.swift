@@ -447,7 +447,7 @@ public final class PreviewCanvasShellModel {
     private static func isHostFailure(_ f: PreviewFailure) -> Bool { if case .host = f { return true }; return false }
 
     public static let needsSimulatorTitle = "Needs a Simulator Host"
-    public static let needsSimulatorMessage = "UIKit previews run in Ycode's iOS simulator, on an arm64 Linux simulator host. "
+    public static let needsSimulatorMessage = "UIKit previews run in XIDE's iOS simulator, on an arm64 Linux simulator host. "
         + "Pair one with ycode sim remote pair (Window ▸ Downloads checks it), then choose Check Again. SwiftUI previews render here without one."
 
     // MARK: Layout of the tiles

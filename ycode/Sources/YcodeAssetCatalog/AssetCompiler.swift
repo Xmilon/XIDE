@@ -89,7 +89,7 @@ public struct AssetCompiler {
                 for s in c.skipped {
                     diag(.warning, s, s.pathExtension == "icon"
                          ? "an .icon inside an asset catalog is ignored; add it to the target as its own input"
-                         : "\(s.pathExtension) sets are not compiled by Ycode yet")
+                         : "\(s.pathExtension) sets are not compiled by XIDE yet")
                 }
                 result.inputs += [u] + c.inputFiles
                 catalogs.append(c)
@@ -152,7 +152,7 @@ public struct AssetCompiler {
                     return fm.fileExists(atPath: sub.path, isDirectory: &d) && d.boolValue ? sub : f
                 }
                 let src = IconBitmapSource(package: pkg, folder: folder)
-                if folder == nil { diag(.note, pkg.url, "drawn with Ycode's placeholder render (background and PNG layers); pass flattened images for the final look") }
+                if folder == nil { diag(.note, pkg.url, "drawn with XIDE's placeholder render (background and PNG layers); pass flattened images for the final look") }
                 // The files go into their own Result: `diag` appends to `result`,
                 // which an inout access of `result` would overlap (exclusivity).
                 var written = Result()
@@ -163,7 +163,7 @@ public struct AssetCompiler {
                 compiledIcons.append(name)
             } else if let set = catalogs.lazy.flatMap(\.appIconSets).first(where: { $0.name == name }) {
                 guard platform != .tvOS, platform != .visionOS else {
-                    diag(.warning, set.url, "\(platform.rawValue) app icons (brand assets, image stacks) are not compiled by Ycode yet")
+                    diag(.warning, set.url, "\(platform.rawValue) app icons (brand assets, image stacks) are not compiled by XIDE yet")
                     continue
                 }
                 var written = Result()
@@ -221,7 +221,7 @@ public struct AssetCompiler {
             guard let file = e.file else { continue }
             guard !e.highContrast else { diag(.note, file, "high-contrast variants are not compiled yet"); continue }
             guard file.pathExtension.lowercased() == "png" else {
-                diag(.warning, file, "only PNG images are compiled by Ycode yet (\(file.pathExtension))")
+                diag(.warning, file, "only PNG images are compiled by XIDE yet (\(file.pathExtension))")
                 continue
             }
             guard let idiom = CARIdiom(catalogName: e.idiom) else { diag(.warning, file, "unknown idiom \(e.idiom)"); continue }

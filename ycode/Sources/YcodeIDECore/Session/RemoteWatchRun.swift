@@ -118,7 +118,7 @@ extension WorkspaceSession {
     /// A run that cannot start (no paired watch, §11.4): the text in the
     /// console and the activity "Run failed".
     public func failRemoteRun(_ text: String) {
-        appendConsole("Ycode: \(text)\n")
+        appendConsole("XIDE: \(text)\n")
         setActivity(.finished("Run failed"))
     }
 
@@ -146,7 +146,7 @@ extension WorkspaceSession {
     func startRemoteWatchIfNeeded(_ watch: RemoteSimulator) -> Bool {
         guard !RemoteDeviceSessions.shared.isRunning(watch) else { return false }
         RemoteDeviceSessions.shared.output = { [weak self] line in self?.appendConsole(line + "\n", kind: .debugger) }
-        appendConsole("Ycode: starting \(watch.destination.name) on \(watch.settings.destination)\n", kind: .debugger)
+        appendConsole("XIDE: starting \(watch.destination.name) on \(watch.settings.destination)\n", kind: .debugger)
         return RemoteDeviceSessions.shared.start(watch)
     }
 
@@ -158,7 +158,7 @@ extension WorkspaceSession {
                                      cancelled: @escaping @MainActor () -> Bool = { false }) async -> (Bool, String) {
         guard let app = AppBundle(url: watchApp) else { return (false, "\(watchApp.lastPathComponent) is not an application bundle") }
         let name = watch.destination.name
-        appendConsole("Ycode: waiting for \(name) to be ready for apps\n", kind: .debugger)
+        appendConsole("XIDE: waiting for \(name) to be ready for apps\n", kind: .debugger)
         let up = await poll(Self.watchAgentWait, cancelled: cancelled) {
             let reply = await Task.detached { watch.control(["pairing", "state"]).1 }.value
             return RemoteSimulator.agentIsUp(stateReply: reply)
@@ -169,14 +169,14 @@ extension WorkspaceSession {
         } catch {
             return (false, "the watch app could not be copied: \(error)")
         }
-        appendConsole("Ycode: installing \(app.bundleID) on \(name) (directly on the watch)\n", kind: .debugger)
+        appendConsole("XIDE: installing \(app.bundleID) on \(name) (directly on the watch)\n", kind: .debugger)
         var last = ""
         let installed = await poll(300, interval: 10, cancelled: cancelled) {
             let (s, out) = await Task.detached { watch.runRemote(watch.installAppCommand(watchApp)) }.value
             last = out.trimmingCharacters(in: .whitespacesAndNewlines)
             return s == 0 && last.hasPrefix("ok")
         }
-        appendConsole("Ycode: installApp: \(last)\n", kind: .debugger)
+        appendConsole("XIDE: installApp: \(last)\n", kind: .debugger)
         guard installed else { return (false, "installApp failed: \(last)") }
         guard open else { return (true, "installed \(app.bundleID)") }
         let opened = await poll(120, interval: 5, cancelled: cancelled) {
@@ -184,7 +184,7 @@ extension WorkspaceSession {
             last = out.trimmingCharacters(in: .whitespacesAndNewlines)
             return s == 0 && last.hasPrefix("ok")
         }
-        appendConsole("Ycode: openApp: \(last)\n", kind: .debugger)
+        appendConsole("XIDE: openApp: \(last)\n", kind: .debugger)
         return opened ? (true, "launched \(app.bundleID) on \(name)") : (false, "openApp failed: \(last)")
     }
 
@@ -194,11 +194,11 @@ extension WorkspaceSession {
     /// warm boot it is saved), or until the watch ends.
     public func runOnRemoteWatch(app watchApp: URL, watch: RemoteSimulator) async {
         guard let app = AppBundle(url: watchApp) else {
-            appendConsole("Ycode: \(watchApp.lastPathComponent) is not an application bundle.\n")
+            appendConsole("XIDE: \(watchApp.lastPathComponent) is not an application bundle.\n")
             return
         }
         guard watch.settings.isConfigured else {
-            appendConsole("Ycode: set the remote simulator in Settings ▸ Components ▸ Simulator Host first.\n")
+            appendConsole("XIDE: set the remote simulator in Settings ▸ Components ▸ Simulator Host first.\n")
             return
         }
         let state = SimulatorRunState(target: .remote(destination: watch.settings.destination), app: app)
@@ -209,12 +209,12 @@ extension WorkspaceSession {
         _ = startRemoteWatchIfNeeded(watch)
         let (ok, message) = await installOnRemoteWatch(watchApp, watch: watch, open: true) { [weak state] in state?.stopRequested ?? true }
         guard ok else {
-            appendConsole("Ycode: \(message)\n")
+            appendConsole("XIDE: \(message)\n")
             if simulatorRun === state { simulatorRun = nil }
             setActivity(.finished(state.stopRequested ? WorkspaceSession.RunActivityText.finished(app.executable, on: device) : "Run failed"))
             return
         }
-        appendConsole("Ycode: \(message)\n", kind: .debugger)
+        appendConsole("XIDE: \(message)\n", kind: .debugger)
         setActivity(.running(RemoteSimulator.status(.running, app: app.executable, device: device)))
         // Until Stop or the watch's end.
         _ = await poll(1e9, interval: 0.5) { [weak state] in
@@ -225,7 +225,7 @@ extension WorkspaceSession {
             setActivity(.running(RemoteSimulator.stoppingStatus(app: app.executable, saves: watch.settings.warmBoot)))
             await RemoteDeviceSessions.shared.shutDown(watch)
         }
-        appendConsole("Ycode Simulator stopped\n")
+        appendConsole("XIDE Simulator stopped\n")
         if simulatorRun === state { simulatorRun = nil }
         setActivity(.finished(WorkspaceSession.RunActivityText.finished(app.executable, on: device)))
     }
@@ -239,7 +239,7 @@ extension WorkspaceSession {
     /// down when the phone's run ends.
     public func runOnPairedRemoteSimulators(phone: RemoteSimulator, watch: RemoteSimulator, plan: RemoteWatchRunPlan) async {
         guard let iOSApp = plan.iOSApp, let ios = AppBundle(url: iOSApp) else {
-            appendConsole("Ycode: no iOS app to install on \(phone.destination.name).\n")
+            appendConsole("XIDE: no iOS app to install on \(phone.destination.name).\n")
             return
         }
         let startedWatch = startRemoteWatchIfNeeded(watch)
@@ -261,10 +261,10 @@ extension WorkspaceSession {
                     if let pairs { RemotePairsStore.shared.set(pairs) }
                     return pairs?.contains { $0.phoneDirectory == phone.deviceDirectoryName && $0.watchDirectory == watch.deviceDirectoryName && $0.connected } ?? false
                 }
-                if !connected, !over() { self.appendConsole("Ycode: \(watchName) is not connected to \(phone.destination.name) yet; installing the watch app anyway\n", kind: .debugger) }
+                if !connected, !over() { self.appendConsole("XIDE: \(watchName) is not connected to \(phone.destination.name) yet; installing the watch app anyway\n", kind: .debugger) }
                 if !over() {
                     let (ok, message) = await self.installOnRemoteWatch(plan.watchApp, watch: watch, open: plan.launchWatchApp, cancelled: over)
-                    self.appendConsole("Ycode: \(ok ? "" : "watch: ")\(message)\n", kind: .debugger)
+                    self.appendConsole("XIDE: \(ok ? "" : "watch: ")\(message)\n", kind: .debugger)
                     if ok, plan.launchWatchApp, !over(), let w = AppBundle(url: plan.watchApp) {
                         self.setActivity(.running(RemoteSimulator.status(.running, app: w.executable, device: watchName)))
                     }
@@ -273,7 +273,7 @@ extension WorkspaceSession {
             // A watch this run started ends with the run.
             _ = await self.poll(1e9, interval: 1) { self.simulatorRun !== state || state == nil }
             if startedWatch, RemoteDeviceSessions.shared.isRunning(watch) {
-                self.appendConsole("Ycode: shutting down \(watchName) (started for the run)\n", kind: .debugger)
+                self.appendConsole("XIDE: shutting down \(watchName) (started for the run)\n", kind: .debugger)
                 await RemoteDeviceSessions.shared.shutDown(watch)
             }
         }

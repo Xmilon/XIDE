@@ -69,7 +69,7 @@ import Testing
             #expect(!session.console.contains("the device was not saved"))
         }
         // It ended through the stop, not by a failure or the IDE's fallbacks.
-        #expect(session.console.contains("Ycode Simulator stopped") || session.console.contains("Ycode Simulator ended with status"))
+        #expect(session.console.contains("XIDE Simulator stopped") || session.console.contains("XIDE Simulator ended with status"))
         #expect(!session.console.contains("the stop signal did not reach"))
         #expect(!session.console.contains("after Stop; closing the connection"))
         #expect(session.activity == .finished("Finished running \(bundle.executable) on \(remote.destination.name)"))

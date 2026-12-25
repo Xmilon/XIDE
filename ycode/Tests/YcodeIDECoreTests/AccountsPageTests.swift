@@ -10,10 +10,10 @@ import YcodeIDECore
         for keychain in [true, false] {
             let text = AccountsPage.explanation(keychain: keychain)
             #expect(text.hasPrefix("An API key does not sign in to an account."))
-            #expect(text.hasSuffix("Ycode never stores passwords."))
+            #expect(text.hasSuffix("XIDE never stores passwords."))
         }
         #expect(AccountsPage.explanation(keychain: true).contains("identities already in your keychain"))
-        #expect(AccountsPage.explanation(keychain: false).contains("identities Ycode finds on this computer"))
+        #expect(AccountsPage.explanation(keychain: false).contains("identities XIDE finds on this computer"))
         #if os(Linux) || os(Windows)
         #expect(!AccountsPage.explanation.contains("keychain"))
         #else

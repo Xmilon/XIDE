@@ -539,13 +539,13 @@ public enum LayoutProbe {
         }
 
         func openDeviceHub() {
-            let row = DeviceRow.shutDownYcodeSimulator(name: "Phone (Ycode)", identifier: "layout-probe-1")
+            let row = DeviceRow.shutDownYcodeSimulator(name: "Phone (XIDE)", identifier: "layout-probe-1")
             // A booted foldable on a simulator host (as DeviceHubR3Tests selects):
             // its controls widen the toolbar (no connection is made).
-            var booted = DeviceRow.shutDownYcodeSimulator(name: "Foldable (Ycode)", identifier: "h:/layout-probe-2")
+            var booted = DeviceRow.shutDownYcodeSimulator(name: "Foldable (XIDE)", identifier: "h:/layout-probe-2")
             booted.state = "Booted"
             booted.osVersion = "27.1"
-            booted.model = "Foldable, Ycode Simulator (Linux)"
+            booted.model = "Foldable, XIDE Simulator (Linux)"
             booted.isYcodeRemote = true
             booted.isFoldable = true
             booted.deviceTypeID = "iphone-duo"

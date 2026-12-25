@@ -35,7 +35,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         c.onRefresh = { refreshed += 1 }
         c.setNames(["Badge", "Controller"])
         c.resume()
-        c.setState(.needsSimulator("UIKit previews run on a Ycode Simulator."))
+        c.setState(.needsSimulator("UIKit previews run on a XIDE Simulator."))
         #expect(c.statusText == "Needs a simulator")
         #expect(c.simulatorSettingsButton != nil)
         c.simulatorSettingsButton?.performClick(nil)
@@ -68,7 +68,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
         guard !RemoteSimulatorSettings.load(Preferences.shared.defaults).isConfigured else { return }
         canvas.resume()
         guard case .needsSimulator(let message) = canvas.state else { Issue.record("\(canvas.state)"); return }
-        #expect(message.hasPrefix("UIKit previews run on a Ycode Simulator"))
+        #expect(message.hasPrefix("UIKit previews run on a XIDE Simulator"))
         _ = try WindowSnapshotTests().render(wc.window!.contentView!.superview!, to: "preview-canvas-needs-simulator.png")
     }
 }

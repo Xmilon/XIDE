@@ -22,7 +22,7 @@ import YcodeDeviceModel
         let foldable = all.filter(\.isFoldable).map { $0.target!.deviceType.id }
         #expect(foldable == ["iphone-duo"])
         let rows = all.map { DeviceRow.ycodeRemote($0, running: true) }
-        #expect(rows.filter(\.isFoldable).map(\.name) == ["iPhone Duo (Ycode)"])
+        #expect(rows.filter(\.isFoldable).map(\.name) == ["iPhone Duo (XIDE)"])
     }
 
     @Test func controlCommandAndStateReply() {

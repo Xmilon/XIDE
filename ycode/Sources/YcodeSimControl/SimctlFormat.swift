@@ -78,7 +78,7 @@ public enum SimctlHelp {
     public static let overview = """
         usage: ycrun simctl [--local | --remote | --host <name>] <verb> [arguments]
 
-        Ycode's own simulators, with simctl's verbs (devices are Ycode's, not Xcode's).
+        XIDE's own simulators, with simctl's verbs (devices are XIDE's, not Xcode's).
         Devices run on this machine on arm64 Linux with /dev/kvm, else on the simulator
         host set up with `ycrun remote setup`. --local, --remote and --host override that.
 
@@ -95,11 +95,11 @@ public enum SimctlHelp {
           location <device> set <lat>,<lon> | clear | list | run <scenario> | start …
           ui <device> appearance [light|dark] | content_size [<size>] | increase_contrast [enabled|disabled]
           pair <watch> <phone>  |  unpair <pair UUID>  |  pair_activate <pair UUID>
-          view <device> [viewer options]  (Ycode only: the live screen in ycode-sim-viewer)
-          remote <device> <button>… | swipe <direction> [<n>] | list  (Ycode only: an Apple TV's remote)
+          view <device> [viewer options]  (XIDE only: the live screen in ycode-sim-viewer)
+          remote <device> <button>… | swipe <direction> [<n>] | list  (XIDE only: an Apple TV's remote)
           help [<verb>]
 
-        A device is `booted`, a UDID or a name. Not supported by Ycode's simulator yet:
+        A device is `booted`, a UDID or a name. Not supported by XIDE's simulator yet:
         \(unsupported.keys.sorted().joined(separator: ", ")).
         """
 
@@ -141,7 +141,7 @@ public enum SimctlHelp {
         case "reboot": return "usage: ycrun simctl reboot <device>"
         case "erase": return "usage: ycrun simctl erase <device> | all\nErases a shut-down device's contents and saved state."
         case "install": return "usage: ycrun simctl install <device> <path to .app>\n"
-            + "Copies the app to the device's host. Ycode's simulator installs it when it is launched."
+            + "Copies the app to the device's host. XIDE's simulator installs it when it is launched."
         case "launch": return "usage: ycrun simctl launch [--terminate-running-process] <device> <bundle id> [<argv 1> … <argv n>]\n"
             + "Installs and launches an app installed with `install`; a running device restarts first (warm boot resumes it). Prints `<bundle id>: <pid>`."
         case "io": return "usage: ycrun simctl io <device> screenshot [--type=png] [--display=internal|LCD|LCD-1] <file or ->"
@@ -151,11 +151,11 @@ public enum SimctlHelp {
         case "unpair": return "usage: ycrun simctl unpair <pair UUID>"
         case "pair_activate": return "usage: ycrun simctl pair_activate <pair UUID>"
         case "rename": return "usage: ycrun simctl rename <device> <new name>"
-        case "view": return "usage: ycrun simctl view <device> [ycode-sim-viewer options]\nOpens the booted device's live screen (Ycode only)."
+        case "view": return "usage: ycrun simctl view <device> [ycode-sim-viewer options]\nOpens the booted device's live screen (XIDE only)."
         case "remote": return SimctlRemote.help
         case "": return overview
         default:
-            if let why = unsupported[verb] { return "`simctl \(verb)` is not supported by Ycode's simulator yet" + (why.isEmpty ? "." : ": \(why).") }
+            if let why = unsupported[verb] { return "`simctl \(verb)` is not supported by XIDE's simulator yet" + (why.isEmpty ? "." : ": \(why).") }
             return overview
         }
     }

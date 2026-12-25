@@ -160,19 +160,41 @@ extension ProjectGenerator {
         return try recipe(c, [target], [], swift: false)
     }
 
-    static func commandLineTool(_ c: GenContext) throws -> GeneratedProject {
-        let language = c.option(TemplateOptionID.language)
-        let file: (String, String)
-        switch language {
+    /// The one source file of a command-line tool.
+    static func toolSource(_ c: GenContext) -> (String, String) {
+        switch c.option(TemplateOptionID.language) {
         case "Objective-C":
-            file = ("main.m", "#import <Foundation/Foundation.h>\n\nint main(int argc, const char *argv[]) {\n    @autoreleasepool {\n        NSLog(@\"Hello from %@\", @\"\(c.lit)\");\n    }\n    return 0;\n}\n")
+            return ("main.m", "#import <Foundation/Foundation.h>\n\nint main(int argc, const char *argv[]) {\n    @autoreleasepool {\n        NSLog(@\"Hello from %@\", @\"\(c.lit)\");\n    }\n    return 0;\n}\n")
         case "C++":
-            file = ("main.cpp", "#include <iostream>\n\nint main(int argc, const char *argv[]) {\n    std::cout << \"Hello from \(c.lit)\" << std::endl;\n    return 0;\n}\n")
+            return ("main.cpp", "#include <iostream>\n\nint main(int argc, const char *argv[]) {\n    std::cout << \"Hello from \(c.lit)\" << std::endl;\n    return 0;\n}\n")
         case "C":
-            file = ("main.c", "#include <stdio.h>\n\nint main(int argc, const char *argv[]) {\n    printf(\"Hello from \(c.lit)\\n\");\n    return 0;\n}\n")
+            return ("main.c", "#include <stdio.h>\n\nint main(int argc, const char *argv[]) {\n    printf(\"Hello from \(c.lit)\\n\");\n    return 0;\n}\n")
         default:
-            file = ("main.swift", "print(\"Hello from \(c.lit)\")\n")
+            return ("main.swift", "print(\"Hello from \(c.lit)\")\n")
         }
+    }
+
+    /// XIDE: the same tool as a Swift package, for Linux and Windows.
+    static func commandLinePackage(_ c: GenContext) -> GeneratedProject {
+        let file = toolSource(c), entry = "Sources/\(c.module)/\(file.0)"
+        let manifest = """
+        // swift-tools-version: 6.0
+        import PackageDescription
+
+        let package = Package(
+            name: "\(c.lit)",
+            targets: [
+                .executableTarget(name: "\(c.module)"),
+            ]\(file.0 == "main.cpp" ? ",\n    cxxLanguageStandard: .cxx20" : "")
+        )
+
+        """
+        return GeneratedProject(folderName: c.n, files: [("Package.swift", manifest), (entry, file.1), (".gitignore", "/.build\n")],
+                                project: nil, projectName: c.n, entryFile: entry)
+    }
+
+    static func commandLineTool(_ c: GenContext) throws -> GeneratedProject {
+        let language = c.option(TemplateOptionID.language), file = toolSource(c)
         var target = ProjectRecipe.Target(name: c.n, productType: "com.apple.product-type.tool", productPath: c.n, productFileType: "compiled.mach-o.executable",
                                           folders: [c.n], settings: [("PRODUCT_NAME", "$(TARGET_NAME)"), ("ENABLE_HARDENED_RUNTIME", "YES")],
                                           phases: ["PBXSourcesBuildPhase", "PBXFrameworksBuildPhase"],

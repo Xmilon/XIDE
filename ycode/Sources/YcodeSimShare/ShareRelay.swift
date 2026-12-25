@@ -174,7 +174,7 @@ public final class ShareRelay: @unchecked Sendable {
         opener.close()
     }
 
-    static let pausedNotice = "{\"type\":\"paused\",\"reason\":\"The device’s own window in Ycode took the screen back. Resume to watch again.\"}"
+    static let pausedNotice = "{\"type\":\"paused\",\"reason\":\"The device’s own window in XIDE took the screen back. Resume to watch again.\"}"
 
     private func broadcastNotice(_ json: String) {
         for v in lock.withLock({ Array(viewers.values) }) { v.notify(json) }

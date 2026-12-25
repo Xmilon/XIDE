@@ -366,7 +366,7 @@ public enum ArchiveExporter {
                 note("SwiftSupport copied from the archive")
             }
         }
-        if options.generateAppStoreInformation { note("warning: generateAppStoreInformation: Ycode does not write AppStoreInfo.plist") }
+        if options.generateAppStoreInformation { note("warning: generateAppStoreInformation: XIDE does not write AppStoreInfo.plist") }
         // 9. The package(s).
         var written: [String] = []
         let out = work.appendingPathComponent("Out")
@@ -375,10 +375,10 @@ public enum ArchiveExporter {
         if appStore || options.thinning == DistributionValues.thinningNone { packages = [(ipaName, [])]
         } else if options.thinning == DistributionValues.thinningAllVariants {
             packages = [("Apps/" + ipaName, [])]
-            note("warning: Ycode makes no thinned variants; Apps/ holds the universal package only")
+            note("warning: XIDE makes no thinned variants; Apps/ holds the universal package only")
         } else {
             packages = [("\(archive.appName)-\(UUID().uuidString).ipa", [["device": options.thinning, "os-version": archive.minimumOSVersion ?? ""]])]
-            note("warning: the variant for \(options.thinning) is the universal app (Ycode does not thin asset catalogs)")
+            note("warning: the variant for \(options.thinning) is the universal app (XIDE does not thin asset catalogs)")
         }
         do {
             try fm.createDirectory(at: out, withIntermediateDirectories: true)

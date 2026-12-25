@@ -60,7 +60,7 @@ public enum CodesignCompatibility {
         if a.flags.contains("--display") || a.flags.contains("-d") {
             return a.paths.reduce(Int32(0)) { max($0, (try? CodesignCLI.display([$1])) ?? 1) }
         }
-        guard let identity = a.values["--sign"] ?? a.values["-s"] else { return fail("codesign: no operation (Ycode supports --sign, --verify and --display)") }
+        guard let identity = a.values["--sign"] ?? a.values["-s"] else { return fail("codesign: no operation (XIDE supports --sign, --verify and --display)") }
         guard !a.paths.isEmpty else { return fail("codesign: no file to sign") }
         let signer: CodeSigningIdentity?
         do { signer = try lookup(identity, store: store) } catch { return fail("error: \(error)") }
@@ -96,7 +96,7 @@ public enum CodesignCompatibility {
         let match = IdentitySelector.isHash(identity) ? entries.first { $0.hash == identity.uppercased() }
             : entries.first { $0.name == identity } ?? entries.first { IdentitySelector.matches(identity, $0.identity) }
         guard let match else {
-            throw ProductSigningError("\(identity): no identity found. Import the signing identity in Settings \u{203A} Accounts \u{203A} Manage Certificates (Ycode's identity store, \(store.directory.path)).")
+            throw ProductSigningError("\(identity): no identity found. Import the signing identity in Settings \u{203A} Accounts \u{203A} Manage Certificates (XIDE's identity store, \(store.directory.path)).")
         }
         return try store.signer(for: match.hash)
     }
