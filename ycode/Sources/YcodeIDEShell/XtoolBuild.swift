@@ -137,7 +137,8 @@ public struct XtoolEngine: BuildEngine {
         let folder = XtoolBuild.folder(of: r.container)
         if TweakBuild.isProject(folder) {
             guard let swift = ShellToolchain.locate("swift", environment: environment) else { return PackageBuildEngine.failed(issue: ShellToolchain.noSwift) }
-            return SwiftPMRun.start(TweakBuild.command(swift: swift, configuration: args[3]), currentDirectory: folder)
+            do { return SwiftPMRun.start(TweakBuild.command(swift: swift, configuration: args[3], options: try TweakBuild.options(environment)), currentDirectory: folder) }
+            catch { return PackageBuildEngine.failed(issue: error.localizedDescription) }
         }
         let command = XtoolBuild.command(for: r.container)
         guard let xtool = command == "xtool" ? XtoolBuild.tool(environment) : ShellToolchain.locate(command, environment: environment) else { return PackageBuildEngine.failed(issue: XtoolBuild.missing(command)) }

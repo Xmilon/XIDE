@@ -38,15 +38,17 @@ struct TweakBuildTests {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("deb-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
         let tweak = try make("ios.iphone-tweak", name: "Tiny", in: dir), swift = dir.path + "/swift"
-        try "#!/bin/sh\nfor a; do [ \"$a\" = --show-bin-path ] && { echo '\(dir.path)'; exit; }; done\nprintf odd > '\(dir.path)/libTiny.dylib'\n".write(toFile: swift, atomically: true, encoding: .utf8)
+        try "#!/bin/sh\nprintf '%s\\n' \"$@\" >> '\(dir.path)/arguments'\nfor a; do [ \"$a\" = --show-bin-path ] && { echo '\(dir.path)'; exit; }; done\nprintf odd > '\(dir.path)/libTiny.dylib'\n".write(toFile: swift, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift)
         func build() async -> BuildResult? {
-            for await e in SwiftPMRun.start(TweakBuild.command(swift: swift, configuration: "debug"), currentDirectory: tweak).events {
+            for await e in SwiftPMRun.start(TweakBuild.command(swift: swift, configuration: "debug", options: ["--swift-sdks-path", "/my sdks"]), currentDirectory: tweak).events {
                 if case .finished(let r) = e { return r }
             }
             return nil
         }
         #expect(await build()?.status == .succeeded)
+        let arguments = try String(contentsOfFile: dir.path + "/arguments", encoding: .utf8)
+        #expect(arguments.components(separatedBy: "--product\nTiny\n--swift-sdks-path\n/my sdks\n").count == 3, "the build and the question for its folder")
         let deb = try #require(TweakBuild.builtPackage(in: tweak))
         #expect(deb.lastPathComponent == "com.example.tiny_0.0.1_iphoneos-arm64.deb")
         let data = try Data(contentsOf: deb)

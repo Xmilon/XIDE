@@ -3,6 +3,7 @@
 // two tar files. The project's `control` file names and places the package.
 
 import Foundation
+import YcodeIOSKit
 
 public enum TweakBuild {
     /// A tweak project has Debian's `control` file beside Package.swift.
@@ -12,7 +13,7 @@ public enum TweakBuild {
 
     // shortcut: SwiftPM's default build system does not find xtool's iOS SDK ("unable to find platform"), and "native" is deprecated;
     // drop the option when the default works.
-    /// Arguments: swift, "debug" or "release".
+    /// Arguments: swift, "debug" or "release", more options for `swift build`.
     static let script = #"""
         set -e
         field() { sed -n "s/^$1: *//p" control | head -n 1; }
@@ -25,18 +26,19 @@ public enum TweakBuild {
             iphoneos-arm) root= ;;
             *) fail "Architecture must be iphoneos-arm64 or iphoneos-arm." ;;
         esac
-        set -- "$1" "$2" *.plist
-        [ $# = 3 ] && [ -f "$3" ] || fail "The project needs exactly one .plist beside this file: the list of apps to change."
-        name=${3%.plist}
-        build() { "$1" build --build-system native --swift-sdk arm64-apple-ios -c "$2" --product "$name" "$3"; }
-        build "$1" "$2" --quiet
-        library=$(build "$1" "$2" --show-bin-path 2>/dev/null)/lib$name.dylib
+        swift=$1 configuration=$2
+        shift 2
+        only() { [ $# = 1 ] && [ -f "$1" ] && name=${1%.plist}; }
+        only *.plist || fail "The project needs exactly one .plist beside this file: the list of apps to change."
+        build() { "$swift" build --build-system native --swift-sdk arm64-apple-ios -c "$configuration" --product "$name" "$@"; }
+        build "$@" --quiet
+        library=$(build "$@" --show-bin-path 2>/dev/null)/lib$name.dylib
 
         work=build/work place=build/work/data$root/Library/MobileSubstrate/DynamicLibraries
         rm -rf "$work"
         mkdir -p "$place" "$work/control"
         cp "$library" "$place/$name.dylib"
-        cp "$3" "$place/"
+        cp "$name.plist" "$place/"
         cp control "$work/control/"
         cd "$work"
         echo 2.0 > debian-binary
@@ -56,7 +58,21 @@ public enum TweakBuild {
         echo "Built $PWD/build/$deb"
         """#
 
-    static func command(swift: String, configuration: String) -> [String] { ["/bin/sh", "-c", script, "sh", swift, configuration] }
+    static func command(swift: String, configuration: String, options: [String] = []) -> [String] {
+        ["/bin/sh", "-c", script, "sh", swift, configuration] + options
+    }
+
+    /// The options that tell `swift build` where the iOS SDK is: xtool installs it for SwiftPM, on Windows XIDE keeps its own (as in AppBuilder).
+    static func options(_ environment: [String: String]) throws -> [String] {
+        #if os(Windows)
+        let tools = try IOSTools.find(environment), sdk = IPhoneSDK.standard(environment)
+        guard sdk.isInstalled else { throw IOSKitError(XtoolBuild.noSDK) }
+        try sdk.describe(swift: tools.swift, linker: tools.linker)
+        return ["--swift-sdks-path", sdk.bundle.deletingLastPathComponent().path] + tools.macros.flatMap { ["-Xswiftc", $0] }
+        #else
+        return []
+        #endif
+    }
 
     /// The app that the project's .plist names first: a run opens it.
     static func app(in folder: String) -> String? {
