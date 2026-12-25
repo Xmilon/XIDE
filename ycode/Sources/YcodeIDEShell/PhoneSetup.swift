@@ -97,18 +97,28 @@ public struct PhoneSetup: Equatable, Sendable {
         f.hasSystem = SetupTools.missingForAll(found).allSatisfy { $0 == SetupTools.llvm } && SetupTools.hasAppleDevices(found)
         f.hasXtool = IOSTools.linker(found) != nil
         f.hasSDK = IPhoneSDK.standard(environment).isInstalled
-        f.isSignedIn = !AppleIDAccounts.user(environment: environment).accounts().isEmpty
+        f.isSignedIn = isSignedIn(environment)
         #else
         f.hasSwift = ShellToolchain.locate("swift", environment: environment) != nil
         f.hasSystem = SetupTools.hasSystemPackages(hasSwift: f.hasSwift, environment: environment)
         if let xtool = ShellToolchain.locate("xtool", environment: environment), isNewEnough(PackageBuildEngine.run([xtool, "--version"])) {
             f.hasXtool = true
             f.hasSDK = PackageBuildEngine.run([xtool, "sdk", "status"])?.contains("is installed") ?? false
-            f.isSignedIn = PackageBuildEngine.run([xtool, "auth", "status"])?.contains("Logged in") ?? false
+            f.isSignedIn = isSignedIn(environment)
         }
         #endif
         if let phone = PhoneRun.phoneTool(environment) { read(PackageBuildEngine.run([phone, "check", launcherID]) ?? "", into: &f) }
         return PhoneSetup(facts: f)
+    }
+
+    /// Whether an Apple Account is signed in on this PC, as installing an app on the iPhone needs.
+    static func isSignedIn(_ environment: [String: String]) -> Bool {
+        #if os(Windows)
+        return !AppleIDAccounts.user(environment: environment).accounts().isEmpty
+        #else
+        guard let xtool = ShellToolchain.locate("xtool", environment: environment) else { return false }
+        return PackageBuildEngine.run([xtool, "auth", "status"])?.contains("Logged in") ?? false
+        #endif
     }
 
     static let launcherID = "com.example.XLauncher"

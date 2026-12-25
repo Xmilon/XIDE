@@ -30,7 +30,7 @@ public struct AppSigner: Sendable {
     /// The signed-in account's; a paid team before a personal one.
     public static func user(_ environment: [String: String] = ProcessInfo.processInfo.environment) throws -> AppSigner {
         let accounts = AppleIDAccounts.user(environment: environment), provider = AppleIDAccountProvider(accounts: accounts)
-        let signIn = IOSKitError("Sign in with your Apple Account first: choose Set Up in the iPhone panel.")
+        let signIn = IOSKitError("Sign in with your Apple Account first: choose Set Up in the iPhone panel. With XLauncher on the iPhone you need no sign-in: click the device at the top of the window and choose your iPhone (in XLauncher).")
         guard let account = accounts.accounts().last, let team = account.teams.first(where: { !$0.isPersonal }) ?? account.teams.first else { throw signIn }
         guard let service = provider.service(for: ProvisioningAccountInfo(id: account.appleID, kind: AppleIDProvisioningService.accountKind, title: account.name), environment: environment) else {
             throw IOSKitError("Your Apple sign-in has expired. Sign in again: choose Set Up in the iPhone panel.")

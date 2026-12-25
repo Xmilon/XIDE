@@ -34,6 +34,12 @@ extension XtoolBuild {
         }
     }
 
+    /// The place chosen when the user chose none: XLauncher for a tweak, which runs nowhere else, and without an Apple
+    /// sign-in, which installing on the iPhone itself needs.
+    static func firstPlace(_ places: [Destination], isTweak: Bool, isSignedIn: Bool) -> Destination? {
+        (isTweak || !isSignedIn ? places.first(where: isInLauncher) : nil) ?? places.first
+    }
+
     /// The destinations of `xtool devices`: "<name> [usb]: <udid>" per line;
     /// an iPhone on the cable and on Wi-Fi is listed once.
     public static func phones(fromDevices list: String) -> [Destination] {
@@ -243,16 +249,20 @@ extension WorkspaceShellModel {
             let found = await Task.detached { PackageBuildEngine.run([tool, "check", PhoneSetup.launcherID]) }.value
             phones = XtoolBuild.withLaunchers(phones, check: found ?? "")
         }
-        guard let i = session.model.destinationGroups.firstIndex(where: { $0.destinations.contains(XtoolBuild.anyDevice) }) else { return }
         let all = phones + [XtoolBuild.anyDevice]
+        guard let i = session.model.destinationGroups.firstIndex(where: { $0.destinations.contains(XtoolBuild.anyDevice) }) else { return }
         guard session.model.destinationGroups[i].destinations != all else { return }
         session.model.destinationGroups[i].destinations = all
         destinations = session.model.destinationGroups.flatMap(\.destinations)
-        if let d = destination, d == XtoolBuild.anyDevice || (XtoolBuild.udid(of: d) != nil && !phones.contains(d)) {
-            // A tweak runs only in an app inside XLauncher.
-            let isTweak = TweakBuild.isProject(XtoolBuild.folder(of: BuildRequest.Container(path: session.model.url.path)))
-            destination = (isTweak ? phones.first(where: XtoolBuild.isInLauncher) : nil) ?? all[0]
-        }
+        if let d = destination, d == XtoolBuild.anyDevice || (XtoolBuild.udid(of: d) != nil && !phones.contains(d)),
+           let first = await firstPlace(all), destination == d { destination = first }
+    }
+
+    /// The iPhone to run on when the user has not chosen one.
+    private func firstPlace(_ places: [Destination]) async -> Destination? {
+        guard places.contains(where: XtoolBuild.isInLauncher) else { return places.first }
+        let isTweak = TweakBuild.isProject(XtoolBuild.folder(of: BuildRequest.Container(path: session.model.url.path))), environment = phoneRun.environment
+        return XtoolBuild.firstPlace(places, isTweak: isTweak, isSignedIn: await Task.detached { PhoneSetup.isSignedIn(environment) }.value)
     }
 
     /// Product \u{25B8} Run with an iPhone (or "Any iOS Device") chosen.
@@ -269,7 +279,8 @@ extension WorkspaceShellModel {
         }
         if destination.flatMap(XtoolBuild.udid) == nil {
             await findPhones()
-            if let phone = destinations.first(where: { XtoolBuild.udid(of: $0) != nil }) { destination = phone }
+            let phones = destinations.filter { XtoolBuild.udid(of: $0) != nil }
+            if destination.flatMap(XtoolBuild.udid) == nil, let phone = await firstPlace(phones) { destination = phone }
         }
         guard let d = destination, let udid = XtoolBuild.udid(of: d) else {
             return fail("No iPhone is connected. Plug it in, unlock it, tap Trust, then run again.")

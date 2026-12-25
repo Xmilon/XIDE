@@ -13,7 +13,7 @@ struct PhoneRunTests {
         var calls: [String] { ((try? String(contentsOf: root.appendingPathComponent("calls"), encoding: .utf8)) ?? "").split(separator: "\n").map(String.init) }
         var environment: [String: String] { ["PATH": root.path + "/bin:/usr/bin:/bin", "CALLS": root.path + "/calls", "HOME": root.path] }
 
-        init(install: String) throws {
+        init(install: String, check: String = "") throws {
             let fm = FileManager.default
             for d in ["bin", "project/xtool/Hello.app"] { try fm.createDirectory(at: root.appendingPathComponent(d), withIntermediateDirectories: true) }
             try script("bin/xtool", install)
@@ -26,6 +26,7 @@ struct PhoneRunTests {
             elif [ "$1" = tweak-run ]; then
               echo '[Adding tweak]'
               echo 'opened XLauncher:My Hello'
+            elif [ "$1" = check ]; then printf '\(check)'; exit 0
             elif [ "$1" = run ]; then echo "opened XTL-ABCD1234.$3"
             else exit 0; fi
             echo 'hello: world'
@@ -80,6 +81,43 @@ struct PhoneRunTests {
         #expect(all.map(XtoolBuild.isInLauncher) == [false, true, false])
         #expect(all.prefix(2).allSatisfy { XtoolBuild.udid(of: $0) == "00008130-0011223344556677" && $0.specifier == XtoolBuild.anyDevice.specifier })
     }
+
+    @Test func withoutASignInXLauncherIsThePlace() {
+        let phones = XtoolBuild.phones(fromDevices: "One [usb]: 00008130-0011223344556677\n")
+        let both = XtoolBuild.withLaunchers(phones, check: "00008130-0011223344556677\tready\tXTL-A.com.example.XLauncher\n")
+        func first(_ places: [Destination], isTweak: Bool = false, isSignedIn: Bool) -> String? {
+            XtoolBuild.firstPlace(places, isTweak: isTweak, isSignedIn: isSignedIn)?.name
+        }
+        #expect(first(both, isSignedIn: false) == "One (in XLauncher)")
+        #expect(first(both, isSignedIn: true) == "One" && first(both, isTweak: true, isSignedIn: true) == "One (in XLauncher)")
+        #expect(first(phones, isSignedIn: false) == "One" && first([], isSignedIn: false) == nil)
+    }
+
+    #if !os(Windows)   // the stand-ins are shell scripts, which Windows cannot start by name
+    /// Only "Any iOS Device" and an iPhone that is gone are replaced.
+    @Test func aChosenIPhoneStaysChosen() async throws {
+        let t = try Tools(install: """
+        case "$1" in
+          devices) echo 'One [usb]: 00008130-0011223344556677';;
+          auth) echo 'Logged out';;
+        esac
+        """, check: "00008130-0011223344556677\\tready\\tXTL-A.com.example.XLauncher\\n")
+        defer { try? FileManager.default.removeItem(at: t.root) }
+        let project = t.root.appendingPathComponent("project")
+        try "version: 1\nbundleID: com.me.hello\n".write(to: project.appendingPathComponent("xtool.yml"), atomically: true, encoding: .utf8)
+        try "// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(name: \"Hello\")\n"
+            .write(to: project.appendingPathComponent("Package.swift"), atomically: true, encoding: .utf8)
+        let m = try WorkspaceShellModel(url: project, engine: ScriptedEngine(lines: [], issues: []))
+        m.phoneRun = PhoneRun(environment: t.environment)
+        #expect(m.destination == XtoolBuild.anyDevice)
+        // The model looks for iPhones by itself when it opens.
+        for _ in 0..<250 where m.destination == XtoolBuild.anyDevice { try await Task.sleep(nanoseconds: 20_000_000) }
+        #expect(m.destination?.name == "One (in XLauncher)")
+        m.destination = m.destinations.first { $0.name == "One" }
+        await m.findPhones()
+        #expect(m.destination?.name == "One")
+    }
+    #endif
 
     #if !os(Windows)   // the stand-ins are shell scripts, which Windows cannot start by name
     @Test func runsInsideXLauncherWithoutInstalling() async throws {

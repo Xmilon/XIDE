@@ -133,6 +133,7 @@
 "Tap your Apple Account under Developer App, then Trust." = "Tocca il tuo account Apple sotto App sviluppatore, poi Autorizza.";
 "The Swift compiler, from swift.org. The download is about 1.1 GB." = "Il compilatore Swift, da swift.org. Il download è di circa 1,1 GB.";
 "%@ (in XLauncher)" = "%@ (in XLauncher)";
+"error: Sign in with your Apple Account first: choose Set Up in the iPhone panel. With XLauncher on the iPhone you need no sign-in: click the device at the top of the window and choose your iPhone (in XLauncher)." = "errore: Prima accedi con il tuo account Apple: scegli Configura nel pannello iPhone. Con XLauncher sull’iPhone non serve l’accesso: fai clic sul dispositivo in alto nella finestra e scegli il tuo iPhone (in XLauncher).";
 "A tweak runs in an app inside XLauncher. At the top of the window, choose your iPhone “(in XLauncher)”, then run again." = "Un tweak gira in un’app dentro XLauncher. In alto nella finestra scegli il tuo iPhone “(in XLauncher)”, poi esegui di nuovo.";
 "The .plist file names no app to change." = "Il file .plist non indica nessuna app da modificare.";
 "Close XIDE when the other window asks for it." = "Chiudi XIDE quando l’altra finestra lo chiede.";

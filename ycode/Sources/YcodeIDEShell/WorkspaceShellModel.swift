@@ -588,7 +588,7 @@ public final class WorkspaceShellModel {
     }
 
     /// Run on the iPhone (PhoneRun.swift).
-    @ObservationIgnored public private(set) lazy var phoneRun = PhoneRun(environment: phone.environment)
+    @ObservationIgnored public internal(set) lazy var phoneRun = PhoneRun(environment: phone.environment)
 
     #if !os(Windows)
     /// The Ycode simulator hosts' devices (ShellRemoteRun) for projects on
