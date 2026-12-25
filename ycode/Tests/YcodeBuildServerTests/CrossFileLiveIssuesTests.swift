@@ -4,6 +4,7 @@ import YcodeBuild
 @testable import YcodeBuildServer
 import YcodeIDECore
 import YcodeLanguage
+import YcodeSubprocess
 
 /// P-070 (`specs/ide/parity-inventory.md`): live issues in a template-style
 /// app project come from the target's real compiler arguments, through the

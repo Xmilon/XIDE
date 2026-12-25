@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import YcodeIDEShell
-#if !os(Linux)
+#if os(macOS)
 import AppKit
 #endif
 
@@ -11,7 +11,7 @@ import AppKit
 @MainActor
 enum ShellClipboard {
     static func copy(_ s: String) {
-        #if os(Linux)
+        #if !os(macOS)
         OpenViewsClipboard.copy(s)
         #else
         NSPasteboard.general.clearContents()
@@ -21,7 +21,7 @@ enum ShellClipboard {
 
     /// The clipboard's text (driver checks).
     static var string: String? {
-        #if os(Linux)
+        #if !os(macOS)
         OpenViewsClipboard.string
         #else
         NSPasteboard.general.string(forType: .string)

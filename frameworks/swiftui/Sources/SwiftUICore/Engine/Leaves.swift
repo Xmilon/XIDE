@@ -93,6 +93,7 @@ package struct TextLeaf: NodeBehavior {
     /// The font of the first run.
     package var font: TextFont { text.firstFont }
     package var lineLimit: Int? { text.paragraph.lineLimit }
+    package var ownGuides: GuideKinds { .baselines }
 
     private func measure(_ p: ProposedViewSize, _ node: LayoutNode) -> TextMeasurement {
         let m = node.context.textMeasurer.measure(text, proposal: p)
@@ -162,6 +163,8 @@ package struct ImageLeaf: NodeBehavior {
         if resizable { return p.replacingUnspecifiedDimensions(by: m.naturalSize) }
         return m.size
     }
+
+    package var ownGuides: GuideKinds { .baselines }
 
     package func explicitAlignment(_ key: AlignmentKey, size: CGSize, proposal: ProposedViewSize,
                                    node: LayoutNode) -> CGFloat? {

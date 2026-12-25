@@ -33,6 +33,7 @@ struct StringsCompilerHookTests {
         #expect(StringsCompilerHook.choice(settings: [("YCODE_STRINGS_COMPILER", "xcstringstool")], environment: ["YCODE_STRINGS_COMPILER": "ycode"]) == .xcstringstool)
     }
 
+    #if !os(Windows)   // the wrappers are shell scripts for swift-build, which Windows does not have
     @Test func writesTheWrapperAndTheSearchPath() throws {
         let (dir, ycode) = try tool()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -48,6 +49,7 @@ struct StringsCompilerHookTests {
         #expect(StringsCompilerHook.environment(settings: [("YCODE_STRINGS_COMPILER", "xcstringstool"), ("YCODE_STRINGS_TOOL", ycode)], directory: w, base: [:]) == nil)
         #expect(StringsCompilerHook.environment(settings: [("YCODE_STRINGS_COMPILER", "ycode"), ("YCODE_STRINGS_TOOL", "/no/ycode")], directory: w, base: [:]) == nil)
     }
+    #endif
 
     @Test func encodingOverrideOffMacOS() {
         let o = StringsCompilerHook.overrides(settings: [("YCODE_STRINGS_COMPILER", "ycode")], environment: [:])

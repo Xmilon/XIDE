@@ -1,6 +1,7 @@
 import Foundation
 import YcodePlist
 import YcodeProject
+import YcodeSubprocess
 
 // P-090: the File inspector of a project document (the project selected in
 // the navigator, or its .xcodeproj): Identity and Type (Name, Location
@@ -72,7 +73,7 @@ public enum ProjectDocumentInspectorModel {
     /// The closest folder upwards that holds `.git`.
     public static func findRepositoryRoot(from dir: URL) -> URL? {
         var d = dir.standardizedFileURL
-        while d.path != "/" && !d.path.isEmpty {
+        while !d.isRootFolder && !d.path.isEmpty {
             if FileManager.default.fileExists(atPath: d.appendingPathComponent(".git").path) { return d }
             d.deleteLastPathComponent()
         }

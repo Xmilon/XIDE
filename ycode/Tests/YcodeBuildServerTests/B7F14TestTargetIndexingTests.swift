@@ -5,6 +5,7 @@ import YcodeBuild
 @testable import YcodeBuildServer
 import YcodeIDECore
 import YcodeLanguage
+import YcodeSubprocess
 import YcodeWorkspace
 
 /// B7-F14-TESTS, bug 1: no false "No such module 'XCTest'". A macOS App

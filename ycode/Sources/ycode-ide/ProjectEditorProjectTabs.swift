@@ -297,7 +297,7 @@ struct ProjectEditorCapabilityLibrary: View {
                             .padding(.vertical, 2)
                             .padding(.horizontal, M.librarySelectionInset)
                             .contentShape(Rectangle())
-                            .onTapGesture(count: 2) { library.selected = cap; if library.add(cap) { editor.closeCapabilityLibrary() } }
+                            .onDoubleClick { library.selected = cap; if library.add(cap) { editor.closeCapabilityLibrary() } }
                             .onTapGesture { library.selected = cap }
                             .shellTarget("capability \(cap.name)")
                         }

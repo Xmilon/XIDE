@@ -11,11 +11,6 @@
 import Foundation
 import YcodeDisplayStream
 
-public struct ViewPoint: Equatable, Sendable {
-    public var x: Double, y: Double
-    public init(x: Double, y: Double) { (self.x, self.y) = (x, y) }
-}
-
 public enum TouchGesture: Equatable, Sendable {
     case one
     case pinch

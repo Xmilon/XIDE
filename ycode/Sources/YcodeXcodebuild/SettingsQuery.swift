@@ -175,11 +175,7 @@ public struct SwiftBuildSettingsProvider: SettingsProvider {
     public static func locate(environment: [String: String], executableDirectory: String?) -> String? {
         let fm = FileManager.default
         if let p = environment["YCODE_SWB"], fm.isExecutableFile(atPath: p) { return p }
-        for dir in (environment["PATH"] ?? "").split(separator: ":") where fm.isExecutableFile(atPath: "\(dir)/ycode-swb") {
-            return "\(dir)/ycode-swb"
-        }
-        if let d = executableDirectory, fm.isExecutableFile(atPath: d + "/ycode-swb") { return d + "/ycode-swb" }
-        return nil
+        return SearchPath.find("ycode-swb", environment: environment) ?? executableDirectory.flatMap { SearchPath.program("ycode-swb", in: $0) }
     }
 
     public func settings(container: Container, targets: [SettingsTarget], parameters: BuildParameters) throws -> [[String: String]] {

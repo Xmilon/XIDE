@@ -4,6 +4,8 @@ import Foundation
 import Glibc
 #elseif canImport(Darwin)
 import Darwin
+#elseif os(Windows)
+import WinSDK
 #endif
 
 // Desktop settings that feed the environment (round R10; 08 §1: colour
@@ -146,7 +148,12 @@ public struct PlatformSettings: Sendable, Equatable {
 public enum PlatformSettingsFile {
     public static func path(environment env: [String: String] = ProcessInfo.processInfo.environment) -> String {
         if let p = env["OV_SETTINGS_FILE"], !p.isEmpty { return p }
-        let base = env["XDG_CONFIG_HOME"].flatMap { $0.isEmpty ? nil : $0 }
+        #if os(Windows)
+        let configHome = "APPDATA"
+        #else
+        let configHome = "XDG_CONFIG_HOME"
+        #endif
+        let base = env[configHome].flatMap { $0.isEmpty ? nil : $0 }
             ?? ((env["HOME"] ?? NSHomeDirectory()) + "/.config")
         return base + "/openviews/settings.conf"
     }
@@ -155,14 +162,19 @@ public enum PlatformSettingsFile {
 // MARK: - Watching a file
 
 /// Calls `onChange` (on the main queue) when a file is created, written,
-/// replaced or removed: inotify on its directory on Linux, a vnode source on
-/// the directory elsewhere. Nothing polls.
+/// replaced or removed: inotify on its directory on Linux, a change
+/// notification for the directory on Windows, a vnode source on the
+/// directory elsewhere. Nothing polls.
 @MainActor
 public final class SettingsFileWatcher {
     public let path: String
     private let onChange: @MainActor () -> Void
+    #if os(Windows)
+    private var source: DirectoryWatch?
+    #else
     private var source: (any DispatchSourceProtocol)?
     private var fd: Int32 = -1
+    #endif
 
     public init(path: String, onChange: @escaping @MainActor () -> Void) {
         self.path = path
@@ -205,6 +217,8 @@ public final class SettingsFileWatcher {
         s.setCancelHandler { close(ifd) }
         s.resume()
         source = s
+        #elseif os(Windows)
+        source = DirectoryWatch(dir) { [weak self] in self?.onChange() }
         #else
         let dfd = open(dir, O_EVTONLY)
         guard dfd >= 0 else { return }
@@ -223,6 +237,44 @@ public final class SettingsFileWatcher {
         source = nil
     }
 }
+
+#if os(Windows)
+/// Calls back on the main queue when a file in a directory changes.
+private final class DirectoryWatch: Sendable {
+    private struct Context { let change: HANDLE, onChange: @MainActor () -> Void }
+    nonisolated(unsafe) private let context: UnsafeMutablePointer<Context>
+    nonisolated(unsafe) private let wait: HANDLE
+
+    init?(_ directory: String, onChange: @escaping @MainActor () -> Void) {
+        let what = DWORD(FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE)
+        guard let change = directory.withCString(encodedAs: UTF16.self, { FindFirstChangeNotificationW($0, false, what) }),
+              change != INVALID_HANDLE_VALUE else { return nil }
+        let context = UnsafeMutablePointer<Context>.allocate(capacity: 1)
+        context.initialize(to: Context(change: change, onChange: onChange))
+        var wait: HANDLE?
+        // Called on the thread that waits: the next change is asked for before it waits again.
+        let registered = RegisterWaitForSingleObject(&wait, change, { data, _ in
+            let c = data!.assumingMemoryBound(to: Context.self).pointee
+            FindNextChangeNotification(c.change)
+            let onChange = c.onChange
+            DispatchQueue.main.async { MainActor.assumeIsolated { onChange() } }
+        }, context, INFINITE, ULONG(WT_EXECUTEINWAITTHREAD))
+        guard registered, let wait else {
+            FindCloseChangeNotification(change)
+            context.deinitialize(count: 1).deallocate()
+            return nil
+        }
+        self.context = context
+        self.wait = wait
+    }
+
+    func cancel() {
+        UnregisterWaitEx(wait, INVALID_HANDLE_VALUE) // waits for a call under way
+        FindCloseChangeNotification(context.pointee.change)
+        context.deinitialize(count: 1).deallocate()
+    }
+}
+#endif
 
 // MARK: - The desktop's settings
 
@@ -321,7 +373,7 @@ public final class DesktopSettingsReader {
 /// runs no deinitializers, and the child would otherwise outlive the app
 /// until the portal next signals: inside a Flatpak it keeps the sandbox, and
 /// so the app's instance, running after the window has closed.
-nonisolated(unsafe) private var portalMonitorPID: pid_t = 0
+nonisolated(unsafe) private var portalMonitorPID: Int32 = 0
 nonisolated(unsafe) private var portalMonitorExitHandlerInstalled = false
 
 /// The freedesktop settings portal through the `gdbus` tool: one `ReadAll`
@@ -354,7 +406,7 @@ package final class PortalSettings {
         p.standardError = FileHandle.nullDevice
         do { try p.run() } catch { return nil }
         let deadline = Date().addingTimeInterval(timeout)
-        while p.isRunning && Date() < deadline { usleep(5_000) }
+        while p.isRunning && Date() < deadline { Thread.sleep(forTimeInterval: 0.005) }
         if p.isRunning {
             p.terminate()
             return nil
@@ -444,12 +496,14 @@ package final class PortalSettings {
             try p.run()
             monitorProcess = p
             portalMonitorPID = p.processIdentifier
+            #if !os(Windows) // no gdbus there, and no kill
             if !portalMonitorExitHandlerInstalled {
                 portalMonitorExitHandlerInstalled = true
                 atexit {
                     if portalMonitorPID > 0 { kill(portalMonitorPID, SIGTERM) }
                 }
             }
+            #endif
         } catch {
             out.fileHandleForReading.readabilityHandler = nil
         }

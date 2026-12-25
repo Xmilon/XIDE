@@ -442,13 +442,14 @@ package final class ViewGraph {
         // node at an unchanged place is not walked again). Geometry
         // observers hear about every pass (a lazy stack's visible rows
         // follow its scroll view's viewport even where its own frame stays).
+        // (Where nothing under a node moved in it, neither did the rest.)
         func placed(_ n: LayoutNode, _ body: (LayoutNode) -> Void) {
-            guard n.placedPass == pass else { return }
+            guard n.placedPass == pass, n.contentStamp == pass else { return }
             body(n)
             for c in n.children { placed(c, body) }
         }
-        node.forEachNode { n in
-            guard let owner = n.owner as? ViewNode, owner.isAlive, let frame = result.frame(of: n) else { return }
+        node.forEachObserved { n, owner in
+            guard let owner = owner as? ViewNode, owner.isAlive, let frame = result.frame(of: n) else { return }
             let g = NodeGeometry(size: n.placedSize ?? frame.size, frame: frame, safeAreaInsets: result.safeAreaInsets(of: n))
             if let observer = owner.primitiveState as? GeometryObserving {
                 observer.geometryChanged(g, node: owner)
@@ -458,7 +459,8 @@ package final class ViewGraph {
         // Layout geometry of every created node, animated per the
         // transaction that reached its view (R6).
         placed(node) { n in
-            guard let creator = n.creator as? ViewNode, creator.isAlive, let o = n.placedLocalOrigin,
+            // (A node that only moved with its parent has the frame it had.)
+            guard n.movedPass == pass, let creator = n.creator as? ViewNode, creator.isAlive, let o = n.placedLocalOrigin,
                   let s = n.placedSize else { return }
             let r = CGRect(origin: o, size: s)
             guard r.minX.isFinite, r.minY.isFinite, r.width.isFinite, r.height.isFinite else { return }

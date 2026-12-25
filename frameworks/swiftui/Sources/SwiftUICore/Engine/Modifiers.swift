@@ -397,6 +397,8 @@ package struct AlignmentGuideBehavior: PassthroughModifier {
         self.compute = compute
     }
 
+    package var ownGuides: GuideKinds { .all }
+
     package func explicitAlignment(_ k: AlignmentKey, size: CGSize, proposal: ProposedViewSize,
                                    node: LayoutNode) -> CGFloat? {
         if k == key { return compute(node.children[0].dimensions(proposal)) }
@@ -411,6 +413,8 @@ package struct IgnoresSafeAreaBehavior: PassthroughModifier, SafeAreaExpandingBe
     package var edges: Edge.Set
 
     package init(edges: Edge.Set = .all) { self.edges = edges }
+
+    package var expandsIntoSafeArea: Bool { true }
 
     package func expand(_ placements: [ChildPlacement], node: LayoutNode, frame: CGRect) -> [ChildPlacement] {
         guard let area = node.context.safeArea, var pl = placements.first else { return placements }

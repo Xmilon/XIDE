@@ -246,6 +246,23 @@ struct DBusLiveTests {
         #expect(!a.isConnected)
     }
 
+    @Test func anAssistiveTechnologyAlreadyListeningGetsTheTreeAtOnce() throws {
+        guard let bus = PrivateBus() else { return }
+        let registry = try StandInRegistry(address: bus.address)
+        registry.events = [(":1.999", "object:")]
+        let h = CommandsHarness(menuBar: true) { ATSPIProbeView() }
+        let export = AccessibilityExport(host: h.host)
+        let app = try DBusConnection.open(address: bus.address)
+        let exporter = ATSPIExporter(connection: app, provider: export)
+        export.attach(exporter)
+        exporter.register()
+        #expect(exporter.buildCount == 0)
+        pumpAll([registry.connection, app]) { exporter.listeners != nil }
+        #expect(exporter.buildCount == 1) // no frame drawn
+        exporter.stop()
+        registry.connection.close()
+    }
+
     @Test func theExporterRegistersAndAnswersAnAssistiveTechnology() throws {
         trace("start")
         guard let bus = PrivateBus() else { return }
@@ -259,6 +276,7 @@ struct DBusLiveTests {
         exporter.recordedEvents = []
         export.attach(exporter)
         h.host.accessibilityExport = export
+        #expect(!exporter.hasListeners && !exporter.wants("focus:")) // the registry has not said
         exporter.register()
         let all = [registry.connection, app, at]
         pumpAll(all) { exporter.isEmbedded && exporter.applicationID == 7 && exporter.listeners != nil }

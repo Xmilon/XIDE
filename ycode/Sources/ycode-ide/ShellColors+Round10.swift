@@ -8,6 +8,7 @@ extension ShellColors {
     var navigatorBackground: Color {
         guard dark else { return sidebar }
         let v = WorkspaceChrome.navigatorDarkBackground
+        if let theme { return theme.color(Double(v >> 16 & 0xFF), Double(v >> 8 & 0xFF), Double(v & 0xFF)) }
         return Color(.sRGB, red: Double(v >> 16 & 0xFF) / 255, green: Double(v >> 8 & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
     }
 }

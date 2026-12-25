@@ -16,7 +16,7 @@ public enum AppleIDSignInPage {
 
     // Sign-in.
     public static let signInTitle = "Sign in with your Apple Account"
-    public static let appleIDLabel = "Apple Account:"
+    public static let appleIDLabel = "Account email:"
     public static let appleIDPlaceholder = "Email or Phone Number"
     public static let passwordLabel = "Password:"
     public static let passwordPlaceholder = "Required"

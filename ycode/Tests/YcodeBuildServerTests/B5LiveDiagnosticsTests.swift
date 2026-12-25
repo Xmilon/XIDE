@@ -4,6 +4,7 @@ import YcodeBuild
 @testable import YcodeBuildServer
 import YcodeIDECore
 import YcodeLanguage
+import YcodeSubprocess
 
 /// P-070 (beta 5): a SwiftUI app whose `ContentView.swift` uses a `Counter`
 /// declared in another file of the app, opened as the IDE opens it: the

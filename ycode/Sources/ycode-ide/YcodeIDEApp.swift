@@ -5,8 +5,14 @@ import UniformTypeIdentifiers
 #endif
 import YcodeIDECore
 import YcodeIDEShell
+#if !os(Windows)
+import YcodeSimControl
+#endif
 import YcodeRelease
-#if os(Linux)
+#if os(Windows)
+import YcodeSubprocess
+#endif
+#if !os(macOS)
 import OVText
 #endif
 
@@ -27,33 +33,61 @@ enum ShellApp {
 }
 
 @main
+enum XIDEMain {
+    @MainActor static func main() {
+        #if os(Windows)
+        WindowsEnvironment.fillStreams()
+        WindowsEnvironment.adopt()
+        WindowsEnvironment.hideConsole()
+        #endif
+        #if !os(macOS)
+        // Here and not in `App.init`: SDL copies the environment when it
+        // starts, which is before the app value is made.
+        setenv("SDL_APP_ID", "io.github.Xmilon.XIDE", 0)   // the window's icon and name on the desktop (install.sh)
+        setenv("SDL_APP_NAME", ProductIdentity.name, 0)
+        #if !os(Windows)
+        SimHostStore.adoptSettings()   // before anything reads a setting
+        #endif
+        #endif
+        YcodeIDEApp.main()
+    }
+}
+
 struct YcodeIDEApp: App {
     init() {
-        YcodeRelease.handleVersionFlag(tool: "ycode-ide")
+        YcodeRelease.handleVersionFlag(tool: "xide")
         YcodeRelease.adoptBundledHelpers()
         SetupTools.adopt()     // before anything looks for a tool
         Localization.start()   // before any view or window title
+        Motion.isQuick = true  // before any view
+        #if !os(macOS)
+        ShortcutNames.areForPC = true
+        #endif
         ShellLook.apply()
+        #if !os(Windows)
         ShellNetInspectorModel.shared.openWindow = { ShellApp.model.openWindow($0) }   // B7-NETINSPECT
+        #endif
         // P-197: tooltips on the macOS IDE's timing, Welcome included (ShellTooltips.swift).
         ShellTooltips.apply()
         AppleIDLinuxAccounts.registerProvisioning()   // Apple Accounts for automatic signing (B7-APPLEID, AppleIDSignInSheet.swift)
         // The models' Copy commands (Debug ▸ Console ▸ Copy Row) write here.
         ShellPasteboard.writer = { ShellClipboard.copy($0) }
-        #if os(Linux)
+        #if !os(macOS)
         // Quit and the window's close button ask about unsaved changes first.
         ApplicationTermination.shouldTerminate = { ShellApp.model.shouldQuit() }
         ShellApp.model.terminateApp = { OpenViewsAutomation.terminate() }
         #endif
+        #if !os(Windows)
         // A language server or build tool that dies must not take the app
         // with it: writing to its closed pipe fails instead of signalling.
         signal(SIGPIPE, SIG_IGN)
+        #endif
         // Live issues from sourcekit-lsp; YCODE_IDE_LSP=0 leaves it off.
         ShellApp.model.startsLanguageService = ProcessInfo.processInfo.environment["YCODE_IDE_LSP"] != "0"
         // XIDE: the simulator wizard does not open by itself: apps run on the user's iPhone.
         if let path = ShellAppModel.launchPath() {
             if !ShellApp.model.open(path: path) {
-                FileHandle.standardError.write(Data("ycode-ide: \(ShellApp.model.openError ?? "cannot open \(path)")\n".utf8))
+                FileHandle.standardError.write(Data("xide: \(ShellApp.model.openError ?? "cannot open \(path)")\n".utf8))
             }
         } else if let path = ShellApp.model.projectToRestore() {
             ShellApp.model.open(path: path)
@@ -63,8 +97,8 @@ struct YcodeIDEApp: App {
 
     var body: some Scene {
         // The workspace window: no title bar, the window's buttons drawn at
-        // the AppKit window's places, the menu bar on demand (OpenViews,
-        // `cross-platform-parity.md` §2, OV-1). At launch it opens when a
+        // the AppKit window's places, the menu bar always in it (XIDE:
+        // hidden, nobody found the commands). At launch it opens when a
         // workspace was given, Welcome otherwise.
         WindowGroup(Text(verbatim: ProductIdentity.name), id: ShellWindowID.workspace) {
             // File ▸ Save As…, Export…, Save As Workspace… and the ⌥ alternates' keys (P-001).
@@ -72,6 +106,7 @@ struct YcodeIDEApp: App {
         }
         .defaultSize(width: ShellMetrics.windowSize.width, height: ShellMetrics.windowSize.height)
         .windowStyle(.hiddenTitleBar)
+        .menuBarPresentation(.inWindow)
         // The window's minimum follows its content's (P-024, `window-layout.md`
         // §4.1: 503 with the inspector shown, 410 without; WorkspaceView).
         .windowResizability(.contentMinSize)
@@ -91,7 +126,7 @@ struct YcodeIDEApp: App {
             .windowStyle(.hiddenTitleBar)
             .defaultSize(width: SettingsSizeMemory.openingSize?.width ?? SettingsLayout.windowSize.width,
                          height: SettingsSizeMemory.openingSize?.height ?? SettingsLayout.windowSize.height)
-        #if os(Linux)
+        #if !os(macOS)
         // Edit ▸ Format ▸ Show Fonts / Show Colors (owner decision 17): the
         // toolkit's panels, opened from ShellMenus.
         FontPanelWindow()
@@ -105,7 +140,7 @@ struct YcodeIDEApp: App {
         // Window ▸ Organizer is the command table's item; the toolkit's own
         // entry for the scene would list it twice.
         .commandsRemoved()
-        #if os(Linux)
+        #if !os(macOS) && !os(Windows)
         // Device Hub (DeviceHubWindow.swift): Manage Devices… and Open Developer Tool ▸ Device Hub.
         Window("Devices", id: ShellAppModel.deviceHubWindowID) {
             DeviceHubWindowView(model: ShellApp.model.deviceHub).shellAppearance()
@@ -113,6 +148,8 @@ struct YcodeIDEApp: App {
         }
         .defaultSize(width: DeviceHubWindowView.windowSize.width, height: DeviceHubWindowView.windowSize.height)
         .commandsRemoved()
+        #endif
+        #if !os(macOS)
         // Gauge, the profiler (GaugeWindow.swift, L-158): Product ▸ Profile and trace files.
         Window(tr(GaugeTexts.windowTitle), id: ShellAppModel.gaugeWindowID) {
             GaugeWindowView(model: ShellApp.model.gauge).shellAppearance()
@@ -120,6 +157,8 @@ struct YcodeIDEApp: App {
         .defaultSize(width: GaugeWindowView.windowSize.width, height: GaugeWindowView.windowSize.height)
         .defaultLaunchBehavior(ShellApp.model.gauge.wantsWindow ? .presented : .suppressed)
         .commandsRemoved()
+        #endif
+        #if !os(macOS) && !os(Windows)
         // Accessibility Inspector (AccessibilityInspectorWindow.swift, B7-AXINSPECT): Open Developer Tool ▸ Accessibility Inspector.
         Window(tr(AXInspectorConstants.windowTitle), id: ShellAppModel.accessibilityInspectorWindowID) {
             AccessibilityInspectorWindowView(model: ShellAXInspector.shared).shellAppearance()
@@ -131,6 +170,7 @@ struct YcodeIDEApp: App {
         Window(tr(ShellNetInspectorModel.windowTitle), id: ShellNetInspectorModel.windowID) { NetInspectorWindowView(model: .shared).shellAppearance() }
             .defaultSize(width: NetInspectorWindowView.windowSize.width, height: NetInspectorWindowView.windowSize.height).defaultLaunchBehavior(.suppressed).commandsRemoved()
         #endif
+        #if !os(Windows)
         // The simulator runtime wizard, in a window of its own as on macOS
         // (RuntimeSetupSheet.swift).
         Window("Simulator Runtimes", id: ShellAppModel.runtimeSetupWindowID) {
@@ -142,6 +182,7 @@ struct YcodeIDEApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
         .commandsRemoved()
+        #endif
     }
 }
 
@@ -312,14 +353,18 @@ struct ShellPresentations: ViewModifier {
             let app = app, openURL = openURL, openWindow = openWindow
             app.openWindow = { id in openWindow(id: id) }
             // A wizard asked for before the window could open (the first launch).
+            #if !os(Windows)
             if app.runtimeSetup != nil { openWindow(id: ShellAppModel.runtimeSetupWindowID) }
+            #endif
             app.openExternally = { url in
                 openURL(url) { accepted in
                     if !accepted { app.linkCouldNotOpen(url) }
                 }
             }
         }
+        #if !os(Windows)
         .task { await ShellDriver.start(app) }
+        #endif
     }
 }
 
@@ -363,21 +408,31 @@ enum ShellMetrics {
 /// executable's name), and text is set in Inter (bundled with OpenViews,
 /// SIL OFL 1.1), whose metrics are close to the desktop UI font the AppKit
 /// IDE uses; the source font stays Noto Sans Mono, tracked to the macOS
-/// editor's advance (`FontTracking.desktopMonospaced`).
+/// editor's advance (`FontTracking.desktopMonospaced`), unless the theme names another.
 enum ShellLook {
     @MainActor static func apply() {
-        #if os(Linux)
-        setenv("SDL_APP_ID", "io.github.Xmilon.XIDE", 0)   // the window's icon and name on the desktop (install.sh)
+        #if !os(macOS)
         if ProcessInfo.processInfo.environment["OV_APP_NAME"] == nil { setenv("OV_APP_NAME", ProductIdentity.name, 1) }
         // The source face advances as the macOS editor's (8.04 at 13 points);
         // EditorCell rounds the cell at 1x as the macOS editor does.
         FontCatalog.shared.setTracking(.desktopMonospaced, forFamily: FontTracking.desktopMonospacedFamily)
+        useSourceFont(Preferences.shared.theme.fontName)
         if ProcessInfo.processInfo.environment["YCODE_IDE_UI_FONT"] != "noto" {
             FontCatalog.shared.setFamilies(["Inter 24pt", "Noto Sans"], for: .default)
             // Inter tracked to the desktop UI font's widths (OpenViews,
             // OV-4), in place of the views' own small-size tracking.
             FontCatalog.shared.setTracking(.desktopUI, forFamily: FontTracking.desktopUIFamily)
         }
+        #endif
+    }
+
+    /// Sets code, consoles and the terminal in `family`, the selected
+    /// theme's font (empty or not installed: the usual monospaced face).
+    @MainActor static func useSourceFont(_ family: String) {
+        #if !os(macOS)
+        let usual = FontCatalog.defaultFamilies[.monospaced] ?? []
+        let names = family.isEmpty ? usual : [family] + usual
+        if FontCatalog.shared.families[.monospaced] != names { FontCatalog.shared.setFamilies(names, for: .monospaced) }
         #endif
     }
 }
@@ -413,7 +468,7 @@ extension View {
     /// The icon desktop alerts show (OpenViews; Apple's SwiftUI uses the
     /// app's own).
     @ViewBuilder func shellAlertIcon() -> some View {
-        #if os(Linux)
+        #if !os(macOS)
         _alertIcon(YcodeMark(size: 64))
         #else
         self

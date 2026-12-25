@@ -1,5 +1,6 @@
 #!/bin/sh
 # Renders the app icon from its two SVG masters into what each platform takes:
+#   xide.ico (Windows, needs ImageMagick),
 #   Ycode.icns (macOS) and hicolor/<size>x<size>/apps/<app id>.png plus
 #   hicolor/scalable/apps/<app id>.svg (Linux). The outputs are checked in, so a
 #   package build needs no SVG renderer. Needs rsvg-convert; iconutil for the .icns.
@@ -18,6 +19,9 @@ for s in 16 22 24 32 48 64 128 256 512; do
 done
 mkdir -p hicolor/scalable/apps
 cp ycode-icon.svg "hicolor/scalable/apps/$APP_ID.svg"
+if command -v magick >/dev/null 2>&1; then
+    magick $(for s in 16 24 32 48 64 128 256; do echo "hicolor/${s}x${s}/apps/$APP_ID.png"; done) xide.ico
+fi
 if command -v iconutil >/dev/null 2>&1; then
     set_dir="$(mktemp -d)/Ycode.iconset"
     mkdir -p "$set_dir"

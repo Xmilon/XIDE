@@ -1,5 +1,6 @@
 import Foundation
 import YcodePlist
+import YcodeSubprocess
 
 /// The contents of one file-system-synchronized folder
 /// (`PBXFileSystemSynchronizedRootGroup`), read from disk, and the build
@@ -220,7 +221,7 @@ extension PBXProj {
     /// synchronized root group or its path does not resolve to a local one.
     public func synchronizedFolder(_ id: String, projectDirectory: URL, parents: [String: String]? = nil) -> SynchronizedFolder? {
         guard let g = self[id], g.isa == "PBXFileSystemSynchronizedRootGroup",
-              let dir = resolvedPath(of: id, projectDirectory: projectDirectory, parents: parents), dir.hasPrefix("/") else { return nil }
+              let dir = resolvedPath(of: id, projectDirectory: projectDirectory, parents: parents), dir.isAbsolutePath else { return nil }
         var types: [String: String] = [:]
         for (k, v) in g["explicitFileTypes"]?.dictionary ?? PlistDictionary() { if let s = v.string { types[k] = s } }
         return SynchronizedFolder(groupID: id, directory: URL(fileURLWithPath: dir).standardizedFileURL.path,

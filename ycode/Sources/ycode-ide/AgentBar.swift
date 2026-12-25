@@ -1,6 +1,6 @@
 // XIDE: agent mode's switches (the terminal bar's Agent button) and the bar
 // over the iPhone: who controls it, Stop, and what the agent did.
-#if os(Linux)
+#if !os(macOS)
 import SwiftUI
 import YcodeIDEShell
 import YcodeMCP

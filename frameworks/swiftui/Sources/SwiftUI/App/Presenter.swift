@@ -33,7 +33,7 @@ package protocol FramePresenter: AnyObject {
 /// A platform window as R5's render surface. OVRender's protocols are not
 /// actor-isolated; the host and its compositor use them on the main thread
 /// only (09-open-design.md §3.6), hence the unchecked conformance.
-final class WindowRenderSurface: RenderSurface, OVRender.VulkanSurfaceProvider, SoftwareSurfaceProvider,
+final class WindowRenderSurface: RenderSurface, WaylandSurfaceProvider, SoftwareSurfaceProvider,
     @unchecked Sendable {
     nonisolated(unsafe) let window: any PlatformWindow
 
@@ -55,6 +55,14 @@ final class WindowRenderSurface: RenderSurface, OVRender.VulkanSurfaceProvider, 
 
     var requiredInstanceExtensions: [String] {
         MainActor.assumeIsolated { window.vulkan?.requiredInstanceExtensions() ?? [] }
+    }
+
+    var waylandHandles: (display: UnsafeMutableRawPointer, surface: UnsafeMutableRawPointer)? {
+        let raw = MainActor.assumeIsolated {
+            window.vulkan?.waylandHandles.map { (UInt(bitPattern: $0.display), UInt(bitPattern: $0.surface)) }
+        }
+        guard let raw, let d = UnsafeMutableRawPointer(bitPattern: raw.0), let s = UnsafeMutableRawPointer(bitPattern: raw.1) else { return nil }
+        return (d, s)
     }
 
     func createVulkanSurface(instance: OpaquePointer) throws -> UInt64 {
@@ -106,7 +114,8 @@ package final class CompositorPresenter: FramePresenter {
     package func makeFrame(_ window: WindowHost) -> RenderFrame {
         let env = window.graph.environment
         let list = window.graph.displayList()
-        let background: RenderColor = env.colorScheme == .dark ? .black : .white
+        // A pop-up's window is larger than its rounded panel.
+        let background: RenderColor = window.isPopup ? .clear : env.colorScheme == .dark ? .black : .white
         return RenderFrame(displayList: list, scale: window.platform.scale, background: background)
     }
 
@@ -120,15 +129,21 @@ package final class CompositorPresenter: FramePresenter {
         lastListSeconds = ViewGraph.clock() - t0
         if let compositor {
             do {
-                try compositor.render(frame)
+                if try !compositor.render(frame).presented { window.frameNotShown() }
                 return
             } catch {
                 compositorError = "\(error)"
+                compositor.invalidate()
                 self.compositor = nil
             }
         }
-        // A Vulkan window has no CPU surface to fall back to.
-        guard window.platform.vulkan == nil else { return }
+        // A Vulkan window has no CPU surface to fall back to: start again
+        // (a lost device or surface must not leave a dead window).
+        guard window.platform.vulkan == nil else {
+            do { compositor = try makeCompositor(for: surface, preference: .vulkan) } catch { compositorError = "\(error)" }
+            window.frameNotShown(retryAfter: compositor == nil ? 1 : 0)
+            return
+        }
         let image = rasterizer.render(frame, size: surface.pixelSize)
         let buffer = PixelBuffer(width: image.size.width, height: image.size.height, bytes: image.rgba)
         lastFrame = buffer

@@ -89,6 +89,7 @@ import YcodeBuild
         #expect(log == [ShellToolchain.noSwift])
     }
 
+    #if !os(Windows)   // the Flatpak's wrapper
     /// In the Flatpak `swift` is the host-tool wrapper. When it cannot run
     /// the host's Swift it explains why and exits 127; that explanation is
     /// the build's error, not only a log line.
@@ -115,6 +116,7 @@ import YcodeBuild
         #expect(result?.issues.map(\.message) == ["Ycode: no Swift toolchain was found on this computer (swift is missing). "
             + "The Ycode Flatpak builds with the Swift toolchain installed on the host."])
     }
+    #endif
 
     @Test func onlyAToolThatDidNotRunIsMissing() {
         let error = Diagnostic(severity: .error, message: "cannot find 'x' in scope", location: nil)

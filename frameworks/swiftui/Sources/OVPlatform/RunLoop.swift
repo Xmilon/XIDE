@@ -100,6 +100,9 @@ public final class PlatformRunLoop {
     /// Runs until the client finishes or `stop()` is called.
     public func run(_ client: any RunLoopClient) {
         stopRequested = false
+        #if os(Windows)
+        (backend as? SDLBackend)?.turnWhileSizing = { [unowned self, unowned client] in runOnce(client) }
+        #endif
         while !stopRequested && !client.isFinished { runOnce(client) }
     }
 

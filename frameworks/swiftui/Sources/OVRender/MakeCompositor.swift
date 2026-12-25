@@ -28,13 +28,16 @@ public func makeCompositor(for surface: any RenderSurface,
                            preference: CompositorPreference = .automatic) throws -> any Compositor {
     switch (surface.presentation, preference) {
     case (.vulkan, .automatic):
+        if let c = try? GPUCompositor(surface: surface) { return c }
         if let c = try? VulkanCompositor(surface: surface, layers: true) { return c }
         return SoftwareCompositor(surface: surface)
     case (.vulkan, .vulkan):
+        if let c = try? GPUCompositor(surface: surface) { return c }
         return try VulkanCompositor(surface: surface, layers: true)
     case (.vulkan, .software):
         return try VulkanCompositor(surface: surface, layers: false)
     case (.offscreen, .vulkan):
+        if let c = try? GPUCompositor(surface: surface) { return c }
         return try VulkanCompositor(surface: surface, layers: true)
     case (.software, .vulkan):
         throw CompositorError.surface("a software surface cannot present Vulkan frames")
@@ -233,9 +236,16 @@ public final class VulkanCompositor: Compositor {
         guard let ctx else { throw CompositorError.unavailable("the compositor was invalidated") }
         let start = DispatchTime.now()
         if surface.pixelSize != targetSize { surfaceDidResize() }
+        var err = [CChar](repeating: 0, count: 512)
+        var begun = ovk_begin(ctx, &err, err.count)
+        if begun == 1 {
+            surfaceDidResize()
+            begun = ovk_begin(ctx, &err, err.count)
+        }
+        guard begun >= 0 else { throw CompositorError.vulkan(cString(err)) }
+        guard begun == 0 else { return notShown(since: start) }
         let size = targetSize
         let scale = frame.scale
-        var err = [CChar](repeating: 0, count: 512)
 
         // Cut the list into slabs and hoisted layer groups.
         var segments: [Segment] = []
@@ -351,8 +361,16 @@ public final class VulkanCompositor: Compositor {
         guard status >= 0 else { throw CompositorError.vulkan(cString(err)) }
         lastDraws = draws
         lastClear = clear
+        // Resized while presenting, and the new swapchain has no image yet.
+        guard status == 0 else { return notShown(since: start) }
         return FrameReport(damage: damage.filter { !$0.isEmpty }, layerCount: draws.count, rasterSeconds: rasterTime,
                            totalSeconds: seconds(since: start))
+    }
+
+    private func notShown(since start: DispatchTime) -> FrameReport {
+        var r = FrameReport(damage: [], layerCount: 0, rasterSeconds: 0, totalSeconds: seconds(since: start))
+        r.presented = false
+        return r
     }
 
     public func readback() throws -> PixelImage {
@@ -362,6 +380,7 @@ public final class VulkanCompositor: Compositor {
             // Draw the last frame again with a copy for reading.
             let status = lastDraws.withUnsafeBufferPointer { ovk_frame(ctx, $0.baseAddress, UInt32($0.count), lastClear, 1, &err, err.count) }
             guard status >= 0 else { throw CompositorError.vulkan(cString(err)) }
+            guard status != 2 else { throw CompositorError.vulkan("the window is not being shown") }
         }
         var img = PixelImage(size: targetSize)
         let ok = img.rgba.withUnsafeMutableBytes { ovk_readback(ctx, $0.baseAddress, $0.count) }

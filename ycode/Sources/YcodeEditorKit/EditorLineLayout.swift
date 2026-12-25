@@ -18,7 +18,7 @@ public enum EditorCellCharacters {
 }
 
 /// One colored stretch of a drawn line.
-public struct EditorRun: Equatable, Sendable {
+public struct EditorRun: Hashable, Sendable {
     public var text: String
     public var role: SyntaxTokenKind.Role?
     /// Drawn in the proportional face, off the grid: a documentation

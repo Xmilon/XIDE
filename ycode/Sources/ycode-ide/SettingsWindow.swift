@@ -14,15 +14,25 @@ final class ShellPreferences {
     static let shared = ShellPreferences()
     /// Bumped on every change of the preferences.
     private(set) var revision = 0
+    /// What the selected theme gives the windows (ThemeTint.swift); views
+    /// that draw with it run again only when it changes.
+    private(set) var tint = ThemeTint.of(Preferences.shared.theme)
     @ObservationIgnored private var observer: NSObjectProtocol?
 
     private init() {
+        DarkCast.current = tint?.cast
         observer = NotificationCenter.default.addObserver(forName: Preferences.didChange, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { ShellPreferences.shared.changed() }
         }
     }
 
     private func changed() {
+        let theme = Preferences.shared.theme, new = ThemeTint.of(theme, known: tint)
+        if new != tint {
+            DarkCast.current = new?.cast
+            tint = new
+        }
+        ShellLook.useSourceFont(theme.fontName)
         revision &+= 1
         ShellApp.model.workspace?.preferencesChanged()
         Self.persist()
@@ -57,6 +67,11 @@ final class ShellPreferences {
 /// IDE's twelve; Components leads to the simulator-host page (R5.5).
 enum ShellSettingsPane: String, CaseIterable, Identifiable {
     case general, appearance, accounts, codingAssistant, behaviors, navigation, notifications, editing, shortcuts, sourceControl, components, locations
+
+    #if os(Windows)   // no Components: it is about simulators
+    static let allCases: [ShellSettingsPane] = [.general, .appearance, .accounts, .codingAssistant, .behaviors, .navigation, .notifications, .editing, .shortcuts,
+                                                .sourceControl, .locations]
+    #endif
 
     var id: String { rawValue }
 
@@ -156,12 +171,14 @@ final class ShellSettingsModel {
     /// Starts reading Components' values (once; the walk's fixed values
     /// replace them).
     func prefetchComponents() {
+        #if !os(Windows)
         guard componentsInventory == nil, !readingComponents, ComponentsSettingsPane.inventoryOverride == nil else { return }
         readingComponents = true
         Task { @MainActor in
             componentsInventory = await ComponentsInventory.read(choices: RuntimeSetupChoices.load(ShellApp.model.runtimeDefaults))
             readingComponents = false
         }
+        #endif
     }
 
     /// The shown pane's sub-page, by title (nil: the pane's own page).
@@ -362,7 +379,9 @@ struct ShellSettingsView: View {
         case .shortcuts: ShortcutsSettingsPane()
         case .sourceControl: SourceControlSettingsPane()
         case .components:
+            #if !os(Windows)
             if model.isHostPageShown { SimulatorHostSettingsPane(model: model) } else { ComponentsSettingsPane(model: model) }
+            #endif
         case .locations: LocationsSettingsPane()
         }
     }
@@ -528,10 +547,11 @@ struct ShellAppearanceModifier: ViewModifier {
     func body(content: Content) -> some View {
         // swiftlint:disable:next redundant_discardable_let - a view builder (observes the revision)
         let _ = ShellPreferences.shared.revision
-        let a = Preferences.shared.appearance
+        let tint = ShellPreferences.shared.tint
+        let a = tint == nil ? Preferences.shared.appearance : .dark
         // The whole window follows it: on Linux OpenViews applies the
         // request to the window's root, so the in-window menu bar, the
         // toolbar and the pop-ups take the forced appearance too.
-        content.preferredColorScheme(a == .system ? nil : (a == .dark ? .dark : .light))
+        content.tint(tint?.accent).preferredColorScheme(a == .system ? nil : (a == .dark ? .dark : .light))
     }
 }

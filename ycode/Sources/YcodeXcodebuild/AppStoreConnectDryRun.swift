@@ -1,5 +1,6 @@
 import Foundation
 import YcodeCodeSigner
+import YcodeSubprocess
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
@@ -91,7 +92,7 @@ public enum CommandLineAPIKey {
     public static func resolve(path: String?, keyID: String?, issuerID: String?, cwd: String, environment: [String: String],
                                store: URL = storeURL) -> AppStoreConnectKey? {
         if let path, let keyID, let issuerID {
-            return AppStoreConnectKey(keyID: keyID, issuerID: issuerID, keyFile: URL(fileURLWithPath: path.hasPrefix("/") ? path : cwd + "/" + path))
+            return AppStoreConnectKey(keyID: keyID, issuerID: issuerID, keyFile: URL(fileURLWithPath: path.isAbsolutePath ? path : cwd + "/" + path))
         }
         guard path == nil, keyID == nil || issuerID == nil, let data = FileManager.default.contents(atPath: store.path),
               let records = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else { return nil }

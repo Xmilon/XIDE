@@ -97,17 +97,13 @@ struct CenterToolbar: View {
     func row(_ stage: Stage, index: Int) -> some View {
         let fit = stage.fit
         let out = Set(stage.out)
-        let h = WorkspaceChrome.history, modes = WorkspaceChrome.editorModes
         // The issue capsule without issues is hidden, not in "»" (as AppKit's hidden item).
         let overflow = ToolbarOverflow.Item.allCases.filter {
             (out.contains($0) || ($0 == .editorModes && fit.editorModesInOverflow)) && !($0 == .issues && model.issueSummary.isEmpty)
         }
         return HStack(spacing: 0) {
             if !out.contains(.history) {
-                GlassSegments(segments: [
-                    .init(symbol: h.symbols[0], help: h.toolTips[0], isEnabled: model.canGoBack, target: "tb back") { model.perform(.goBack) },
-                    .init(symbol: h.symbols[1], help: h.toolTips[1], isEnabled: model.canGoForward, target: "tb forward") { model.perform(.goForward) },
-                ], segmentWidth: 26.5)   // 75 wide with its rim (parity §2)
+                HistorySegments(model: model)
             }
             if !out.contains(.activity) {
                 ActivityView(model: model, truncates: stage.truncates)
@@ -130,6 +126,7 @@ struct CenterToolbar: View {
                 .padding(.leading, model.issueSummary.isEmpty ? 0 : CGFloat(IssueSummary.Capsule.gapAfterScheme))
             }
             Spacer(minLength: 8)
+            QuickActions(model: model, app: app).padding(.trailing, 8)
             if !out.contains(.addEditor) || !out.contains(.editorOptions) {
                 // ToolbarChrome.swift: Add Editor's pull-down and Editor Options, 81 wide
                 AddEditorGroup(model: model, showsAdd: !out.contains(.addEditor), showsOptions: !out.contains(.editorOptions))
@@ -142,21 +139,62 @@ struct CenterToolbar: View {
                 EditorModeFoldedMenu(model: model)
                     .padding(.leading, 8)
             } else if !fit.editorModesInOverflow {
-                GlassSegments(segments: [
-                    .init(symbol: modes.symbols[0], help: modes.toolTips[0], isOn: model.previewCanvas.isModeOn, isEnabled: model.isEnabled(.toggleCanvas),
-                          target: "tb canvas") { model.perform(.toggleCanvas) },
-                    // P-067: the assistant and Code Review (ShellAssistantEditor.swift, ShellCodeReview.swift).
-                    .init(symbol: modes.symbols[1], help: modes.toolTips[1], isOn: model.isAssistantShown, isEnabled: model.editor != nil,
-                          target: "tb assistant editor") { model.toggleAssistantEditor() },
-                    .init(symbol: modes.symbols[2], help: modes.toolTips[2], isOn: model.codeReview.isOn,
-                          isEnabled: model.editor != nil && model.sourceControl.repository != nil, target: "tb code review") { model.toggleCodeReview() },
-                ], segmentWidth: 33)   // 125 wide with its rim (parity §2)
+                EditorModeSegments(model: model)
                 .padding(.leading, 8)
             }
         }
         .padding(.leading, 7.5)
         .padding(.trailing, 8)
         .frame(height: CGFloat(WorkspaceChrome.toolbarHeight))
+    }
+}
+
+/// Back | Forward. What it reads changes with the open file, so it is a view
+/// of its own: read in `CenterToolbar`, it ran every candidate row's body.
+struct HistorySegments: View {
+    var model: WorkspaceShellModel
+
+    var body: some View {
+        let h = WorkspaceChrome.history
+        GlassSegments(segments: [
+            .init(symbol: h.symbols[0], help: h.toolTips[0], isEnabled: model.canGoBack, target: "tb back") { model.perform(.goBack) },
+            .init(symbol: h.symbols[1], help: h.toolTips[1], isEnabled: model.canGoForward, target: "tb forward") { model.perform(.goForward) },
+        ], segmentWidth: 26.5)   // 75 wide with its rim (parity §2)
+    }
+}
+
+/// XIDE: what a new user looks for first. "Make iOS Project" is there until the project has its xtool.yml.
+struct QuickActions: View {
+    var model: WorkspaceShellModel
+    var app: ShellAppModel
+    @Environment(\.openSettings) private var openSettings
+
+    var body: some View {
+        let convert = GlassSegments.Segment(symbol: "shippingbox", help: "Make iOS Project", target: "tb make ios") { app.makeIOSProject() }
+        GlassSegments(segments: (app.canMakeIOSProject ? [convert] : []) + [
+            .init(symbol: "iphone", help: "Live iPhone", isOn: model.phone.isShown, target: "tb live iphone") { model.phone.toggle() },
+            .init(symbol: "hammer", help: "Build (Ctrl+B)", isEnabled: model.isEnabled(.build), target: "tb build") { model.perform(.build) },
+            .init(symbol: "magnifyingglass", help: "Open Quickly (Ctrl+Shift+O)", target: "tb open quickly") { model.perform(.openQuickly) },
+            .init(symbol: "gearshape", help: "Settings (Ctrl+,)", target: "tb settings") { openSettings() },
+        ], segmentWidth: 26.5)
+    }
+}
+
+/// The editor modes as segments; a view of its own as `HistorySegments` is.
+struct EditorModeSegments: View {
+    var model: WorkspaceShellModel
+
+    var body: some View {
+        let modes = WorkspaceChrome.editorModes
+        GlassSegments(segments: [
+            .init(symbol: modes.symbols[0], help: modes.toolTips[0], isOn: model.previewCanvas.isModeOn, isEnabled: model.isEnabled(.toggleCanvas),
+                  target: "tb canvas") { model.perform(.toggleCanvas) },
+            // P-067: the assistant and Code Review (ShellAssistantEditor.swift, ShellCodeReview.swift).
+            .init(symbol: modes.symbols[1], help: modes.toolTips[1], isOn: model.isAssistantShown, isEnabled: model.editor != nil,
+                  target: "tb assistant editor") { model.toggleAssistantEditor() },
+            .init(symbol: modes.symbols[2], help: modes.toolTips[2], isOn: model.codeReview.isOn,
+                  isEnabled: model.editor != nil && model.sourceControl.repository != nil, target: "tb code review") { model.toggleCodeReview() },
+        ], segmentWidth: 33)   // 125 wide with its rim (parity §2)
     }
 }
 
@@ -428,9 +466,6 @@ struct OverflowDestinationItems: View {
 struct RunStopCapsule: View {
     var model: WorkspaceShellModel
     @Environment(\.colorScheme) private var scheme
-    /// Run is under the pointer: the divider between Run and Stop hides
-    /// (`control-states.md`, the Run row).
-    @State private var runHovered = false
 
     static let segmentWidth: CGFloat = 26.5
 
@@ -454,12 +489,15 @@ struct RunStopCapsule: View {
             .menuStyle(.button)
             .buttonStyle(ToolbarGlassStyle(kind: .toolbarSegment, bezelWidth: w - 2))
             .fixedSize()
-            .onHover { h in if runHovered != h { runHovered = h } }
+            // Run under the pointer hides the divider between Run and Stop
+            // (`control-states.md`, the Run row).
+            .hoverFill(nil, otherwise: c.capsuleStroke) { size in
+                Path(CGRect(x: size.width, y: (size.height - 18) / 2, width: 1, height: 18))
+            }
             .help(tr(rs.toolTips[0]))
             .accessibilityLabel("Run")
             .shellTarget("tb run")
-            Rectangle().fill(c.capsuleStroke).frame(width: 1, height: 18)
-                .opacity(runHovered ? 0 : 1)
+            Color.clear.frame(width: 1, height: 18)
                 .shellTarget("tb run stop divider")
             Button { model.perform(.stop) } label: {
                 Image(systemName: rs.symbols[1]).font(.system(size: 15))

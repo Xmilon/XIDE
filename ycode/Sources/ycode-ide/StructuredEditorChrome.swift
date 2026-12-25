@@ -249,7 +249,7 @@ extension View {
     /// a borderless menu).
     @ViewBuilder
     func hidingMenuIndicator() -> some View {
-        #if os(Linux)
+        #if !os(macOS)
         self
         #else
         menuIndicator(.hidden)

@@ -2,14 +2,23 @@
 //! a damaged stream cannot take XIDE or the connection to the iPhone down.
 
 use openh264::{OpenH264API, decoder::{Decoder, DecoderConfig, Flush}, formats::YUVSource};
-use std::{io::{self, Read, Write}, time::{Duration, Instant}};
+use std::io::{self, Read, Write};
 
 /// XIDE ends each picture with this access unit delimiter.
 const END: [u8; 6] = [0, 0, 0, 1, 0x09, 0xf0];
 const ONE: u32 = 1 << 12;
 
-/// XIDE shows at most 30 pictures a second and the iPhone sends about 45, also of a still screen: the others are only decoded.
-const PAUSE: Duration = Duration::from_millis(33);
+/// OpenH264 keeps each picture of a High profile stream until the next one, in case their order changes. The iPhone sends them
+/// in order. Named Scalable Baseline, whose setup is written the same way, they come out at once.
+fn without_delay(data: &mut [u8]) {
+    // Only what is before the picture itself, which can be large.
+    let picture = data.windows(4).position(|w| w[..3] == [0, 0, 1] && matches!(w[3] & 0x1f, 1..=5)).unwrap_or(data.len());
+    let mut from = 0;
+    while let Some(at) = data[from..picture].windows(5).position(|w| w[..3] == [0, 0, 1] && w[3] & 0x1f == 7 && w[4] == 100) {
+        data[from + at + 4] = 83;
+        from += at + 5;
+    }
+}
 
 /// For each output place: where its source starts, and how much each source sample from there counts (ONE in total).
 fn shares(from: usize, to: usize) -> Vec<(usize, Vec<u32>)> {
@@ -94,11 +103,12 @@ impl Painter {
 /// `screen` is the part of the video that is the screen, from its top left corner.
 pub fn run(screen: (usize, usize), size: (usize, usize)) -> Result<(), Box<dyn std::error::Error>> {
     if [screen.0, screen.1, size.0, size.1].iter().any(|n| !(2..=8192).contains(n)) { return Err("a size is not between 2 and 8192".into()); }
-    // Each picture comes out with the next one. The crate's own flushing makes OpenH264 run out of buffers on the iPhone's video.
-    let mut decoder = Decoder::with_api_config(OpenH264API::from_source(), DecoderConfig::new().flush_after_decode(Flush::NoFlush))?;
+    let mut fast = if std::env::var_os("XIDE_NO_FFMPEG").is_some() { None } else { crate::ffmpeg::Decoder::new() };
+    // The crate's own flushing makes OpenH264 run out of buffers on the iPhone's video.
+    let mut slow = Decoder::with_api_config(OpenH264API::from_source(), DecoderConfig::new().flush_after_decode(Flush::NoFlush))?;
     let half = (screen.0.div_ceil(2), screen.1.div_ceil(2));
     let mut painter = Painter { luma: Scaler::new(screen, size), blue: Scaler::new(half, size), red: Scaler::new(half, size), picture: vec![0; size.0 * size.1 * 4] };
-    let mut due = Instant::now();
+    let mut shown = Vec::new();
     let (mut input, mut output) = (io::stdin().lock(), io::stdout().lock());
     let (mut data, mut buffer) = (Vec::new(), vec![0; 1 << 18]);
     loop {
@@ -108,15 +118,23 @@ pub fn run(screen: (usize, usize), size: (usize, usize)) -> Result<(), Box<dyn s
         data.extend_from_slice(&buffer[..n]);
         while let Some(at) = data[from..].windows(END.len()).position(|w| w == END) {
             let end = from + at;
-            // A damaged picture is left out; the next key frame repairs the rest.
-            if let Ok(Some(frame)) = decoder.decode(&data[..end]) {
-                let (width, height) = frame.dimensions();
-                if width >= screen.0 && height >= screen.1 && Instant::now() >= due {
-                    // From when it was due, so that a late one does not make the next ones late.
-                    due = (due + PAUSE).max(Instant::now() - PAUSE);
-                    painter.paint([frame.y(), frame.u(), frame.v()], frame.strides());
+            // Behind: every picture must be decoded, but only the newest is shown.
+            let is_newest = !data[end + END.len()..].windows(END.len()).any(|w| w == END);
+            // After a damaged picture all others would be smeared until the next key frame. So this ends: XIDE then starts
+            // another decoder, and the new connection asks the iPhone for a key frame.
+            let slow_frame;
+            let picture = if let Some(fast) = &mut fast { fast.decode(&data[..end])? } else {
+                without_delay(&mut data[..end]);
+                slow_frame = slow.decode(&data[..end])?;
+                slow_frame.as_ref().map(|f| crate::ffmpeg::Picture { planes: [f.y(), f.u(), f.v()], strides: f.strides(), size: f.dimensions() })
+            };
+            if let Some(p) = picture && p.size.0 >= screen.0 && p.size.1 >= screen.1 && is_newest {
+                painter.paint(p.planes, p.strides);
+                // The iPhone also sends a still screen over 40 times a second: XIDE need not draw it again.
+                if painter.picture != shown {
                     output.write_all(&painter.picture)?;
                     output.flush()?;
+                    shown.clone_from(&painter.picture);
                 }
             }
             data.drain(..end + END.len());
@@ -135,6 +153,15 @@ mod tests {
             let all = shares(from, to);
             assert!(all.iter().all(|(first, w)| w.iter().sum::<u32>() == ONE && first + w.len() <= from), "{from} {to}");
         }
+    }
+
+    #[test]
+    fn only_the_setup_is_renamed() {
+        let mut data = [0, 0, 0, 1, 0x27, 100, 0, 51, 0, 0, 0, 1, 0x28, 100, 0, 0, 0, 1, 0x25, 100, 0, 0, 1, 0x27, 100];
+        let mut expected = data;
+        expected[5] = 83;
+        without_delay(&mut data);
+        assert_eq!(data, expected);
     }
 
     #[test]

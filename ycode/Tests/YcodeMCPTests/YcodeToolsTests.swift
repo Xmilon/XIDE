@@ -16,6 +16,15 @@ import YcodeIDECore
         return host
     }
 
+    @Test func globs() {
+        for (glob, path) in [("Sources/*.swift", "Sources/A/b.swift"), ("*Tests*", "Tests/ATests/x.c"), ("?.swift", "Sources/b.swift"), ("[!a].c", "b.c"), ("a+(1).txt", "a+(1).txt")] {
+            #expect(YcodeMCPHost.matches(glob: glob, path), "\(glob)")
+        }
+        for (glob, path) in [("Sources/*.swift", "Tests/b.swift"), ("?.swift", "ab.swift"), ("[!a].c", "a.c"), ("a.c", "abc")] {
+            #expect(!YcodeMCPHost.matches(glob: glob, path), "\(glob)")
+        }
+    }
+
     @Test func openDescribeListReadSearch() async throws {
         let sample = try TempSample()
         defer { sample.remove() }
@@ -196,6 +205,7 @@ import YcodeIDECore
         return url
     }
 
+    #if !os(Windows)   // the stand-in ssh is a shell script; the simulator is hidden there
     @Test func simulatorToolsUseTheRemoteHost() async throws {
         let host = YcodeMCPHost()
         let unset = try await host.server.callTool("simulator_screenshot")
@@ -220,4 +230,5 @@ import YcodeIDECore
         let missing = try await host.server.callTool("simulator_screenshot", ["simulator": "Nonexistent"])
         #expect(missing.isToolError)
     }
+    #endif
 }

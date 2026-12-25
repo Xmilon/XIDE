@@ -34,17 +34,17 @@ struct WorkspaceView: View {
                     NavigatorColumn(model: model)
                         .environment(\.navigatorToolbarDetached, navSliding)
                 }
-                .background(c.navigatorBackground)
+                .background(c.glass(c.navigatorBackground))
                 .shellTarget("navigator column")
             }
             CenterColumn(model: model, app: app, inspectorSliding: sliding, navigatorSliding: navSliding, debugSlide: debugSlide)
                 .frame(minWidth: CGFloat(NarrowWindowLayout.editorMinimum), maxWidth: .infinity)
-                .background(c.content)
+                .background(c.hasPicture ? Color.clear : c.content)
             if model.isInspectorShown || sliding {
                 InspectorSlidePane(progress: inspectorSlide.progress, isRunning: sliding) {
                     InspectorColumn(model: model, showsToolbar: !sliding)
                 }
-                .background(c.sidebar)
+                .background(c.glass(c.sidebar))
             }
         }
         // The window's minimum (P-024, `window-layout.md` §4.1; fix round 2):
@@ -103,6 +103,7 @@ struct WorkspaceView: View {
         }
         // Under the merge alert and sheet the window draws disabled (§13.1).
         .opacity(model.sourceControl.isMergeModalShown ? MergeModalTone.text : 1)
+        .background { ThemeBackdrop() }   // ThemeTint.swift
         .background(Color(mergeHex: MergeModalTone.backdrop(dark: c.dark)))   // MergeOverlay.swift: what the dimmed window shows through
         .animation(.easeOut(duration: MergeSheetMotion.veilIn), value: model.sourceControl.isMergeModalShown)
         .overlay { BuildBezelOverlay(notifier: model.notifier) }
@@ -111,12 +112,13 @@ struct WorkspaceView: View {
         .overlay(alignment: .top) { OpenQuicklyLayer(model: model) }   // OpenQuicklyPanel.swift (row 215)
         .overlay { CapabilityLibraryLayer(model: model) }   // CapabilityLibraryLayer.swift (B7-F15-CAPLIB)
         .modifier(WorkspacePopovers(model: model, app: app))   // PopoverOverlay.swift: choosers, capsules, New Scheme (beta 5)
-        .navigationTitle(tr(model.windowTitle))
+        .modifier(WindowTitle(model: model))
         .modifier(EditorPrompts(model: model))
         .modifier(LanguageSheets(model: model, app: app))
         .modifier(SourceControlDialogs(scm: model.sourceControl))
         .modifier(AssistantPrompts(assistant: model.assistant))
         .modifier(TitleBarFollowsToolbar(model: model))   // ToolbarVisibility.swift (⌥⌘T)
+        .modifier(PhoneSignInLayer(signIn: model.phone.setup.signIn))   // PhoneSignInCard.swift
     }
 }
 
@@ -229,6 +231,7 @@ struct CenterColumn: View {
     var navigatorSliding = false
     /// The debug area's slide (P-191).
     var debugSlide: PaneSlideState?
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let debugSliding = debugSlide?.isSliding(modelShows: model.isDebugAreaShown) ?? false
@@ -246,6 +249,7 @@ struct CenterColumn: View {
                     if !model.isInspectorShown && !inspectorSliding { InspectorToolbar(model: model).frame(width: 52) }
                 }
             }
+            .background(ShellColors(scheme).hasPicture ? ShellColors(scheme).glass(ShellColors(scheme).content) : Color.clear)
             }
             if model.isDebugAreaShown || debugSliding {
                 VSplitView {
@@ -259,6 +263,16 @@ struct CenterColumn: View {
                 EditorArea(model: model)
             }
         }
+    }
+}
+
+/// The window's title. It names the open file, so it is read here: in
+/// `WorkspaceView`'s body it ran the whole window's body for each file opened.
+struct WindowTitle: ViewModifier {
+    var model: WorkspaceShellModel
+
+    func body(content: Content) -> some View {
+        content.navigationTitle(tr(model.windowTitle))
     }
 }
 

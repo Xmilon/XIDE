@@ -368,6 +368,7 @@ import Testing
         app.closeWorkspace()
     }
 
+    #if !os(Windows)   // the stand-ins are shell scripts, which Windows cannot start by name
     /// Review S1: Format File's result goes into the file that was
     /// formatted, also when another file is focused by the time
     /// `swift-format` returns.
@@ -395,7 +396,9 @@ import Testing
         #expect(other.buffer.text == before)
         #expect(m.editedPaths.contains(formatted.path) && !m.editedPaths.contains(other.path))
     }
+    #endif
 
+    #if !os(Windows)   // the stand-ins are shell scripts, which Windows cannot start by name
     /// Review S7: a document closed while `swift-format` runs gets no
     /// result (nothing left edited that Save All cannot reach).
     @Test func swiftFormatDropsTheResultForAClosedDocument() async throws {
@@ -417,6 +420,7 @@ import Testing
         #expect(await run.value == false)
         #expect(!m.editedPaths.contains(path))
     }
+    #endif
 
     /// Review S5: Target Membership rows selected on one file do not act
     /// on the next file inspected.

@@ -26,14 +26,12 @@ import YcodePluginProxy
     }
 
     @Test func messagesRoundTripThroughAPipe() throws {
-        var fds: [Int32] = [0, 0]
-        #expect(pipe(&fds) == 0)
-        defer { close(fds[0]) }
+        let pipe = Pipe()
         let message = try json(["getCapability": ["capability": ["protocolVersion": 8]]])
-        #expect(PluginWire.writeMessage(fds[1], message))
-        close(fds[1])
-        #expect(PluginWire.readMessage(fds[0]) == message)
-        #expect(PluginWire.readMessage(fds[0]) == nil)
+        #expect(PluginWire.writeMessage(pipe.fileHandleForWriting, message))
+        try pipe.fileHandleForWriting.close()
+        #expect(PluginWire.readMessage(pipe.fileHandleForReading) == message)
+        #expect(PluginWire.readMessage(pipe.fileHandleForReading) == nil)
         #expect(PluginWire.kind(message) == "getCapability")
     }
 

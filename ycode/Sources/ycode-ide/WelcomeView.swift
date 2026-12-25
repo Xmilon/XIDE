@@ -185,8 +185,9 @@ struct WelcomeView: View {
                                         .padding(.horizontal, 8)
                                 }
                             }
+                            .rowHover(inset: 8)
                             .contentShape(Rectangle())
-                            .onTapGesture(count: 2) { app.open(path: url.path) }
+                            .onDoubleClick { app.open(path: url.path) }
                             .onTapGesture { selected = pair.offset; recentsFocused = true }
                             // L-177: the full path as the row's tooltip.
                             .help(url.path)

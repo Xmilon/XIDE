@@ -59,26 +59,38 @@ struct FileGlyphView: View {
     var drawing: GlyphDrawing
     var color: Color
     @Environment(\.displayScale) private var displayScale
+    /// Where in a pixel the box starts. Only this, not the position: a pane
+    /// that slides moves every icon in each frame.
+    @State private var phase = CGPoint.zero
 
     var body: some View {
         // Round 10 (rows 243, 244, 246): drawn on the window's pixel grid
         // from where the box lands (`FileGlyphs.pixelAligned`), as the
         // macOS IDE's `GlyphPixelGrid`.
-        GeometryReader { g in
-            let o = g.frame(in: .global).origin
-            let d = FileGlyphs.pixelAligned(drawing, origin: (Double(o.x), Double(o.y)), scale: Double(displayScale))
-            ZStack(alignment: .topLeading) {
-                ForEach(Array(d.paths.enumerated()), id: \.offset) { pair in
-                    let p = pair.element, path = Self.path(p)
-                    if p.fills { path.fill(color, style: FillStyle(eoFill: p.evenOdd)) }
-                    if p.strokeWidth > 0 {
-                        path.stroke(color, style: StrokeStyle(lineWidth: CGFloat(p.strokeWidth), lineCap: .round, lineJoin: .round))
-                    }
+        let d = FileGlyphs.pixelAligned(drawing, origin: (Double(phase.x), Double(phase.y)), scale: Double(displayScale))
+        let scale = displayScale
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(d.paths.enumerated()), id: \.offset) { pair in
+                let p = pair.element, path = Self.path(p)
+                if p.fills { path.fill(color, style: FillStyle(eoFill: p.evenOdd)) }
+                if p.strokeWidth > 0 {
+                    path.stroke(color, style: StrokeStyle(lineWidth: CGFloat(p.strokeWidth), lineCap: .round, lineJoin: .round))
                 }
             }
-            .frame(width: CGFloat(drawing.width), height: CGFloat(drawing.height), alignment: .topLeading)
         }
         .frame(width: CGFloat(drawing.width), height: CGFloat(drawing.height), alignment: .topLeading)
+        .onGeometryChange(for: CGPoint.self) { g in
+            let o = g.frame(in: .global).origin
+            return CGPoint(x: Self.phase(o.x, scale), y: Self.phase(o.y, scale))
+        } action: { phase = $0 }
+    }
+
+    /// `v`'s offset in its pixel, in points, in steps of 1/64 pixel (so that
+    /// rounding noise is no change).
+    static func phase(_ v: CGFloat, _ scale: CGFloat) -> CGFloat {
+        let p = v * scale
+        let f = ((p - p.rounded(.down)) * 64).rounded() / 64
+        return (f >= 1 ? 0 : f) / scale
     }
 
     static func path(_ p: GlyphPath) -> Path {
@@ -106,7 +118,7 @@ struct FileGlyphView: View {
         case .json: "JSON"
         case .markdown: "Markdown"
         case .folder: "folder"
-        case .ycodeMark: "Ycode project"
+        case .ycodeMark: tr("Ycode project")
         case .image: "image"
         case .symbol(let s): s
         }
@@ -175,7 +187,7 @@ struct YcodeSmallMark: View {
             line(G.caret).stroke(YcodeMark.color(G.caretColor), style: style)
         }
         .frame(width: size, height: size)
-        .accessibilityLabel("Ycode project")
+        .accessibilityLabel(tr("Ycode project"))
     }
 }
 

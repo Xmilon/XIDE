@@ -11,10 +11,7 @@ public enum SwiftFormatTool {
         if let override = ProcessInfo.processInfo.environment["YCODE_SWIFT_FORMAT"], !override.isEmpty {
             return FileManager.default.isExecutableFile(atPath: override) ? URL(fileURLWithPath: override) : nil
         }
-        for dir in (ProcessInfo.processInfo.environment["PATH"] ?? "").split(separator: ":") {
-            let p = URL(fileURLWithPath: String(dir)).appendingPathComponent("swift-format")
-            if FileManager.default.isExecutableFile(atPath: p.path) { return p }
-        }
+        if let p = SearchPath.find("swift-format") { return URL(fileURLWithPath: p) }
         guard let out = run(URL(fileURLWithPath: "/usr/bin/xcrun"), ["--find", "swift-format"], input: nil), out.status == 0 else { return nil }
         let path = out.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
         return path.isEmpty ? nil : URL(fileURLWithPath: path)

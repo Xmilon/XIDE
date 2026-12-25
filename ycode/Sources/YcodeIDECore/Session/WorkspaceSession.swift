@@ -752,8 +752,10 @@ public final class WorkspaceSession {
     /// True while the debugger attaches to a simulator app, until the app
     /// is resumed.
     var attachingSimulatorApp = false
+    #if !os(Windows)
     /// The loopback forward to a simulator app's debug stub (StubDebugAttach.swift).
     var stubForward: StubForward?
+    #endif
 
     /// The debugged process's ID, from lldb-dap's `process` event.
     public internal(set) var debuggedPID: Int?

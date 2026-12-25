@@ -361,7 +361,8 @@ func cannedPackagePIF(kitDirectory: String, remoteDirectory: String, root: Strin
         let body = try #require(msg["createXcodeProjectBuildToolCommands"] as? [String: Any])
         #expect(body["rootProjectId"] as? Int == 0 && body["targetId"] as? Int == 0)
         let context = try #require(body["context"] as? [String: Any])
-        let paths = (context["paths"] as! [[String: Any]]).map { "/" + ($0["subpath"] as! String) }
+        // A Windows path starts with its drive, not with "/".
+        let paths = (context["paths"] as! [[String: Any]]).map { $0["subpath"] as! String }.map { $0.contains(":") ? $0 : "/" + $0 }
         let targets = context["xcodeTargets"] as! [[String: Any]]
         #expect(targets.map { $0["displayName"] as? String } == ["App", "Shell"])
         #expect(((targets[1]["product"] as! [String: Any])["kind"] as? [String: Any])?.keys.first == "application")

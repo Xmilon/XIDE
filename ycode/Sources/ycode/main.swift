@@ -20,6 +20,7 @@ import YcodeSimLink
 import YcodeCodeSigner
 import YcodeProvisioning
 import YcodeAppleID
+import YcodeSubprocess
 
 /// Command-line front end. The GUI will share these libraries.
 func usage() -> Never {
@@ -123,7 +124,7 @@ func schemes(_ path: String) throws {
         let parents = proj.parentMap()
         for ref in proj.project?["projectReferences"]?.array ?? [] {
             guard let id = ref.dictionary?["ProjectRef"]?.string,
-                  let path = proj.resolvedPath(of: id, projectDirectory: dir, parents: parents), path.hasPrefix("/") else { continue }
+                  let path = proj.resolvedPath(of: id, projectDirectory: dir, parents: parents), path.isAbsolutePath else { continue }
             containers.append(URL(fileURLWithPath: path))
         }
     }

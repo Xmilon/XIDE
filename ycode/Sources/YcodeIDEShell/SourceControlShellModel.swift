@@ -196,10 +196,14 @@ public final class SourceControlShellModel {
     /// A path with every link resolved (`realpath`); for a file that does
     /// not exist, its folder's.
     nonisolated static func realPath(_ p: String) -> String {
+        #if os(Windows)
+        if FileManager.default.fileExists(atPath: p) { return URL(fileURLWithPath: p).resolvingSymlinksInPath().path }
+        #else
         if let r = realpath(p, nil) {
             defer { free(r) }
             return String(cString: r)
         }
+        #endif
         let parent = (p as NSString).deletingLastPathComponent
         guard parent != p, !parent.isEmpty else { return p }
         return (realPath(parent) as NSString).appendingPathComponent((p as NSString).lastPathComponent)

@@ -280,8 +280,12 @@ public struct PreviewRenderer: Sendable {
         let out = host.appendingPathComponent("Rendered")
         try? FileManager.default.removeItem(at: out)
         try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-        let (status, text) = Self.run(exe, [out.path, schemes.map(\.rawValue).joined(separator: ",")], cwd: host,
-                                      timeout: MacPreviewHostProcess.requestTimeout)
+        #if os(Windows)
+        let limit: TimeInterval? = nil
+        #else
+        let limit: TimeInterval? = MacPreviewHostProcess.requestTimeout
+        #endif
+        let (status, text) = Self.run(exe, [out.path, schemes.map(\.rawValue).joined(separator: ",")], cwd: host, timeout: limit)
         timing?(Timing(build: t1.timeIntervalSince(t0), run: Date().timeIntervalSince(t1)))
         guard status == 0 else { throw .run("The preview host exited with status \(status): \(text.suffix(400))") }
         return schemes.flatMap { scheme in
@@ -373,7 +377,7 @@ public struct PreviewRenderer: Sendable {
         let limit = timeout ?? childTimeout
         func exited(within seconds: TimeInterval) -> Bool {
             let deadline = Date().addingTimeInterval(seconds)
-            while p.isRunning && Date() < deadline { usleep(20_000) }
+            while p.isRunning && Date() < deadline { Thread.sleep(forTimeInterval: 0.02) }
             return !p.isRunning
         }
         guard exited(within: limit) else {
@@ -395,6 +399,7 @@ public struct PreviewRenderer: Sendable {
 
 // MARK: Payloads on the Mac (specs/ide/previews.md §The macOS host)
 
+#if !os(Windows)
 /// A running Mac preview host (`PreviewMacHost`): one per work directory,
 /// kept between refreshes; requests are one JSON line each.
 final class MacPreviewHostProcess: @unchecked Sendable {
@@ -616,3 +621,4 @@ extension PreviewRenderer {
         }
     }
 }
+#endif

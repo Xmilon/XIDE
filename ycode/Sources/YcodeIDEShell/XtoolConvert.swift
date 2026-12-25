@@ -25,9 +25,13 @@ public enum XtoolConvert {
             }
             lines.append("bundleID: " + quoted("com.\(identifier(user)).\(identifier(folder.lastPathComponent))"))
         case .project(let path), .workspace(let path):
+            #if os(Windows)
+            return .refused(XtoolBuild.missing("xtool2"))
+            #else
             lines.append("project: " + quoted((path as NSString).lastPathComponent))
             if let scheme { lines.append("scheme: " + quoted(scheme)) }
             warnings = problems(in: folder)
+            #endif
         }
         do {
             try Data((lines.joined(separator: "\n") + "\n").utf8).write(to: file, options: .withoutOverwriting)
@@ -68,13 +72,24 @@ public enum XtoolConvert {
 }
 
 extension ShellAppModel {
+    /// False once the project has an `xtool.yml`.
+    public var canMakeIOSProject: Bool {
+        guard let w = workspace else { return false }
+        let folder = XtoolBuild.folder(of: BuildRequest.Container(path: w.session.model.url.path))
+        return !FileManager.default.fileExists(atPath: folder + "/xtool.yml")
+    }
+
     /// Product ▸ Make iOS Project.
-    func makeIOSProject() {
+    public func makeIOSProject() {
         guard let w = workspace else { return }
         switch XtoolConvert.makeIOSProject(BuildRequest.Container(path: w.session.model.url.path), scheme: w.scheme) {
         case .refused(let why): notice = ShellNotice("No iOS project was made", why)
         case .made(let file, let warnings):
+            #if os(Windows)
+            w.replaceDestinationGroups(ShellBuildSetup.destinationGroups(for: w.session.model))
+            #else
             w.replaceDestinationGroups(ShellBuildSetup.destinationGroups(for: w.session.model) + ShellLocalSimulator.destinationGroups(for: w.session.model))
+            #endif
             w.destination = XtoolBuild.anyDevice
             if XtoolBuild.prepareLanguageServer(BuildRequest.Container(path: w.session.model.url.path)), w.session.language != nil {
                 let session = w.session
@@ -86,6 +101,9 @@ extension ShellAppModel {
 
     /// Product ▸ Create Xcode Project: from an xtool package.
     func createXcodeProject() {
+        #if os(Windows)
+        notice = ShellNotice("No Xcode project was made", "XIDE cannot do this on Windows yet.")
+        #else
         guard let w = workspace else { return }
         let folder = XtoolBuild.folder(of: BuildRequest.Container(path: w.session.model.url.path))
         guard let xtool = ShellToolchain.locate("xtool") else { notice = ShellNotice("No Xcode project was made", XtoolBuild.missing("xtool")); return }
@@ -95,5 +113,6 @@ extension ShellAppModel {
                 ? ShellNotice("The Xcode project is ready", "Copy the whole folder \(folder) to a Mac and open the .xcworkspace in its xtool folder. The project uses the package\u{2019}s files, and the next build here removes it.")
                 : ShellNotice("No Xcode project was made", "To see why, run this in \(folder):\nxtool dev generate-xcode-project")
         }
+        #endif
     }
 }

@@ -107,8 +107,9 @@ struct TemplateGrid: View {
         .padding(.top, 8)
         .frame(width: CGFloat(M.tileWidth), height: CGFloat(M.tileHeight), alignment: .top)
         .background { if selected { RoundedRectangle(cornerRadius: 6).fill(TemplateChooser.tileFill(scheme)).padding(2) } }
+        .rowHover(radius: 6, inset: 2)
         .contentShape(Rectangle())
-        .onTapGesture(count: 2) { select(e); choose(e) }
+        .onDoubleClick { select(e); choose(e) }
         .onTapGesture { select(e) }
         .help(tr(e.summary))
         // A template tile is a button to accessibility (merge-sheet.md §13.2's rule).

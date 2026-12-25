@@ -13,7 +13,8 @@ public enum IDEProcess {
     /// per-product `…-test-runner` on Linux (for example
     /// `YcodeIDEShellTests-test-runner`), a package's `…PackageTests`.
     public static func isTestProcess(named name: String, environment: [String: String]) -> Bool {
-        name.contains("xctest") || name.contains("swiftpm-testing-helper") || name.hasSuffix("PackageTests")
+        let name = name.hasSuffix(".exe") ? String(name.dropLast(4)) : name   // Windows
+        return name.contains("xctest") || name.contains("swiftpm-testing-helper") || name.hasSuffix("PackageTests")
             || name.hasSuffix("-test-runner") || environment["XCTestConfigurationFilePath"] != nil
     }
 

@@ -221,7 +221,9 @@ final class FakeAppStoreConnect: AppStoreConnectTransport, @unchecked Sendable {
         #expect(read[2].data == big && read[2].mode & 0o777 == 0o755 && read[3].data == Data("hi".utf8))
         if Zlib.isAvailable { #expect(try Data(contentsOf: url).count < 20_000) }
         try ZipArchive.extract(url, to: dir.appendingPathComponent("x"))
+        #if !os(Windows)   // no mode bits there
         #expect(FileManager.default.isExecutableFile(atPath: dir.appendingPathComponent("x/Payload/A.app/A").path))
+        #endif
         let evil = dir.appendingPathComponent("evil.zip")
         try ZipArchive.write([ZipArchive.Entry(path: "../out", mode: 0o100644, data: Data())], to: evil)
         #expect(throws: (any Error).self) { try ZipArchive.extract(evil, to: dir.appendingPathComponent("y")) }

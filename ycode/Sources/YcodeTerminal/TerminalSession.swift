@@ -4,6 +4,7 @@
 // view draws (ycode-ide/TerminalPane.swift).
 import Foundation
 import SwiftTerm
+import YcodeSubprocess
 
 public struct TerminalColor: Hashable, Sendable {
     public var red, green, blue: UInt8
@@ -112,8 +113,13 @@ public final class TerminalSession {
 
     public func start() {
         guard process == nil else { return }
+        #if os(Windows)
+        let environment = WindowsEnvironment.forOtherPrograms(ProcessInfo.processInfo.environment)
+        let shell = command?.first ?? SearchPath.find("pwsh") ?? SearchPath.find("powershell") ?? "cmd.exe"
+        #else
         let environment = ProcessInfo.processInfo.environment
         let shell = command?.first ?? environment["SHELL"].flatMap { FileManager.default.isExecutableFile(atPath: $0) ? $0 : nil } ?? "/bin/bash"
+        #endif
         let p = LocalProcess(delegate: host)
         host.connect(p, terminal: terminal, selection: selection)
         process = p
@@ -191,6 +197,7 @@ public final class TerminalSession {
 
     /// Types a line and presses Return.
     public func run(_ line: String) {
+        start()   // a terminal that was never on the screen does not run yet, and would lose the line
         type(line)
         _ = press(.named("Enter"), modifiers: [])
     }

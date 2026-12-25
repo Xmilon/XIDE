@@ -48,7 +48,7 @@ enum Destinations {
         b.developerDirectory = ctx.developerDirectory
         let r = try? b.resolve(target: t.name, configuration: configuration)
         let sdkroot = r?.settings["SDKROOT"] ?? ""
-        let base = sdkroot.hasPrefix("/") ? URL(fileURLWithPath: sdkroot).lastPathComponent.lowercased().prefix { $0.isLetter }.description
+        let base = sdkroot.isAbsolutePath ? URL(fileURLWithPath: sdkroot).lastPathComponent.lowercased().prefix { $0.isLetter }.description
             : sdkroot.prefix { $0.isLetter }.description
         if base.isEmpty || base == "macosx" {
             // My Mac, in each architecture it can run, then Any Mac; an

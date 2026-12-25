@@ -83,6 +83,7 @@ package final class ViewNode {
     package unowned let graph: ViewGraph
     package private(set) weak var parent: ViewNode?
     package private(set) var view: any View
+    package private(set) var traits: ViewTraits
     package let kind: Kind
     /// The environment this node received.
     package private(set) var environment = EnvironmentValues()
@@ -115,6 +116,9 @@ package final class ViewNode {
 
     /// Per-primitive storage (lifecycle state, task handles, cached values).
     package var primitiveState: AnyObject?
+    /// Hit testing's own (HitTesting.swift): where this subtree can be hit, and the pass that was found in.
+    package var hitBounds = CGRect.null
+    package var hitBoundsPass = -1
     /// For custom modifiers: the content `body(content:)` places.
     package var modifierContent: (any View)?
     private var placeholders: [WeakNode] = []
@@ -161,7 +165,8 @@ package final class ViewNode {
         self.graph = graph
         self.parent = parent
         self.view = view
-        self.kind = view is any PrimitiveView ? .primitive : .custom
+        self.traits = ViewTraits.of(type(of: view))
+        self.kind = traits.primitive == nil ? .custom : .primitive
         self.createdPass = graph.passCount
     }
 
@@ -178,7 +183,10 @@ package final class ViewNode {
         let envChanged = first || env.revision != environment.revision
         environment = env
         let old: (any View)? = first ? nil : view
-        if let v = newView { view = v }
+        if let v = newView {
+            view = v
+            if type(of: v) != traits.type { traits = ViewTraits.of(type(of: v)) }
+        }
         let dirty = isDirty, dirtyDescendant = hasDirtyDescendant
         isDirty = false
         hasDirtyDescendant = false
@@ -190,24 +198,24 @@ package final class ViewNode {
         updateHadDirtyDescendant = dirtyDescendant
         switch kind {
         case .custom:
-            let inputsChanged = old == nil || (newView != nil && !GraphComparison.fieldsEqual(old!, view))
+            let inputsChanged = old == nil || (newView != nil && !(type(of: old!) == traits.type && GraphComparison.compare(old!, view, traits.inputsEqual)))
             let presented = presentedCustomView(isNewValue: newView != nil, transaction: transaction)
             updateTracked(inputs: presented ?? view, inputsChanged: inputsChanged, transaction: transaction) {
                 evaluateBody(of: presented ?? self.view)
             }
         case .primitive:
-            // swiftlint:disable:next force_cast - the node kind is .primitive only for primitive views
-            let p = view as! any PrimitiveView
             if newView != nil || first {
-                makeChildren(p, old: old, transaction: transaction)
+                hooks.makeChildren(view, old: old, node: self, transaction: transaction)
             } else if envChanged || dirty || dirtyDescendant {
-                p._refresh(node: self, environmentChanged: envChanged, transaction: transaction)
+                hooks.refresh(view, node: self, environmentChanged: envChanged, transaction: transaction)
             }
         }
     }
 
-    private func makeChildren<P: PrimitiveView>(_ p: P, old: (any View)?, transaction: Transaction) {
-        p._makeChildren(node: self, old: old as? P, transaction: transaction)
+    /// The hooks of a `.primitive` node's view.
+    private var hooks: PrimitiveHooks {
+        guard let h = traits.primitive else { fatalError("\(traits.type) is not a primitive view") }
+        return h
     }
 
     /// The body-evaluating update shared by custom views and custom
@@ -274,6 +282,14 @@ package final class ViewNode {
     /// identity (and state) when its key and type are unchanged; new keys
     /// insert children, missing keys remove them.
     package func reconcileChildren(_ items: [(AnyHashable, any View)], transaction: Transaction) {
+        // Nearly always the same children in the same order.
+        if items.count == children.count,
+           items.indices.allSatisfy({ items[$0].0 == childKeys[$0] && type(of: items[$0].1) == children[$0].traits.type }) {
+            invalidateLowering()
+            let env = childEnvironment, current = children
+            for (c, item) in zip(current, items) { c.update(item.1, environment: env, transaction: transaction) }
+            return
+        }
         var oldByKey: [AnyHashable: ViewNode] = [:]
         var oldOrder: [AnyHashable] = []
         for (k, c) in zip(childKeys, children) where oldByKey[k] == nil {
@@ -350,7 +366,7 @@ package final class ViewNode {
     package func transitionNode() -> ViewNode? {
         var n = self
         while true {
-            if n.primitiveState is TransitionState, n.view is any TransitionHosting { return n }
+            if n.traits.hostsTransition, n.primitiveState is TransitionState { return n }
             guard let first = n.children.first, n.passesInsertion(toChildKey: n.childKeys[0]) else { return nil }
             n = first
         }
@@ -361,7 +377,7 @@ package final class ViewNode {
     package func passesInsertion(toChildKey key: AnyHashable) -> Bool {
         switch kind {
         case .custom: return true
-        case .primitive: return (view as? any InsertionChaining)?._passesInsertion(childKey: key) ?? false
+        case .primitive: return traits.chainsInsertion && (view as? any InsertionChaining)?._passesInsertion(childKey: key) ?? false
         }
     }
 
@@ -388,7 +404,7 @@ package final class ViewNode {
     package func transactionForChildren() -> Transaction {
         if childTxStamp == graph.passCount { return childTx }
         let incoming = transactionForSelf()
-        let t = (view as? any TransactionRewriting)?._unchangedTransaction(incoming, node: self) ?? incoming
+        let t = traits.rewritesTransaction ? (view as? any TransactionRewriting)?._unchangedTransaction(incoming, node: self) ?? incoming : incoming
         setChildTransaction(t)
         return t
     }
@@ -403,7 +419,7 @@ package final class ViewNode {
     /// For an `Animatable` custom view: updates its animator and returns a
     /// copy with the presented data (nil when the view is not animatable).
     private func presentedCustomView(isNewValue: Bool, transaction: Transaction) -> (any View)? {
-        guard let a = view as? any Animatable else { return nil }
+        guard traits.animates, let a = view as? any Animatable else { return nil }
         return presentedAnimatable(a, isNewValue: isNewValue, transaction: transaction) { [weak self] in
             self?.customViewFrame()
         } as? any View
@@ -445,10 +461,10 @@ package final class ViewNode {
 
     /// Records the layout frame of created node `index` (parent layout
     /// coordinates); a change animates with `transaction`'s animation.
-    package func recordFrame(index: Int, _ frame: CGRect, transaction: Transaction) {
+    package func recordFrame(index: Int, _ frame: CGRect, transaction: @autoclosure () -> Transaction) {
         let data = frame.animatableData
         if let a = frameAnimators[index] {
-            a.update(to: data, transaction: transaction, graph: graph)
+            if a.model != data { a.update(to: data, transaction: transaction(), graph: graph) }
         } else {
             frameAnimators[index] = Animator(data, owner: self)
         }
@@ -466,7 +482,7 @@ package final class ViewNode {
     /// tasks, drops state and subscriptions.
     package func teardown() {
         guard isAlive else { return }
-        if kind == .primitive, let p = view as? any PrimitiveView { p._removed(node: self) }
+        if kind == .primitive { hooks.removed(view, node: self) }
         for c in children { c.teardown() }
         isAlive = false
         clearDependencies()
@@ -582,8 +598,7 @@ package final class ViewNode {
         let out: [LayoutNode]
         switch kind {
         case .custom: out = finishLowering(lowerChildren())
-        // swiftlint:disable:next force_cast - the node kind is .primitive only for primitive views
-        case .primitive: out = finishLowering((view as! any PrimitiveView)._lower(node: self))
+        case .primitive: out = finishLowering(hooks.lower(view, node: self))
         }
         loweringValid = true
         return out
@@ -663,8 +678,7 @@ package final class ViewNode {
         let p: PreferenceValues
         switch kind {
         case .custom: p = childPreferences()
-        // swiftlint:disable:next force_cast - the node kind is .primitive only for primitive views
-        case .primitive: p = (view as! any PrimitiveView)._preferences(node: self)
+        case .primitive: p = hooks.preferences(view, node: self)
         }
         cachedPreferences = p
         preferencesValid = true

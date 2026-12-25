@@ -43,7 +43,7 @@ struct YcodeMark: View {
             line(G.caret).stroke(Self.color(G.caretColor), style: style)
         }
         .frame(width: size, height: size)
-        .accessibilityLabel("Ycode icon")
+        .accessibilityLabel(tr("Ycode icon"))
     }
 
     static func color(_ hex: String) -> Color {

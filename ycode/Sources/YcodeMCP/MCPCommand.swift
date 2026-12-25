@@ -5,6 +5,8 @@ import YcodeIDECore
 import Glibc
 #elseif canImport(Darwin)
 import Darwin
+#elseif os(Windows)
+import ucrt
 #endif
 
 /// `ycode mcp`: the Ycode MCP server for coding agents (Claude Code, Codex
@@ -128,8 +130,13 @@ public enum MCPCommand {
         let env = ProcessInfo.processInfo.environment
         // Protocol output gets its own descriptor; anything else a library
         // prints goes to standard error, so it cannot corrupt the stream.
-        let protocolOut = dup(STDOUT_FILENO)
+        #if os(Windows)
+        let protocolOut = FileHandle(fileDescriptor: _dup(1)), protocolIn = FileHandle.standardInput
+        if options.httpPort == nil { _ = _dup2(2, 1) }
+        #else
+        let protocolOut = dup(STDOUT_FILENO), protocolIn = STDIN_FILENO
         if options.httpPort == nil { dup2(STDERR_FILENO, STDOUT_FILENO) }
+        #endif
         // Runs on the Ycode Simulator do not attach the IDE's debugger.
         UserDefaults.standard.register(defaults: ["Ycode.remote.debugger": false])
 
@@ -169,7 +176,7 @@ public enum MCPCommand {
                 exit(1)
             }
         } else {
-            let transport = MCPStdioTransport(server: server, input: STDIN_FILENO, output: protocolOut) {
+            let transport = MCPStdioTransport(server: server, input: protocolIn, output: protocolOut) {
                 DispatchQueue.main.async {
                     MainActor.assumeIsolated { hostBox.host?.shutDown() }
                     exit(0)

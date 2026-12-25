@@ -29,6 +29,7 @@ COMPONENTS = [
     ("SDL 3", "3.4.20", "https://github.com/libsdl-org/SDL", "Zlib", "Flatpak; headers in the source", [OV + "COVSDL/SDL3-LICENSE.txt"]),
     ("ThorVG", "vendored", "https://github.com/thorvg/thorvg", "MIT", "Flatpak (compiled into ycode-ide)", [OV + "CThorVG/thorvg/LICENSE"]),
     ("Inter", "4.001", "https://github.com/rsms/inter", "OFL-1.1", "Flatpak (fonts); DMG background picture", [OV + "OVText/Resources/Fonts/Inter-OFL.txt"]),
+    ("JetBrains Mono", "2.304", "https://github.com/JetBrains/JetBrainsMono", "OFL-1.1", "XIDE's packages, Flatpak (fonts)", [OV + "OVText/Resources/Fonts/JetBrainsMono-OFL.txt"]),
     ("Noto Sans, Noto Sans Mono", "2.004, 2.006", "https://github.com/notofonts", "OFL-1.1", "Flatpak (fonts)", [OV + "OVText/Resources/Fonts/OFL.txt"]),
     ("Vulkan headers", "vendored", "https://github.com/KhronosGroup/Vulkan-Headers", "Apache-2.0 OR MIT", "Compiled into the tools (headers only)", ["ycode/Sources/CYcodeOpenXR/openxr/LICENSE"]),
     ("OpenXR headers", "1.1.47", "https://github.com/KhronosGroup/OpenXR-SDK", "Apache-2.0 OR MIT", "Compiled into the tools (headers only)", ["ycode/Sources/CYcodeOpenXR/openxr/LICENSE"]),
@@ -36,9 +37,9 @@ COMPONENTS = [
     ("swift-crypto (includes BoringSSL)", "4.5.2", "https://github.com/apple/swift-crypto", "Apache-2.0; BoringSSL: ISC, OpenSSL", "DMG, Flatpak (compiled in)", ["checkout:swift-crypto/LICENSE.txt", "checkout:swift-crypto/NOTICE.txt"]),
     ("swift-asn1", "1.7.3", "https://github.com/apple/swift-asn1", "Apache-2.0", "DMG, Flatpak (compiled in)", ["checkout:swift-asn1/LICENSE.txt", "checkout:swift-asn1/NOTICE.txt"]),
     ("swift-syntax", "604.0.0", "https://github.com/swiftlang/swift-syntax", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (compiled in)", ["checkout:swift-syntax/LICENSE.txt"]),
-    ("SwiftTerm", "1.99.6", "https://github.com/migueldeicaza/SwiftTerm", "MIT", "Compiled into ycode-ide on Linux (XIDE's terminal)", ["checkout:SwiftTerm/LICENSE"]),
-    ("OpenH264 (Cisco; through the openh264 crate)", "2.6 (openh264-sys2)", "https://github.com/cisco/openh264", "BSD-2-Clause", "XIDE's Linux package (compiled into xide-phone)", ["phone/LICENSE-openh264.txt"]),
-    ("idevice and idevice-tools", "49e95846", "https://github.com/jkcoxson/idevice", "MIT", "XIDE's Linux package (compiled into xide-phone; phone/src/stream.rs)", ["phone/LICENSE-idevice.txt"]),
+    ("SwiftTerm", "1.99.6", "https://github.com/migueldeicaza/SwiftTerm", "MIT", "Compiled into ycode-ide on Linux and Windows (XIDE's terminal)", ["checkout:SwiftTerm/LICENSE"]),
+    ("OpenH264 (Cisco; through the openh264 crate)", "2.6 (openh264-sys2)", "https://github.com/cisco/openh264", "BSD-2-Clause", "XIDE's packages (compiled into xide-phone)", ["phone/LICENSE-openh264.txt"]),
+    ("idevice and idevice-tools", "49e95846", "https://github.com/jkcoxson/idevice", "MIT", "XIDE's packages (compiled into xide-phone; phone/src/stream.rs)", ["phone/LICENSE-idevice.txt"]),
     ("swift-build (includes its build specifications)", "release/6.4.x", "https://github.com/swiftlang/swift-build", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (ycode-swb, SWBBuildServiceBundle, resources)", ["checkout:swift-build/LICENSE.txt"]),
     ("swift-driver", "release/6.4.x", "https://github.com/swiftlang/swift-driver", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (ycode-swb)", ["checkout:swift-driver/LICENSE.txt"]),
     ("swift-llbuild", "release/6.4.x", "https://github.com/swiftlang/swift-llbuild", "Apache-2.0 WITH Swift Runtime Library Exception", "DMG, Flatpak (ycode-swb)", ["checkout:swift-llbuild/LICENSE.txt"]),
@@ -75,7 +76,7 @@ COMPONENTS = [
     ("xtool (signing interface, profile reading, profile entitlements, certificate fields, App Store Connect key; "
      "Apple Account sign-in (SRP, two-factor, app tokens), anisette v3 client, developer-services client and provisioning steps)",
      "main at a6373094 (after 1.24.0)", "https://github.com/xtool-org/xtool", "MIT",
-     "DMG, Flatpak (adapted into YcodeSigning, YcodeCodeSigner and YcodeAppleID; docs/beta7/b7-appleid.md)", [L + "xtool-LICENSE.txt"]),
+     "DMG, Flatpak, XIDE for Windows (adapted into YcodeSigning, YcodeCodeSigner, YcodeAppleID and, for how an app is put together, YcodeIOSKit; docs/beta7/b7-appleid.md)", [L + "xtool-LICENSE.txt"]),
 ]
 
 # The language logos' owners (devicon's MIT licence covers the collection;
@@ -104,7 +105,7 @@ RUN_ONLY = [
     ("7-Zip (7zz or 7z)", "23 or later", "https://www.7-zip.org", "LGPL-2.1-or-later with the unRAR restriction; parts BSD-3-Clause",
      "Reads the runtime's disk image (UDIF and APFS) on Linux when Ycode is built from source. Installed by the user; run as a separate program, never linked. The Flatpak ships its own 7zz (above)."),
     ("liblzma (XZ Utils)", "the system's", "https://github.com/tukaani-project/xz", "0BSD (public domain before 5.6)",
-     "Decodes XZ chunks of an asset archive; the system's library, loaded at run time."),
+     "Decodes XZ chunks of an asset archive and of a downloaded Xcode; the system's library, on Windows the one of Git for Windows, loaded at run time."),
     ("curl (the command)", "the system's", "https://github.com/curl/curl", "curl (MIT-style)", "Fetches Apple's index, asset answer and archive."),
     ("Python 3", "3.11 or later, the system's", "https://www.python.org", "PSF-2.0", "Runs python-aea."),
 ]
@@ -137,6 +138,9 @@ def main():
            "open-source components, listed with the package they ship in. Ycode contains no files from",
            "Apple's Xcode, SDKs or simulator runtimes. The Flatpak also runs on the freedesktop.org runtime,",
            "which Flatpak installs separately under its own licences.", "",
+           "XIDE's packages for Linux and Windows contain the Flatpak's Swift runtime, SDL, fonts and the parts",
+           "compiled into the tools, but not 7-Zip, `ycode-swb` or `ycode-airc`. The Windows package also has",
+           "Microsoft's Visual C++ runtime, under Microsoft's terms for programs that ship with it.", "",
            "This file is generated by `packaging/generate-notices.py`.", "",
            "| Component | Version | Licence | Ships in |", "|---|---|---|---|"]
     for name, version, url, licence, ships, files in COMPONENTS:

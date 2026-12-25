@@ -74,7 +74,7 @@ public struct PackageBuildEngine: BuildEngine {
               let bin = Self.run(swift + ["build", "--package-path", dir, "--show-bin-path"] + release)?
                 .trimmingCharacters(in: .whitespacesAndNewlines), !bin.isEmpty else { return nil }
         let name = products.first { $0 == request.scheme } ?? products[0]
-        return (bin as NSString).appendingPathComponent(name)
+        return SearchPath.program(name, in: bin) ?? (bin as NSString).appendingPathComponent(name)   // on Windows: name.exe
     }
 
     /// The executable products' names in `swift package describe --type
@@ -263,10 +263,7 @@ public enum ShellToolchain {
 
     /// The program's path on `PATH`.
     public static func locate(_ tool: String, environment: [String: String] = ProcessInfo.processInfo.environment) -> String? {
-        for dir in (environment["PATH"] ?? "").split(separator: ":") where FileManager.default.isExecutableFile(atPath: "\(dir)/\(tool)") {
-            return "\(dir)/\(tool)"
-        }
-        return nil
+        SearchPath.find(tool, environment: environment)
     }
 }
 
@@ -299,7 +296,9 @@ public enum ShellBuildSetup {
     /// (`platform=Linux`, a Ycode-own specifier SwiftPM does not need); on
     /// macOS the core's My Mac.
     public static var hostDestination: Destination {
-        #if os(Linux)
+        #if os(Windows)
+        Destination(name: "My Computer", specifier: "platform=Windows", platform: "Windows", kind: .mac)
+        #elseif os(Linux)
         Destination(name: "My Computer", specifier: "platform=Linux", platform: "Linux", kind: .mac)
         #else
         .myMac
@@ -308,7 +307,7 @@ public enum ShellBuildSetup {
 
     /// The destination pop-up's groups on this host.
     public static func destinationGroups(for model: WorkspaceModel) -> [DestinationGroup] {
-        #if os(Linux)
+        #if !os(macOS)
         [DestinationGroup(title: "My Computer", destinations: [hostDestination])]
             + XtoolBuild.destinationGroups(BuildRequest.Container(path: model.url.path))
         #else
@@ -321,14 +320,19 @@ public enum ShellBuildSetup {
     /// `YCODE_IDE_ENGINE=ycodebuild` sends packages to `ycodebuild` too. On
     /// macOS: the engine chosen in Settings, as in the AppKit shell.
     public static func engine(environment: [String: String] = ProcessInfo.processInfo.environment) -> BuildEngine {
-        #if os(Linux)
+        #if !os(macOS)
         let ycodebuild: BuildEngine = TestRunnerSelection.locateYcodebuild(environment: environment).map { LinuxProjectEngine(inner: XcodebuildEngine(command: [$0])) }
             ?? MissingToolEngine(message: ShellToolchain.noBuildTool)
         if environment["YCODE_IDE_ENGINE"] == "ycodebuild" { return ycodebuild }
-        return ShellIOSSimulatorEngine(fallback: XtoolEngine(fallback: FallbackEngine(primary: PackageBuildEngine(), fallback: ycodebuild) { r in
+        let engine = XtoolEngine(fallback: FallbackEngine(primary: PackageBuildEngine(), fallback: ycodebuild) { r in
             if case .package = r.container { return true }
             return false
-        }, environment: environment))   // ShellRunIOS.swift: iOS Simulator builds with the user's SDK
+        }, environment: environment)
+        #if os(Windows)
+        return engine
+        #else
+        return ShellIOSSimulatorEngine(fallback: engine)   // ShellRunIOS.swift: iOS Simulator builds with the user's SDK
+        #endif
         #else
         _ = environment
         return BuildSystemPreference.current().makeEngine()

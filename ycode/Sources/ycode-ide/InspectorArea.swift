@@ -50,6 +50,7 @@ struct InspectorColumn: View {
                 assetTab = i == AssetInspectorTab.index
                 if !assetTab { model.showInspector(ShellLanguageFeatures.InspectorTab(rawValue: i) ?? .file) }
             }
+                .equatable()
                 .padding(.horizontal, CGFloat(WorkspaceChrome.selectorInset))
             Group {
                 if let ib = ibModel, let t = ibTab {
@@ -114,7 +115,13 @@ struct InspectorColumn: View {
 
 /// The inspector's tab capsule: File, History, Quick Help; the selected
 /// tab in a 78 × 24 pill (narrower when an editor adds tabs).
-struct InspectorTabs: View {
+/// Equal when it shows the same tabs: `select` is a new closure for each file
+/// opened, and all it captures by value (is Source Control shown) is in `extras`.
+struct InspectorTabs: View, @MainActor Equatable {
+    static func == (a: Self, b: Self) -> Bool {
+        a.selected == b.selected && a.extras == b.extras && a.extraTitle == b.extraTitle
+    }
+
     var selected: Int
     /// Symbols of the tabs an editor adds (the asset catalog's Attributes
     /// inspector; Interface Builder's Identity, Attributes, Size, Connections).

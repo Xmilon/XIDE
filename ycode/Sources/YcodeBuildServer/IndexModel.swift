@@ -1,6 +1,7 @@
 import Foundation
 import YcodeWorkspace
 import YcodeXcodebuild
+import YcodeSubprocess
 
 /// The build server's view of one container: its targets and each target's
 /// settings for the build context, reloaded when the project changes.
@@ -140,7 +141,7 @@ public final class IndexModel: @unchecked Sendable {
             for t in graph.targets where t.projectIndex == i { dirs += t.headers.map { ($0.path as NSString).deletingLastPathComponent } }
             let parents = p.proj.parentMap()
             for o in p.proj.objects.values where o.isa == "PBXFileReference" && SourceLanguage.isHeader(o.string("path") ?? "") {
-                if let path = p.proj.resolvedPath(of: o.id, projectDirectory: p.directory, parents: parents), path.hasPrefix("/") {
+                if let path = p.proj.resolvedPath(of: o.id, projectDirectory: p.directory, parents: parents), path.isAbsolutePath {
                     dirs.append((URL(fileURLWithPath: path).standardizedFileURL.path as NSString).deletingLastPathComponent)
                 }
             }

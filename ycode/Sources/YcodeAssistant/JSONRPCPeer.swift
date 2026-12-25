@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 #if canImport(Glibc)
 import Glibc
 #elseif canImport(Darwin)
@@ -149,11 +150,11 @@ public final class JSONRPCPeer: @unchecked Sendable {
 /// Reads newline-framed messages from a file descriptor on a thread of its
 /// own until end of file.
 public final class LineReader: @unchecked Sendable {
-    private let fd: Int32
+    private let fd: StreamDescriptor
     private let onLine: @Sendable (Data) -> Void
     private let onEnd: @Sendable () -> Void
 
-    public init(fileDescriptor fd: Int32, onLine: @escaping @Sendable (Data) -> Void, onEnd: @escaping @Sendable () -> Void) {
+    public init(fileDescriptor fd: StreamDescriptor, onLine: @escaping @Sendable (Data) -> Void, onEnd: @escaping @Sendable () -> Void) {
         self.fd = fd
         self.onLine = onLine
         self.onEnd = onEnd
@@ -167,6 +168,11 @@ public final class LineReader: @unchecked Sendable {
 
     private func run() {
         var framer = LineFramer()
+        #if os(Windows)
+        while case let data = fd.availableData, !data.isEmpty {
+            for line in framer.append(data) { onLine(line) }
+        }
+        #else
         var buf = [UInt8](repeating: 0, count: 65536)
         while true {
             let n = read(fd, &buf, buf.count)
@@ -174,6 +180,7 @@ public final class LineReader: @unchecked Sendable {
             if n <= 0 { break }
             for line in framer.append(Data(buf[0..<n])) { onLine(line) }
         }
+        #endif
         if let last = framer.flush() { onLine(last) }
         onEnd()
     }
@@ -182,8 +189,11 @@ public final class LineReader: @unchecked Sendable {
 /// Writes whole buffers to a file descriptor (retrying short writes).
 public enum FDWriter {
     @discardableResult
-    public static func write(_ fd: Int32, _ data: Data) -> Bool {
-        data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> Bool in
+    public static func write(_ fd: StreamDescriptor, _ data: Data) -> Bool {
+        #if os(Windows)
+        return (try? fd.write(contentsOf: data)) != nil
+        #else
+        return data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> Bool in
             guard var p = raw.baseAddress else { return true }
             var left = raw.count
             while left > 0 {
@@ -198,5 +208,6 @@ public enum FDWriter {
             }
             return true
         }
+        #endif
     }
 }

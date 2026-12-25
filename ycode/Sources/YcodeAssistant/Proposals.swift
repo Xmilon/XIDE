@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// A response split into prose and fenced code blocks (CommonMark fences
 /// of three or more backticks or tildes). An unterminated fence, as while a
@@ -113,7 +114,7 @@ public struct ChangeProposal: Sendable, Equatable {
         guard let k = kind else { return nil }
         switch k {
         case .wholeFile:
-            guard let path, !path.isEmpty, !path.hasPrefix("/"), !path.split(separator: "/").contains("..") else { return nil }
+            guard let path, !path.isEmpty, path.staysBelowItsFolder else { return nil }
             return ChangeProposal(kind: .wholeFile, path: path, language: language, text: text, blockIndex: index)
         case .replaceSelection:
             guard let target, target.selectionText != nil else { return nil }

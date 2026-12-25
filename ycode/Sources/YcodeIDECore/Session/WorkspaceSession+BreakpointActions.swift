@@ -171,9 +171,8 @@ public enum BreakpointSound {
     }()
 
     static let player: String? = players.lazy.compactMap { p -> String? in
-        if p.hasPrefix("/") { return FileManager.default.isExecutableFile(atPath: p) ? p : nil }
-        let path = ProcessInfo.processInfo.environment["PATH"] ?? "/usr/bin:/bin"
-        return path.split(separator: ":").map { "\($0)/\(p)" }.first { FileManager.default.isExecutableFile(atPath: $0) }
+        if p.isAbsolutePath { return FileManager.default.isExecutableFile(atPath: p) ? p : nil }
+        return SearchPath.find(p)
     }.first
 
     public static var names: [String] { player == nil ? [] : files.keys.sorted() }

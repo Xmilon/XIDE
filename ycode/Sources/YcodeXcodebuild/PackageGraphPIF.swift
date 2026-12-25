@@ -204,11 +204,8 @@ public struct PackageGraphLoader: Sendable {
 
     /// The toolchain's `swift`: `DEVELOPER_DIR`'s default toolchain, else PATH.
     public static func defaultSwift(environment: [String: String] = ProcessInfo.processInfo.environment) -> String {
-        var candidates: [String] = []
-        if let dev = environment["DEVELOPER_DIR"] { candidates.append(dev + "/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift") }
-        for dir in (environment["PATH"] ?? "/usr/bin").split(separator: ":") { candidates.append("\(dir)/swift") }
-        candidates.append("/usr/bin/swift")
-        return candidates.first { FileManager.default.isExecutableFile(atPath: $0) } ?? "/usr/bin/swift"
+        if let dev = environment["DEVELOPER_DIR"], let p = SearchPath.program("swift", in: dev + "/Toolchains/XcodeDefault.xctoolchain/usr/bin") { return p }
+        return SearchPath.find("swift", environment: environment) ?? "/usr/bin/swift"
     }
 
     /// The IDE's default `SourcePackages` folder for a container:

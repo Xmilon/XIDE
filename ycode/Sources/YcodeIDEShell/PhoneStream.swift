@@ -4,6 +4,10 @@
 
 import Foundation
 import YcodeAppleID
+import YcodeSubprocess
+#if os(Windows)
+import WinSDK
+#endif
 
 /// H.264 as the server sends it (AVCC) turned into what the decoder reads (Annex B).
 enum PhoneVideo {
@@ -57,6 +61,9 @@ public struct PhoneInfo: Equatable, Sendable, Decodable {
 
 /// One connection to the stream and its decoder; a new size needs a new one.
 final class PhoneStream: @unchecked Sendable {
+    /// What ended first.
+    enum End: Sendable { case decoder, connection }
+
     private let lock = NSLock()
     private let decoder = Process()
     private let input = Pipe(), output = Pipe()
@@ -66,32 +73,44 @@ final class PhoneStream: @unchecked Sendable {
 
     /// `onPicture` says that `take()` has a new picture; `onEnd` comes once, unless stopped.
     func start(server: URL, tool: String, info: PhoneInfo, width: Int, height: Int,
-               onPicture: @escaping @Sendable () -> Void, onEnd: @escaping @Sendable (String) -> Void) throws {
+               onPicture: @escaping @Sendable () -> Void, onEnd: @escaping @Sendable (End) -> Void) throws {
+        #if !os(Windows)
         signal(SIGPIPE, SIG_IGN)   // a decoder that ended must be an error here, not the end of XIDE
+        #endif
         decoder.executableURL = URL(fileURLWithPath: tool)
         // The video has rows below the screen: the decoder leaves them out.
         decoder.arguments = ["decode"] + [info.width, info.height, width, height].map(String.init)
         decoder.standardInput = input
         decoder.standardOutput = output
         decoder.standardError = FileHandle.nullDevice
-        try decoder.run()
+        try decoder.runWithSignalsUnblocked()   // `terminate` must reach it
         let reader = output.fileHandleForReading
         Thread.detachNewThread { [weak self] in
-            let size = width * height * 4, fd = reader.fileDescriptor
+            let size = width * height * 4
+            #if !os(Windows)
+            let fd = reader.fileDescriptor
+            #endif
             while true {
                 // Read straight into the picture's own memory: megabytes a frame.
                 let frame = [UInt8](unsafeUninitializedCapacity: size) { buffer, count in
                     while count < size {
+                        #if os(Windows)
+                        var n: DWORD = 0
+                        guard ReadFile(reader._handle, buffer.baseAddress! + count, DWORD(size - count), &n, nil), n > 0 else { break }
+                        count += Int(n)
+                        #else
                         let n = read(fd, buffer.baseAddress! + count, size - count)
                         if n < 0, errno == EINTR { continue }
                         if n <= 0 { break }
                         count += n
+                        #endif
                     }
                 }
                 guard frame.count == size, let self else { break }
                 self.lock.withLock { self.latest = DeviceScreenPicture(width: width, height: height, rgba: frame) }
                 onPicture()
             }
+            if self?.stop() == true { onEnd(.decoder) }
         }
         Task.detached { [self] in
             do {
@@ -101,35 +120,37 @@ final class PhoneStream: @unchecked Sendable {
                 let s = try await AnisetteWebSocket.open(parts.url!)
                 guard lock.withLock({ if !stopped { socket = s }; return !stopped }) else { s.close(); return }
                 let writer = input.fileHandleForWriting
+                func decode(_ bytes: [UInt8]) {
+                    do { try writer.write(contentsOf: Data(bytes)) } catch { if stop() { onEnd(.decoder) } }
+                }
                 while !lock.withLock({ stopped }) {
                     let m = [UInt8](try await s.receive())
                     guard m.count > 9 else { continue }
                     let body = Array(m[9...])
                     switch m[0] {
-                    case 1: if let p = PhoneVideo.parameterSets(avcC: body) { try writer.write(contentsOf: Data(p)) }
-                    case 2, 4: if let f = PhoneVideo.annexB(avcc: body) { try writer.write(contentsOf: Data(f)) }
+                    case 1: if let p = PhoneVideo.parameterSets(avcC: body) { decode(p) }
+                    case 2, 4: if let f = PhoneVideo.annexB(avcc: body) { decode(f) }
                     default: break
                     }
                 }
-            } catch {
-                if !lock.withLock({ stopped }) { onEnd("\(error)") }
-            }
-            stop()
+            } catch { if stop() { onEnd(.connection) } }
         }
     }
 
     /// The newest picture, once.
     func take() -> DeviceScreenPicture? { lock.withLock { defer { latest = nil }; return latest } }
 
-    func stop() {
-        let s: AnisetteWebSocket? = lock.withLock {
-            guard !stopped else { return nil }
-            stopped = true
-            defer { socket = nil }
-            return socket
+    /// False when it had stopped already.
+    @discardableResult
+    func stop() -> Bool {
+        let (isFirst, s): (Bool, AnisetteWebSocket?) = lock.withLock {
+            defer { stopped = true; socket = nil }
+            return (!stopped, socket)
         }
+        guard isFirst else { return false }
         s?.close()
         try? input.fileHandleForWriting.close()
         if decoder.isRunning { decoder.terminate() }
+        return true
     }
 }

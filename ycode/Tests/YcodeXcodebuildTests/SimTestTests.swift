@@ -124,6 +124,7 @@ import YcodeBuild
         return dir
     }
 
+    #if !os(Windows)   // simulator builds
     @Test func userSDKRecipeFromTheEnvironment() throws {
         let dir = try fakeSDK()
         defer { try? FileManager.default.removeItem(atPath: dir) }
@@ -145,7 +146,9 @@ import YcodeBuild
             return
         }
     }
+    #endif
 
+    #if !os(Windows)   // simulator builds
     @Test func userSDKSettingsOnLinuxForSimulatorBuildsOnly() throws {
         let dir = try fakeSDK()
         defer { try? FileManager.default.removeItem(atPath: dir) }
@@ -166,7 +169,9 @@ import YcodeBuild
         #expect(UserSDKRecipe.blocksCoverage(destinations: dest, commandLine: [], environment: env, isLinux: true))
         #expect(!UserSDKRecipe.blocksCoverage(destinations: dest, commandLine: [], environment: env, isLinux: false))
     }
+    #endif
 
+    #if !os(Windows)   // simulator builds
     @Test func userSDKBuildsLoadTheSDKMacroPlugIns() throws {
         // B7-SIMFIX §6: B7-MACROS' flags in every simulator build of the recipe.
         let dir = try fakeSDK()
@@ -199,6 +204,7 @@ import YcodeBuild
         #expect(bare.macroPlugin == nil && bare.macroFlags == ["-Xfrontend", "-enable-cross-import-overlays"])
         #expect(UserSDKRecipe.macroPlugin(environment: ["HOME": dir], executable: URL(fileURLWithPath: plugin))?.path == plugin)
     }
+    #endif
 
     // MARK: JUnit
 

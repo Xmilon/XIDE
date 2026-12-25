@@ -338,7 +338,9 @@ import Testing
         let elapsed = ProcessInfo.processInfo.systemUptime - start
         #expect(r.timedOut && r.pid > 0)
         #expect(elapsed < 2, "\(elapsed)")
+        #if !os(Windows)
         #expect(kill(r.pid, 0) == -1, "the process is gone")
+        #endif
         let ok = SimctlLiveRunner.timedProcess("/bin/echo", ["picture"], 2)
         #expect(!ok.timedOut && ok.status == 0 && ok.output == "picture\n")
         let missing = SimctlLiveRunner.timedProcess("/nonexistent/simctl", [], 2)

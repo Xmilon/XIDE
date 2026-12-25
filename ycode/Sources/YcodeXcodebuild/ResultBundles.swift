@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// Result bundles (`-resultBundlePath`, and the default bundle of test
 /// runs): what is recorded and when it is written.
@@ -60,7 +61,7 @@ final class ResultBundleSession {
     /// `-resultBundlePath`, made absolute.
     static func requestedPath(_ inv: Invocation, cwd: String) -> (absolute: String, given: String)? {
         guard let p = inv.value("-resultBundlePath") else { return nil }
-        let abs = p.hasPrefix("/") ? p : cwd + "/" + p
+        let abs = p.isAbsolutePath ? p : cwd + "/" + p
         return (URL(fileURLWithPath: abs).standardizedFileURL.path, p)
     }
 

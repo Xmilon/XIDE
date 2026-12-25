@@ -158,7 +158,12 @@ public struct FileActionRunner: Sendable {
                 a.append("-parse-as-library")
             }
             a += ["-module-name", c.moduleName]
-            if let sdk = c.sdkPath { a += ["-sdk", sdk] }
+            #if os(Windows)   // the driver reads it from SDKROOT, `-frontend` does not
+            let sdk = c.sdkPath ?? ProcessInfo.processInfo.environment["SDKROOT"]
+            #else
+            let sdk = c.sdkPath
+            #endif
+            if let sdk { a += ["-sdk", sdk] }
             if let t = c.targetTriple { a += ["-target", t] }
             if let v = c.swiftVersion, !v.isEmpty { a += ["-swift-version", FileBuildContext.swiftLanguageMode(v)] }
             for i in c.includePaths { a += ["-I", i] }

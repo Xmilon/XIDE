@@ -27,11 +27,22 @@ struct PhoneSetupTests {
         #expect(SetupTools.systemInstall { $0 == "dnf" }?.first == "dnf" && SetupTools.systemInstall { _ in false } == nil)
     }
 
+    #if os(Windows)
+    @Test func oneQuestionCoversAllPrograms() {
+        let two = [SetupTools.Package(arguments: ["A.B", "--override", "--quiet --wait"], text: ""), SetupTools.llvm]
+        let command = SetupTools.command(two, winget: "C:/Users/a b/winget.exe")
+        #expect(command.hasPrefix(#"/d /s /c ""C:\Users\a b\winget.exe" install -e --id A.B --override "--quiet --wait" --silent "#) && command.hasSuffix("\""))
+        #expect(command.components(separatedBy: " && ").count == 2)
+    }
+    #endif
+
+    #if !os(Windows)   // the path of the Linux setup
     @Test func pathPutsItsOwnXtoolFirstAndSwiftLast() {
         let e = ["PATH": "/a:/b", "HOME": "/h"], once = SetupTools.path(e)
         #expect(once == "/h/.local/share/xide/tools/bin:/a:/b:/h/.local/share/xide/tools/swift/usr/bin")
         #expect(SetupTools.path(e.merging(["PATH": once]) { $1 }) == once)
     }
+    #endif
 
     @Test func findsOnlyAWholeXcode() throws {
         let d = try folder()
@@ -45,18 +56,18 @@ struct PhoneSetupTests {
         try file("Xcode_ff.xip", age: 60, "")      // Firefox's placeholder
         try file("Xcode_ff.k3.xip.part", age: 60)
         #expect(SetupTools.xcode(in: d.path) == nil)
-        try file("Xcode_27.1.xip", age: 60)
-        #expect(SetupTools.xcode(in: d.path)?.hasSuffix("/Xcode_27.1.xip") == true)
+        try file("Xcode_27.2.xip", age: 60)
+        #expect(SetupTools.xcode(in: d.path)?.hasSuffix("/Xcode_27.2.xip") == true)
+        try file("Xcode_27.2.aea", age: 60)
+        #expect(!SetupTools.hasOnlyAEA(in: d.path))
+        for n in try FileManager.default.contentsOfDirectory(atPath: d.path) where n.contains(".xip") { try FileManager.default.removeItem(at: d.appendingPathComponent(n)) }
+        #expect(SetupTools.hasOnlyAEA(in: d.path) && SetupTools.xcode(in: d.path) == nil)
     }
 
     /// Steps the runner cannot do itself are asked for once, then waited for.
     @Test func waitsForTheUserAndFinishes() async throws {
         let d = try folder()
         defer { try? FileManager.default.removeItem(at: d) }
-        try FileManager.default.createDirectory(at: d.appendingPathComponent("bin"), withIntermediateDirectories: true)
-        let xtool = d.appendingPathComponent("bin/xtool")
-        try "#!/bin/sh\n".write(to: xtool, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: xtool.path)
         let r = PhoneSetupRunner(environment: ["HOME": d.path, "PATH": d.path + "/bin"])
         r.pause = 0.01
         let looks = Counter()
@@ -68,15 +79,14 @@ struct PhoneSetupTests {
             if n > 15 { f.phone = .ready(udid: "U") }
             return PhoneSetup(facts: f)
         }
-        var opened: [URL] = [], typed: [String] = [], finished = false
+        var opened: [URL] = [], finished = false
         r.openLink = { opened.append($0) }
-        r.typeInTerminal = { typed.append($0) }
         r.onFinish = { finished = true }
         r.start()
         for _ in 0..<300 where !finished { try await Task.sleep(nanoseconds: 10_000_000) }
         #expect(finished && !r.isRunning && !r.hasFailed)
         #expect(opened.count == 1 && opened.first?.host == "developer.apple.com")
-        #expect(typed == ["'\(xtool.path)' auth login --mode password"])
+        #expect(r.signIn.isShown)
     }
 
     /// Live: `XIDE_SETUP_DOWNLOAD=<empty folder>` really downloads xtool and Swift
@@ -111,8 +121,13 @@ struct XIDEUpdateTests {
     }
 
     @Test func onlyAnInstalledCopyUpdatesItself() {
+        #if os(Windows)
+        let e = ["LOCALAPPDATA": "C:\\Users\\x\\AppData\\Local"]
+        #expect(XIDEUpdate.isInstalled(URL(fileURLWithPath: "C:/Users/x/AppData/Local/XIDE/app/bin"), environment: e))
+        #else
         let e = ["XDG_DATA_HOME": "/h/data"]
         #expect(XIDEUpdate.isInstalled(URL(fileURLWithPath: "/h/data/xide/app/bin"), environment: e))
+        #endif
         #expect(!XIDEUpdate.isInstalled(URL(fileURLWithPath: "/home/x/XIDE/ycode/.build/debug"), environment: e))
     }
 }

@@ -18,6 +18,10 @@ public enum Motion {
     /// the reference's +129 waits 72 ms.
     public static let inputLatency = 0.057
 
+    /// XIDE: no wait before a motion and half its length. The app sets it once, when it starts; the measured times stay
+    /// for the tests.
+    public nonisolated(unsafe) static var isQuick = false
+
     /// One display frame at 120 Hz (the parity run's recorder).
     public static let frame = 1.0 / 120
 
@@ -67,9 +71,9 @@ public enum Motion {
         }
 
         /// From the press to the curve's start.
-        public var delay: Double { max(0, start - Motion.inputLatency) }
+        public var delay: Double { Motion.isQuick ? 0 : max(0, start - Motion.inputLatency) }
         /// The motion's length.
-        public var duration: Double { max(0, end - start) }
+        public var duration: Double { max(0, end - start) * (Motion.isQuick ? 0.5 : 1) }
         /// From the press to the motion's end.
         public var total: Double { delay + duration }
         /// Display frames the motion spans at `rate` hertz.

@@ -32,6 +32,7 @@ import Testing
         #expect(CodesignHook.choice(settings: [], environment: ["YCODE_CODE_SIGNER": "YCODE"]) == .ycode)
     }
 
+    #if !os(Windows)   // the wrappers are shell scripts for swift-build, which Windows does not have
     @Test func wrapperRunsYcodeCodesignAndCarriesTheStore() throws {
         let dir = try scratch()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -48,7 +49,9 @@ import Testing
         #expect(text.hasSuffix("exec '\(ycode)' codesign \"$@\"\n"))
         #expect(FileManager.default.isExecutableFile(atPath: wrapper))
     }
+    #endif
 
+    #if !os(Windows)   // the wrappers are shell scripts for swift-build, which Windows does not have
     @Test func leftAloneWhenNotAllowedSetOrNotChosen() throws {
         let dir = try scratch()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -64,6 +67,7 @@ import Testing
         #expect(CodesignHook.overrides(settings: [("YCODE_CODE_SIGNER", "ycode")], directory: w,
                                        environment: ["YCODE_ASSETS_TOOL": dir.appendingPathComponent("missing").path]).isEmpty)
     }
+    #endif
 
     @Test func codeSignTasksBecomeSignRows() {
         var r = SwiftBuildMessageReader()

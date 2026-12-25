@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import YcodeSubprocess
 @testable import YcodeXcodebuild
 
 /// `-resolvePackageDependencies` against packages in local git
@@ -13,7 +14,7 @@ import Testing
         p.environment = ProcessInfo.processInfo.environment.merging(["GIT_TERMINAL_PROMPT": "0"]) { $1 }
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
-        try p.run()
+        try p.runWithSignalsUnblocked()
         p.waitUntilExit()
         if p.terminationStatus != 0 { throw CocoaError(.fileWriteUnknown) }
     }

@@ -97,13 +97,20 @@ public final class ATSPIExporter: DBusObjectTree {
             try connection.addMatch("type='signal',sender='org.freedesktop.DBus',interface='org.freedesktop.DBus',member='NameOwnerChanged'")
             try connection.call(.methodCall(destination: ATSPI.registryName, path: ATSPI.registryPath,
                                             interface: ATSPI.registryInterface, member: "GetRegisteredEvents")) { [weak self] r in
-                guard let self, r.type == .methodReturn else { return }
+                guard let self else { return }
                 var l: [String: [String]] = [:]
-                for case .structure(let f) in r.body.first?.arrayValue ?? [] where f.count == 2 {
-                    l[f[0].stringValue ?? "", default: []].append(f[1].stringValue ?? "")
+                if r.type == .methodReturn {
+                    for case .structure(let f) in r.body.first?.arrayValue ?? [] where f.count == 2 {
+                        l[f[0].stringValue ?? "", default: []].append(f[1].stringValue ?? "")
+                    }
+                } else {
+                    // A registry that cannot say: an AT may already listen, so send everything.
+                    l[""] = [""]
                 }
                 self.listeners = l
                 self.log?("registered events: \(l.values.flatMap { $0 }.sorted())")
+                // For an AT that listened before us.
+                self.afterFrame()
             }
             let plug = DBusValue.structure([.string(connection.uniqueName ?? ""), .objectPath(ATSPI.rootPath)])
             try connection.call(.methodCall(destination: ATSPI.registryName, path: ATSPI.registryRootPath,
@@ -151,12 +158,12 @@ public final class ATSPIExporter: DBusObjectTree {
 
     // MARK: Listening
 
-    /// True while some AT listens for events (or the registry did not say).
-    public var hasListeners: Bool { listeners.map { !$0.isEmpty } ?? true }
+    /// True while some AT is known to listen for events.
+    public var hasListeners: Bool { listeners.map { !$0.isEmpty } ?? false }
 
     /// True if a registered listener covers `event` (`class:major:minor`).
     public func wants(_ event: String) -> Bool {
-        guard let listeners else { return true }
+        guard let listeners else { return false }
         let e = Self.components(event)
         for l in listeners.values.joined() {
             let c = Self.components(l)

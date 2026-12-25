@@ -81,6 +81,7 @@ import YcodeProject
 
     // (d) Project coverage through ycodebuild
 
+    #if !os(Windows)   // ycodebuild is not made there
     @Test func swiftBuildPreferenceRunsProjectTestsThroughYcodebuild() throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -104,6 +105,7 @@ import YcodeProject
         stub.xcodebuild = ["/bin/echo"]
         #expect(TestRunnerSelection.runner(stub, preference: .swiftBuild, locate: { tool.path }).xcodebuild == ["/bin/echo"])
     }
+    #endif
 
     @Test func ycodebuildSummaryFeedsCoveragePage() {
         let json = #"{"targets":[{"name":"App","coveredLines":3,"executableLines":4,"files":[{"path":"/x/A.swift","coveredLines":3,"executableLines":4}]}]}"#

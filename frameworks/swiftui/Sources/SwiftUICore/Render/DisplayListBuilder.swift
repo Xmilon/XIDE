@@ -119,7 +119,7 @@ package struct DisplayListBuilder {
     /// B5 (P-200): unchanged nodes give their items from the last frame.
     package var reusesItems = false
     /// Subtrees with more items than this keep their own translating group.
-    static let groupThreshold = 24
+    static let groupThreshold = 8
 
     package init(mirrored: Bool, textMeasurer: any TextMeasurer, symbols: any SymbolProvider) {
         self.mirrored = mirrored
@@ -129,7 +129,7 @@ package struct DisplayListBuilder {
 
     static func itemID(_ n: LayoutNode, parent: DisplayItemID, childIndex: Int) -> DisplayItemID {
         if let creator = n.creator {
-            let raw = UInt64(UInt(bitPattern: ObjectIdentifier(creator).hashValue))
+            let raw = UInt64(UInt(bitPattern: Unmanaged.passUnretained(creator).toOpaque()))
             return DisplayItemID(raw).child(UInt64(n.creatorIndex))
         }
         return parent.child(UInt64(childIndex))
@@ -282,14 +282,49 @@ final class FaceGlyphSource: GlyphOutlineSource, @unchecked Sendable {
     }
 }
 
+/// The texts drawn lately: those of the last `limit` new ones and those used
+/// since.
+struct DrawnTexts {
+    struct Key: Hashable {
+        let text: ResolvedText
+        let width: CGFloat
+        let height: CGFloat
+        /// The paint of runs without a colour of their own.
+        let color: RenderColor
+    }
+    static let limit = 2048
+    private var recent: [Key: [DisplayItem.Content]] = [:]
+    private var older: [Key: [DisplayItem.Content]] = [:]
+
+    subscript(key: Key) -> [DisplayItem.Content]? {
+        mutating get {
+            if let c = recent[key] { return c }
+            guard let c = older[key] else { return nil }
+            self[key] = c
+            return c
+        }
+        set {
+            if recent.count >= Self.limit { (older, recent) = (recent, [:]) }
+            recent[key] = newValue
+        }
+    }
+}
+
 /// The drawing of a text: one glyph run per stretch of clusters that share
 /// face, size, baseline offset and colour.
 package func textDraw(_ text: ResolvedText, environment: EnvironmentValues) -> NodeDraw {
     { rec, size in
         guard let tm = rec.textMeasurer as? TypesetTextMeasurer, !text.string.isEmpty else { return }
-        let (layout, lines) = tm.placedLayout(text, size: size)
         let bounds = CGRect(origin: .zero, size: size)
         let defaultPaint = environment.foregroundPaint(bounds: bounds, level: 0) ?? .color(.black)
+        tm.followFonts()
+        var drawnKey: DrawnTexts.Key?
+        if case .color(let c) = defaultPaint {
+            let key = DrawnTexts.Key(text: text, width: size.width, height: size.height, color: c)
+            if let known = tm.drawn.withLock({ $0[key] }) { return rec.addUnmirrored(width: size.width, known) }
+            drawnKey = key
+        }
+        let (layout, lines) = tm.placedLayout(text, size: size)
         struct Key: Equatable {
             let face: ObjectIdentifier, size: Double, offset: Double, color: Color.Resolved?, italic: Bool
         }
@@ -389,6 +424,8 @@ package func textDraw(_ text: ResolvedText, environment: EnvironmentValues) -> N
             if case .after = line.ellipsis, let r = lastRun { ellipsis(run: r, x: &x, baseline: baseline) }
         }
         flush()
-        rec.addUnmirrored(width: size.width, backgrounds + contents)
+        let all = backgrounds + contents
+        if let drawnKey { tm.drawn.withLock { $0[drawnKey] = all } }
+        rec.addUnmirrored(width: size.width, all)
     }
 }

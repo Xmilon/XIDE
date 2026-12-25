@@ -10,9 +10,10 @@ async_zip = "0.0.18"
 base64 = "0.22"
 flate2 = "1.1"
 idevice = { git = "https://github.com/jkcoxson/idevice", rev = "49e95846aede47a819177fcd51fcfbf92f1087a1", default-features = false, features = [
-    "amfi", "aws-lc", "usbmuxd", "core_device", "core_device_proxy", "cryptexd", "device_info", "display_stream", "dvt", "installation_proxy", "rsd", "springboardservices", "tunnel_tcp_stack",
+    "afc", "amfi", "aws-lc", "usbmuxd", "core_device", "core_device_proxy", "cryptexd", "device_info", "display_stream", "dvt", "installation_proxy", "rsd", "springboardservices", "tunnel_tcp_stack",
 ] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+libloading = "0.8"
 openh264 = "0.9"
 plist = "1.7"
 serde_json = "1"

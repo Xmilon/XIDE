@@ -1,6 +1,7 @@
 import Foundation
 import YcodePlist
 import YcodeProject
+import YcodeSubprocess
 
 // The Info tab's type sections: the model half; the views are in YcodeUI (InfoTypeSections.swift).
 
@@ -44,7 +45,7 @@ extension ProjectEditorModel {
 
     func infoPlistURL(target: String, configuration: String) -> URL? {
         guard let file = resolve(target: target, configuration: configuration)?.settings["INFOPLIST_FILE"], !file.isEmpty else { return nil }
-        return file.hasPrefix("/") ? URL(fileURLWithPath: file) : proj.projectDirectory(xcodeprojURL: xcodeprojURL).appendingPathComponent(file)
+        return file.isAbsolutePath ? URL(fileURLWithPath: file) : proj.projectDirectory(xcodeprojURL: xcodeprojURL).appendingPathComponent(file)
     }
 
     /// The entries of one type section (an Info.plist array key).

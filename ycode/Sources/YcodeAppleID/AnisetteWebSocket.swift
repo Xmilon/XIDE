@@ -1,8 +1,10 @@
-// The anisette server's provisioning session on Linux (B7-ANISETTE): a
+// The anisette server's provisioning session on Linux and Windows (B7-ANISETTE): a
 // minimal WebSocket client (RFC 6455) of Ycode's own. Linux distributions
 // often build libcurl without WebSockets (Ubuntu 24.04's 8.5 is one), and
 // Foundation's URLSessionWebSocketTask on Linux needs them ("WebSockets not
-// supported by libcurl"). macOS keeps URLSessionWebSocketTask.
+// supported by libcurl"). On Windows it reports the lost connection (-1005) in
+// place of the last message when the server closes right after it, as this one
+// does. macOS keeps URLSessionWebSocketTask.
 //
 // The connection comes from libcurl in CONNECT_ONLY mode (`CYcodeCurl`):
 // plain TCP for a loopback ws:// server, TCP and TLS (the system's trust) for
@@ -15,6 +17,9 @@ import Foundation
 #if os(Linux)
 import CYcodeCurl
 import Glibc
+#elseif os(Windows)
+import CYcodeCurl
+import WinSDK
 #endif
 
 /// A blocking byte stream under the WebSocket client.
@@ -235,7 +240,7 @@ public final class AnisetteWebSocket: AppleIDWebSocket, @unchecked Sendable {
         init(_ stream: any WebSocketByteStream) { self.stream = stream }
     }
 
-    #if os(Linux)
+    #if os(Linux) || os(Windows)
     /// Opens `url` (ws:// on this computer, or wss://) through libcurl.
     public static func open(_ url: URL, timeout: Int32 = 30_000) async throws -> AnisetteWebSocket {
         let caFile = AppleRootTrust.systemBundles.first { FileManager.default.fileExists(atPath: $0) }
@@ -249,7 +254,7 @@ public final class AnisetteWebSocket: AppleIDWebSocket, @unchecked Sendable {
     #endif
 }
 
-#if os(Linux)
+#if os(Linux) || os(Windows)
 /// A libcurl CONNECT_ONLY connection: TCP, and TLS for wss://.
 final class CurlByteStream: WebSocketByteStream {
     static let optURL: Int32 = 10002, optErrorBuffer: Int32 = 10010, optCAInfo: Int32 = 10065, optHTTPVersion: Int32 = 84
@@ -257,7 +262,7 @@ final class CurlByteStream: WebSocketByteStream {
     static let optProtocols: Int32 = 181, infoActiveSocket: Int32 = 0x50002C, again: Int32 = 81
     let handle: UnsafeMutableRawPointer
     let errorBuffer = UnsafeMutablePointer<CChar>.allocate(capacity: 256)
-    var socket: Int32 = -1
+    var socket = -1
     let timeout: Int32
     var open = true
 
@@ -266,6 +271,9 @@ final class CurlByteStream: WebSocketByteStream {
             throw WebSocketError.io("not a ws:// or wss:// address")
         }
         parts.scheme = scheme == "ws" ? "http" : "https"
+        #if os(Windows)
+        _ = AppleHostsTLS.library
+        #endif
         guard let h = ycc_easy_init() else { throw WebSocketError.io("Ycode cannot use libcurl: \(String(cString: ycc_load_error()))") }
         handle = h
         self.timeout = timeout
@@ -287,13 +295,23 @@ final class CurlByteStream: WebSocketByteStream {
             close()
             throw WebSocketError.io("\(url.host ?? ""): \(message)")
         }
-        var s: Int32 = -1
-        ycc_getinfo_socket(h, Self.infoActiveSocket, &s)
-        socket = s
+        ycc_getinfo_socket(h, Self.infoActiveSocket, &socket)
     }
 
+    #if os(Windows)
+    static let canRead = Int16(POLLRDNORM), canWrite = Int16(POLLWRNORM)
+
     func wait(_ events: Int16) throws {
-        var p = pollfd(fd: socket, events: events, revents: 0)
+        var p = WSAPOLLFD(fd: SOCKET(truncatingIfNeeded: socket), events: events, revents: 0)
+        let r = WSAPoll(&p, 1, timeout)
+        if r == 0 { throw WebSocketError.io("no answer within \(timeout / 1000) s") }
+        if r < 0 { throw WebSocketError.io("poll failed (\(WSAGetLastError()))") }
+    }
+    #else
+    static let canRead = Int16(POLLIN), canWrite = Int16(POLLOUT)
+
+    func wait(_ events: Int16) throws {
+        var p = pollfd(fd: Int32(socket), events: events, revents: 0)
         while true {
             let r = poll(&p, 1, timeout)
             if r > 0 { return }
@@ -301,6 +319,7 @@ final class CurlByteStream: WebSocketByteStream {
             if errno != EINTR { throw WebSocketError.io("poll failed (\(errno))") }
         }
     }
+    #endif
 
     func failure(_ rc: Int32) -> WebSocketError {
         .io(errorBuffer.pointee == 0 ? String(cString: ycc_strerror(rc)) : String(cString: errorBuffer))
@@ -312,7 +331,7 @@ final class CurlByteStream: WebSocketByteStream {
             var sent = 0
             let rc = bytes.withUnsafeBytes { ycc_send(handle, $0.baseAddress! + offset, bytes.count - offset, &sent) }
             if rc == Self.again {
-                try wait(Int16(POLLOUT))
+                try wait(Self.canWrite)
                 continue
             }
             guard rc == 0 else { throw failure(rc) }
@@ -326,7 +345,7 @@ final class CurlByteStream: WebSocketByteStream {
             var n = 0
             let rc = chunk.withUnsafeMutableBytes { ycc_recv(handle, $0.baseAddress, $0.count, &n) }
             if rc == Self.again {
-                try wait(Int16(POLLIN))
+                try wait(Self.canRead)
                 continue
             }
             guard rc == 0 else { throw failure(rc) }

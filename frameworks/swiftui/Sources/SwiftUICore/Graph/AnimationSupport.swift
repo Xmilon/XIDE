@@ -26,36 +26,50 @@ extension ModifiedContent: InsertionChaining where Content: View, Modifier: View
 
 extension ModifiedContent: TransactionRewriting where Content: View, Modifier: ViewModifier {
     package func _unchangedTransaction(_ transaction: Transaction, node: ViewNode) -> Transaction {
-        guard let pm = modifier as? any PrimitiveModifier else { return transaction }
+        guard ModifierTraits.of(Modifier.self).isPrimitive, let pm = modifier as? any PrimitiveModifier else { return transaction }
         func open<M: PrimitiveModifier>(_ m: M) -> Transaction { m._transaction(transaction, old: m, node: node) }
         return open(pm)
     }
 }
 
+extension ModifiedContent where Content: View, Modifier: ViewModifier {
+    @MainActor package static var _traits: PrimitiveTraits {
+        let m = ModifierTraits.of(Modifier.self)
+        return PrimitiveTraits(chainsInsertion: true, rewritesTransaction: m.rewritesTransaction, hostsTransition: m.hostsTransition)
+    }
+}
+
 extension AnyView: InsertionChaining {
+    package static var _traits: PrimitiveTraits { PrimitiveTraits(chainsInsertion: true) }
     package func _passesInsertion(childKey: AnyHashable) -> Bool { true }
 }
 
 extension IDView: InsertionChaining {
+    package static var _traits: PrimitiveTraits { PrimitiveTraits(chainsInsertion: true) }
     package func _passesInsertion(childKey: AnyHashable) -> Bool { true }
 }
 
 extension Optional: InsertionChaining where Wrapped: View {
+    package static var _traits: PrimitiveTraits { PrimitiveTraits(chainsInsertion: true) }
     package func _passesInsertion(childKey: AnyHashable) -> Bool { true }
 }
 
 extension _ConditionalContent: InsertionChaining {
+    package static var _traits: PrimitiveTraits { PrimitiveTraits(chainsInsertion: true) }
     package func _passesInsertion(childKey: AnyHashable) -> Bool { true }
 }
 
 extension Group: InsertionChaining where Content: View {
+    package static var _traits: PrimitiveTraits { PrimitiveTraits(chainsInsertion: true) }
     package func _passesInsertion(childKey: AnyHashable) -> Bool { true }
 }
 
 extension _ViewModifier_Content: InsertionChaining {
+    package static var _traits: PrimitiveTraits { PrimitiveTraits(chainsInsertion: true) }
     package func _passesInsertion(childKey: AnyHashable) -> Bool { true }
 }
 
 extension PlaceholderContentView: InsertionChaining {
+    package static var _traits: PrimitiveTraits { PrimitiveTraits(chainsInsertion: true) }
     package func _passesInsertion(childKey: AnyHashable) -> Bool { true }
 }

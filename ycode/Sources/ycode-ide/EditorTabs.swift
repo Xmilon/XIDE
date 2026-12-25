@@ -250,7 +250,7 @@ struct StartPageRow: View {
     }
 }
 
-#if !os(Linux)
+#if os(macOS)
 // On macOS `ycode-ide` builds against Apple's SwiftUI (the comparison
 // build): stand-ins for OpenViews' `DocumentTabBar` and `splitDividerColor`
 // so the file compiles; the macOS product's tab bar is `EditorTabBarView`.

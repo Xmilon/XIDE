@@ -235,11 +235,19 @@ public final class WorkspaceShellModel {
         userStateURL = Self.stateFileURL(for: session.model)
         expanded = Self.initialExpansion(for: session.model, stateURL: userStateURL)
         schemes = session.model.schemeNames
+        #if os(Windows)   // no simulators
+        let groups = ShellBuildSetup.destinationGroups(for: session.model)
+        #else
         let groups = ShellBuildSetup.destinationGroups(for: session.model) + ShellLocalSimulator.destinationGroups(for: session.model) + Self.remoteGroups(for: session.model)
+        #endif
         session.model.destinationGroups = groups
         destinations = groups.flatMap(\.destinations)
         // An xtool project is for the iPhone: this computer cannot run it.
+        #if os(Windows)
+        session.destination = destinations.first { $0 == XtoolBuild.anyDevice } ?? destinations.first
+        #else
         session.destination = groups.flatMap(\.destinations).first { $0 == XtoolBuild.anyDevice } ?? ShellLocalSimulator.defaultDestination(groups, model: session.model) ?? ShellRemoteRun.defaultDestination(groups, model: session.model) ?? destinations.first
+        #endif
         scheme = session.scheme
         destination = session.destination
         session.observe { [weak self] change in self?.sessionChanged(change) }
@@ -249,7 +257,9 @@ public final class WorkspaceShellModel {
         assistant.workspace = self
         connectSourceControl()
         connectPreviewCanvas()
+        #if !os(Windows)
         ShellSimTest.connect(session)   // ⌘U on a Ycode simulator (ShellSimTest.swift)
+        #endif
         bookmarks.attach(containerURL: session.model.url, isPackage: session.model.kind == .package)
         Task { [weak self] in await self?.findPhones() }   // PhoneRun.swift
     }
@@ -577,6 +587,10 @@ public final class WorkspaceShellModel {
         return result
     }
 
+    /// Run on the iPhone (PhoneRun.swift).
+    @ObservationIgnored public private(set) lazy var phoneRun = PhoneRun(environment: phone.environment)
+
+    #if !os(Windows)
     /// The Ycode simulator hosts' devices (ShellRemoteRun) for projects on
     /// Linux; `YCODE_IDE_REMOTE_DESTINATIONS=0` leaves them out.
     static func remoteGroups(for model: WorkspaceModel) -> [DestinationGroup] {
@@ -588,8 +602,6 @@ public final class WorkspaceShellModel {
         #endif
     }
 
-    /// Run on the iPhone (PhoneRun.swift).
-    @ObservationIgnored public private(set) lazy var phoneRun = PhoneRun(environment: phone.environment)
     /// The device window of the last remote run (Stop ends it).
     @ObservationIgnored private var remoteViewer: Process?
     /// Stop before the device window opens (the build or the upload).
@@ -622,13 +634,16 @@ public final class WorkspaceShellModel {
             phase(.failed(""))
         }
     }
+    #endif
 
     /// Product ▸ Run (⌘R): build, then launch the scheme's executable under
     /// the debugger (lldb-dap); its output goes to the console.
     public func run() async {
         guard saveAllBeforeBuilding() else { return }
+        #if !os(Windows)
         if let d = destination, ShellRemoteRun.target(of: d) != nil { await remoteRun(d); return }
         if let d = destination, ShellLocalSimulator.isLocal(d) { await runOnLocalSimulator(d); return }   // ShellRunIOSLocal.swift
+        #endif
         if let d = destination, d == XtoolBuild.anyDevice || XtoolBuild.udid(of: d) != nil { await runOnPhone(); return }   // PhoneRun.swift
         isDebugAreaShown = true
         let request = session.model.buildRequest(scheme: session.scheme, destination: session.destination, action: .build)
@@ -643,12 +658,17 @@ public final class WorkspaceShellModel {
 
     /// Product ▸ Stop (⌘.).
     public func stop() {
+        #if !os(Windows)
         if localSimRun != nil { Task { await stopLocalSimulatorRun() } }   // ShellRunIOSLocal.swift
+        #endif
         phoneRun.stop()
         if let d = destination, XtoolBuild.udid(of: d) != nil, case .running = session.activity {
             remoteRunPhase(.ended, product: session.scheme ?? workspaceName, device: d.name)
             return
         }
+        #if os(Windows)
+        session.stop()
+        #else
         remoteCancel?.cancel()
         remoteCancel = nil
         if let v = remoteViewer {
@@ -659,6 +679,7 @@ public final class WorkspaceShellModel {
         remoteViewer = nil
         // A simulator app's debugger detaches; the app runs on (ShellSimulatorDebug).
         if session.isDebuggingSimulatorStub { session.detachFromSimulatorStub() } else { session.stop() }
+        #endif
     }
 
     // MARK: Commands

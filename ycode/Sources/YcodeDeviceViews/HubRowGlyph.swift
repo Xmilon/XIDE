@@ -4,7 +4,7 @@
 // (a wide screen outline on a short stand, the screen lit while it runs;
 // b7-tvos). No Apple artwork.
 
-#if os(Linux) && canImport(SwiftUI)
+#if !os(macOS) && canImport(SwiftUI)
 import Foundation
 import SwiftUI
 import YcodeDeviceModel

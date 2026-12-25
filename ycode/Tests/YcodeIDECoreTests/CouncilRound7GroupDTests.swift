@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import YcodeSubprocess
 import YcodeBuild
 import YcodeDebug
 @testable import YcodeIDECore
@@ -29,7 +30,7 @@ import YcodeDebug
         let git = Process()
         git.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         git.arguments = ["git", "init", "-q", dir.path]
-        try git.run()
+        try git.runWithSignalsUnblocked()
         git.waitUntilExit()
         let repo = try #require(GitRepository(containing: dir))
         var snapshot = SourceControlSnapshot(repository: repo)

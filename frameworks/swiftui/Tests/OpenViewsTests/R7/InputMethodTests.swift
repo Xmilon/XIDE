@@ -79,8 +79,8 @@ struct InputMethodTests {
         #expect(h.window.textInputArea == typed)
 
         // Composing: the area is at the composition's cursor (its end here),
-        // then after the committed text.
-        compose(h, "にほ", cursor: 2, at: 1.6)
+        // then after the committed text (kanji both times: a font's kana can be narrower).
+        compose(h, "二本", cursor: 2, at: 1.6)
         let composing = try #require(platform(h)?.textInputCaret)
         #expect(composing.minX > typed.minX + 10)
         h.backend.post(.textInput(TextInputEvent(window: h.windowID, text: "日本", timestamp: 1.7)), at: 1.7)

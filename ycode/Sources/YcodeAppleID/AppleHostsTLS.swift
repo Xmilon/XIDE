@@ -9,7 +9,8 @@
 // libcurl (`CYcodeCurl`) with a CA file of the system bundle plus Apple's
 // root. Everything else, the anisette server included, keeps URLSession and
 // the system's trust. Foundation's URLSession on Linux has no per-session CA
-// setting, hence libcurl directly.
+// setting, hence libcurl directly. Windows does not trust that root either:
+// there the libcurl and the CA file are those of Git for Windows.
 //
 // The certificate is not in the repository. On first need it is downloaded
 // from Apple's public certificate authority page (over www.apple.com, which
@@ -21,8 +22,11 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
-#if os(Linux)
+#if os(Linux) || os(Windows)
 import CYcodeCurl
+#endif
+#if os(Windows)
+import YcodeSubprocess
 #endif
 
 /// "Apple Inc. Root" from https://www.apple.com/certificateauthority/.
@@ -42,7 +46,7 @@ public enum AppleTrustError: Error, Equatable, CustomStringConvertible {
     public var description: String {
         switch self {
         case .rootUnavailable(let why):
-            "Ycode needs Apple's root certificate (Apple Root CA) to reach Apple's account services from Linux, and could not get it: \(why) "
+            "Ycode needs Apple's root certificate (Apple Root CA) to reach Apple's account services from this computer, and could not get it: \(why) "
                 + "Set \(AppleRootCertificate.overrideVariable) to a copy of the certificate you trust."
         case .fingerprintMismatch(let found):
             "The certificate downloaded from \(AppleRootCertificate.downloadURL.absoluteString) has the SHA-256 fingerprint \(found), "
@@ -58,8 +62,12 @@ public final class AppleRootTrust: @unchecked Sendable {
     public static let rootFileName = "AppleRootCA.cer"
     public static let bundleFileName = "apple-hosts-ca.pem"
     /// The bundles libcurl looks for on Linux distributions, in order.
+    #if os(Windows)
+    public static let systemBundles = [GitForWindows.file("etc/ssl/certs/ca-bundle.crt")].compactMap { $0 }
+    #else
     public static let systemBundles = ["/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/ca-bundle.pem",
                                        "/etc/pki/tls/cacert.pem", "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem", "/etc/ssl/cert.pem"]
+    #endif
 
     public let directory: URL
     let expectedSHA256: String
@@ -209,7 +217,14 @@ public enum AppleHostsTLS {
         return encoding.contains("gzip") && body.starts(with: [0x1F, 0x8B])
     }
 
-    #if os(Linux)
+    #if os(Linux) || os(Windows)
+    #if os(Windows)
+    /// Newer Git has a libcurl with OpenSSL, which reads the CA file, beside the one with Windows' own TLS.
+    static let library: Void = {
+        if let h = GitForWindows.library("libcurl-openssl-4.dll") ?? GitForWindows.library("libcurl-4.dll") { ycc_use_library(h) }
+    }()
+    #endif
+
     // libcurl option and info numbers (curl/curl.h; stable ABI).
     static let optWriteData: Int32 = 10001, optURL: Int32 = 10002, optErrorBuffer: Int32 = 10010, optHTTPHeader: Int32 = 10023
     static let optHeaderData: Int32 = 10029, optCustomRequest: Int32 = 10036, optPost: Int32 = 47, optPostFieldSize: Int32 = 60
@@ -252,6 +267,9 @@ public enum AppleHostsTLS {
 
     static func perform(_ request: URLRequest, caFile: String, trace: AppleWireTrace? = nil, http2: Bool = false) throws -> (Data, HTTPURLResponse) {
         guard let url = request.url, url.scheme?.lowercased() == "https" else { throw AppleTrustError.request("Apple's hosts are reached over https only.") }
+        #if os(Windows)
+        _ = library
+        #endif
         guard let h = ycc_easy_init() else { throw AppleTrustError.request("Ycode cannot use libcurl: \(String(cString: ycc_load_error()))") }
         defer { ycc_easy_cleanup(h) }
         let sink = Sink()

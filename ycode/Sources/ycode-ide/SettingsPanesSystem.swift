@@ -45,7 +45,7 @@ struct LocationsSettingsPane: View {
     var body: some View {
         let _ = ShellPreferences.shared.revision
         SettingsForm {
-            #if !os(Linux)
+            #if os(macOS)
             SettingsSection("Build") {
                 PickerRow(title: "Build System", selection: Binding(get: { BuildSystemPreference.current() }, set: { p in
                     p.save()
@@ -64,7 +64,9 @@ struct LocationsSettingsPane: View {
             }, footer: {
                 FootNote(text: Self.engineNote)
             })
+            #if !os(Windows)
             IOSSDKSettingsSection()   // ShellRunIOSSettings.swift (Linux: the user's iOS Simulator SDK)
+            #endif
             SettingsSection("Files") {
                 SettingsRow("Themes") { PathText(path: Preferences.shared.themesDirectory.path) }
                 SettingsRow("Package build products") { PathText(path: ".build inside each package") }
@@ -76,7 +78,7 @@ struct LocationsSettingsPane: View {
         }
     }
 
-    #if os(Linux)
+    #if !os(macOS)
     static let engineNote = "Packages build with SwiftPM (swift build); projects and workspaces with ycodebuild. Tools are found on the PATH."
     #else
     static let engineNote = "Tools are found on the PATH; ycodebuild also next to Ycode."

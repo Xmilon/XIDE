@@ -2,7 +2,7 @@ import Foundation
 
 /// zlib streams (RFC 1950) with DEFLATE data (RFC 1951), for PNG. Portable
 /// Swift, so PNG reading and writing work the same on Linux and macOS.
-enum Zlib {
+package enum Zlib {
     struct DecodeError: Error, CustomStringConvertible {
         var message: String
         var description: String { "zlib: \(message)" }
@@ -24,7 +24,7 @@ enum Zlib {
         return s << 16 | a
     }
 
-    static func decompress(_ b: [UInt8]) throws -> [UInt8] {
+    package static func decompress(_ b: [UInt8]) throws -> [UInt8] {
         guard b.count >= 2, (UInt16(b[0]) << 8 | UInt16(b[1])) % 31 == 0, b[0] & 0x0F == 8 else { throw DecodeError(message: "bad header") }
         guard b[1] & 0x20 == 0 else { throw DecodeError(message: "preset dictionary") }
         return try Inflate.inflate(b, from: 2)

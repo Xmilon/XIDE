@@ -213,16 +213,26 @@ public struct DevicePairStore: Sendable, Equatable {
         try data().write(to: URL(fileURLWithPath: Self.path(inSet: set)), options: .atomic)
     }
 
+    #if os(Windows)
+    private static let lock = NSLock()
+    #endif
+
     /// Runs `body` on the set's records under the set's lock file and saves
     /// the result (when `body` returns without throwing).
     @discardableResult
     public static func update<R>(set: String, _ body: (inout DevicePairStore) throws -> R) throws -> R {
+        #if os(Windows)
+        // No simulators here, so no other process changes a set.
+        lock.lock()
+        defer { lock.unlock() }
+        #else
         let lockPath = (set as NSString).appendingPathComponent(lockFileName)
         let fd = open(lockPath, O_CREAT | O_RDWR | O_CLOEXEC, 0o644)
         guard fd >= 0 else { throw CocoaError(.fileWriteNoPermission) }
         defer { close(fd) }
         flock(fd, LOCK_EX)
         defer { flock(fd, LOCK_UN) }
+        #endif
         var store = try load(set: set)
         let result = try body(&store)
         try store.save(set: set)

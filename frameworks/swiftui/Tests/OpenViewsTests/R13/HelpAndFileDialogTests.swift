@@ -218,6 +218,31 @@ struct HelpAndFileDialogTests {
         #expect(f.entries.first { $0.name == "Sub" }?.isAllowed == true)
     }
 
+    #if os(Windows)
+    @Test func windowsOwnDialogServesWhatItCan() {
+        func dialog(_ mode: FileDialogMode) -> SystemFileDialog? {
+            FilePortalState.systemDialog(mode, start: URL(fileURLWithPath: "C:/w"), title: "", confirmation: nil)
+        }
+        let images = dialog(.open(types: [.image], multiple: true))
+        #expect(images?.kind == .openFile && images?.allowsMultiple == true && images?.extensions == ["jpeg", "jpg", "png", "svg"])
+        #expect(dialog(.open(types: [.item], multiple: false))?.extensions == [])
+        #expect(dialog(.open(types: [.folder], multiple: false))?.kind == .openFolder)
+        // A project is a folder that is chosen like a file.
+        #expect(dialog(.open(types: [projectType, .swiftSource], multiple: false)) == nil)
+        let save = dialog(.save(type: .plainText, defaultName: "notes", write: { _ in }))
+        #expect(save?.kind == .save && save?.location.lastPathComponent == "notes.txt")
+    }
+
+    @Test func thePanelGoesUpToTheDriveAndLeavesHiddenFilesOut() {
+        let m = FilePanelModel(mode: .open(types: [.folder], multiple: false), start: URL(fileURLWithPath: "C:/Windows"))
+        for _ in 0..<2 {
+            m.goUp()
+            #expect(m.folder.path == "C:/")
+            #expect(m.entries.contains { $0.name == "Windows" } && !m.entries.contains { $0.name == "ProgramData" })
+        }
+    }
+    #endif
+
     @Test func theImporterOpensInTheWindowAndReportsTheChoice() throws {
         let root = try makeDialogFolder()
         defer { try? FileManager.default.removeItem(at: root) }

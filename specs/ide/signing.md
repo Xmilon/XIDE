@@ -68,7 +68,7 @@ signing reports the missing certificate.
 
 Folders: `~/Library/Developer/Xcode/UserData/Provisioning Profiles`
 (Xcode 16 and later) and `~/Library/MobileDevice/Provisioning Profiles`
-(older); `YCODE_PROVISIONING_PROFILES` (folders separated by `:`)
+(older); `YCODE_PROVISIONING_PROFILES` (folders separated by `:`, on Windows by `;`)
 replaces both (tests). Files `*.mobileprovision` and `*.provisionprofile`;
 the CMS envelope is opened with `security cms -D -i`; a file that is
 already a property list is read as it is (synthetic test profiles).

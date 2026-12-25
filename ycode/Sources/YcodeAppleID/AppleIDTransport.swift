@@ -57,7 +57,7 @@ public struct URLSessionAppleIDTransport: AppleIDTransport, AppleIDWebSocketFact
     /// request and, like xtool's clients, sends no Connection header.
     static func outgoing(_ request: URLRequest) -> URLRequest {
         var r = request
-        #if os(Linux)
+        #if os(Linux) || os(Windows)
         if AppleHostsTLS.applies(to: r.url) { return r }
         #endif
         r.setValue("close", forHTTPHeaderField: "Connection")
@@ -66,8 +66,8 @@ public struct URLSessionAppleIDTransport: AppleIDTransport, AppleIDWebSocketFact
 
     public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let r = Self.outgoing(request)
-        #if os(Linux)
-        // Apple's account hosts chain to Apple's root, which Linux does not trust (AppleHostsTLS.swift).
+        #if os(Linux) || os(Windows)
+        // Apple's account hosts chain to Apple's root, which Linux and Windows do not trust (AppleHostsTLS.swift).
         if AppleHostsTLS.applies(to: r.url) { return try await AppleHostsTLS.send(r, caFile: try await AppleRootTrust.user.caBundle()) }
         #endif
         let s = Self.session()
@@ -78,8 +78,9 @@ public struct URLSessionAppleIDTransport: AppleIDTransport, AppleIDWebSocketFact
     }
 
     public func open(_ url: URL) async throws -> any AppleIDWebSocket {
-        #if os(Linux)
-        // Linux libcurl builds often lack WebSockets: Ycode's own client (AnisetteWebSocket.swift).
+        #if os(Linux) || os(Windows)
+        // Linux libcurl builds often lack WebSockets, and Foundation on Windows loses the last message of a
+        // server that closes right after it: Ycode's own client (AnisetteWebSocket.swift).
         return try await AnisetteWebSocket.open(url)
         #else
         let s = Self.session()

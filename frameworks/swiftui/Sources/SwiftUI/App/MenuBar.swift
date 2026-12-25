@@ -72,13 +72,33 @@ extension EnvironmentValues {
 
 // MARK: - Shortcut text
 
+/// How menus write shortcuts (OpenViews; not SwiftUI API): Apple's symbols, or a PC keyboard's names.
+@MainActor
+public enum ShortcutNames {
+    public nonisolated(unsafe) static var areForPC = false
+}
+
 extension KeyboardShortcut {
+    /// "Ctrl+Shift+Z": the keys to press on a PC (`KeyPress.swift`: Ctrl is ⌘, and Ctrl+Super is ⌃⌘).
+    package var pcText: String {
+        var parts: [String] = []
+        if modifiers.contains(.command) || modifiers.contains(.control) { parts.append("Ctrl") }
+        if modifiers.contains([.command, .control]) { parts.append("Super") }
+        if modifiers.contains(.option) { parts.append("Alt") }
+        if modifiers.contains(.shift) { parts.append("Shift") }
+        let names: [(KeyEquivalent, String)] = [(.return, "Enter"), (.escape, "Esc"), (.delete, "Backspace"), (.deleteForward, "Del"), (.tab, "Tab"),
+                                                (.home, "Home"), (.end, "End"), (.pageUp, "PgUp"), (.pageDown, "PgDn")]
+        parts.append(names.first { $0.0 == key }?.1 ?? Self.keyGlyph(key))
+        return parts.joined(separator: "+")
+    }
+
     /// The shortcut as a menu shows it, as the macOS IDE's menus do
     /// (P-212, L-006): the modifier glyphs in the order ⌃ ⌥ ⇧ ⌘, then the
     /// key ("⇧⌘Z", "⌃⌘F", "⌥⌘←", "⌘↩"). On Linux ⌘ is pressed as Ctrl (or
     /// Super) and ⌃ as Ctrl (09-open-design.md §4.1); the menus still name
     /// them apart, so ⌘1 and ⌃1 read differently.
     package var displayText: String {
+        if ShortcutNames.areForPC { return pcText }
         var text = ""
         if modifiers.contains(.control) { text += "⌃" }
         if modifiers.contains(.option) { text += "⌥" }
@@ -405,6 +425,22 @@ package final class MenuBarController {
     /// P-033 (L-002): the bar has no room for every title (the last layout
     /// placed the overflow title).
     package internal(set) var overflowShown = false
+    @ObservationIgnored private var overflows: Bool?
+
+    /// A pass can place the bar at a trial width first. Told of each place, the bar would invalidate itself in every pass, for ever:
+    /// only the last one counts, after the pass.
+    nonisolated func placed(overflowing: Bool) {
+        MainActor.assumeIsolated { overflows = overflowing }
+    }
+
+    /// What was placed only to measure the window at another width does not count.
+    func forgetPlacement() { overflows = nil }
+
+    /// The window's passes are done.
+    func settleOverflow() {
+        if let o = overflows, o != overflowShown { overflowShown = o }
+        overflows = nil
+    }
 
     /// The menus the bar has no room for (their titles lie outside it).
     var hiddenMenus: [Int] {
@@ -568,7 +604,7 @@ struct MenuBarTitlesLayout: Layout {
                        proposal: ProposedViewSize(width: more, height: bounds.height))
         let overflowing = shown < widths.count
         MainActor.assumeIsolated {
-            if controller.overflowShown != overflowing { controller.overflowShown = overflowing }
+            controller.placed(overflowing: overflowing)
         }
     }
 

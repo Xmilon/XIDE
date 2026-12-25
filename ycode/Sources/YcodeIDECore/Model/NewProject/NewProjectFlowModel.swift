@@ -397,7 +397,7 @@ public enum NewProjectCreator {
                     guard let i = nodes.firstIndex(where: { $0.name == "Group" && $0["location"] == loc }) else { break }
                     path.append(i)
                     if case .group(let p) = Workspace.Location(loc) {
-                        groupDir = p.hasPrefix("/") ? p : URL(fileURLWithPath: groupDir).appendingPathComponent(p).standardizedFileURL.path
+                        groupDir = p.isAbsolutePath ? p : URL(fileURLWithPath: groupDir).appendingPathComponent(p).standardizedFileURL.path
                     }
                     nodes = nodes[i].children
                 }

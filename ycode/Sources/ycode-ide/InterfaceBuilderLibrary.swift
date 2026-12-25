@@ -190,7 +190,7 @@ struct IBLibraryPanel: View {
         .frame(width: 255, height: 48, alignment: .topLeading)
         .background { if on { Rectangle().fill(c.accent) } }
         .contentShape(Rectangle())
-        .onTapGesture(count: 2) { model.insertFromLibrary(o) }
+        .onDoubleClick { model.insertFromLibrary(o) }
         .onTapGesture { model.librarySelection = o; hasKeyboard = true }
         .accessibilityLabel(tr(o.rawValue))
         .shellTarget("ib library \(o.rawValue)")
@@ -202,7 +202,7 @@ struct IBLibraryPanel: View {
             .frame(width: 64, height: 48, alignment: .top)
             .background { if on { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(c.rowSelection) } }
             .contentShape(Rectangle())
-            .onTapGesture(count: 2) { model.insertFromLibrary(o) }
+            .onDoubleClick { model.insertFromLibrary(o) }
             .onTapGesture { model.librarySelection = o; hasKeyboard = true }
             .help(tr(o.rawValue))
             .accessibilityLabel(tr(o.rawValue))

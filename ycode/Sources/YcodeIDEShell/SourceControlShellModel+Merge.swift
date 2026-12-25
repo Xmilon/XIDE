@@ -1,5 +1,6 @@
 import Foundation
 import YcodeIDECore
+import YcodeSubprocess
 
 /// The merge confirmation (`specs/ide/merge-sheet.md` §1.2): "Are you sure
 /// you want to merge from “b”?" with Cancel and **Merge**, centred on the
@@ -111,7 +112,7 @@ extension SourceControlShellModel {
     func exportStash(_ ref: String, to path: String) {
         guard let repo = repository else { return }
         let expanded = (path as NSString).expandingTildeInPath
-        let url = URL(fileURLWithPath: expanded.hasPrefix("/") ? expanded : (folder.path as NSString).appendingPathComponent(expanded))
+        let url = URL(fileURLWithPath: expanded.isAbsolutePath ? expanded : (folder.path as NSString).appendingPathComponent(expanded))
         Task { [weak self] in
             let error = await Task.detached { () -> String? in
                 do { try repo.exportStash(ref, to: url); return nil } catch let e as GitRepository.GitError {

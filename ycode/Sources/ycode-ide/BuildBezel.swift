@@ -52,7 +52,7 @@ struct BuildBezelView: View {
 
     /// 17-point semibold, as the AppKit bezel's title; Inter SemiBold reads
     /// lighter than the AppKit title at this size, so Linux uses Bold.
-    #if os(Linux)
+    #if !os(macOS)
     static let titleWeight: Font.Weight = .bold
     #else
     static let titleWeight: Font.Weight = .semibold
@@ -109,7 +109,7 @@ enum DesktopNotifications {
                                               interface: DBusConnection.busName, member: "NameHasOwner", body: [.string(service)])
         let notify = DBusMessage.methodCall(destination: service, path: "/org/freedesktop/Notifications", interface: service,
                                             member: "Notify",
-                                            body: [.string("Ycode"), .uint32(0), .string(""), .string(tr(n.title)), .string(workspace),
+                                            body: [.string(ProductIdentity.name), .uint32(0), .string(""), .string(tr(n.title)), .string(workspace),
                                                    .strings([]), .emptyProperties, .int32(-1)])
         do {
             try bus.call(hasOwner) { reply in
@@ -127,7 +127,7 @@ enum DesktopNotifications {
 @MainActor
 enum BezelShots {
     static func take(_ count: Int, _ notifier: ShellBuildNotifier) {
-        #if os(Linux)
+        #if !os(macOS)
         guard let prefix = ProcessInfo.processInfo.environment["YCODE_IDE_BEZEL_SHOT"],
               let last = notifier.log.last, last.hasPrefix("bezel ") else { return }
         Task { @MainActor in

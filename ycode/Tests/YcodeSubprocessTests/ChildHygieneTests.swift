@@ -7,6 +7,7 @@ import Glibc
 import Darwin
 #endif
 
+#if !os(Windows)   // descriptors and signals; PathAndToolTests has the job object's test
 /// What a child gets from Ycode, and how it is stopped: no descriptor of
 /// another run, no blocked signal, and a stop reaches what it started.
 @Suite struct ChildHygieneTests {
@@ -159,3 +160,4 @@ import Darwin
         try await Task.sleep(nanoseconds: 300_000_000)
     }
 }
+#endif

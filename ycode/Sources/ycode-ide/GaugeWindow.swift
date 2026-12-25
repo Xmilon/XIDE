@@ -1,4 +1,4 @@
-#if os(Linux)
+#if !os(macOS)
 import Foundation
 import SwiftUI
 import YcodeIDECore
@@ -405,7 +405,7 @@ struct GaugeCallTree: View {
                         .frame(height: h)
                         .background((isSelected ? c.accent : (pair.offset % 2 == 1 ? c.rowSelection.opacity(0.35) : Color.clear)))
                         .contentShape(Rectangle())
-                        .onTapGesture(count: 2) { model.openSource(r.id) }
+                        .onDoubleClick { model.openSource(r.id) }
                         .onTapGesture { model.select(r.id) }
                         .shellTarget("gauge row \(pair.offset)")
                     }

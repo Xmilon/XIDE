@@ -1,5 +1,6 @@
 import Foundation
 import YcodeBuild
+import YcodeSubprocess
 
 /// Which xcodebuild-compatible tool runs a project's or workspace's tests.
 /// With Ycode's build system chosen (swift-build), tests go through
@@ -14,11 +15,8 @@ public enum TestRunnerSelection {
                                         executableDirectory: String? = Bundle.main.executableURL?.deletingLastPathComponent().path) -> String? {
         let fm = FileManager.default
         if let p = environment["YCODE_BUILD_TOOL"], fm.isExecutableFile(atPath: p) { return p }
-        if let d = executableDirectory, fm.isExecutableFile(atPath: d + "/ycodebuild") { return d + "/ycodebuild" }
-        for dir in (environment["PATH"] ?? "").split(separator: ":") where fm.isExecutableFile(atPath: "\(dir)/ycodebuild") {
-            return "\(dir)/ycodebuild"
-        }
-        return nil
+        if let d = executableDirectory, let p = SearchPath.program("ycodebuild", in: d) { return p }
+        return SearchPath.find("ycodebuild", environment: environment)
     }
 
     /// The runner for a preference: `ycodebuild` replaces xcodebuild for

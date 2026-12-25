@@ -274,7 +274,7 @@ extension SourceEditorPainter {
         }
         blocks.sort { $0.top < $1.top }
         var painter = self
-        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(palette.background.color))
+        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(colors.editorBackground(palette)))
         var y: CGFloat = 0, shift: CGFloat = 0
         for b in blocks {
             let segTop = y, segBottom = b.top, s = shift
@@ -310,15 +310,7 @@ extension SourceEditorPainter {
 /// The lines with a MARK separator (`// MARK: -`), per text revision.
 @MainActor
 enum EditorMarkLines {
-    private static var cache: [ObjectIdentifier: (revision: Int, lines: Set<Int>)] = [:]
-
     static func lines(_ c: SourceEditorController) -> Set<Int> {
-        let key = ObjectIdentifier(c)
-        let rev = c.buffer.textRevision
-        if let hit = cache[key], hit.revision == rev { return hit.lines }
-        let lines = Set(EditorDisplayModel.markSeparatorLines(in: c.buffer.text))
-        if cache.count > 64 { cache.removeAll() }
-        cache[key] = (rev, lines)
-        return lines
+        c.markLines.current(c)
     }
 }

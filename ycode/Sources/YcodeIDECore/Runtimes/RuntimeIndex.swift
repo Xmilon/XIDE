@@ -189,24 +189,6 @@ public struct RuntimeIndex: Sendable, Equatable {
     }
 }
 
-/// What the user asked for (§3's input).
-public struct RuntimeRequest: Sendable, Equatable {
-    public var platform: SimPlatform
-    public var build: String?
-    public var version: String?
-    /// Ycode's chosen SDK build, when one is known.
-    public var sdkBuild: String?
-    /// Always arm64 (§3 step 4, Ycode decision).
-    public var architecture: String = "arm64"
-
-    public init(platform: SimPlatform, build: String? = nil, version: String? = nil, sdkBuild: String? = nil) {
-        self.platform = platform
-        self.build = build
-        self.version = version
-        self.sdkBuild = sdkBuild
-    }
-}
-
 /// The host facts the selection looks at (§3 step 5).
 public struct RuntimeSelectionHost: Sendable, Equatable {
     /// The Xcode version Ycode declares parity with.

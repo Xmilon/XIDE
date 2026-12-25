@@ -10,8 +10,21 @@
 #include "include/COVVulkan.h"
 #include "ov_shaders.h"
 
+#if defined(_WIN32)
+#define WIN32_LEAN_AND_MEAN
+#define NOUSER
+#include <windows.h>
+/* The flags have no counterpart: Windows never merges the symbols of libraries. */
+#define dlopen(path, flags) ((void *)LoadLibraryA(path))
+#define dlsym(library, name) ((void *)GetProcAddress((HMODULE)(library), name))
+#define pthread_mutex_t SRWLOCK
+#define PTHREAD_MUTEX_INITIALIZER SRWLOCK_INIT
+#define pthread_mutex_lock AcquireSRWLockExclusive
+#define pthread_mutex_unlock ReleaseSRWLockExclusive
+#else
 #include <dlfcn.h>
 #include <pthread.h>
+#endif
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -96,6 +109,8 @@ int ovk_load(char *err, size_t errlen) {
         getenv("OV_VULKAN_LIBRARY"), getenv("YCODE_VULKAN_LIBRARY"),
 #if defined(__APPLE__)
         "libvulkan.1.dylib", "libMoltenVK.dylib",
+#elif defined(_WIN32)
+        "vulkan-1.dll",
 #else
         "libvulkan.so.1", "libvulkan.so",
 #endif
@@ -146,6 +161,10 @@ struct ovk_context {
     VkCommandBuffer cmd;
     VkFence fence;
     VkSemaphore acquired, rendered;
+    int in_flight;      /* the fence of the last submit has not been waited for */
+    int has_image;      /* `image_index` is acquired and not yet presented */
+    uint32_t image_index;
+    int not_shown;      /* the last begin timed out */
 
     VkDescriptorSetLayout dsl;
     VkDescriptorPool dpool;
@@ -552,6 +571,14 @@ static int make_image(ovk_context *c, uint32_t w, uint32_t h, VkFormat format, V
 static void destroy_target(ovk_context *c) {
     if (!c->device) return;
     c->f.vkDeviceWaitIdle(c->device);
+    if (c->has_image) {
+        /* Acquired but never drawn: the semaphore stays signalled, so it cannot be used again. */
+        VkSemaphoreCreateInfo sci = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+        c->f.vkDestroySemaphore(c->device, c->acquired, NULL);
+        c->acquired = VK_NULL_HANDLE;
+        c->f.vkCreateSemaphore(c->device, &sci, NULL, &c->acquired);
+        c->has_image = 0;
+    }
     for (uint32_t i = 0; i < c->image_count; i++)
         if (c->views[i]) c->f.vkDestroyImageView(c->device, c->views[i], NULL);
     memset(c->views, 0, sizeof c->views);
@@ -763,15 +790,36 @@ static void barrier(ovk_context *c, VkImage img, VkImageLayout from, VkImageLayo
     c->f.vkCmdPipelineBarrier(c->cmd, src_stage, dst_stage, 0, 0, NULL, 0, NULL, 1, &b);
 }
 
-int ovk_frame(ovk_context *c, const ovk_draw *draws, uint32_t count, const float clear[4], int readback, char *err, size_t errlen) {
+int ovk_begin(ovk_context *c, char *err, size_t errlen) {
     if (!c->swapchain && !c->off_image) return fail(err, errlen, "no target");
+    /* A hidden window's images never come back, so no wait may be endless.
+     * Once hidden, only look (not zero: some drivers release images in the wait). */
+    uint64_t limit = c->not_shown ? 2000000ull : 100000000ull;
+    if (c->in_flight) {
+        VkResult r = c->f.vkWaitForFences(c->device, 1, &c->fence, VK_TRUE, limit);
+        if (r == VK_TIMEOUT) return c->not_shown = 1, 2;
+        if (r != VK_SUCCESS) return fail(err, errlen, "vkWaitForFences failed (%d)", r);
+        c->in_flight = 0;
+    }
+    if (c->swapchain && !c->has_image) {
+        VkResult r = c->f.vkAcquireNextImageKHR(c->device, c->swapchain, limit, c->acquired, VK_NULL_HANDLE, &c->image_index);
+        if (r == VK_TIMEOUT || r == VK_NOT_READY) return c->not_shown = 1, 2;
+        if (r == VK_ERROR_OUT_OF_DATE_KHR) return 1;
+        if (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR) return fail(err, errlen, "vkAcquireNextImageKHR failed (%d)", r);
+        c->has_image = 1;
+    }
+    c->not_shown = 0;
+    return 0;
+}
+
+int ovk_frame(ovk_context *c, const ovk_draw *draws, uint32_t count, const float clear[4], int readback, char *err, size_t errlen) {
+    int begun = ovk_begin(c, err, errlen);
+    if (begun != 0) return begun;
     uint32_t index = 0;
     VkImage target = c->off_image;
     VkImageView target_view = c->off_view;
     if (c->swapchain) {
-        VkResult r = c->f.vkAcquireNextImageKHR(c->device, c->swapchain, UINT64_MAX, c->acquired, VK_NULL_HANDLE, &index);
-        if (r == VK_ERROR_OUT_OF_DATE_KHR) return 1;
-        if (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR) return fail(err, errlen, "vkAcquireNextImageKHR failed (%d)", r);
+        index = c->image_index;
         target = c->images[index];
         target_view = c->views[index];
     }
@@ -862,6 +910,8 @@ int ovk_frame(ovk_context *c, const ovk_draw *draws, uint32_t count, const float
     }
     VkResult r = c->f.vkQueueSubmit(c->queue, 1, &si, c->fence);
     if (r != VK_SUCCESS) return fail(err, errlen, "vkQueueSubmit failed (%d)", r);
+    c->in_flight = 1;
+    c->has_image = 0;
     int status = 0;
     if (c->swapchain) {
         VkPresentInfoKHR pi = {.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR, .waitSemaphoreCount = 1, .pWaitSemaphores = &c->rendered,
@@ -870,7 +920,12 @@ int ovk_frame(ovk_context *c, const ovk_draw *draws, uint32_t count, const float
         if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR) status = 1;
         else if (r != VK_SUCCESS) status = fail(err, errlen, "vkQueuePresentKHR failed (%d)", r);
     }
-    c->f.vkWaitForFences(c->device, 1, &c->fence, VK_TRUE, UINT64_MAX);
+    /* The next begin waits for the GPU; only a read-back needs the pixels now. */
+    if (readback || !c->swapchain) {
+        if (c->f.vkWaitForFences(c->device, 1, &c->fence, VK_TRUE, 2000000000ull) != VK_SUCCESS)
+            return fail(err, errlen, "the frame did not finish in time");
+        c->in_flight = 0;
+    }
     return status;
 }
 

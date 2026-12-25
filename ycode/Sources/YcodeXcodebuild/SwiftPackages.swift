@@ -1,5 +1,10 @@
 import Foundation
 import YcodeWorkspace
+import YcodeSubprocess
+
+#if os(Windows)
+private func getuid() -> UInt32 { 0 }   // the temporary folder is the user's own
+#endif
 
 /// A Swift package folder opened directly (a `Package.swift` and no project
 /// or workspace), described and turned into a build description by the
@@ -44,10 +49,7 @@ struct SwiftPackage {
             let p = dev + "/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift"
             if FileManager.default.isExecutableFile(atPath: p) { return p }
         }
-        for dir in (ctx.environment["PATH"] ?? "/usr/bin").split(separator: ":") where FileManager.default.isExecutableFile(atPath: "\(dir)/swift") {
-            return "\(dir)/swift"
-        }
-        return "/usr/bin/swift"
+        return SearchPath.find("swift", environment: ctx.environment) ?? "/usr/bin/swift"
     }
 
     func swiftPM(_ args: [String], context ctx: XcodebuildContext) throws(XcodebuildFailure) -> String {
@@ -61,7 +63,7 @@ struct SwiftPackage {
     /// SwiftPM's state folder under the temporary folder, one per user: on a
     /// machine several people share, `/tmp` is shared too, and a folder
     /// another user made cannot be written.
-    static func scratchFolder(userID: uid_t) -> String { "ycodebuild-spm-\(userID)" }
+    static func scratchFolder(userID: UInt32) -> String { "ycodebuild-spm-\(userID)" }
 
     /// Reads the package in `dir`.
     static func load(directory dir: String, context ctx: XcodebuildContext) throws(XcodebuildFailure) -> SwiftPackage {
@@ -92,7 +94,7 @@ struct SwiftPackage {
                     guard let name = c["name"] as? String, seen.insert(name).inserted else { continue }
                     let path = c["path"] as? String ?? ""
                     let url = c["url"] as? String ?? path
-                    let local = url.hasPrefix("/")
+                    let local = url.isAbsolutePath
                     p.dependencies.append(Dependency(name: name, path: local ? PathText.withoutPrivatePrefix(url) : url, isLocal: local,
                                                      version: c["version"] as? String ?? ""))
                     walk(c)
@@ -250,14 +252,14 @@ enum PackageCommands {
         if !inv.archs.isEmpty { overrides.append(("ARCHS", inv.archs.joined(separator: " "))) }
         if let sdk, let given = inv.sdk { overrides.append(("SDKROOT", given.contains("/") ? sdk.path : sdk.canonicalName)) }
         for (k, v) in inv.overrides { overrides.removeAll { $0.0 == k }; overrides.append((k, v)) }
-        let derivedData = inv.derivedDataPath.map { PathText.withoutPrivatePrefix(URL(fileURLWithPath: $0.hasPrefix("/") ? $0 : ctx.cwd + "/" + $0).standardizedFileURL.path) }
+        let derivedData = inv.derivedDataPath.map { PathText.withoutPrivatePrefix(URL(fileURLWithPath: $0.isAbsolutePath ? $0 : ctx.cwd + "/" + $0).standardizedFileURL.path) }
         let arena = Arena.forContainer(container, derivedDataPath: derivedData, derivedDataRoot: ctx.derivedDataRoot)
         let ref = Scheme.BuildableReference(blueprintIdentifier: schemeName, buildableName: schemeName, blueprintName: schemeName,
                                             referencedContainer: "container:")
         var scheme = Scheme.autocreated(for: ref, isTestBundle: false, isRunnable: false)
         scheme.name = schemeName
         var plan = Plan(container: container, scheme: scheme, actions: actions, targets: [], configuration: inv.configuration ?? "Debug",
-                        overrides: overrides, xcconfig: inv.xcconfig.map { ($0, $0.hasPrefix("/") ? $0 : ctx.cwd + "/" + $0) },
+                        overrides: overrides, xcconfig: inv.xcconfig.map { ($0, $0.isAbsolutePath ? $0 : ctx.cwd + "/" + $0) },
                         arena: arena, runDestination: runDestination)
         // Package test runs gather code coverage unless turned off.
         if actions.contains(where: { $0 == .test || $0 == .testWithoutBuilding || $0 == .buildForTesting }),

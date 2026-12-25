@@ -171,7 +171,7 @@ struct EditorFindBarView: View {
                 .frame(height: CGFloat(m.replaceRowHeight))
             }
         }
-        .background(c.content)
+        .background(c.glass(c.content))
         .onChange(of: bar.query) { _, _ in bar.refresh() }
         .onChange(of: bar.options) { _, _ in bar.refresh() }
         // After the bar is in the window (a focus request made while it is
@@ -257,7 +257,7 @@ struct EditorBanner: View {
             }
             .padding(.horizontal, 8)
             .frame(height: 28)
-            .background(c.content)
+            .background(c.glass(c.content))
             Hairline(color: c.separator)
         }
         .shellTarget("editor banner")

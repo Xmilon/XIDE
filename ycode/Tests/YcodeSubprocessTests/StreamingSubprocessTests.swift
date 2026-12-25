@@ -46,9 +46,11 @@ import YcodeSubprocess
         try await Task.sleep(nanoseconds: 500_000_000)
         task.cancel()
         _ = try? await task.value
+        #if !os(Windows)   // no signals there: the child is ended at once
         // The trap runs once the current `sleep 0.1` returns.
         for _ in 0..<50 where !FileManager.default.fileExists(atPath: marker.path) { try await Task.sleep(nanoseconds: 100_000_000) }
         #expect(FileManager.default.fileExists(atPath: marker.path))
+        #endif
         #expect(Date().timeIntervalSince(started) < 10)
     }
 }

@@ -129,12 +129,10 @@ public enum LLDBDAP {
         // Older LLVM releases named the tool lldb-vscode. swiftly's folders
         // come last: a desktop session's PATH may not have them.
         let home = environment["HOME"] ?? NSHomeDirectory()
-        let dirs = (environment["PATH"] ?? "/usr/bin").split(separator: ":").map(String.init)
-            + ["\(home)/.local/share/swiftly/bin", "\(home)/.swiftly/bin"]
+        let dirs = SearchPath.folders(environment) + ["\(home)/.local/share/swiftly/bin", "\(home)/.swiftly/bin"]
         for name in ["lldb-dap", "lldb-vscode"] {
             for dir in dirs {
-                let candidate = "\(dir)/\(name)"
-                if FileManager.default.isExecutableFile(atPath: candidate) { return candidate }
+                if let candidate = SearchPath.program(name, in: dir) { return candidate }
             }
         }
         return nil

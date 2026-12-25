@@ -3,6 +3,8 @@ import Foundation
 import Glibc
 #elseif canImport(Darwin)
 import Darwin
+#elseif os(Windows)
+import WinSDK
 #endif
 
 /// A pipe for a child's standard input, output or error whose two
@@ -31,6 +33,11 @@ public final class SpawnPipe: @unchecked Sendable {
 
     /// A pipe for the child's standard input (`childReads`) or for its output or error.
     public init(childReads: Bool) throws {
+        #if os(Windows)
+        // Not inheritable: `Process` gives the child an inheritable copy of its end alone, under a lock.
+        let pipe = Pipe()
+        (fileHandleForReading, fileHandleForWriting) = (pipe.fileHandleForReading, pipe.fileHandleForWriting)
+        #else
         var fds: [Int32] = [-1, -1]
         #if canImport(Glibc)
         // Atomic: no other thread's spawn can catch the descriptors without the flag.
@@ -43,6 +50,7 @@ public final class SpawnPipe: @unchecked Sendable {
         #endif
         fileHandleForReading = FileHandle(fileDescriptor: fds[0], closeOnDealloc: true)
         fileHandleForWriting = FileHandle(fileDescriptor: fds[1], closeOnDealloc: true)
+        #endif
         self.childReads = childReads
     }
 
@@ -72,9 +80,26 @@ public final class SpawnPipe: @unchecked Sendable {
 
     /// True when both descriptors are still open and close-on-exec (for tests).
     public var isCloseOnExec: Bool {
+        #if os(Windows)
+        [fileHandleForReading, fileHandleForWriting].allSatisfy {
+            var flags: DWORD = 0
+            return GetHandleInformation($0._handle, &flags) && flags & DWORD(HANDLE_FLAG_INHERIT) == 0
+        }
+        #else
         [fileHandleForReading, fileHandleForWriting].allSatisfy { fcntl($0.fileDescriptor, F_GETFD) & FD_CLOEXEC != 0 }
+        #endif
     }
 }
+
+/// What a pipe's end is read and written through: its C descriptor, or on
+/// Windows, where a `FileHandle` has none, the handle itself.
+#if os(Windows)
+public typealias StreamDescriptor = FileHandle
+extension FileHandle { public var streamDescriptor: FileHandle { self } }
+#else
+public typealias StreamDescriptor = Int32
+extension FileHandle { public var streamDescriptor: Int32 { fileDescriptor } }
+#endif
 
 extension Process {
     /// `runWithSignalsUnblocked()` for a child whose standard streams are

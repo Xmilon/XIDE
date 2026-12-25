@@ -164,7 +164,7 @@ public enum MinimapLandmarks {
     /// pointer's travel since the press, at the minimap's scale, so the box
     /// stays under the pointer (the minimap's own offset is the press's).
     public static func dragTop(startTop: Double, startPointer: Double, pointer: Double, scale: Double) -> Double {
-        startTop + (pointer - startPointer) / max(scale, 0.01)
+        startTop + (pointer - startPointer) / max(scale, 0.000_01)
     }
 
     /// The text's top that puts the document point under a click in the

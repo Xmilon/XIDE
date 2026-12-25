@@ -86,7 +86,7 @@ import YcodeBuild
         a.showClone()
         let m = try #require(a.clone)
         m.location = dir.path
-        m.address = dir.appendingPathComponent("missing").path
+        m.address = dir.appendingPathComponent("nowhere/missing").path   // not the folder it clones into: Git for Windows makes that first and then finds it
         await m.clone().value
         #expect(a.clone != nil)
         #expect(m.error?.isEmpty == false)
@@ -155,6 +155,7 @@ import YcodeBuild
         #expect(await first(BuildRequest(container: .project("/x.xcodeproj"), scheme: "x", destination: host, action: .clean)).0 == "reached the tool")
     }
 
+    #if !os(Windows)   // for the simulator, which is not on Windows
     @Test func toolsRootFindsTheScriptsFolder() throws {
         let dir = try temp()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -164,6 +165,7 @@ import YcodeBuild
         try "".write(to: dir.appendingPathComponent("scripts/ycode-ios-build-linux"), atomically: true, encoding: .utf8)
         #expect(ShellRemoteRun.toolsRoot(executable: bin.appendingPathComponent("ycode-ide").path).path == dir.path)
     }
+    #endif
 
 }
 

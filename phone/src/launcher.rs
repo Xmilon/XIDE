@@ -4,7 +4,7 @@
 use crate::{answered, control::{Any, Phone}, end, is_app, processes, program_folder, provider};
 use async_zip::{Compression, ZipDateTimeBuilder, ZipEntryBuilder, base::write::ZipFileWriter};
 use idevice::{Idevice, IdeviceError, IdeviceService, ReadWrite, RsdService, core_device::AppServiceClient, installation_proxy::InstallationProxyClient, provider::IdeviceProvider};
-use std::{borrow::Cow, collections::HashMap, os::unix::fs::MetadataExt, path::{Path, PathBuf}, pin::pin, time::Duration};
+use std::{borrow::Cow, collections::HashMap, path::{Path, PathBuf}, pin::pin, time::Duration};
 use tokio::{io::{AsyncWriteExt, stdout}, time::{Instant, sleep, timeout}};
 
 const XLAUNCHER: &str = "com.example.XLauncher";
@@ -214,8 +214,14 @@ fn app_processes(running: &[(u32, String)]) -> Vec<u32> {
 /// Without noted processes nothing is known, so the app counts as open.
 fn ended(noted: &[u32], running: &[(u32, String)]) -> bool { !noted.is_empty() && !running.iter().any(|(pid, _)| noted.contains(pid)) }
 
+#[cfg(unix)]
+fn mode(about: &std::fs::Metadata) -> u32 { std::os::unix::fs::MetadataExt::mode(about) }
+/// Windows does not note which files are programs, and iOS opens only those marked as such.
+#[cfg(windows)]
+fn mode(_: &std::fs::Metadata) -> u32 { 0o100755 }
+
 /// The app folder as an .ipa. Not compressed: the cable is fast.
-async fn pack(app: &Path) -> Result<Vec<u8>, Any> {
+pub async fn pack(app: &Path) -> Result<Vec<u8>, Any> {
     // Without a date the entries would have month 0, which not every reader takes.
     let date = ZipDateTimeBuilder::new().year(1980).month(1).day(1).build();
     let entry = |name: String, mode: u32| ZipEntryBuilder::new(name.into(), Compression::Stored).last_modification_date(date).unix_permissions(mode as u16);
@@ -228,7 +234,7 @@ async fn pack(app: &Path) -> Result<Vec<u8>, Any> {
             let item = item?;
             let (path, name) = (item.path(), format!("{inside}{}", item.file_name().to_str().ok_or(unreadable)?));
             let about = std::fs::metadata(&path)?;
-            if about.is_dir() { folders.push((path, name + "/")); } else { zip.write_entry_whole(entry(name, about.mode()), &std::fs::read(&path)?).await?; }
+            if about.is_dir() { folders.push((path, name + "/")); } else { zip.write_entry_whole(entry(name, mode(&about)), &std::fs::read(&path)?).await?; }
         }
     }
     Ok(zip.close().await?)
@@ -472,14 +478,16 @@ mod tests {
 
     #[tokio::test]
     async fn packs_an_app_and_reads_its_names() {
-        use std::os::unix::fs::PermissionsExt;
         let top = std::env::temp_dir().join(format!("xide-pack-{}", uuid::Uuid::new_v4()));
         let app = top.join("My App.app");
         std::fs::create_dir_all(app.join("Sub")).unwrap();
         std::fs::write(app.join("Info.plist"), "<plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>com.me.a</string><key>CFBundleName</key><string>Mine</string></dict></plist>").unwrap();
         for (name, mode) in [("My App", 0o755), ("Sub/data", 0o644)] {
             std::fs::write(app.join(name), name).unwrap();
-            std::fs::set_permissions(app.join(name), PermissionsExt::from_mode(mode)).unwrap();
+            #[cfg(unix)]
+            std::fs::set_permissions(app.join(name), std::os::unix::fs::PermissionsExt::from_mode(mode)).unwrap();
+            #[cfg(windows)]
+            let _ = mode;
         }
         let (read, ipa) = (App::at(&format!("{}/", app.display())), pack(&app).await);
         std::fs::remove_dir_all(top).unwrap();
@@ -488,7 +496,7 @@ mod tests {
         let zip = async_zip::base::read::mem::ZipFileReader::new(ipa.unwrap()).await.unwrap();
         let mode = |name: &str| zip.file().entries().iter().find(|e| e.filename().as_str().unwrap() == name).and_then(|e| e.unix_permissions());
         assert_eq!(mode("Payload/My App.app/My App"), Some(0o100755));
-        assert_eq!(mode("Payload/My App.app/Sub/data"), Some(0o100644));
+        assert_eq!(mode("Payload/My App.app/Sub/data"), Some(if cfg!(windows) { 0o100755 } else { 0o100644 }));
         assert_eq!(mode("Payload/My App.app/Sub/"), Some(0o40755));
         let mut text = String::new();
         let at = zip.file().entries().iter().position(|e| e.filename().as_str().unwrap().ends_with("data")).unwrap();

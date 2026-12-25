@@ -17,10 +17,20 @@ import YcodeIDECore
 struct SettingsPalette {
     let dark: Bool
 
-    init(_ scheme: ColorScheme) { dark = scheme == .dark }
+    private let tint: ThemeTint?
+
+    @MainActor init(_ scheme: ColorScheme) {
+        dark = scheme == .dark
+        tint = dark ? ShellPreferences.shared.tint : nil
+    }
 
     func color(_ pair: SettingsPaletteHex.Pair) -> Color {
         let v = dark ? pair.dark : pair.light
+        if let tint {
+            let (r, g, b) = (Double((v >> 16) & 0xFF), Double((v >> 8) & 0xFF), Double(v & 0xFF))
+            // The palette's only strong colours are its accents.
+            return max(r, g, b) - min(r, g, b) > 60 ? tint.accent ?? tint.color(r, g, b) : tint.color(r, g, b)
+        }
         return Color(.sRGB, red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
     }
 

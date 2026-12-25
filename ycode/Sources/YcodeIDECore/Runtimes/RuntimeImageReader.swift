@@ -7,6 +7,7 @@
 // holding the volume's files. Portable.
 
 import Foundation
+import YcodeSubprocess
 
 public protocol RuntimeImageReader: Sendable {
     var title: String { get }
@@ -27,10 +28,7 @@ public struct SevenZipImageReader: RuntimeImageReader {
     public static func find(environment: [String: String] = ProcessInfo.processInfo.environment) -> String? {
         if let t = environment["YCODE_7Z"], !t.isEmpty { return t }
         for name in ["7zz", "7z"] {
-            for dir in (environment["PATH"] ?? "/usr/bin:/bin").split(separator: ":") {
-                let p = "\(dir)/\(name)"
-                if FileManager.default.isExecutableFile(atPath: p) { return p }
-            }
+            if let p = SearchPath.find(name, environment: environment) { return p }
         }
         return nil
     }

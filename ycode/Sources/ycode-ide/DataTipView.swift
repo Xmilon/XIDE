@@ -65,7 +65,7 @@ enum DataTipHover {
             guard let c, let tips else { return }
             if tips.frame(origin: CGPoint(x: c.left, y: c.top), revision: c.buffer.textRevision) { schedule(c, tips) }
         }
-        #if os(Linux)
+        #if !os(macOS)
         c.connection?.setTimer(tips, after: tips.frameInterval, fire: fire)
         #else
         DispatchQueue.main.asyncAfter(deadline: .now() + tips.frameInterval) { MainActor.assumeIsolated { fire() } }

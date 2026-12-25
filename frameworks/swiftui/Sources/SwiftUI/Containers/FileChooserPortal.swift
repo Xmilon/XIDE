@@ -1,3 +1,4 @@
+#if !os(Windows) // no D-Bus there
 import Foundation
 import OVDBus
 #if OPENVIEWS_RENAMED
@@ -207,3 +208,4 @@ final class FileChooserPortal {
         for h in handlers { h(2, [:]) }
     }
 }
+#endif

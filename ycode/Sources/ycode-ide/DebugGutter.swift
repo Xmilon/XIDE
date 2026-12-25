@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import YcodeIDECore
 import YcodeIDEShell
-#if os(Linux)
+#if !os(macOS)
 import OVPlatform
 #endif
 
@@ -49,7 +49,7 @@ enum DebugGutter {
         }
     }
 
-    #if os(Linux)
+    #if !os(macOS)
     /// ⌘-click (the Super key) on a breakpoint in the gutter opens its
     /// editor. True when the click was one.
     static func commandClick(_ p: CGPoint, modifiers m: KeyModifiers, controller c: SourceEditorController, model: WorkspaceShellModel) -> Bool {

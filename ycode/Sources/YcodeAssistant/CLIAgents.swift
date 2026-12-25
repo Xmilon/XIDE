@@ -306,7 +306,7 @@ public struct CLIToolLocator: Sendable {
     public init(environment: [String: String] = ProcessInfo.processInfo.environment,
                 home: String = FileManager.default.homeDirectoryForCurrentUser.path,
                 isExecutable: @escaping @Sendable (String) -> Bool = { FileManager.default.isExecutableFile(atPath: $0) }) {
-        searchPath = (environment["PATH"] ?? "").split(separator: ":").map(String.init)
+        searchPath = environment["PATH"] == nil && environment["Path"] == nil ? [] : SearchPath.folders(environment)
         self.home = home
         self.isExecutable = isExecutable
     }
@@ -316,6 +316,9 @@ public struct CLIToolLocator: Sendable {
         var f = ["/opt/homebrew/bin", "/usr/local/bin", "\(home)/.local/bin", "\(home)/bin", "\(home)/.npm-global/bin",
                  "\(home)/.bun/bin", "\(home)/.volta/bin", "\(home)/.claude/local", "\(home)/.codex/bin", "\(home)/.antigravity/bin",
                  "/usr/bin"]
+        #if os(Windows)
+        f += ["\(home)/AppData/Roaming/npm", "\(home)/AppData/Local/Programs/claude"]
+        #endif
         // nvm installs: newest Node version first.
         let nvm = "\(home)/.nvm/versions/node"
         if let versions = try? FileManager.default.contentsOfDirectory(atPath: nvm) {
@@ -331,8 +334,12 @@ public struct CLIToolLocator: Sendable {
         }
         var seen = Set<String>()
         for dir in searchPath + usualFolders() where seen.insert(dir).inserted {
+            #if os(Windows)
+            if let p = SearchPath.program(name, in: dir) { return URL(fileURLWithPath: p) }
+            #else
             let p = (dir as NSString).appendingPathComponent(name)
             if isExecutable(p) { return URL(fileURLWithPath: p) }
+            #endif
         }
         return nil
     }
@@ -376,7 +383,7 @@ public struct CLIAgentProvider: AgentAttachable {
         var env = ProcessInfo.processInfo.environment
         if let token = attachment?.mcp?.token, agent == .codex { env[CLIAgentKind.mcpTokenVariable] = token }
         if let dir = executable?.deletingLastPathComponent().path {
-            env["PATH"] = ([dir] + (env["PATH"].map { [$0] } ?? ["/usr/bin:/bin"])).joined(separator: ":")
+            env["PATH"] = ([dir] + SearchPath.folders(env)).joined(separator: SearchPath.separator)
         }
         env["NO_COLOR"] = "1"
         return env

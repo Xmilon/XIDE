@@ -85,11 +85,7 @@ public enum OpenQuicklySDK {
     }
 
     static func which(_ tool: String) -> String? {
-        for dir in (ProcessInfo.processInfo.environment["PATH"] ?? "").split(separator: ":") {
-            let p = "\(dir)/\(tool)"
-            if FileManager.default.isExecutableFile(atPath: p) { return p }
-        }
-        return nil
+        SearchPath.find(tool)
     }
 
     // MARK: Candidates
@@ -227,7 +223,7 @@ public enum OpenQuicklySDK {
             let base = Array((root as NSString).pathComponents.suffix(2))
             while let rel = walker.nextObject() as? String, out.count < headerBudget {
                 guard rel.hasSuffix(".h") else { continue }
-                let crumbs = base + (rel as NSString).deletingLastPathComponent.split(separator: "/").map(String.init)
+                let crumbs = base + (rel as NSString).deletingLastPathComponent.split(whereSeparator: { $0 == "/" || $0 == "\\" }).map(String.init)   // Windows lists with backslashes
                 out.append(FuzzyMatch.Candidate(title: (rel as NSString).lastPathComponent, detail: crumbs.joined(separator: " › "),
                                                 path: root + "/" + rel, kind: .file, groupPath: crumbs, isSDK: true))
             }

@@ -4,6 +4,9 @@ import Foundation
 #if canImport(CoreGraphics)
 import CoreGraphics
 #endif
+#if os(Windows)
+import WinSDK
+#endif
 
 // The SDL3 back end (09-open-design.md §4): windows on X11 or Wayland
 // (whichever SDL picks; `SDL_VIDEO_DRIVER=x11|wayland` forces one), pointer,
@@ -21,7 +24,8 @@ import CoreGraphics
 // file descriptor) is watched by a dispatch source on the main queue, so the
 // run loop can sleep in the main run loop and wake for either window-system
 // input or main-queue work (main-actor tasks). Without that descriptor it
-// polls in 10 ms slices.
+// polls in 10 ms slices. On Windows it waits for the thread's messages and the
+// main queue's event together.
 
 /// The loaded SDL3 function table.
 @MainActor
@@ -230,6 +234,8 @@ public final class SDLWindow: PlatformWindow {
         bytes.withUnsafeMutableBytes { raw in
             guard let src = sdl.CreateSurfaceFrom(Int32(frame.width), Int32(frame.height), SDL_PIXELFORMAT_RGBA32,
                                                   raw.baseAddress, Int32(frame.width * 4)) else { return }
+            // As they are, also where a pop-up's corners are transparent.
+            _ = sdl.SetSurfaceBlendMode(src, 0)   // SDL_BLENDMODE_NONE
             _ = sdl.BlitSurface(src, nil, dst, nil)
             sdl.DestroySurface(src)
         }
@@ -313,7 +319,23 @@ extension SDLWindow: PlatformWindowDecorations {
     public func setFullscreen(_ fullscreen: Bool) {
         guard !isClosed else { return }
         _ = sdl.SetWindowFullscreen(handle, fullscreen)
+        #if os(Windows)
+        if !fullscreen { roundCorners() } // SDL took them away
+        #endif
     }
+
+    #if os(Windows)
+    /// Windows 11 gives a window without the system's frame round corners and a shadow only when asked:
+    /// the shadow comes with a frame that reaches at least one pixel into the content.
+    func roundCorners() {
+        guard !isDecorated, let hwnd = sdl.GetPointerProperty(sdl.GetWindowProperties(handle), "SDL.window.win32.hwnd", nil) else { return }
+        var preference = DWMWCP_ROUND
+        _ = DwmSetWindowAttribute(hwnd.assumingMemoryBound(to: HWND__.self), DWORD(DWMWA_WINDOW_CORNER_PREFERENCE.rawValue),
+                                  &preference, DWORD(MemoryLayout.size(ofValue: preference)))
+        var frame = MARGINS(cxLeftWidth: 0, cxRightWidth: 0, cyTopHeight: 0, cyBottomHeight: 1)
+        _ = DwmExtendFrameIntoClientArea(hwnd.assumingMemoryBound(to: HWND__.self), &frame)
+    }
+    #endif
 
     /// The region at an SDL window coordinate.
     func hitRegion(x: Int32, y: Int32) -> WindowHitRegion {
@@ -365,6 +387,13 @@ final class SDLVulkanSurface: PlatformVulkanSurface {
         unsafeBitCast(sdl.Vulkan_GetVkGetInstanceProcAddr(), to: UnsafeMutableRawPointer?.self)
     }
 
+    var waylandHandles: (display: UnsafeMutableRawPointer, surface: UnsafeMutableRawPointer)? {
+        let p = sdl.GetWindowProperties(window)
+        guard let d = sdl.GetPointerProperty(p, "SDL.window.wayland.display", nil),
+              let s = sdl.GetPointerProperty(p, "SDL.window.wayland.surface", nil) else { return nil }
+        return (d, s)
+    }
+
     func createSurface(instance: UnsafeMutableRawPointer) throws -> UInt64 {
         var surface: VkSurfaceKHR?
         guard sdl.Vulkan_CreateSurface(window, OpaquePointer(instance), nil, &surface), let surface else {
@@ -405,6 +434,27 @@ final class SDLClipboard: PlatformClipboard {
     var hasText: Bool { sdl.HasClipboardText() }
 }
 
+#if os(Windows)
+/// The event libdispatch signals when the main queue has work: the one Foundation's run loop waits for.
+@MainActor private let mainQueueEvent: HANDLE? = {
+    typealias Get = @convention(c) () -> HANDLE?
+    guard let dispatch = GetModuleHandleA("dispatch.dll"),
+          let get = GetProcAddress(dispatch, "_dispatch_get_main_queue_handle_4CF") else { return nil }
+    return unsafeBitCast(get, to: Get.self)()
+}()
+
+/// SDL's call for each event, before it is queued.
+private let sizingWatch: SDL_EventFilter = { backend, event in
+    if let backend, let event, event.pointee.type == UInt32(SDL_EVENT_WINDOW_EXPOSED.rawValue), event.pointee.window.data1 == 1 {
+        let bits = UInt(bitPattern: backend)
+        MainActor.assumeIsolated {
+            Unmanaged<SDLBackend>.fromOpaque(UnsafeMutableRawPointer(bitPattern: bits)!).takeUnretainedValue().sizing()
+        }
+    }
+    return true
+}
+#endif
+
 /// The SDL3 back end.
 @MainActor
 public final class SDLBackend: PlatformBackend {
@@ -435,6 +485,10 @@ public final class SDLBackend: PlatformBackend {
         _ = sdl.SetHint("SDL_MOUSE_TOUCH_EVENTS", "0")
         _ = sdl.SetHint("SDL_QUIT_ON_LAST_WINDOW_CLOSE", "0")
         _ = sdl.SetHint("SDL_APP_NAME", "OpenViews")
+        #if os(Windows)
+        // As in other apps, the click that brings a window to the front also does its work.
+        _ = sdl.SetHint("SDL_MOUSE_FOCUS_CLICKTHROUGH", "1")
+        #endif
         // Text fields draw an input method's uncommitted text themselves
         // (marked text at the caret) and leave the candidate list to the
         // input method. Without this, SDL's X11 driver asks XIM for no
@@ -452,6 +506,9 @@ public final class SDLBackend: PlatformBackend {
         if driver == "x11" { _ = sdl.SetHint("SDL_FRAMEBUFFER_ACCELERATION", "0") }
         clipboard = SDLClipboard(sdl: sdl)
         syntheticType = sdl.RegisterEvents(1)
+        #if os(Windows)
+        defer { _ = sdl.AddEventWatch(sizingWatch, Unmanaged.passUnretained(self).toOpaque()) }
+        #endif
         // R10: desktop settings (environment, settings file, portal, SDL's
         // system theme); changes arrive as `.settingsChanged`.
         let reader = DesktopSettingsReader()
@@ -506,7 +563,7 @@ public final class SDLBackend: PlatformBackend {
             // Not focusable: the parent keeps the keyboard and the host
             // routes keys to its pop-ups (on X11 without a window manager the
             // focus otherwise fell to the root window when a pop-up closed).
-            var pflags = OV_SDL_WINDOW_POPUP_MENU | OV_SDL_WINDOW_NOT_FOCUSABLE
+            var pflags = OV_SDL_WINDOW_POPUP_MENU | OV_SDL_WINDOW_NOT_FOCUSABLE | OV_SDL_WINDOW_TRANSPARENT
             if configuration.highPixelDensity { pflags |= OV_SDL_WINDOW_HIGH_PIXEL_DENSITY }
             guard let h = sdl.CreatePopupWindow(parent.handle, Int32((configuration.popupOrigin.x / k).rounded()),
                                                 Int32((configuration.popupOrigin.y / k).rounded()),
@@ -531,6 +588,9 @@ public final class SDLBackend: PlatformBackend {
         let w = SDLWindow(sdl: sdl, handle: h, vulkan: configuration.vulkan, backend: self)
         w.rememberTitle(configuration.title)
         w.isDecorated = configuration.decorated
+        #if os(Windows)
+        w.roundCorners()
+        #endif
         // Window systems that measure windows in pixels (X11) get the size in
         // points scaled to the display.
         if abs(w.pointsPerCoordinate - 1) > 0.01 { w.setSize(configuration.size) }
@@ -549,6 +609,7 @@ public final class SDLBackend: PlatformBackend {
     // MARK: Waiting
 
     private func watchDisplay(of w: SDLWindow) {
+        #if !os(Windows) // no descriptor there, see sleep(until:)
         guard displaySource == nil else { return }
         let fd = w.displayFileDescriptor
         guard fd >= 0 else { return }
@@ -569,9 +630,41 @@ public final class SDLBackend: PlatformBackend {
         let timer = Timer(timeInterval: 86_400, repeats: true) { _ in }
         RunLoop.main.add(timer, forMode: .default)
         keepAlive = timer
+        #endif
     }
 
+    #if os(Windows)
+    /// A turn of the app, set by its run loop. Windows keeps the thread inside SDL's PumpEvents
+    /// while a window is moved or sized; the app goes on from SDL's calls out of there.
+    var turnWhileSizing: (@MainActor () -> Void)?
+    private var isSizing = false
+
+    fileprivate func sizing() {
+        guard !isSizing else { return }
+        isSizing = true
+        defer { isSizing = false }
+        turnWhileSizing?()
+    }
+
+    /// Sleeps until there is input or main-queue work, or until `deadline`.
+    /// shortcut: 0.1 s at most, as a Foundation `Timer` does not end this wait; it can be that much late.
+    private func sleep(until deadline: TimeInterval?) {
+        let seconds = min(mainQueueEvent == nil ? 0.01 : 0.1, max(0, (deadline ?? .infinity) - now))
+        var event = mainQueueEvent
+        let end = MsgWaitForMultipleObjectsEx(event == nil ? 0 : 1, &event, DWORD((seconds * 1_000).rounded(.up)),
+                                              DWORD(QS_ALLINPUT), DWORD(MWMO_INPUTAVAILABLE))
+        // This wait took the signal, and the run loop that does the work looks for it too.
+        if end == WAIT_OBJECT_0, let event { SetEvent(event) }
+    }
+    #endif
+
     public func waitForEvents(until deadline: TimeInterval?) -> [PlatformEvent] {
+        #if os(Windows)
+        if isSizing {
+            _ = RunLoop.main.run(mode: .default, before: Date())
+            return drain(timesAreReliable: true)
+        }
+        #endif
         // Event times are when SDL read the events, not when they happened.
         // Events that queued while the app was busy (a long frame) all look
         // simultaneous: two quick clicks 0.1 ms apart. Times count as
@@ -581,13 +674,18 @@ public final class SDLBackend: PlatformBackend {
         if !out.isEmpty { return out }
         let waitStart = now
         if displaySource != nil {
-            let date = deadline.map { Date(timeIntervalSinceNow: max(0, $0 - now)) } ?? Date.distantFuture
+            // Once a second at least: SDL notes SIGTERM and SIGINT (logout, kill) only as a flag that nothing here waits for.
+            let date = Date(timeIntervalSinceNow: min(1, max(0, (deadline ?? .infinity) - now)))
             _ = RunLoop.main.run(mode: .default, before: date)
         } else {
+            #if os(Windows)
+            sleep(until: deadline)
+            #else
             // No descriptor to watch: wait for SDL in slices, serving the main
             // queue between them.
             let remaining = deadline.map { max(0, $0 - now) } ?? 0.01
             _ = sdl.WaitEventTimeout(nil, Int32(min(10, max(0, remaining * 1_000)).rounded(.up)))
+            #endif
             _ = RunLoop.main.run(mode: .default, before: Date())
         }
         out = drain(timesAreReliable: now - waitStart > 0.001 || now - lastDrain < Self.busyGap)
@@ -604,8 +702,16 @@ public final class SDLBackend: PlatformBackend {
         eventTimesAreReliable = timesAreReliable
         defer { lastDrain = now }
         var out: [PlatformEvent] = []
-        sdl.PumpEvents()
         var e = SDL_Event()
+        #if os(Windows)
+        if isSizing { // SDL is pumping already
+            while sdl.PeepEvents(&e, 1, SDL_GETEVENT, UInt32(SDL_EVENT_FIRST.rawValue), UInt32(SDL_EVENT_LAST.rawValue)) == 1 {
+                if let p = translate(&e) { out.append(p) }
+            }
+            return out
+        }
+        #endif
+        sdl.PumpEvents()
         while sdl.PollEvent(&e) {
             if let p = translate(&e) { out.append(p) }
         }
@@ -686,7 +792,7 @@ public final class SDLBackend: PlatformBackend {
 
     // swiftlint:disable:next cyclomatic_complexity function_body_length
     private func translate(_ e: inout SDL_Event) -> PlatformEvent? {
-        let type = e.type
+        let type = SDL_EventType.RawValue(e.type) // Int32 on Windows, else UInt32
         let t = Double(e.common.timestamp) / 1e9
         switch type {
         case SDL_EVENT_QUIT.rawValue:
@@ -744,10 +850,9 @@ public final class SDLBackend: PlatformBackend {
                 dx = -dx
                 dy = -dy
             }
-            let precise = dx.rounded() != dx || dy.rounded() != dy
-            // A wheel notch scrolls 10 points (our choice; open in 06 §3).
+            let step = wheel.step(dx: dx, dy: dy, at: t)
             return .scroll(ScrollEvent(window: w.id, location: w.toPoints(x: e.wheel.mouse_x, y: e.wheel.mouse_y),
-                                       delta: CGSize(width: dx * 10, height: dy * 10), isPrecise: precise,
+                                       delta: step.delta, isPrecise: step.isPrecise,
                                        timestamp: t))
         case SDL_EVENT_FINGER_DOWN.rawValue, SDL_EVENT_FINGER_MOTION.rawValue, SDL_EVENT_FINGER_UP.rawValue,
              SDL_EVENT_FINGER_CANCELED.rawValue:
@@ -765,7 +870,7 @@ public final class SDLBackend: PlatformBackend {
                                          location: CGPoint(x: Double(e.tfinger.x) * s.width,
                                                            y: Double(e.tfinger.y) * s.height),
                                          button: 1, isPressed: phase == .down || phase == .moved, timestamp: t))
-        case syntheticType:
+        case SDL_EventType.RawValue(syntheticType):
             return synthetic.removeValue(forKey: Int(e.user.code))
         default:
             return nil
@@ -785,7 +890,7 @@ public final class SDLBackend: PlatformBackend {
             let (x, y) = w.toCoordinates(p.location)
             switch p.phase {
             case .down, .up:
-                e.type = (p.phase == .down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP).rawValue
+                e.type = UInt32((p.phase == .down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP).rawValue)
                 e.button.timestamp = ts
                 e.button.windowID = w.id
                 e.button.button = UInt8(max(1, p.button))
@@ -794,7 +899,7 @@ public final class SDLBackend: PlatformBackend {
                 e.button.x = x
                 e.button.y = y
             case .moved, .cancelled:
-                e.type = SDL_EVENT_MOUSE_MOTION.rawValue
+                e.type = UInt32(SDL_EVENT_MOUSE_MOTION.rawValue)
                 e.motion.timestamp = ts
                 e.motion.windowID = w.id
                 e.motion.state = p.isPressed ? 1 : 0
@@ -802,7 +907,7 @@ public final class SDLBackend: PlatformBackend {
                 e.motion.y = y
             }
         case .key(let k):
-            e.type = (k.isDown ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP).rawValue
+            e.type = UInt32((k.isDown ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP).rawValue)
             e.key.timestamp = ts
             e.key.windowID = k.window
             e.key.key = Self.keycode(k.key)
@@ -825,6 +930,8 @@ public final class SDLBackend: PlatformBackend {
     }
 
     public func openExternally(_ url: URL) -> Bool { sdl.OpenURL(url.absoluteString) }
+
+    private var wheel = WheelSteps()
 
     /// B6-OPENVIEWS: system cursors, made once each and kept.
     private var cursorHandles: [PlatformCursor: OpaquePointer] = [:]

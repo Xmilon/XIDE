@@ -97,7 +97,12 @@ public struct PackageResolver: Sendable {
 
     /// Package identity: the lowercased last URL/path component without `.git`.
     public static func identity(of location: String) -> String {
+        #if os(Windows)
+        // A repository on disk: `swift package dump-package` names it C:\...\Name.
+        var last = location.split(whereSeparator: { $0 == "/" || $0 == "\\" }).last.map(String.init) ?? location
+        #else
         var last = location.split(separator: "/").last.map(String.init) ?? location
+        #endif
         if last.hasSuffix(".git") { last.removeLast(4) }
         return last.lowercased()
     }

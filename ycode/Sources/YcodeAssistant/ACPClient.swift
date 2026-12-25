@@ -100,10 +100,12 @@ public final class ACPConnection: @unchecked Sendable {
     public private(set) var agentCapabilities: AnyJSON?
 
     /// Over two file descriptors (tests run an agent in process).
-    public init(readFrom input: Int32, writeTo output: Int32, handlers: ACPClientHandlers) {
+    public init(readFrom input: StreamDescriptor, writeTo output: StreamDescriptor, handlers: ACPClientHandlers) {
         // A write to an agent that has exited fails (EPIPE) instead of
         // ending Ycode.
+        #if !os(Windows)
         signal(SIGPIPE, SIG_IGN)
+        #endif
         self.handlers = handlers
         peer = JSONRPCPeer { data in FDWriter.write(output, data) }
         install()
@@ -120,7 +122,7 @@ public final class ACPConnection: @unchecked Sendable {
         var env = environment ?? ProcessInfo.processInfo.environment
         env["NO_COLOR"] = "1"
         // Node-based agents need `node` next to them.
-        env["PATH"] = ([executable.deletingLastPathComponent().path] + (env["PATH"].map { [$0] } ?? ["/usr/bin:/bin"])).joined(separator: ":")
+        env["PATH"] = ([executable.deletingLastPathComponent().path] + SearchPath.folders(env)).joined(separator: SearchPath.separator)
         p.environment = env
         // Close-on-exec pipes (`SpawnPipe`): with `Pipe`s, a child another
         // thread starts at the same moment can hold the agent's input open.
@@ -131,7 +133,7 @@ public final class ACPConnection: @unchecked Sendable {
         defer { [toAgent, fromAgent, errors].forEach { $0.closeChildEnd() } }
         // Unblocked signals, so that `close()` can stop the agent.
         try p.runWithSignalsUnblocked()
-        self.init(readFrom: fromAgent.parentEnd.fileDescriptor, writeTo: toAgent.parentEnd.fileDescriptor, handlers: handlers)
+        self.init(readFrom: fromAgent.parentEnd.streamDescriptor, writeTo: toAgent.parentEnd.streamDescriptor, handlers: handlers)
         lock.withLock { process = p }
         errors.parentEnd.readabilityHandler = { [weak self] h in
             let d = h.availableData
@@ -168,7 +170,7 @@ public final class ACPConnection: @unchecked Sendable {
             switch method {
             case "fs/read_text_file":
                 return {
-                    guard let path = params?["path"]?.string, path.hasPrefix("/") else { throw JSONRPCError.invalidParams("path must be absolute") }
+                    guard let path = params?["path"]?.string, path.isAbsolutePath else { throw JSONRPCError.invalidParams("path must be absolute") }
                     var text = try await h.readTextFile(path)
                     if let line = params?["line"]?.int, line > 1 || params?["limit"]?.int != nil {
                         let lines = text.components(separatedBy: "\n")
@@ -179,7 +181,7 @@ public final class ACPConnection: @unchecked Sendable {
                 }
             case "fs/write_text_file":
                 return {
-                    guard let path = params?["path"]?.string, path.hasPrefix("/"), let content = params?["content"]?.string else {
+                    guard let path = params?["path"]?.string, path.isAbsolutePath, let content = params?["content"]?.string else {
                         throw JSONRPCError.invalidParams("fs/write_text_file needs an absolute path and content")
                     }
                     guard try await h.writeTextFile(path, content) else {

@@ -2,6 +2,7 @@ import Foundation
 import YcodePlist
 import YcodeProject
 import YcodeSettings
+import YcodeSubprocess
 
 /// What the project editor shows, computed from the project model. See
 /// `specs/ide/project-editor.md`.
@@ -221,7 +222,7 @@ public struct ProjectEditorModel {
         var rows: [InfoRow] = []
         let file = r.settings["INFOPLIST_FILE"]
         if !file.isEmpty {
-            let url = file.hasPrefix("/") ? URL(fileURLWithPath: file)
+            let url = file.isAbsolutePath ? URL(fileURLWithPath: file)
                 : proj.projectDirectory(xcodeprojURL: xcodeprojURL).appendingPathComponent(file)
             if let data = try? Data(contentsOf: url), let doc = try? PropertyListDocument(data: data), case .dictionary(let d) = doc.root {
                 for e in d { rows.append(InfoRow(key: e.key, type: e.value.typeName, value: e.value.summary)) }
@@ -238,7 +239,7 @@ public struct ProjectEditorModel {
         guard let r = resolve(target: name, configuration: configuration) else { return [] }
         let file = r.settings["CODE_SIGN_ENTITLEMENTS"]
         guard !file.isEmpty else { return [] }
-        let url = file.hasPrefix("/") ? URL(fileURLWithPath: file) : proj.projectDirectory(xcodeprojURL: xcodeprojURL).appendingPathComponent(file)
+        let url = file.isAbsolutePath ? URL(fileURLWithPath: file) : proj.projectDirectory(xcodeprojURL: xcodeprojURL).appendingPathComponent(file)
         guard let data = try? Data(contentsOf: url), let doc = try? PropertyListDocument(data: data), case .dictionary(let d) = doc.root else { return [] }
         return d.map(\.key)
     }

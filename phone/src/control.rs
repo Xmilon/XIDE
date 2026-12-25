@@ -31,6 +31,8 @@ pub struct Input {
     down: Vec<(u8, Point)>,
     /// The screen as H.264 over RTP, for serve; commands throw it away.
     pub video: Arc<UdpSocketHandle>,
+    /// The iPhone's sound, for serve too.
+    pub audio: Arc<UdpSocketHandle>,
     pub ssrc: u32,
     pub size: (u32, u32),
 }
@@ -66,12 +68,13 @@ impl Phone {
             // iOS ignores touches from a computer that is not also watching the screen.
             let stream = stream::start_screen_media_stream(&mut self.adapter, &mut self.services, 1).await?;
             // Pictures nobody reads pile up in memory: throw them away.
-            let (video, audio) = (Arc::new(stream.video_udp), stream.audio_udp);
+            let (video, audio) = (Arc::new(stream.video_udp), Arc::new(stream.audio_udp));
             if !self.watching {
                 let video = video.clone();
                 tokio::spawn(async move { while video.recv().await.is_ok() {} });
+                let audio = audio.clone();
+                tokio::spawn(async move { while audio.recv().await.is_ok() {} });
             }
-            tokio::spawn(async move { while audio.recv().await.is_ok() {} });
             sleep(Duration::from_millis(300)).await; // until iOS accepts the new input devices
             self.input = Some(Input {
                 touch: UniversalHidServiceClient::connect_rsd(&mut self.adapter, &mut self.services).await?,
@@ -81,6 +84,7 @@ impl Phone {
                 touched: false,
                 down: Vec::new(),
                 video,
+                audio,
                 ssrc: stream.ssrc,
                 size: stream.size,
             });
@@ -330,9 +334,14 @@ impl Phone {
 const IMAGE: &str = "https://github.com/doronz88/DeveloperDiskImage/raw/refs/heads/main/PersonalizedImages/Xcode_iOS_DDI_Cryptex";
 const IMAGE_FILES: [&str; 5] = ["BuildManifest.plist", "Image.dmg", "Image.dmg.trustcache", "Image.dmg.cryptex_info", "Image.dmg.root_hash"];
 
+/// The folder for the user's programs' data.
+fn data_folder() -> Result<String, std::env::VarError> {
+    if cfg!(windows) { std::env::var("LOCALAPPDATA") } else { Ok(format!("{}/.local/share", std::env::var("HOME")?)) }
+}
+
 /// The folder with Apple's developer image, downloaded the first time.
 async fn developer_image() -> Result<String, Any> {
-    let data = std::env::var("XDG_DATA_HOME").ok().filter(|d| !d.is_empty()).map_or(format!("{}/.local/share", std::env::var("HOME")?), |d| d);
+    let data = std::env::var("XDG_DATA_HOME").ok().filter(|d| !d.is_empty()).unwrap_or(data_folder()?);
     let folder = format!("{data}/xide/developer-image");
     tokio::fs::create_dir_all(&folder).await?;
     for name in IMAGE_FILES {
@@ -367,9 +376,10 @@ pub async fn ready(adapter: &mut AdapterHandle, services: &mut RsdHandshake) -> 
 /// One run at a time: the iPhone has one screen and one connection for touches. The same lock as XLauncher's tools, so that
 /// they and XIDE take turns. Without `wait`, None when someone else has it.
 pub async fn lock(wait: bool) -> Result<Option<File>, Any> {
-    let folder = std::path::Path::new(&std::env::var("HOME")?).join(".local/share/xlauncher-tools");
+    let folder = std::path::Path::new(&data_folder()?).join("xlauncher-tools");
     std::fs::create_dir_all(&folder)?;
-    let file = File::options().create(true).append(true).open(folder.join("phone.lock"))?;
+    // Windows locks only a file that is also open for reading.
+    let file = File::options().create(true).read(true).append(true).open(folder.join("phone.lock"))?;
     if wait { return Ok(Some(tokio::task::spawn_blocking(move || file.lock().map(|_| file)).await??)); }
     Ok(file.try_lock().ok().map(|_| file))
 }

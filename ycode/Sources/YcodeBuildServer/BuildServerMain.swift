@@ -2,6 +2,7 @@ import Foundation
 import YcodeDebug
 import YcodeWorkspace
 import YcodeXcodebuild
+import YcodeSubprocess
 
 /// The command line of the build server (`ycode-bsp`, `ycode bsp`):
 ///
@@ -75,7 +76,7 @@ public enum BuildServerMain {
             FileHandle.standardError.write(Data(usage.utf8))
             return 2
         }
-        let url = URL(fileURLWithPath: path.hasPrefix("/") ? path : FileManager.default.currentDirectoryPath + "/" + path).standardizedFileURL
+        let url = URL(fileURLWithPath: path.isAbsolutePath ? path : FileManager.default.currentDirectoryPath + "/" + path).standardizedFileURL
         if o.command == "config" { return writeConfig(url, o) }
         if o.command == "sample" {
             do {
@@ -112,7 +113,7 @@ public enum BuildServerMain {
     public static func makeModel(_ url: URL, _ o: Options) throws -> IndexModel {
         let env = ProcessInfo.processInfo.environment
         var root = o.derivedDataRoot ?? env["YCODE_DERIVED_DATA"] ?? BuildContext.defaultDerivedDataRoot()
-        if !root.hasPrefix("/") { root = FileManager.default.currentDirectoryPath + "/" + root }
+        if !root.isAbsolutePath { root = FileManager.default.currentDirectoryPath + "/" + root }
         root = URL(fileURLWithPath: root).standardizedFileURL.path
         var configuration = o.configuration
         if configuration == nil, let s = o.scheme { configuration = IndexModel.configuration(ofScheme: s, in: url) }
@@ -175,7 +176,7 @@ public enum BuildServerMain {
             FileHandle.standardError.write(Data("ycode-bsp args: name a file\n".utf8))
             return 2
         }
-        let path = URL(fileURLWithPath: file.hasPrefix("/") ? file : FileManager.default.currentDirectoryPath + "/" + file).standardizedFileURL.path
+        let path = URL(fileURLWithPath: file.isAbsolutePath ? file : FileManager.default.currentDirectoryPath + "/" + file).standardizedFileURL.path
         let targetID = o.target.flatMap { name in model.graph.targets.first { $0.name == name }?.id }
         guard let r = model.arguments(for: path, targetID: targetID) else {
             FileHandle.standardError.write(Data("ycode-bsp args: \(path) is not in any target\n".utf8))
@@ -209,7 +210,7 @@ public enum BuildServerMain {
         if let c = o.configuration { argv += ["--configuration", c] }
         if let d = o.destination { argv += ["--destination", d] }
         if let r = o.derivedDataRoot {
-            argv += ["--derived-data", r.hasPrefix("/") ? r : FileManager.default.currentDirectoryPath + "/" + r]
+            argv += ["--derived-data", r.isAbsolutePath ? r : FileManager.default.currentDirectoryPath + "/" + r]
         }
         let dir = URL(fileURLWithPath: o.output ?? url.deletingLastPathComponent().path)
         do {

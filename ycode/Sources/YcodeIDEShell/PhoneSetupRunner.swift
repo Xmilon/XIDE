@@ -8,6 +8,10 @@ import Foundation
 import FoundationNetworking
 #endif
 import Observation
+#if os(Windows)
+import YcodeIOSKit
+#endif
+import YcodeSubprocess
 
 /// Where the setup keeps its tools, for this user only.
 public enum SetupTools {
@@ -27,17 +31,23 @@ public enum SetupTools {
     /// PATH with the setup's tools: its xtool comes first, because it is
     /// there only when the user's was missing or too old; its Swift last.
     static func path(_ environment: [String: String]) -> String {
+        #if os(Windows)
+        return SearchPath.folders(environment).joined(separator: ";")   // winget puts what it installs on the path
+        #else
         let tools = folder(environment), old = environment["PATH"] ?? "/usr/bin:/bin"
         let parts = old.split(separator: ":").map(String.init).filter { !$0.hasPrefix(tools) }
         return ([tools + "/bin"] + parts + [tools + "/swift/usr/bin"]).joined(separator: ":")
+        #endif
     }
 
     /// Makes the tools known to XIDE and to everything it starts.
     public static func adopt() {
+        #if !os(Windows)
         let environment = ProcessInfo.processInfo.environment
         setenv("PATH", path(environment), 1)
         // xtool is an AppImage; without FUSE it has to unpack itself.
         if !FileManager.default.fileExists(atPath: "/dev/fuse") { setenv("APPIMAGE_EXTRACT_AND_RUN", "1", 1) }
+        #endif
     }
 
     /// swift.org's download for a system (`/etc/os-release`). Red Hat's is the
@@ -100,7 +110,16 @@ public enum SetupTools {
         }.max { $0.1 < $1.1 }?.0
     }
 
+    /// Xcode as the archive that only a Mac opens, and not as a `.xip`.
+    static func hasOnlyAEA(in folder: String) -> Bool {
+        let names = ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).filter { $0.hasPrefix("Xcode") }
+        return names.contains { $0.hasSuffix(".aea") } && !names.contains { $0.contains(".xip") }
+    }
+
     static func downloads(_ environment: [String: String]) -> String {
+        #if os(Windows)
+        if let folder = WindowsTools.downloads { return folder }
+        #endif
         let home = environment["HOME"] ?? NSHomeDirectory()
         let config = (environment["XDG_CONFIG_HOME"] ?? home + "/.config") + "/user-dirs.dirs"
         let line = (try? String(contentsOfFile: config, encoding: .utf8))?.split(separator: "\n").first { $0.hasPrefix("XDG_DOWNLOAD_DIR=") }
@@ -119,13 +138,15 @@ public final class PhoneSetupRunner {
     /// 0 to 1 during a download.
     public private(set) var progress: Double?
 
-    /// Opens Apple's page; types the sign-in command into the terminal. The app sets them.
+    /// The sign-in card, over the whole window.
+    public let signIn: XtoolSignIn
+
+    /// Opens Apple's page. The app sets it.
     @ObservationIgnored public var openLink: (URL) -> Void = { _ in }
-    @ObservationIgnored public var typeInTerminal: (String) -> Void = { _ in }
     /// Everything is there.
     @ObservationIgnored public var onFinish: () -> Void = {}
 
-    nonisolated static let xcodePage = URL(string: "https://developer.apple.com/download/all/?q=Xcode%2027.1")
+    nonisolated static let xcodePage = URL(string: "https://developer.apple.com/download/all/?q=Xcode%2027.2")
     static let launcher = URL(string: "https://github.com/Xmilon/XLauncher/releases/latest/download/XLauncher.ipa")
 
     @ObservationIgnored private var work: Task<Void, Never>?
@@ -139,6 +160,8 @@ public final class PhoneSetupRunner {
         self.environment = environment.merging(["PATH": SetupTools.path(environment)]) { $1 }
         commands = PhoneRun(environment: self.environment)
         commands.patience = .infinity
+        signIn = XtoolSignIn(environment: self.environment)
+        signIn.onSignedIn = { [weak self] in Task { _ = await self?.look() } }
     }
 
     public func show(_ s: PhoneSetup) { if !isRunning { setup = s } }
@@ -192,16 +215,19 @@ public final class PhoneSetupRunner {
                         try await tool(["xtool", "sdk", "install", xip], "Preparing the iOS SDK. This takes a while.")
                     } else {
                         if asked.insert(.sdk).inserted, let page = Self.xcodePage { openLink(page) }
-                        try await wait("Waiting for Xcode in your Downloads folder")
+                        try await wait(SetupTools.hasOnlyAEA(in: SetupTools.downloads(environment))
+                            ? "The Xcode file in your Downloads folder is an .aea file. XIDE needs the .xip file."
+                            : "Waiting for Xcode in your Downloads folder")
                         continue
                     }
                 case .account:
-                    if asked.insert(.account).inserted, let xtool = ShellToolchain.locate("xtool", environment: environment) {
-                        typeInTerminal("'\(xtool)' auth login --mode password")
-                    }
-                    try await wait("Waiting for your sign-in in the terminal")
+                    if asked.insert(.account).inserted { signIn.open() }
+                    try await wait("Waiting for your sign-in")
                     continue
                 case .iphone:
+                    #if os(Windows)
+                    if asked.insert(.iphone).inserted { await openAppleDevices() }
+                    #endif
                     try await wait("Waiting for the iPhone")
                     continue
                 case .xlauncher:
@@ -228,14 +254,16 @@ public final class PhoneSetupRunner {
         }
     }
 
+    func say(_ text: String) { note = text }
+
     private func wait(_ text: String) async throws {
         note = text
         try await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
     }
 
-    private func tool(_ args: [String], _ text: String) async throws {
+    func tool(_ args: [String], _ text: String) async throws {
         note = text
-        guard let path = args[0].hasPrefix("/") ? args[0] : ShellToolchain.locate(args[0], environment: environment) else {
+        guard let path = args[0].isAbsolutePath ? args[0] : args[0] == "xtool" ? XtoolBuild.tool(environment) : ShellToolchain.locate(args[0], environment: environment) else {
             throw PhoneRun.Failure.message("\(args[0]) was not found in PATH.")
         }
         try await commands.once([path] + args.dropFirst(), failure: "This step did not work:") { [weak self] in self?.note = $0 }
@@ -243,6 +271,7 @@ public final class PhoneSetupRunner {
 
     // MARK: Steps
 
+    #if !os(Windows)
     private func installSystemPackages() async throws {
         let environment = environment
         guard let command = SetupTools.systemInstall({ ShellToolchain.locate($0, environment: environment) != nil }) else {
@@ -279,6 +308,7 @@ public final class PhoneSetupRunner {
         try? FileManager.default.removeItem(atPath: folder + "/swift")
         try FileManager.default.moveItem(atPath: new, toPath: folder + "/swift")
     }
+    #endif
 
     private func installLauncher(_ udid: String) async throws {
         guard let url = Self.launcher else { return }

@@ -40,7 +40,7 @@ struct PreviewEditorSplit<Content: View>: View {
 
     /// The live iPhone takes the previews' place while it is on.
     @ViewBuilder var side: some View {
-        #if os(Linux)
+        #if !os(macOS)
         if model.phone.isShown { PhoneMirrorView(phone: model.phone, model: model) } else { PreviewCanvasView(canvas: canvas) }
         #else
         PreviewCanvasView(canvas: canvas)
@@ -67,8 +67,10 @@ struct PreviewCanvasView: View {
     }
 
     /// The canvas's backdrop: a little darker than the editor.
-    static func background(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(.sRGB, red: 0.13, green: 0.13, blue: 0.14) : Color(.sRGB, red: 0.95, green: 0.95, blue: 0.96)
+    @MainActor static func background(_ scheme: ColorScheme) -> Color {
+        let c = ShellColors(scheme)
+        if let theme = c.theme { return c.glass(theme.color(33, 33, 36)) }
+        return scheme == .dark ? Color(.sRGB, red: 0.13, green: 0.13, blue: 0.14) : Color(.sRGB, red: 0.95, green: 0.95, blue: 0.96)
     }
 }
 

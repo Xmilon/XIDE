@@ -1,6 +1,7 @@
 import Foundation
 import YcodePlist
 import YcodeProject
+import YcodeSubprocess
 
 /// Capabilities the editor can add: each is entitlement keys (in the
 /// target's .entitlements file) and/or build settings. See
@@ -46,7 +47,7 @@ extension ProjectEditorModel {
     /// The target's entitlements file: from `CODE_SIGN_ENTITLEMENTS`.
     public func entitlementsURL(target: String, configuration: String) -> URL? {
         guard let path = resolve(target: target, configuration: configuration)?.settings["CODE_SIGN_ENTITLEMENTS"], !path.isEmpty else { return nil }
-        return path.hasPrefix("/") ? URL(fileURLWithPath: path) : proj.projectDirectory(xcodeprojURL: xcodeprojURL).appendingPathComponent(path)
+        return path.isAbsolutePath ? URL(fileURLWithPath: path) : proj.projectDirectory(xcodeprojURL: xcodeprojURL).appendingPathComponent(path)
     }
 
     func entitlements(target: String, configuration: String) -> [PropertyListEntry] {

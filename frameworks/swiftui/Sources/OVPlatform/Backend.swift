@@ -79,6 +79,8 @@ public protocol PlatformVulkanSurface: AnyObject {
     /// window system refuses.
     func createSurface(instance: UnsafeMutableRawPointer) throws -> UInt64
     func destroySurface(_ surface: UInt64, instance: UnsafeMutableRawPointer)
+    /// The window's `wl_display` and `wl_surface`; nil on other window systems.
+    var waylandHandles: (display: UnsafeMutableRawPointer, surface: UnsafeMutableRawPointer)? { get }
     /// Creates an instance and a surface, asks every device whether it can
     /// present to it, and tears both down: a self-test of the surface path.
     func probe() -> VulkanProbeResult

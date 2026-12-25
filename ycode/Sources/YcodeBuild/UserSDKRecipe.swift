@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// Building for an Apple simulator on Linux with the user's own SDK copy
 /// (`scripts/ycode-ios-build-linux`'s recipe, `docs/beta7/b7-simtest.md`):
@@ -73,9 +74,8 @@ public struct UserSDKRecipe: Equatable, Sendable {
         }
         let cache = environment["XDG_CACHE_HOME"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
             ?? URL(fileURLWithPath: environment["HOME"] ?? NSHomeDirectory()).appendingPathComponent(".cache")
-        let candidates = [executable?.deletingLastPathComponent().appendingPathComponent("ycode-sdk-macros"),
-                          cache.appendingPathComponent("ycode/sdk-macros/release/ycode-sdk-macros")]
-        return candidates.compactMap { $0 }.first { fm.isExecutableFile(atPath: $0.path) }
+        let folders = [executable?.deletingLastPathComponent(), cache.appendingPathComponent("ycode/sdk-macros/release")]
+        return folders.lazy.compactMap { $0.flatMap { SearchPath.program("ycode-sdk-macros", in: $0.path) } }.first.map { URL(fileURLWithPath: $0) }
     }
 
     /// The compiler flags that load `plugin` and, next to it, the relay for
@@ -84,8 +84,7 @@ public struct UserSDKRecipe: Equatable, Sendable {
     public static func macroPluginArguments(plugin: String?) -> [String] {
         guard let plugin else { return [] }
         var flags = ["-load-plugin-executable", plugin + "#" + macroPluginModules.joined(separator: ",")]
-        let relay = (plugin as NSString).deletingLastPathComponent + "/ycode-foundation-macros"
-        if FileManager.default.isExecutableFile(atPath: relay) {
+        if let relay = SearchPath.program("ycode-foundation-macros", in: (plugin as NSString).deletingLastPathComponent) {
             flags += ["-load-plugin-executable", relay + "#FoundationMacros"]
         }
         return flags

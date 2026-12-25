@@ -44,7 +44,7 @@ under the content says why the last step failed.
 
 | Stage | Content | Buttons |
 |---|---|---|
-| Credentials | "Sign in with your Apple Account"; *Apple Account:* field (placeholder "Email or Phone Number"); *Password:* secure field ("Required"); a note that the password is sent only to Apple as a cryptographic proof and never stored; a note that Apple can change or restrict these private services and that a separate Apple Account should be used for development; the "Anisette Server" heading, disclosure text, *Server:* field (it starts with `http://127.0.0.1:6971`, §4), a warning line under it for a known Android-based server (§4.1), and the acknowledgement checkbox (§4). | Cancel, Sign In (default) |
+| Credentials | "Sign in with your Apple Account"; *Account email:* field (placeholder "Email or Phone Number"); *Password:* secure field ("Required"); a note that the password is sent only to Apple as a cryptographic proof and never stored; a note that Apple can change or restrict these private services and that a separate Apple Account should be used for development; the "Anisette Server" heading, disclosure text, *Server:* field (it starts with `http://127.0.0.1:6971`, §4), a warning line under it for a known Android-based server (§4.1), and the acknowledgement checkbox (§4). | Cancel, Sign In (default) |
 | Code | "Two-Factor Authentication"; "Enter the verification code from a device signed in to this Apple Account." (or "…to your trusted phone number." after a text message); a centred code field ("6-digit code"); a "Send Code by Text Message" link while the code went to devices. | Cancel, Continue (default) |
 | Working | a small spinner and "Signing in…", "Verifying…" or "Reading your teams…". | Cancel |
 

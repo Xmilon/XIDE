@@ -6,8 +6,8 @@ import YcodeSyntax
 /// The minimap's rows (`MinimapRows`; `editor-area.md` G.3, row 116): one
 /// per visual row of the text, broken where the editor breaks it
 /// (+Wrap.swift), in the tokens' roles. A line's bars are made when the
-/// minimap first draws it and kept until the text, the wrap width or the
-/// highlighting changes, so opening a long file costs only the rows in view
+/// minimap first draws it and kept until the text, the line's rows or the
+/// highlighting change, so opening a long file costs only the rows in view
 /// (row 136).
 extension SourceEditorController {
     typealias MinimapBars = [[MinimapRows.Bar<SyntaxTokenKind.Role?>]]
@@ -25,13 +25,16 @@ extension SourceEditorController {
 
     /// The bars of line `n`, one array per visual row.
     func minimapBars(line n: Int) -> MinimapBars {
-        let key = [buffer.textRevision, wrapColumns ?? 0, layout.tabWidth, highlightGeneration, wrap.indents ? 1 : 0]
+        let key = linesKey
         if minimapCache?.key != key { minimapCache = (key, [:]) }
-        if let rows = minimapCache?.lines[n] { return rows }
+        // Another width changes only the lines that wrap otherwise.
+        let starts = rowStarts(n)
+        let indent = starts.isEmpty ? 0 : Int((rowIndent(n, row: 1) / max(1, layout.advance)).rounded())
+        if let c = minimapCache?.lines[n], c.starts == starts, c.indent == indent { return c.rows }
         var chars: [Character] = []
         var keys: [SyntaxTokenKind.Role?] = []
         var joins: [Bool] = []
-        for r in layout.displayLine(n, in: buffer).runs {
+        for r in displayLine(n).runs {
             // White space inside a comment or a string keeps its bar.
             let joined = r.role != nil
             for ch in r.text {
@@ -40,10 +43,8 @@ extension SourceEditorController {
                 joins.append(joined)
             }
         }
-        let starts = rowStarts(n)
-        let indent = starts.isEmpty ? 0 : Int((rowIndent(n, row: 1) / max(1, layout.advance)).rounded())
         let rows = MinimapRows.rows(chars: chars, keys: keys, joins: joins, starts: starts, indent: indent)
-        minimapCache?.lines[n] = rows
+        minimapCache?.lines[n] = (starts, indent, rows)
         return rows
     }
 }

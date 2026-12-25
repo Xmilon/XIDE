@@ -474,6 +474,10 @@ public struct RemoteSimulator: Sendable {
          "settings set target.enable-trampoline-support false"]
     }
 
+    #if os(Windows)
+    /// None: Ycode's simulator hosts are not offered on Windows.
+    public static func freeLoopbackPort() -> Int? { nil }
+    #else
     /// SOCK_STREAM as `socket` takes it on each platform.
     static var streamSocketType: Int32 {
         #if canImport(Glibc)
@@ -499,6 +503,7 @@ public struct RemoteSimulator: Sendable {
         guard named == 0 else { return nil }
         return Int(UInt16(bigEndian: addr.sin_port))
     }
+    #endif
 
     /// `YCODE-REMOTE-PID <n>`.
     public static func remotePID(_ line: String) -> Int? {
@@ -860,6 +865,9 @@ extension WorkspaceSession {
 
     /// True when a TCP connection to the loopback port succeeds.
     nonisolated static func portAccepts(_ port: Int) -> Bool {
+        #if os(Windows)
+        return false
+        #else
         let fd = socket(AF_INET, RemoteSimulator.streamSocketType, 0)
         guard fd >= 0 else { return false }
         defer { close(fd) }
@@ -868,6 +876,7 @@ extension WorkspaceSession {
         addr.sin_addr.s_addr = inet_addr("127.0.0.1")
         addr.sin_port = UInt16(port).bigEndian
         return withUnsafePointer(to: &addr) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } } == 0
+        #endif
     }
 }
 

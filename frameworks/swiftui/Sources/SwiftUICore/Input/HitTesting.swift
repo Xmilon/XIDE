@@ -97,36 +97,85 @@ package enum HitTesting {
 
     /// The chain from `root` to the deepest node drawing at `point`.
     package static func path(from root: ViewNode, at point: CGPoint, mirrorWidth: CGFloat?) -> [ViewNode]? {
-        hit(root, point, mirrorWidth)
+        let pass = root.graph.passCount
+        // Bounds are kept as they were laid out: not mirrored.
+        let unmirrored = CGPoint(x: mirrorWidth.map { $0 - point.x } ?? point.x, y: point.y)
+        var path: [ViewNode] = []
+        return hit(root, point, mirrorWidth, unmirrored, pass, &path) ? path : nil
     }
 
-    private static func isDrawingLeaf(_ node: ViewNode) -> Bool {
+    /// Where the node or anything in it can be hit, wherever its children are drawn; kept until the next pass, the only thing
+    /// that moves views. Too large is fine (what is disabled or suspended now counts), too small is not.
+    private static func bounds(of node: ViewNode, _ pass: Int) -> CGRect {
+        if node.hitBoundsPass == pass { return node.hitBounds }
+        let traits = Traits.of(node)
+        var out = CGRect.null
+        for c in node.children { out = out.union(bounds(of: c, pass)) }
+        let clips = traits.contains(.clips)
+        if clips || node.primitiveState is HitShapeState || isDrawingLeaf(node, checksStroke: false) {
+            let own = frame(of: node, mirrorWidth: nil) ?? .null
+            out = clips ? own : out.union(own)
+        }
+        node.hitBounds = out
+        node.hitBoundsPass = pass
+        return out
+    }
+
+    /// Which of the protocols hit testing asks for a view type conforms to.
+    private struct Traits: OptionSet {
+        let rawValue: UInt8
+        static let clips = Traits(rawValue: 1)
+        static let strokes = Traits(rawValue: 2)
+        static let modifies = Traits(rawValue: 4)
+        static let orders = Traits(rawValue: 8)
+
+        @MainActor static func of(_ node: ViewNode) -> Traits {
+            if let known = node.traits.hitTesting { return Traits(rawValue: known) }
+            var t: Traits = []
+            if node.view is any ClipsHitTesting { t.insert(.clips) }
+            if node.view is any StrokeOnlyDrawing { t.insert(.strokes) }
+            if node.view is any ModifierAccessing { t.insert(.modifies) }
+            if node.view is any ChildHitOrdering { t.insert(.orders) }
+            node.traits.hitTesting = t.rawValue
+            return t
+        }
+    }
+
+    private static func isDrawingLeaf(_ node: ViewNode, checksStroke: Bool = true) -> Bool {
         guard node.kind == .primitive, node.children.isEmpty, !node.lastLowered.isEmpty else { return false }
-        if let s = node.view as? any StrokeOnlyDrawing, s._drawsOnlyStroke { return false }
+        if checksStroke, Traits.of(node).contains(.strokes), let s = node.view as? any StrokeOnlyDrawing, s._drawsOnlyStroke { return false }
         return node.lastLowered.contains { n in !(n.behavior is EmptyLeaf) && !(n.behavior is SpacerLeaf) }
     }
 
-    private static func hit(_ node: ViewNode, _ p: CGPoint, _ mirror: CGFloat?) -> [ViewNode]? {
-        guard node.isAlive, !node.isSuspended else { return nil }
-        if node.view is any ClipsHitTesting {
-            guard let f = frame(of: node, mirrorWidth: mirror), f.contains(p) else { return nil }
+    /// Appends the chain from `node` down to what is hit; false if nothing is.
+    private static func hit(_ node: ViewNode, _ p: CGPoint, _ mirror: CGFloat?, _ unmirrored: CGPoint, _ pass: Int, _ path: inout [ViewNode]) -> Bool {
+        guard node.isAlive, !node.isSuspended else { return false }
+        // One point more, for the edges: the exact frames decide below.
+        guard bounds(of: node, pass).insetBy(dx: -1, dy: -1).contains(unmirrored) else { return false }
+        let traits = Traits.of(node)
+        if traits.contains(.clips) {
+            guard let f = frame(of: node, mirrorWidth: mirror), f.contains(p) else { return false }
         }
         let shape = node.primitiveState as? HitShapeState
-        if shape?.kind == .disabled { return nil }
-        var order = Array(node.children.reversed())
-        if node.children.count == 2,
+        if shape?.kind == .disabled { return false }
+        path.append(node)
+        var order = node.children
+        var frontFirst = false
+        if node.children.count == 2, traits.contains(.modifies),
            let m = (node.view as? any ModifierAccessing)?._anyModifier as? any LayerOrdering, m._secondaryIsBelow {
-            order = node.children
+            frontFirst = true
         }
-        if let o = node.view as? any ChildHitOrdering { order = o._hitOrder(node.children) }
-        for c in order {
-            if let path = hit(c, p, mirror) { return [node] + path }
+        if traits.contains(.orders), let o = node.view as? any ChildHitOrdering {
+            order = o._hitOrder(node.children)
+            frontFirst = true
         }
+        for i in order.indices where hit(order[frontFirst ? i : order.count - 1 - i], p, mirror, unmirrored, pass, &path) { return true }
         if shape?.kind == .contentShape || isDrawingLeaf(node),
            let f = frame(of: node, mirrorWidth: mirror), f.contains(p) {
-            return [node]
+            return true
         }
-        return nil
+        path.removeLast()
+        return false
     }
 }
 

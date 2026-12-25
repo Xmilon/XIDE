@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// Recently opened workspaces — projects, workspaces and package folders —
 /// newest first (`reference-ui-5.md` §3.2, L3). File ▸ Open Recent and the
@@ -94,7 +95,7 @@ public final class RecentProjects {
         // The real path, symbolic links resolved ("/tmp/…" shows as
         // "/private/tmp/…"; `editor-area.md` H.10, council row 169); the
         // path as stored when the folder is not there.
-        let folder = realFolder(url.deletingLastPathComponent().standardizedFileURL)
+        let folder = realFolder(url.standardizedFileURL.deletingLastPathComponent())
         let parts = folder.pathComponents  // ["/", "Volumes", "X", …]
         if parts.count >= 3, parts[1] == "Volumes" {
             return parts[2...].joined(separator: "/")
@@ -109,8 +110,12 @@ public final class RecentProjects {
     /// `resolvingSymlinksInPath` drops "/private" on macOS, the opposite
     /// of what the row shows), or `folder` itself when it cannot be.
     static func realFolder(_ folder: URL) -> URL {
+        #if os(Windows)
+        return folder.isRootFolder ? folder : folder.resolvingSymlinksInPath()   // Foundation spoils "C:/"
+        #else
         guard let p = realpath(folder.path, nil) else { return folder }
         defer { free(p) }
         return URL(fileURLWithPath: String(cString: p), isDirectory: true)
+        #endif
     }
 }

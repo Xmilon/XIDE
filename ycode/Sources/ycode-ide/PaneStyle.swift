@@ -10,6 +10,7 @@ import YcodeIDEShell
 
 extension ShellColors {
     private func rgb(_ light: (Double, Double, Double), _ dark: (Double, Double, Double)) -> Color {
+        if let theme { return theme.color(dark.0, dark.1, dark.2) }
         let v = self.dark ? dark : light
         return Color(.sRGB, red: v.0 / 255, green: v.1 / 255, blue: v.2 / 255)
     }

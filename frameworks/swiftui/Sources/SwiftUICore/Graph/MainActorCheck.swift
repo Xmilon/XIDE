@@ -1,5 +1,6 @@
 import Dispatch
 import Foundation
+import Synchronization
 
 /// Whether the caller runs on the main actor, without trapping.
 ///
@@ -15,8 +16,24 @@ package enum MainActorCheck {
         return true
     }()
 
+    #if canImport(Glibc)
+    /// The main thread once it has asked: `Thread.isMainThread` is a system
+    /// call here, and every read of an environment value asks.
+    private static let mainThread = Atomic<UInt>(0)
+    #endif
+
     package static var isCurrent: Bool {
+        #if canImport(Glibc)
+        let current = UInt(pthread_self())
+        if mainThread.load(ordering: .relaxed) == current { return true }
+        #endif
         _ = installed
-        return Thread.isMainThread || DispatchQueue.getSpecific(key: key) == 1
+        if Thread.isMainThread {
+            #if canImport(Glibc)
+            mainThread.store(current, ordering: .relaxed)
+            #endif
+            return true
+        }
+        return DispatchQueue.getSpecific(key: key) == 1
     }
 }

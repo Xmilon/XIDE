@@ -144,6 +144,11 @@ public struct FileSecretStore: SecretStore {
     }
 
     public func write(_ data: Data, for account: String) throws {
+        #if os(Windows)
+        // In the user's own folder, which other users cannot open.
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try data.write(to: fileURL(account), options: .atomic)
+        #else
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         chmod(directory.path, 0o700)
         let url = fileURL(account)
@@ -159,6 +164,7 @@ public struct FileSecretStore: SecretStore {
             unlink(tmp.path)
             throw SecretStoreError.file("Cannot save \(url.path): \(String(cString: strerror(errno)))")
         }
+        #endif
     }
 
     public func delete(_ account: String) throws {

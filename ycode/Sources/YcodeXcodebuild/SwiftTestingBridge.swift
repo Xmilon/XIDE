@@ -40,6 +40,10 @@ public enum SwiftTestingBridge {
     /// In the child: loads the bundle executable and prints one JSON record
     /// per line on stdout. Exit 0 also when the bundle has no swift-testing.
     public static func listMain(executable: String) async -> Int32 {
+        #if os(Windows)
+        FileHandle.standardError.write(Data("ycodebuild: test bundles cannot be loaded on Windows\n".utf8))
+        return 1
+        #else
         guard let handle = dlopen(executable, RTLD_NOW) else {
             FileHandle.standardError.write(Data("ycodebuild: cannot load \(executable): \(String(cString: dlerror()))\n".utf8))
             return 1
@@ -66,6 +70,7 @@ public enum SwiftTestingBridge {
         dup2(out, STDOUT_FILENO)
         for r in records.all { FileHandle.standardOutput.write(r + Data([0x0A])) }
         return 0
+        #endif
     }
 
     final class Box: @unchecked Sendable {

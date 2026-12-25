@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import YcodeIDECore
 import YcodeIDEShell
-#if !os(Linux)
+#if os(macOS)
 import AppKit
 #endif
 

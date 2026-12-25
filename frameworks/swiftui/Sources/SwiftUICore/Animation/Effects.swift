@@ -154,6 +154,7 @@ extension View {
 /// subtree gets `animation`, unless the transaction disables implicit
 /// animations.
 package struct UnconditionalAnimationModifier: PrimitiveModifier {
+    package static var _rewritesTransaction: Bool { true }
     package let animation: Animation?
 
     package func _transaction(_ transaction: Transaction, old: UnconditionalAnimationModifier?, node: ViewNode) -> Transaction {

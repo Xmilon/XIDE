@@ -341,7 +341,7 @@ public enum PreviewChild {
         }
         func exited(within seconds: TimeInterval) -> Bool {
             let deadline = Date().addingTimeInterval(seconds)
-            while p.isRunning && Date() < deadline { usleep(10_000) }
+            while p.isRunning && Date() < deadline { Thread.sleep(forTimeInterval: 0.01) }
             return !p.isRunning
         }
         var note = ""
@@ -359,6 +359,7 @@ public enum PreviewChild {
     }
 }
 
+#if !os(Windows)
 /// A running preview host (the Linux IDE's OpenViews host): one JSON
 /// request per line in, `YCODE-PREVIEW` reports out; no wait is unbounded
 /// (`requestTimeout`), and it ends with its parent.
@@ -453,3 +454,4 @@ public final class PreviewHostProcess: @unchecked Sendable {
         return nil
     }
 }
+#endif

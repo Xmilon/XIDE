@@ -3,7 +3,7 @@ import SwiftUI
 import YcodeIDECore
 
 /// Tooltips with the macOS IDE's timing (P-197, `specs/ui/control-states.md`
-/// §8, §8.1): 1.56 s to appear, a 350 ms hold after the pointer leaves, then
+/// §8, §8.1): 0.5 s to appear (macOS: 1.56), a 350 ms hold after the pointer leaves, then
 /// a 460 ms linear fade; moving straight onto another control swaps the
 /// tooltip once the hold is over. OpenViews' `help(_:)` draws them; this sets
 /// its timing from `TooltipTiming` (YcodeIDECore), the numbers the AppKit
@@ -11,9 +11,8 @@ import YcodeIDECore
 @MainActor
 enum ShellTooltips {
     static func apply() {
-        #if os(Linux)
-        guard TooltipTimings.delay != TooltipTiming.delay else { return }
-        TooltipTimings.delay = TooltipTiming.delay
+        #if !os(macOS)
+        TooltipTimings.delay = 0.5   // XIDE: the names of the buttons are how people find them
         TooltipTimings.hold = TooltipTiming.hold
         TooltipTimings.fade = TooltipTiming.fade
         // After a tooltip has faded out completely, the next control waits

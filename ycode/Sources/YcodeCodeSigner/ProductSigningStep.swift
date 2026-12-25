@@ -1,5 +1,6 @@
 import Foundation
 import YcodeSigning
+import YcodeSubprocess
 
 /// The work behind `ProductSigner.sign` (specs/ide/signing.md §10).
 struct ProductSigningStep {
@@ -154,7 +155,7 @@ struct ProductSigningStep {
         if let e = request.entitlements { return e }
         let path = setting("CODE_SIGN_ENTITLEMENTS")
         guard !path.isEmpty else { return nil }
-        let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : URL(fileURLWithPath: projectDir).appendingPathComponent(path)
+        let url = path.isAbsolutePath ? URL(fileURLWithPath: path) : URL(fileURLWithPath: projectDir).appendingPathComponent(path)
         guard let data = FileManager.default.contents(atPath: url.path) else {
             throw ProductSigningError("The file \u{201C}\(url.lastPathComponent)\u{201D} couldn\u{2019}t be opened because there is no such file. (CODE_SIGN_ENTITLEMENTS = \(path))")
         }

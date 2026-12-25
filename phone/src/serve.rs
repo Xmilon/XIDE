@@ -1,18 +1,19 @@
 //! `serve`: the iPhone's screen as live H.264 and its touch screen, on 127.0.0.1 for XIDE's phone panel. GET / says what is
 //! shown, /shot is a picture; WebSockets: /screen sends 1 byte type (1 decoder setup as avcC, 2 frame, 4 key frame), 8 bytes
-//! microseconds and the data (AVCC); /input takes {"t": "down"|"move"|"up", "x", "y"}, {"t": "text", "s"} and {"t": "key", "k"}.
+//! microseconds and the data (AVCC); /input takes {"t": "down"|"move"|"up", "x", "y"}, {"t": "text", "s"}, {"t": "key", "k"}
+//! and {"t": "sound", "on"}: the iPhone's sound plays here while someone watches /screen, unless that turned it off.
 
-use crate::{command::{Command, Point}, control::{Any, Phone, lock, upright}, h264, provider};
+use crate::{command::{Command, Point}, control::{Any, Phone, lock, upright}, h264, provider, sound};
 use base64::Engine;
-use idevice::{IdeviceService, core_device::{build_keyframe_request, hid::TouchscreenContact}, lockdown::LockdownClient, provider::IdeviceProvider};
+use idevice::{IdeviceService, core_device::{build_frame_ack, build_keyframe_request, build_liveness, build_rctl, hid::TouchscreenContact, is_rtcp, RtpPacket}, lockdown::LockdownClient, provider::IdeviceProvider, tcp::handle::UdpSocketHandle};
 use serde_json::{Value, json};
 use sha1::{Digest, Sha1};
-use std::{fs::File, io, sync::{Arc, Mutex}, time::Duration};
+use std::{fs::File, io, sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}}, time::Duration};
 use tokio::{
     io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader},
     net::{TcpListener, TcpStream},
     sync::{Notify, broadcast, mpsc, oneshot},
-    time::{Instant, sleep, timeout},
+    time::{Instant, sleep, sleep_until, timeout},
 };
 
 const CONFIG: u8 = 1;
@@ -34,6 +35,7 @@ struct Shared {
     config: Mutex<Option<Message>>,
     frames: broadcast::Sender<Message>,
     keyframe: Notify,
+    sound: AtomicBool,
     asks: mpsc::Sender<Ask>,
     start: Instant,
 }
@@ -43,8 +45,8 @@ pub async fn run(udid: &str, port: u16, stop: impl Future<Output = ()>) -> Resul
     let listener = TcpListener::bind(("127.0.0.1", port)).await?;
     let (asks, received) = mpsc::channel(256);
     let shared = Arc::new(Shared {
-        info: Mutex::new(json!({"device": null})), config: Mutex::new(None), frames: broadcast::channel(256).0,
-        keyframe: Notify::new(), asks, start: Instant::now(),
+        info: Mutex::new(json!({"device": null})), config: Mutex::new(None), frames: broadcast::channel(30).0,
+        keyframe: Notify::new(), sound: AtomicBool::new(true), asks, start: Instant::now(),
     });
     let serve = async {
         loop {
@@ -88,9 +90,12 @@ async fn watch(udid: &str, shared: &Shared, asks: &mut mpsc::Receiver<Ask>, mut 
         let about = about(&provider).await?;
         // Starting a stream ends the one of another run, and its touches with it.
         let _turn = lock(true).await?;
-        let mut phone = Phone::connect(&provider).await?;
+        // With limits: an iPhone that never answers would keep the lock, and every other run waiting, for good. The first
+        // one is long because it may load Apple's developer image.
+        let silent = |_| "The iPhone stopped answering.";
+        let mut phone = timeout(Duration::from_secs(120), Phone::connect(&provider)).await.map_err(silent)??;
         phone.watching = true;
-        phone.input().await?;
+        timeout(Duration::from_secs(15), phone.input()).await.map_err(silent)??;
         Ok::<_, Any>((phone, about))
     };
     let (mut phone, about) = tokio::select! { done = connect => done?, _ = stop.as_mut() => return Ok(()) };
@@ -103,7 +108,7 @@ async fn watch(udid: &str, shared: &Shared, asks: &mut mpsc::Receiver<Ask>, mut 
 async fn show(phone: &mut Phone, (name, model): (String, String), shared: &Shared, asks: &mut mpsc::Receiver<Ask>) -> Result<(), Any> {
     let screen = image::load_from_memory(&phone.screenshot().await?)?;
     let input = phone.input().await?;
-    let (video, ssrc, (width, height)) = (input.video.clone(), input.ssrc, input.size);
+    let (video, audio, ssrc, (width, height)) = (input.video.clone(), input.audio.clone(), input.ssrc, input.size);
     let sideways = screen.width() > screen.height();
     *shared.info.lock().unwrap() = json!({"device": name, "model": model, "width": width, "height": height,
         "scale": screen.width().max(screen.height()) as f64 / width.max(height) as f64,
@@ -111,14 +116,31 @@ async fn show(phone: &mut Phone, (name, model): (String, String), shared: &Share
     eprintln!("Showing {name}.");
     let mut frames = h264::Depacketizer::default();
     let (mut sender, mut wanted, mut asked) = (None, true, Instant::now());
+    let mut request = 0u8; // the iPhone may take one with the number of the last as a repeat, and ignore it
     let mut finger: Option<File> = None; // the lock, while a finger is down
+    // A mouse can move 8000 times a second: only its newest place goes to the iPhone, 120 times a second.
+    let (mut moved, mut sent) = (None, Instant::now());
+    let (mut pictured, mut heard) = (Instant::now(), Instant::now());
+    let speakers = sound::start();
+    // What a viewer reports to the iPhone. Without it the encoder drifts from the decoder: smeared pictures, and streams that stop.
+    let (mut base, mut newest, mut count) = (None, 0u16, 0u16);
+    let (mut reported, mut lively) = (Instant::now(), Instant::now());
     loop {
         tokio::select! {
-            // Even a still screen sends over 40 pictures a second, so a second of nothing means the stream is gone.
-            packet = timeout(Duration::from_secs(1), video.recv()) => {
-                // Also when another run ends: it stops every stream.
-                let packet = packet.map_err(|_| "The screen stream stopped.")??;
+            // A still screen soon sends no pictures, only a heartbeat every second: without that the stream is gone,
+            // also when another run ends: it stops every stream.
+            _ = sleep_until(heard + Duration::from_secs(3)) => return Err("The screen stream stopped.".into()),
+            Ok(packet) = audio.recv() => if shared.sound.load(Ordering::Relaxed) && shared.frames.receiver_count() > 0
+                && !is_rtcp(&packet.data) && let Some(rtp) = RtpPacket::parse(&packet.data) { let _ = speakers.try_send(rtp.payload.to_vec()); },
+            packet = video.recv() => {
+                let packet = packet?;
+                heard = Instant::now();
                 sender = Some(packet.source_port);
+                let rtp = (packet.data.len() >= 12 && !is_rtcp(&packet.data)).then(|| &packet.data[..]);
+                if let Some(p) = rtp {
+                    let sequence = u16::from_be_bytes([p[2], p[3]]);
+                    newest = sequence.wrapping_sub(*base.get_or_insert(sequence));
+                }
                 let now = shared.start.elapsed().as_micros() as u64;
                 match frames.push(&packet.data) {
                     Some(h264::Out::Config(config)) => {
@@ -127,36 +149,67 @@ async fn show(phone: &mut Phone, (name, model): (String, String), shared: &Share
                         *shared.config.lock().unwrap() = Some(message.clone());
                         let _ = shared.frames.send(message);
                     }
-                    Some(h264::Out::Frame { key, data }) => { wanted &= !key; let _ = shared.frames.send(message(if key { KEY } else { DELTA }, now, &data)); }
+                    Some(h264::Out::Frame { key, data }) => {
+                        pictured = Instant::now();
+                        count = count.wrapping_add(1);
+                        wanted &= !key;
+                        let _ = shared.frames.send(message(if key { KEY } else { DELTA }, now, &data));
+                        if let Some(p) = rtp { report(&video, packet.source_port, build_frame_ack(ssrc, u32::from_be_bytes([p[4], p[5], p[6], p[7]]))).await?; }
+                    }
                     None => wanted |= frames.waiting(),
                 }
             }
             _ = shared.keyframe.notified() => wanted = true,
+            _ = sleep_until(sent + Duration::from_micros(8300)), if moved.is_some() => {
+                if finger.is_some() { touch(phone, moved.take().unwrap(), true, sideways).await?; }
+                (moved, sent) = (None, Instant::now());
+            }
             Some(ask) = asks.recv() => match ask {
+                Ask::Touch { touching: true, at, first: false } => moved = Some(at),
                 Ask::Touch { touching, at, first } => {
+                    moved = None;
                     if first && finger.is_none() {
                         finger = lock(false).await?;
                         if finger.is_some() { phone.wake().await?; }
                     }
                     if finger.is_some() {
-                        let at = upright(at, sideways);
-                        let contact = TouchscreenContact { identity: 0, touching, x: at.raw_x(), y: at.raw_y() };
-                        phone.input().await?.touch.send_multitouch(&[contact], None).await?;
+                        touch(phone, at, touching, sideways).await?;
                         if !touching { finger = None; }
                     }
                 }
                 Ask::Text(text) => if lock(false).await?.is_some() { phone.run(Command::Paste(text)).await? },
                 Ask::Key(name) => if lock(false).await?.is_some() { phone.run(Command::parse(name)?).await? },
-                Ask::Shot(reply) => { let _ = reply.send(phone.screenshot().await.map_err(|e| e.to_string())); }
+                Ask::Shot(reply) => { let _ = reply.send(phone.screenshot().await.map_err(|e| e.to_string())); (pictured, heard) = (Instant::now(), Instant::now()); }
             },
         }
+        if let Some(port) = sender && reported.elapsed() >= Duration::from_millis(50) {
+            reported = Instant::now();
+            report(&video, port, build_rctl(ssrc, shared.start.elapsed().as_millis() as u16, count, newest)).await?;
+            if lively.elapsed() >= Duration::from_secs(1) {
+                lively = Instant::now();
+                report(&video, port, build_liveness(ssrc, "xide", &[])).await?;
+            }
+        }
+        // Someone waits for a picture while the screen is still: the iPhone ignores requests then, only a new stream sends one.
+        if wanted && pictured.elapsed() > Duration::from_millis(1500) { return Err("A still screen: starting the stream again for a picture.".into()); }
         // A new viewer, or a lost packet: the picture can only start again at a key frame. The iPhone ignores some requests,
         // so ask until one comes.
         if let Some(port) = sender && wanted && asked.elapsed() > Duration::from_millis(300) {
-            timeout(Duration::from_secs(2), video.send_to(port, build_keyframe_request(ssrc, "xide", ssrc, &[], 0))).await.map_err(|_| "The iPhone stopped answering.")??;
+            report(&video, port, build_keyframe_request(ssrc, "xide", ssrc, &[], request)).await?;
+            request = request.wrapping_add(1);
             asked = Instant::now();
         }
     }
+}
+
+async fn report(video: &UdpSocketHandle, port: u16, packet: Vec<u8>) -> Result<(), Any> {
+    Ok(timeout(Duration::from_secs(2), video.send_to(port, packet)).await.map_err(|_| "The iPhone stopped answering.")??)
+}
+
+async fn touch(phone: &mut Phone, at: Point, touching: bool, sideways: bool) -> Result<(), Any> {
+    let at = upright(at, sideways);
+    let contact = TouchscreenContact { identity: 0, touching, x: at.raw_x(), y: at.raw_y() };
+    Ok(phone.input().await?.touch.send_multitouch(&[contact], None).await?)
 }
 
 fn message(kind: u8, micros: u64, payload: &[u8]) -> Message {
@@ -241,6 +294,7 @@ async fn input(mut reader: impl AsyncRead + Unpin, shared: &Shared) -> Result<()
                 down = (t != "up").then_some(at);
                 Ask::Touch { touching: t != "up", at, first }
             }
+            "sound" => { shared.sound.store(m["on"] == true, Ordering::Relaxed); continue }
             "text" => Ask::Text(m["s"].as_str().unwrap_or("").into()),
             "key" => Ask::Key(match m["k"].as_str().unwrap_or("") { "home" => "home", "lock" => "lock", "volup" => "volume-up", "voldown" => "volume-down",
                 "return" => "key return", "backspace" => "key backspace", "tab" => "key tab", "esc" => "key esc",

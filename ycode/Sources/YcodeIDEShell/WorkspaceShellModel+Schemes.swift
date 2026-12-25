@@ -1,6 +1,8 @@
 import Foundation
 import Observation
+import YcodeBuild
 import YcodeIDECore
+import YcodeSubprocess
 import YcodeWorkspace
 
 /// The Linux window's scheme sheets (parity inventory L-155, P-114 –
@@ -50,8 +52,8 @@ extension WorkspaceShellModel {
         e.testTargetOf = { t in model.targetName(compiling: t.file) ?? URL(fileURLWithPath: t.file).deletingLastPathComponent().lastPathComponent }
         e.containerDirectory = s.url.flatMap { u in
             var c = u
-            while !["xcodeproj", "xcworkspace"].contains(c.pathExtension), c.path != "/" { c = c.deletingLastPathComponent() }
-            return c.path == "/" ? nil : c.deletingLastPathComponent()
+            while !["xcodeproj", "xcworkspace"].contains(c.pathExtension), !c.isRootFolder { c = c.deletingLastPathComponent() }
+            return c.isRootFolder ? nil : c.deletingLastPathComponent()
         }
         e.onSelect = { [weak sheets] a, t in
             sheets?.lastSelection = (a, t)
@@ -110,3 +112,15 @@ extension WorkspaceShellModel {
         setSchemeNames(session.model.schemeNames)
     }
 }
+
+#if os(Windows)
+extension WorkspaceShellModel {
+    /// Lists these destination groups in place of the ones the workspace opened
+    /// with (ShellRemoteRun+TV.swift has the version for simulator hosts).
+    public func replaceDestinationGroups(_ groups: [DestinationGroup]) {
+        session.model.destinationGroups = groups
+        destinations = groups.flatMap(\.destinations)
+        destination = destinations.first
+    }
+}
+#endif

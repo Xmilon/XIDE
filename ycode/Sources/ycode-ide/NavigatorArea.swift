@@ -18,7 +18,8 @@ struct NavigatorColumn: View {
         if model.assistant.isShown {
             AssistantColumn(model: model)   // AssistantPane.swift
         } else {
-        VStack(spacing: 0) {
+        // In a pane narrower than its toolbar the list still fills the pane.
+        VStack(alignment: .trailing, spacing: 0) {
             NavigatorToolbar(model: model)
             SelectorBar(selected: index) { i in
                 if let n = ShellNavigator.allCases.first(where: { $0.selectorIndex == i }) {
@@ -390,10 +391,13 @@ struct NavigatorOutlineRow: View {
         // The accent band only while the outline has the keyboard; grey once
         // an editor has it (navigators.md round 3 §1); the dragged rows keep
         // a grey band (P-042).
-        OutlineRowView(row: row, isSelected: isSelected || isDragged, colors: colors, toggle: { actions.toggle($0, $1) },
-                       isFocused: isFocused && !isDragged, rename: isRenaming ? project : nil)
-            .contentShape(Rectangle())
-            .onTapGesture { actions.click(row.id) }
+        Button { actions.click(row.id) } label: {
+            OutlineRowView(row: row, isSelected: isSelected || isDragged, colors: colors, toggle: { actions.toggle($0, $1) },
+                           isFocused: isFocused && !isDragged, rename: isRenaming ? project : nil)
+                .contentShape(Rectangle())
+        }
+            .rowHover(inset: 10)
+            .buttonStyle(MouseDownRowStyle())   // XIDE: at the press, not the release
             .contextMenu {
                 if let project {
                     ProjectRowContextMenu(model: project, row: row)   // ProjectNavigatorViews.swift
@@ -439,12 +443,15 @@ struct OutlineRowView: View {
         HStack(alignment: .top, spacing: 0) {
             Group {
                 if row.isExpandable {
-                    Image(systemName: row.isExpanded ? "chevron.down" : "chevron.right")
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(c.chevron)
-                        .frame(width: 13, height: CGFloat(WorkspaceChrome.rowHeight))
-                        .contentShape(Rectangle())
-                        .onTapGesture { toggle(row.id, !row.isExpanded) }
+                    // At the press too: the row's own press would win over a click.
+                    Button { toggle(row.id, !row.isExpanded) } label: {
+                        Image(systemName: row.isExpanded ? "chevron.down" : "chevron.right")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(c.chevron)
+                            .frame(width: 13, height: CGFloat(WorkspaceChrome.rowHeight))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(MouseDownRowStyle())
                 } else {
                     Color.clear.frame(width: 13, height: CGFloat(WorkspaceChrome.rowHeight))
                 }

@@ -32,6 +32,7 @@ struct XtoolBuildTests {
         #expect(XtoolBuild.destinationGroups(.package(plain)).isEmpty)
     }
 
+    #if !os(Windows)   // xide-ios has no build server
     @Test func completionKnowsTheSDKBeforeTheFirstBuild() throws {
         let dir = try folder(xtool: true), plain = try folder(xtool: false), file = dir + "/.bsp/xtool.json"
         defer { for d in [dir, plain] { try? FileManager.default.removeItem(atPath: d) } }
@@ -43,6 +44,7 @@ struct XtoolBuildTests {
         #expect(try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: file))) is [String: Any])
         #expect(!XtoolBuild.prepareLanguageServer(.package(dir)))   // never replaced
     }
+    #endif
 
     @Test func codeInAnotherLanguageIsAddedOnceAndReplacesNothing() throws {
         let dir = try folder(xtool: true), manifest = dir + "/Package.swift"
@@ -105,12 +107,14 @@ struct XtoolBuildTests {
         // An existing file stays as it is.
         guard case .refused = XtoolConvert.makeIOSProject(.package(dir), scheme: nil) else { Issue.record("not refused"); return }
         try FileManager.default.removeItem(atPath: file)
+        #if !os(Windows)   // Xcode projects are refused there
         // A project: its name and scheme, and what cannot be built.
         try "".write(toFile: dir + "/Podfile", atomically: true, encoding: .utf8)
         try "".write(toFile: dir + "/Main.storyboard", atomically: true, encoding: .utf8)
         guard case .made(_, let warnings) = XtoolConvert.makeIOSProject(.project(dir + "/My \"App\".xcodeproj"), scheme: "S: 1") else { Issue.record("not made"); return }
         #expect(warnings.count == 2)
         #expect(try text() == "version: 1\nproject: \"My \\\"App\\\".xcodeproj\"\nscheme: \"S: 1\"\n")
+        #endif
     }
 
     /// Live: `XIDE_XTOOL_PROJECT=<xtool project>` builds it as the IDE does.

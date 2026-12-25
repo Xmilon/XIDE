@@ -3,7 +3,7 @@ import SwiftUI
 import YcodeEditorKit
 import YcodeIDECore
 import YcodeIDEShell
-#if os(Linux)
+#if !os(macOS)
 import OVPlatform
 #endif
 
@@ -198,7 +198,7 @@ extension SourceEditorController: EditorFoldingTarget {
         return performFolding(selector)
     }
 
-    #if os(Linux)
+    #if !os(macOS)
     func handleFoldKey(_ e: KeyEvent) -> Bool {
         handleFoldKey(left: e.key == .leftArrow, right: e.key == .rightArrow,
                       control: e.modifiers.contains(.control) || e.modifiers.contains(.command),
@@ -266,7 +266,7 @@ extension SourceEditorController: EditorFoldingTarget {
     }
 
     private func scheduleFoldFrame() {
-        #if os(Linux)
+        #if !os(macOS)
         connection?.setTimer(folds.timerToken, after: Motion.frame) { [weak self] in self?.foldFrame() }
         #else
         DispatchQueue.main.asyncAfter(deadline: .now() + Motion.frame) { [weak self] in self?.foldFrame() }

@@ -1,5 +1,6 @@
 import Foundation
 import YcodeAssistant
+import YcodeSubprocess
 @testable import YcodeMCP
 
 /// The `ycode/` folder of this checkout.
@@ -65,7 +66,7 @@ let canBuildPackages: Bool = {
     p.arguments = ["swift", "--version"]
     p.standardOutput = FileHandle.nullDevice
     p.standardError = FileHandle.nullDevice
-    do { try p.run() } catch { return false }
+    do { try p.runWithSignalsUnblocked() } catch { return false }
     p.waitUntilExit()
     return p.terminationStatus == 0
 }()

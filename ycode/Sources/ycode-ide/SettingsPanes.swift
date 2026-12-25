@@ -21,7 +21,7 @@ struct GeneralSettingsPane: View {
     @State private var failure: String?
 
     /// The Test Parallelization row for the computer Ycode runs on.
-    #if os(Linux)
+    #if !os(macOS)
     static let hostTestingTitle = "Testing on My Computer"
     #else
     static let hostTestingTitle = "Testing on Mac"
@@ -30,7 +30,7 @@ struct GeneralSettingsPane: View {
     var body: some View {
         let _ = ShellPreferences.shared.revision
         SettingsForm {
-            #if os(Linux)
+            #if !os(macOS)
             SettingsSection("Language") {
                 CasePicker(title: "Interface language", selection: setting(\.language), target: "settings language", help: Self.languageHelp)
             }
@@ -38,7 +38,7 @@ struct GeneralSettingsPane: View {
             SettingsSection("Starting Points") {
                 CasePicker(title: "Restore open projects and workspaces", selection: setting(\.restoreWindows), target: "settings restore windows",
                            help: Self.restoreHelp)
-                #if os(Linux)
+                #if !os(macOS)
                 CheckRow(title: "Save files when closing", isOn: setting(\.saveWhenClosing), target: "settings save closing",
                          help: "Off: XIDE asks before it saves.")
                 #endif
@@ -88,7 +88,7 @@ struct GeneralSettingsPane: View {
             }
         }
         .fileExporter(isPresented: $exporting, document: exporting ? SettingsFile(data: (try? Preferences.shared.exportSettings()) ?? Data()) : nil,
-                      contentType: .json, defaultFilename: "Ycode Settings.json") { result in
+                      contentType: .json, defaultFilename: "\(ProductIdentity.name) Settings.json") { result in
             if case .failure(let e) = result { failure = "Could not export the settings: \(e.localizedDescription)" }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
@@ -121,7 +121,7 @@ struct GeneralSettingsPane: View {
 
     /// The help under Restore open projects and workspaces (the macOS
     /// IDE's text, with the desktop's own setting named).
-    #if os(Linux)
+    #if !os(macOS)
     static let restoreHelp = "Use System Setting reopens them, as the desktop restores its other apps' windows."
     #else
     static let restoreHelp = "Use System Setting reopens them unless \u{201C}Close windows when quitting an application\u{201D} is on in "
@@ -183,7 +183,7 @@ struct NavigationSettingsPane: View {
 
     // The modifier keys' names on the host's keyboard (on Linux ⌘ is Ctrl,
     // ⌥ Alt and ⌃ Super; ShortcutNotation).
-    #if os(Linux)
+    #if !os(macOS)
     static let option = "Alt", command = "Ctrl", control = "Super"
     #else
     static let option = "Option", command = "Command", control = "Control"

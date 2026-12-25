@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// The platform a product is signed for, from the SDK.
 public enum SigningPlatform: Equatable, Sendable {
@@ -167,10 +168,10 @@ public enum ProfileStore {
     /// Where profiles are installed: Xcode 16 and later keep them in
     /// `~/Library/Developer/Xcode/UserData/Provisioning Profiles`; earlier
     /// versions (and other tools) in `~/Library/MobileDevice/Provisioning Profiles`.
-    /// `YCODE_PROVISIONING_PROFILES` (folders separated by `:`) replaces both.
+    /// `YCODE_PROVISIONING_PROFILES` (folders separated as in PATH) replaces both.
     public static func directories(environment: [String: String] = ProcessInfo.processInfo.environment) -> [String] {
         if let list = environment["YCODE_PROVISIONING_PROFILES"] {
-            return list.split(separator: ":").map(String.init)
+            return list.split(separator: Character(SearchPath.separator)).map(String.init)
         }
         let home = environment["HOME"] ?? NSHomeDirectory()
         return [home + "/Library/Developer/Xcode/UserData/Provisioning Profiles",

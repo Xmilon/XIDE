@@ -171,7 +171,17 @@ public final class AgentModeModel {
     private func closeConnection() {
         connection?.close()
         connection = nil
-        if let folder { try? FileManager.default.removeItem(at: folder) }
+        if let folder {
+            #if os(Windows)
+            // A virus scanner may hold new files for a moment. The token in a file that still stays is of no use: its server has stopped.
+            for wait in [0, 0.05, 0.1, 0.2, 0.4] {
+                Thread.sleep(forTimeInterval: wait)
+                if (try? FileManager.default.removeItem(at: folder)) != nil { break }
+            }
+            #else
+            try? FileManager.default.removeItem(at: folder)
+            #endif
+        }
         folder = nil
         for i in actions.indices { actions[i].picture = nil }
     }
@@ -350,7 +360,11 @@ public enum AgentCommands {
         }
         // The address and the token are ours: digits, letters, ":", "/" and "." only.
         let env = "export XIDE_MCP_URL='\(address)' XIDE_MCP_TOKEN='\(token)'\n"
+        #if os(Windows)
+        try put("env.ps1", "$env:XIDE_MCP_URL='\(address)'; $env:XIDE_MCP_TOKEN='\(token)'\n")
+        #else
         try put("env", env)
+        #endif
         try put("claude.json", #"{"mcpServers":{"xide":{"type":"http","url":"\#(address)","headers":{"Authorization":"Bearer \#(token)"}}}}"#)
         try put("claude", "exec claude --mcp-config '\(folder.path)/claude.json' \"$@\"\n")
         try put("codex", env + #"exec codex -c 'mcp_servers.xide.url="\#(address)"' -c 'mcp_servers.xide.bearer_token_env_var="XIDE_MCP_TOKEN"' "$@""# + "\n")
@@ -361,11 +375,18 @@ public enum AgentCommands {
     }
 
     static func line(_ agent: Agent, in folder: URL) -> String {
+        #if os(Windows)
+        // For PowerShell. Git for Windows' sh runs the scripts; PowerShell's own may be forbidden, so its text is run.
+        func quoted(_ s: String) -> String { "'" + s.replacingOccurrences(of: "'", with: "''") + "'" }
+        if agent == .other { return "Get-Content -Raw \(quoted(folder.path + "/env.ps1")) | Invoke-Expression" }
+        return "& \(quoted(SearchPath.find("sh") ?? "sh")) \(quoted(folder.path + "/" + "\(agent)"))"
+        #else
         switch agent {
         case .claude: "sh \(folder.path)/claude"
         case .codex: "sh \(folder.path)/codex"
         case .opencode: "sh \(folder.path)/opencode"
         case .other: ". \(folder.path)/env"
         }
+        #endif
     }
 }

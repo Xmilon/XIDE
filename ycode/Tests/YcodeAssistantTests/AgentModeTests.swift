@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import YcodeAssistant
+import YcodeSubprocess
 
 /// A stand-in ACP agent in this process, on a pair of pipes.
 final class StandInACPAgent: @unchecked Sendable {
@@ -13,7 +14,7 @@ final class StandInACPAgent: @unchecked Sendable {
 
     init(root: URL) {
         self.root = root
-        let out = fromAgent.fileHandleForWriting.fileDescriptor
+        let out = fromAgent.fileHandleForWriting.streamDescriptor
         peer = JSONRPCPeer { FDWriter.write(out, $0) }
         start()
     }
@@ -44,7 +45,7 @@ final class StandInACPAgent: @unchecked Sendable {
                 }
             }
         }
-        LineReader(fileDescriptor: toAgent.fileHandleForReading.fileDescriptor, onLine: { peer.receive($0) }, onEnd: {}).start()
+        LineReader(fileDescriptor: toAgent.fileHandleForReading.streamDescriptor, onLine: { peer.receive($0) }, onEnd: {}).start()
     }
 
     func note(_ s: String) { lock.withLock { log.append(s) } }
@@ -82,7 +83,7 @@ final class StandInACPAgent: @unchecked Sendable {
 
     /// The client's end of the connection.
     func connect(_ handlers: ACPClientHandlers) -> ACPConnection {
-        ACPConnection(readFrom: fromAgent.fileHandleForReading.fileDescriptor, writeTo: toAgent.fileHandleForWriting.fileDescriptor, handlers: handlers)
+        ACPConnection(readFrom: fromAgent.fileHandleForReading.streamDescriptor, writeTo: toAgent.fileHandleForWriting.streamDescriptor, handlers: handlers)
     }
 }
 
@@ -167,8 +168,7 @@ final class StandInACPAgent: @unchecked Sendable {
     /// session/new 1, session/prompt 2) run as a subprocess.
     @Test func theACPProviderRunsAnAgentProcess() async throws {
         let tools = try StandInTools()
-        let script = tools.dir.appendingPathComponent("acp-agent")
-        try """
+        let script = try tools.install("acp-agent", """
         #!/bin/sh
         read l; echo '{"jsonrpc":"2.0","id":0,"result":{"protocolVersion":1,"agentCapabilities":{"mcpCapabilities":{"http":false}}}}'
         read l; printf '%s\\n' "$l" > "\(tools.dir.path)/new.json"; echo '{"jsonrpc":"2.0","id":1,"result":{"sessionId":"s9"}}'
@@ -177,8 +177,7 @@ final class StandInACPAgent: @unchecked Sendable {
         echo '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s9","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Answer."}}}}'
         echo '{"jsonrpc":"2.0","id":2,"result":{"stopReason":"end_turn"}}'
         read l
-        """.write(to: script, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+        """)
         let provider = ACPAgentProvider(command: script.path + " --acp", locator: CLIToolLocator())
         #expect(provider.executable?.path == script.path && provider.arguments == ["--acp"])
         #expect(await provider.availability().isReady)
@@ -208,15 +207,13 @@ final class StandInACPAgent: @unchecked Sendable {
     @Test func agentModeAttachesYcodeMCPToClaudeCodeAndCodex() async throws {
         let tools = try StandInTools()
         // Claude Code: copies its MCP config while it runs.
-        let claude = tools.dir.appendingPathComponent("claude")
-        try """
+        let claude = try tools.install("claude", """
         #!/bin/sh
         printf '%s\\n' "$@" > "\(tools.dir.path)/claude.args"
         cat > /dev/null
         prev=""; for a in "$@"; do [ "$prev" = "--mcp-config" ] && cp "$a" "\(tools.dir.path)/mcp.copy" && ls -l "$a" > "\(tools.dir.path)/mcp.mode"; prev="$a"; done
         printf '%s\\n' '{"type":"result","subtype":"success","is_error":false,"result":"ok"}'
-        """.write(to: claude, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: claude.path)
+        """)
         let endpoint = AgentAttachment.MCPEndpoint(url: "http://127.0.0.1:4242/mcp", token: "secret-token")
         var req = ChatRequest(model: nil, instructions: "I", messages: [ChatMessage(.user, "go")])
         req.workingDirectory = tools.dir
@@ -229,22 +226,22 @@ final class StandInACPAgent: @unchecked Sendable {
         let config = try AnyJSON.parse(tools.recorded("mcp", "copy"))
         #expect(config["mcpServers"]?["ycode"]?["url"] == "http://127.0.0.1:4242/mcp")
         #expect(config["mcpServers"]?["ycode"]?["headers"]?["Authorization"] == "Bearer secret-token")
+        #if !os(Windows)   // the user's temporary folder is private there
         #expect(tools.recorded("mcp", "mode").hasPrefix("-rw-------"))
+        #endif
         // The token is in the file, not on the command line, and the file is gone.
         #expect(!args.joined().contains("secret-token"))
         let configPath = args[args.firstIndex(of: "--mcp-config")! + 1]
         #expect(!FileManager.default.fileExists(atPath: configPath))
 
         // Codex: -c overrides; the token in the environment.
-        let codex = tools.dir.appendingPathComponent("codex")
-        try """
+        let codex = try tools.install("codex", """
         #!/bin/sh
         printf '%s\\n' "$@" > "\(tools.dir.path)/codex.args"
         printf '%s' "$YCODE_MCP_TOKEN" > "\(tools.dir.path)/codex.token"
         cat > /dev/null
         printf '%s\\n' '{"type":"item.completed","item":{"type":"agent_message","text":"done"}}' '{"type":"turn.completed","usage":{}}'
-        """.write(to: codex, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: codex.path)
+        """)
         let cp = CLIAgentProvider(agent: .codex, executable: codex).attaching(AgentAttachment(mcp: endpoint))
         #expect(try await collect(cp.send(req)).text == "done")
         let cargs = tools.recorded("codex", "args").split(separator: "\n").map(String.init)

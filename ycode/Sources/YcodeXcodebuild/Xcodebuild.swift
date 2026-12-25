@@ -3,6 +3,7 @@ import YcodeRelease
 import YcodeProject
 import YcodeWorkspace
 import YcodeBuild
+import YcodeSubprocess
 
 /// Ycode's own version, printed by `-version` in the reference tool's
 /// two-line format. See `specs/xcodebuild/info-commands.md` §1.
@@ -84,7 +85,7 @@ public enum Xcodebuild {
         let console = ctx.console
         var ctx = ctx
         if let d = inv.userDefaults.last(where: { $0.name == "IDECustomDerivedDataLocation" })?.value, !d.isEmpty {
-            ctx.derivedDataLocation = URL(fileURLWithPath: d.hasPrefix("/") ? d : ctx.cwd + "/" + d).standardizedFileURL.path
+            ctx.derivedDataLocation = URL(fileURLWithPath: d.isAbsolutePath ? d : ctx.cwd + "/" + d).standardizedFileURL.path
         }
 
         if inv.has("-help") { console.err(HelpText.help); return 0 }
@@ -165,7 +166,7 @@ public enum Xcodebuild {
             guard inv.actions == [.testWithoutBuilding] || inv.actions.isEmpty || inv.actions == [.test] else {
                 throw Xcodebuild.unsupported("-xctestrun with actions other than test-without-building")
             }
-            let path = run.hasPrefix("/") ? run : ctx.cwd + "/" + run
+            let path = run.isAbsolutePath ? run : ctx.cwd + "/" + run
             let file = try XCTestRunFile.read(path, developerDirectory: ctx.developerDirectory ?? "")
             let started = Date()
             let session = XCTestRunFile.resultBundleSession(inv, file: file, xctestrun: path, started: started, context: ctx)
@@ -186,7 +187,7 @@ public enum Xcodebuild {
         let container = try ContainerLocator.open(inv, cwd: ctx.cwd)
 
         if inv.has("-resolvePackageDependencies") { return try ResolvePackages.run(inv, container: container, context: ctx) }
-        let cloned = inv.value("-clonedSourcePackagesDirPath").map { ($0.hasPrefix("/") ? $0 : ctx.cwd + "/" + $0) + "/checkouts" }
+        let cloned = inv.value("-clonedSourcePackagesDirPath").map { ($0.isAbsolutePath ? $0 : ctx.cwd + "/" + $0) + "/checkouts" }
         if !inv.quiet { PackageReport.print(container, derivedDataRoot: ctx.derivedDataRoot, checkouts: cloned, console: console) }
         if inv.has("-list") { return InfoCommands.list(inv, container: container, context: ctx) }
 
@@ -295,7 +296,7 @@ struct Plan {
             overrides.removeAll { $0.0 == k }
             overrides.append((k, v))
         }
-        let xcconfig = inv.xcconfig.map { x in (x, x.hasPrefix("/") ? x : ctx.cwd + "/" + x) }
+        let xcconfig = inv.xcconfig.map { x in (x, x.isAbsolutePath ? x : ctx.cwd + "/" + x) }
 
         if let schemeName = inv.scheme {
             let schemes = container.schemes(user: ctx.user)
@@ -359,7 +360,7 @@ struct Plan {
                 ctx.console.err()
                 configuration = p.defaultConfigurationName
             }
-            let derivedData = inv.derivedDataPath.map { PathText.withoutPrivatePrefix(URL(fileURLWithPath: $0.hasPrefix("/") ? $0 : ctx.cwd + "/" + $0).standardizedFileURL.path) }
+            let derivedData = inv.derivedDataPath.map { PathText.withoutPrivatePrefix(URL(fileURLWithPath: $0.isAbsolutePath ? $0 : ctx.cwd + "/" + $0).standardizedFileURL.path) }
             let arena = Arena.forContainer(container, derivedDataPath: derivedData, derivedDataRoot: ctx.derivedDataRoot)
             let (dest, deviceSettings) = try Destinations.runDestination(for: inv.destinations, targets: targets, configuration: configuration, overrides: overrides,
                                                                          generic: schemeAction == .archiving, context: ctx)

@@ -4,8 +4,12 @@
 // password or token.
 
 import Foundation
+import YcodeAppleID
+import YcodeIOSKit
+import YcodeSubprocess
 
 public struct PhoneSetup: Equatable, Sendable {
+    /// On Windows `xtool` is the linker, the one thing that XIDE's own xide-ios still needs.
     public enum Step: String, CaseIterable, Sendable { case system, swift, xtool, sdk, account, iphone, xlauncher }
 
     public enum Phone: Equatable, Sendable { case none, untrusted, developerOff, ready(udid: String) }
@@ -39,9 +43,13 @@ public struct PhoneSetup: Equatable, Sendable {
         switch s {
         case .system: "System packages"
         case .swift: "Swift"
+        #if os(Windows)
+        case .xtool: "LLVM"
+        #else
         case .xtool: "xtool"
+        #endif
         case .sdk: "iOS SDK"
-        case .account: "Apple Account"
+        case .account: "Account email"
         case .iphone: "iPhone"
         case .xlauncher: "XLauncher"
         }
@@ -50,14 +58,28 @@ public struct PhoneSetup: Equatable, Sendable {
     /// What the step is, or what the user has to do in it.
     public func detail(_ s: Step) -> String {
         switch s {
+        #if os(Windows)
+        case .system: "Microsoft's C++ build tools (about 7 GB), Git, LLVM and Apple Devices, Apple's app that talks to iPhones over the cable. Windows asks for your permission."
+        case .swift: "The Swift compiler, from swift.org."
+        case .xtool: "Its linker puts your apps together."
+        #else
         case .system: "The service that talks to iPhones over the cable, a C compiler and a few libraries, from your system's own packages. Your PC asks for your password."
         case .swift: "The Swift compiler, from swift.org. The download is about 1.1 GB."
         case .xtool: "It builds, signs and installs your apps."
-        case .sdk: "It is part of Xcode, which only you can download, with your Apple Account. Save Xcode 27.1 in your Downloads folder and leave it there: XIDE finds it and does the rest."
-        case .account: "A free one is enough: 3 apps, renewed every 7 days. xtool asks for the sign-in in the terminal and keeps it on this PC."
+        #endif
+        case .sdk: "It is part of Xcode, which only you can download, with your Apple Account. Save Xcode 27.2, as a .xip file, in your Downloads folder and leave it there: XIDE finds it and does the rest."
+        #if os(Windows)
+        case .account: "The email and password of your Apple Account. A free one is enough: 3 apps, renewed every 7 days. Windows keeps the sign-in locked to your user."
+        #else
+        case .account: "The email and password of your Apple Account. A free one is enough: 3 apps, renewed every 7 days. xtool keeps the sign-in on this PC."
+        #endif
         case .iphone:
             switch facts.phone {
+            #if os(Windows)
+            case .none: "The Apple Devices app opens: press Agree in it and leave it open. Then connect the iPhone with the cable, unlock it and tap Trust."
+            #else
             case .none: "Connect it with the cable and unlock it."
+            #endif
             case .untrusted: "Unlock it and tap Trust."
             case .developerOff: "On the iPhone, open Settings, Privacy & Security, Developer Mode, and turn it on. The iPhone restarts."
             case .ready: "Connected."
@@ -69,6 +91,14 @@ public struct PhoneSetup: Equatable, Sendable {
     /// Looks at this PC and the iPhone. It installs nothing.
     public static func check(environment: [String: String] = ProcessInfo.processInfo.environment) -> PhoneSetup {
         var f = Facts()
+        #if os(Windows)
+        let found = IOSTools.searchEnvironment(environment)
+        f.hasSwift = SearchPath.find("swift", environment: found) != nil
+        f.hasSystem = SetupTools.missingForAll(found).allSatisfy { $0 == SetupTools.llvm } && SetupTools.hasAppleDevices(found)
+        f.hasXtool = IOSTools.linker(found) != nil
+        f.hasSDK = IPhoneSDK.standard(environment).isInstalled
+        f.isSignedIn = !AppleIDAccounts.user(environment: environment).accounts().isEmpty
+        #else
         f.hasSwift = ShellToolchain.locate("swift", environment: environment) != nil
         f.hasSystem = SetupTools.hasSystemPackages(hasSwift: f.hasSwift, environment: environment)
         if let xtool = ShellToolchain.locate("xtool", environment: environment), isNewEnough(PackageBuildEngine.run([xtool, "--version"])) {
@@ -76,6 +106,7 @@ public struct PhoneSetup: Equatable, Sendable {
             f.hasSDK = PackageBuildEngine.run([xtool, "sdk", "status"])?.contains("is installed") ?? false
             f.isSignedIn = PackageBuildEngine.run([xtool, "auth", "status"])?.contains("Logged in") ?? false
         }
+        #endif
         if let phone = PhoneRun.phoneTool(environment) { read(PackageBuildEngine.run([phone, "check", launcherID]) ?? "", into: &f) }
         return PhoneSetup(facts: f)
     }

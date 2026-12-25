@@ -8,6 +8,7 @@ import YcodeIDEShell
 
 extension ShellColors {
     private func level(_ light: Double, _ dark: Double) -> Color {
+        if let theme { return theme.color(dark, dark, dark) }
         let v = (self.dark ? dark : light) / 255
         return Color(.sRGB, red: v, green: v, blue: v)
     }

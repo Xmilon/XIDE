@@ -16,7 +16,7 @@ public enum TweakBuild {
     static let script = #"""
         set -e
         field() { sed -n "s/^$1: *//p" control | head -n 1; }
-        fail() { echo "$PWD/control:1:1: error: $1"; exit 1; }
+        fail() { echo "$(pwd -W 2>/dev/null || pwd)/control:1:1: error: $1"; exit 1; }   # -W: Git's shell on Windows says C:/ and not /c/
         package=$(field Package) version=$(field Version) arch=$(field Architecture)
         case $package in ''|*[!a-z0-9.+-]*) fail "Package must have only lowercase letters, digits, dots and hyphens." ;; esac
         case $version in ''|*[!A-Za-z0-9.+~-]*) fail "Version is missing or has a character that is not allowed." ;; esac

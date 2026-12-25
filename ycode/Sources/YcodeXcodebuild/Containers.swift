@@ -1,6 +1,7 @@
 import Foundation
 import YcodeProject
 import YcodeWorkspace
+import YcodeSubprocess
 
 /// A loaded project, with its file location.
 public struct LoadedProject: @unchecked Sendable {
@@ -33,7 +34,7 @@ public struct LoadedProject: @unchecked Sendable {
         let parents = proj.parentMap()
         return (proj.project?["projectReferences"]?.array ?? []).compactMap { ref in
             guard let id = ref.dictionary?["ProjectRef"]?.string,
-                  let p = proj.resolvedPath(of: id, projectDirectory: dir, parents: parents), p.hasPrefix("/") else { return nil }
+                  let p = proj.resolvedPath(of: id, projectDirectory: dir, parents: parents), p.isAbsolutePath else { return nil }
             return URL(fileURLWithPath: p)
         }
     }
@@ -123,7 +124,7 @@ enum ContainerLocator {
     /// Opens the container named by `-project`/`-workspace`, or found in `cwd`.
     static func open(_ inv: Invocation, cwd: String) throws(XcodebuildFailure) -> Container {
         func absolute(_ p: String) -> URL {
-            URL(fileURLWithPath: p.hasPrefix("/") ? p : cwd + "/" + p).standardizedFileURL
+            URL(fileURLWithPath: p.isAbsolutePath ? p : cwd + "/" + p).standardizedFileURL
         }
         let fm = FileManager.default
         if let p = inv.project {
@@ -236,7 +237,7 @@ enum LocalPackages {
         return (p.proj.project?.references("packageReferences") ?? []).compactMap { id in
             guard let o = p.proj[id] else { return nil }
             if o.isa == "XCLocalSwiftPackageReference", let rel = o.string("relativePath") {
-                return (rel.hasPrefix("/") ? rel : projectDir.appendingPathComponent(rel).standardizedFileURL.path, nil)
+                return (rel.isAbsolutePath ? rel : projectDir.appendingPathComponent(rel).standardizedFileURL.path, nil)
             }
             if o.isa == "XCRemoteSwiftPackageReference", let url = o.string("repositoryURL") { return (nil, url) }
             return nil
@@ -247,7 +248,7 @@ enum LocalPackages {
         var dirs: [(String, Bool)] = references(in: p).compactMap { $0.local.map { ($0, true) } }
         let parents = p.proj.parentMap()
         for o in p.proj.objects(isa: "PBXFileReference") where ["wrapper", "folder"].contains(o.string("lastKnownFileType") ?? "") {
-            if let path = p.proj.resolvedPath(of: o.id, projectDirectory: p.directory, parents: parents), path.hasPrefix("/") {
+            if let path = p.proj.resolvedPath(of: o.id, projectDirectory: p.directory, parents: parents), path.isAbsolutePath {
                 dirs.append((path, false))
             }
         }

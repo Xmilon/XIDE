@@ -136,6 +136,7 @@ extension TaskModifier: GraphInputComparable {
 
 /// `.transaction(_:)`: rewrites the transaction that reaches the content.
 package struct TransactionModifier: PrimitiveModifier {
+    package static var _rewritesTransaction: Bool { true }
     package let transform: (inout Transaction) -> Void
 
     package func _transaction(_ transaction: Transaction, old: TransactionModifier?, node: ViewNode) -> Transaction {
@@ -147,6 +148,7 @@ package struct TransactionModifier: PrimitiveModifier {
 
 /// `.transaction(value:_:)`: rewrites it only when `value` changed.
 package struct ValueTransactionModifier<V: Equatable>: PrimitiveModifier {
+    package static var _rewritesTransaction: Bool { true }
     package let value: V
     package let transform: (inout Transaction) -> Void
 
@@ -163,6 +165,7 @@ package struct ValueTransactionModifier<V: Equatable>: PrimitiveModifier {
 /// animation (05 §4.1: "the view's own modifier wins in its subtree"), unless
 /// the transaction disables implicit animations.
 package struct AnimationModifier<V: Equatable>: PrimitiveModifier {
+    package static var _rewritesTransaction: Bool { true }
     package let animation: Animation?
     package let value: V
 

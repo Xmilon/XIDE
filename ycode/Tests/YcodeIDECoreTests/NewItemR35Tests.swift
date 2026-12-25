@@ -3,6 +3,7 @@ import Foundation
 import FoundationXML
 #endif
 import Testing
+import YcodeSubprocess
 import YcodePlist
 import YcodeProject
 @testable import YcodeIDECore
@@ -30,7 +31,7 @@ import YcodeProject
         let pipe = Pipe()
         p.standardError = pipe
         p.standardOutput = pipe
-        do { try p.run() } catch { return (-1, "\(error)") }
+        do { try p.runWithSignalsUnblocked() } catch { return (-1, "\(error)") }
         let out = pipe.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
         return (p.terminationStatus, String(decoding: out, as: UTF8.self))

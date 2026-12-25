@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import YcodeSubprocess
 @testable import YcodeAssistant
 
 /// A temporary folder with stand-in executables.
@@ -11,11 +12,24 @@ final class StandInTools {
     }
     deinit { try? FileManager.default.removeItem(at: dir) }
 
+    /// Writes the shell script `script` as the program `name`.
+    func install(_ name: String, _ script: String) throws -> URL {
+        let url = dir.appendingPathComponent(name)
+        try script.write(to: url, atomically: true, encoding: .utf8)
+        #if os(Windows)   // as npm installs its tools: a .cmd that starts the script
+        let command = dir.appendingPathComponent(name + ".cmd")
+        try "@\"\(SearchPath.find("sh") ?? "sh")\" \"%~dp0\(name)\" %*\r\n".write(to: command, atomically: true, encoding: .utf8)
+        return command
+        #else
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+        return url
+        #endif
+    }
+
     /// A shell script that saves its arguments and standard input, then
     /// prints `lines` and exits with `status`.
     @discardableResult
     func tool(_ name: String, lines: [String], status: Int = 0, stderr: String = "", readsStdin: Bool = true) throws -> URL {
-        let url = dir.appendingPathComponent(name)
         let out = lines.map { "printf '%s\\n' '\($0.replacingOccurrences(of: "'", with: "'\\''"))'" }.joined(separator: "\n")
         let script = """
         #!/bin/sh
@@ -26,9 +40,7 @@ final class StandInTools {
         \(stderr.isEmpty ? "" : "printf '%s\\n' '\(stderr)' >&2")
         exit \(status)
         """
-        try script.write(to: url, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
-        return url
+        return try install(name, script)
     }
 
     func recorded(_ name: String, _ kind: String) -> String {
@@ -111,6 +123,7 @@ final class StandInTools {
         }
     }
 
+    #if !os(Windows)   // the stand-in is a .cmd, which cannot take the prompt's line breaks
     @Test func antigravityStreamJSON() async throws {
         let tools = try StandInTools()
         let exe = try tools.tool("agy", lines: [
@@ -131,7 +144,9 @@ final class StandInTools {
         #expect(!args.contains("--dangerously-skip-permissions"))
         #expect(tools.recorded("agy", "args").contains("What does main do?"))
     }
+    #endif
 
+    #if !os(Windows)   // the stand-in is a .cmd, which cannot take the prompt's line breaks
     @Test func antigravityErrorStatus() async throws {
         let tools = try StandInTools()
         let exe = try tools.tool("agy", lines: [#"{"event":"result","result":{"status":"ERROR","error":"authentication required"}}"#], status: 1, readsStdin: false)
@@ -139,6 +154,7 @@ final class StandInTools {
             _ = try await collect(CLIAgentProvider(agent: .antigravity, executable: exe).send(request))
         }
     }
+    #endif
 
     @Test func exitWithoutEventsExplainsSignIn() async throws {
         let tools = try StandInTools()
@@ -155,43 +171,48 @@ final class StandInTools {
     /// The stop button: cancelling interrupts a tool that keeps running.
     @Test func cancelInterruptsTheTool() async throws {
         let tools = try StandInTools()
-        let exe = tools.dir.appendingPathComponent("claude")
-        try """
+        let exe = try tools.install("claude", """
         #!/bin/sh
         trap 'echo interrupted > "\(tools.dir.path)/claude.signal"; exit 130' INT
         cat > /dev/null
         echo '{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"..."}}}'
         i=0; while [ $i -lt 300 ]; do sleep 0.1; i=$((i+1)); done
-        """.write(to: exe, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: exe.path)
+        """)
         let started = Date()
         let task = Task { try await collect(CLIAgentProvider(agent: .claudeCode, executable: exe).send(request)) }
         try await Task.sleep(nanoseconds: 600_000_000)
         task.cancel()
         _ = await task.result
+        #if !os(Windows)   // no signals there: the tool is ended
         for _ in 0..<50 where tools.recorded("claude", "signal").isEmpty { try await Task.sleep(nanoseconds: 100_000_000) }
         #expect(tools.recorded("claude", "signal").contains("interrupted"))
+        #endif
         #expect(Date().timeIntervalSince(started) < 10)
     }
 
     @Test func locatorSearchesPathThenUsualFolders() throws {
         let tools = try StandInTools()
         let home = tools.dir.appendingPathComponent("home")
+        #if os(Windows)
+        let claude = "claude.cmd"
+        #else
+        let claude = "claude"
+        #endif
         let nvmOld = home.appendingPathComponent(".nvm/versions/node/v18.2.0/bin")
         let nvmNew = home.appendingPathComponent(".nvm/versions/node/v22.10.1/bin")
         for d in [nvmOld, nvmNew] { try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true) }
         for d in [nvmOld, nvmNew] {
-            let f = d.appendingPathComponent("claude")
+            let f = d.appendingPathComponent(claude)
             try "#!/bin/sh\n".write(to: f, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: f.path)
         }
         let locator = CLIToolLocator(environment: ["PATH": "/nonexistent"], home: home.path)
-        #expect(locator.find("claude")?.path == nvmNew.appendingPathComponent("claude").path)
+        #expect(locator.find("claude")?.path == nvmNew.appendingPathComponent(claude).path)
         #expect(locator.find("definitely-not-a-tool-\(UUID().uuidString)") == nil)
-        #expect(locator.find("claude", override: nvmOld.appendingPathComponent("claude").path)?.path == nvmOld.appendingPathComponent("claude").path)
+        #expect(locator.find("claude", override: nvmOld.appendingPathComponent(claude).path)?.path == nvmOld.appendingPathComponent(claude).path)
         #expect(locator.find("claude", override: "/nonexistent/claude") == nil)
         let onPath = CLIToolLocator(environment: ["PATH": nvmOld.path], home: home.path)
-        #expect(onPath.find("claude")?.path == nvmOld.appendingPathComponent("claude").path)
+        #expect(onPath.find("claude")?.path == nvmOld.appendingPathComponent(claude).path)
     }
 
     @Test func notInstalledAvailability() async {

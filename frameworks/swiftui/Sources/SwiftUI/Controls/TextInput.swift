@@ -118,6 +118,7 @@ public struct TextField<Label: View>: View {
     public var body: some View {
         let text = text
         EditableText(text: text, placeholder: prompt ?? (label as? Text), kind: axis == .vertical ? .growing : .field)
+            .pointerStyle(.horizontalText)
             .accessibilityControl(.textField, value: { text.wrappedValue }, children: .ignore)
     }
 }
@@ -165,6 +166,7 @@ public struct SecureField<Label: View>: View {
 
     public var body: some View {
         EditableText(text: text, placeholder: prompt ?? (label as? Text), kind: .secure)
+            .pointerStyle(.horizontalText)
             .accessibilityControl(.secureTextField, children: .ignore)
     }
 }
@@ -199,6 +201,7 @@ public struct TextEditor: View {
     public var body: some View {
         let text = text
         EditableText(text: text, placeholder: nil, kind: .editor)
+            .pointerStyle(.horizontalText)
             .accessibilityControl(.textField, value: { text.wrappedValue }, children: .ignore)
     }
 }
@@ -777,6 +780,8 @@ struct EditableTextBehavior: NodeBehavior {
         if fillsHeight, let ph = p.height { return CGSize(width: width, height: ph) }
         return CGSize(width: width, height: content + v)
     }
+
+    var ownGuides: GuideKinds { .baselines }
 
     func explicitAlignment(_ key: AlignmentKey, size: CGSize, proposal: ProposedViewSize, node: LayoutNode) -> CGFloat? {
         guard key == VerticalAlignment.firstTextBaseline.key || key == VerticalAlignment.lastTextBaseline.key else { return nil }

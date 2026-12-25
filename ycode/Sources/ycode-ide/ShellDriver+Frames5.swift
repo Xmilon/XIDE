@@ -122,6 +122,23 @@ extension ShellDriver {
                 await pause(0.5)
             }
         }
+        // Typing in the long file, a letter at a time.
+        if let e = frame("editor") {
+            await OpenViewsAutomation.click(at: CGPoint(x: e.midX, y: e.midY))
+            await pause(0.4)
+            var typed: [(Double, Double)] = []
+            if profile == "type" { MainThreadSampler.startIfAsked() }
+            for _ in 0..<(profile == "type" ? 100 : 20) {
+                typed.append(await frames5First { OpenViewsAutomation.type("a") })
+                await pause(0.08)
+            }
+            if profile == "type" { MainThreadSampler.stop() }
+            let firsts = typed.map(\.0).sorted(), works = typed.map(\.1).sorted()
+            say(String(format: "frames5 type summary: first frame median %.1f max %.1f ms, work median %.1f max %.1f ms",
+                       firsts[firsts.count / 2], firsts.last ?? 0, works[works.count / 2], works.last ?? 0))
+            OpenViewsAutomation.press(.escape)
+            await pause(0.3)
+        }
         let latencies: [(String, () -> Void, () -> Void)] = [
             ("split", { w.perform(.splitEditor) }, { if let last = w.panes.panes.last, w.panes.panes.count > 1 { w.closePane(last.id) } }),
             ("openquickly", { OpenViewsAutomation.press(.character("o"), modifiers: [.control, .shift]) }, { OpenViewsAutomation.press(.escape) }),

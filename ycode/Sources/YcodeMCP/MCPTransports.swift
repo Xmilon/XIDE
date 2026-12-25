@@ -1,5 +1,6 @@
 import Foundation
 import YcodeAssistant
+import YcodeSubprocess
 
 /// The stdio transport: newline-delimited JSON-RPC on two file
 /// descriptors (the client starts the server as a subprocess). Requests
@@ -9,10 +10,10 @@ public final class MCPStdioTransport: @unchecked Sendable {
     public let server: MCPServer
     public let peer: JSONRPCPeer
     let connection = MCPServer.Connection()
-    private let input: Int32
+    private let input: StreamDescriptor
     private let onClose: @Sendable () -> Void
 
-    public init(server: MCPServer, input: Int32, output: Int32, onClose: @escaping @Sendable () -> Void = {}) {
+    public init(server: MCPServer, input: StreamDescriptor, output: StreamDescriptor, onClose: @escaping @Sendable () -> Void = {}) {
         self.server = server
         self.input = input
         self.onClose = onClose

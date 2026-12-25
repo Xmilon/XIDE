@@ -64,6 +64,24 @@ public enum RuntimeAction: Sendable, Equatable {
     case installDecryptor
 }
 
+/// What the user asked for (§3's input).
+public struct RuntimeRequest: Sendable, Equatable {
+    public var platform: SimPlatform
+    public var build: String?
+    public var version: String?
+    /// Ycode's chosen SDK build, when one is known.
+    public var sdkBuild: String?
+    /// Always arm64 (§3 step 4, Ycode decision).
+    public var architecture: String = "arm64"
+
+    public init(platform: SimPlatform, build: String? = nil, version: String? = nil, sdkBuild: String? = nil) {
+        self.platform = platform
+        self.build = build
+        self.version = version
+        self.sdkBuild = sdkBuild
+    }
+}
+
 /// The one way to put a check right.
 public enum RuntimeFix: Sendable, Equatable {
     /// A command the user runs in a terminal (shown with Copy; never run by Ycode).
@@ -121,6 +139,9 @@ public struct SetupMachine: Sendable, Equatable {
     public var canRunSimulatorHere: Bool { isMac || isARM64 }
 
     public static var current: SetupMachine {
+        #if os(Windows)
+        SetupMachine(isMac: false, architecture: "x86_64")
+        #else
         var u = utsname()
         uname(&u)
         let arch = withUnsafePointer(to: &u.machine) { $0.withMemoryRebound(to: CChar.self, capacity: 256) { String(cString: $0) } }
@@ -128,6 +149,7 @@ public struct SetupMachine: Sendable, Equatable {
         return SetupMachine(isMac: true, architecture: arch)
         #else
         return SetupMachine(isMac: false, architecture: arch)
+        #endif
         #endif
     }
 

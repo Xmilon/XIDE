@@ -151,7 +151,7 @@ struct JumpBar: View {
         .padding(.leading, 6)
         .padding(.trailing, CGFloat(IssueStepper.trailingInset))
         .frame(height: CGFloat(WorkspaceChrome.jumpBarBandHeight))
-        .background(palette.background.color)
+        .background(c.editorBackground(palette))
         // The toolbar's edge: the band's first line (the AppKit window's
         // scroll-edge line under the toolbar).
         .overlay(alignment: .top) { Hairline(color: c.separator) }
@@ -202,7 +202,7 @@ struct DebugBar: View {
             .frame(height: CGFloat(WorkspaceChrome.debugBarHeight) - 1)
         }
         // §8: #252525 in dark during a session (DebugAreaLook, B7-DEBUG-ALIGN).
-        .background(model.debug.isDebugging && c.dark ? DebugGutter.color(DebugAreaLook.debugBarFillDark) : c.content)
+        .background(model.debug.isDebugging && c.dark ? c.glass(DebugGutter.color(DebugAreaLook.debugBarFillDark)) : c.glass(c.content))
         .shellTarget("debug bar")
     }
 }
@@ -234,7 +234,7 @@ struct Minimap: View {
 
     var body: some View {
         let c = controller
-        #if !os(Linux)
+        #if os(macOS)
         let _ = c.redraw.tick
         #endif
         GeometryReader { geo in
@@ -257,13 +257,21 @@ struct Minimap: View {
                 let first = max(0, Int((offset - topInset) / pitch))
                 let last = min(count, Int((offset + size.height) / pitch) + 1)
                 if first < last {
-                    for i in first..<last {
-                        let y = topInset + CGFloat(i) * pitch - offset
-                        for r in c.minimapBars(row: i) {
-                            let x = inset + CGFloat(r.column) * cw
-                            guard x < barWidth else { continue }
-                            ctx.fill(Path(CGRect(x: x, y: y, width: min(CGFloat(r.length) * cw, barWidth - x), height: bar)),
-                                     with: .color(palette.color(r.key).color.opacity(ink)))
+                    // Blocks of rows, each drawn once (SourceEditorPainter+Kept.swift).
+                    c.kept.use(.init(palette: palette, rows: [count, c.wrapColumns ?? -1], hidden: c.folds.hidden, metrics: [cw, barWidth]), c)
+                    let block = EditorKeptDrawings.block
+                    var ctx = ctx   // the first and last block reach out of the view
+                    ctx.clip(to: Path(CGRect(origin: .zero, size: size)))
+                    for k in first / block...(last - 1) / block {
+                        c.kept.bars.draw(k, in: ctx, at: CGPoint(x: 0, y: topInset + CGFloat(k * block) * pitch - offset)) { part in
+                            for i in k * block..<min(count, (k + 1) * block) {
+                                for r in c.minimapBars(row: i) {
+                                    let x = inset + CGFloat(r.column) * cw
+                                    guard x < barWidth else { continue }
+                                    part.fill(Path(CGRect(x: x, y: CGFloat(i - k * block) * pitch, width: min(CGFloat(r.length) * cw, barWidth - x), height: bar)),
+                                              with: .color(palette.color(r.key).color.opacity(ink)))
+                                }
+                            }
                         }
                     }
                 }
@@ -301,7 +309,7 @@ struct CaretPositionLabel: View {
 
     var body: some View {
         let c = controller
-        #if !os(Linux)
+        #if os(macOS)
         let _ = c.redraw.tick
         #endif
         return Canvas { ctx, size in

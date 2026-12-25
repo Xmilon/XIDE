@@ -279,13 +279,7 @@ public enum GaugeSymbolicator {
     }
 
     static func findTool(_ names: [String]) -> String? {
-        let env = ProcessInfo.processInfo.environment
-        for name in names {
-            for dir in (env["PATH"] ?? "/usr/bin:/bin").split(separator: ":") {
-                let p = "\(dir)/\(name)"
-                if FileManager.default.isExecutableFile(atPath: p) { return p }
-            }
-        }
+        for name in names { if let p = SearchPath.find(name) { return p } }
         #if os(macOS)
         for name in names {
             let p = Process()

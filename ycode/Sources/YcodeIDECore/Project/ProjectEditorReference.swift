@@ -2,6 +2,7 @@ import Foundation
 import YcodePlist
 import YcodeProject
 import YcodeSettings
+import YcodeSubprocess
 
 /// Project-editor content that follows `specs/ide/reference-ui-3.md` §1:
 /// section orders, captions, tables and menus, computed from the project.
@@ -199,7 +200,7 @@ extension ProjectEditorModel {
 
     func infoDictionary(target: String, configuration: String) -> [PropertyListEntry] {
         guard let file = resolve(target: target, configuration: configuration)?.settings["INFOPLIST_FILE"], !file.isEmpty else { return [] }
-        let url = file.hasPrefix("/") ? URL(fileURLWithPath: file) : proj.projectDirectory(xcodeprojURL: xcodeprojURL).appendingPathComponent(file)
+        let url = file.isAbsolutePath ? URL(fileURLWithPath: file) : proj.projectDirectory(xcodeprojURL: xcodeprojURL).appendingPathComponent(file)
         guard let data = try? Data(contentsOf: url), let doc = try? PropertyListDocument(data: data), case .dictionary(let d) = doc.root else { return [] }
         return d
     }

@@ -3,7 +3,7 @@ import SwiftUI
 import YcodeEditorKit
 import YcodeIDECore
 import YcodeIDEShell
-#if os(Linux)
+#if !os(macOS)
 import OVPlatform
 #else
 import AppKit
@@ -19,7 +19,7 @@ extension SourceEditorController {
     /// The press adds an insertion point: ⌃⇧-click, Ctrl+Shift on Linux
     /// (Ctrl stands for both ⌃ and ⌘ there; Super too).
     var addsInsertionPoint: Bool {
-        #if os(Linux)
+        #if !os(macOS)
         guard let m = connection?.pointerModifiers else { return false }
         return m.contains(.shift) && (m.contains(.control) || m.contains(.command)) && !m.contains(.option)
         #else
@@ -74,7 +74,7 @@ extension SourceEditorController: EditorViewActions {
     func showCompletions() { triggerCompletion(automatic: false) }
 }
 
-#if os(Linux)
+#if !os(macOS)
 extension SourceEditorController {
     /// The Edit menu item's title for a command on this surface (nil: the
     /// toolkit's own). OpenViews asks a text surface's client for it once
@@ -112,9 +112,9 @@ extension SourceEditorPainter {
         let first = doc.lineStart(lines.lowerBound)
         let end = lines.upperBound < doc.lineCount ? doc.lineStart(lines.upperBound) : b.length
         // Placeholders on the visible lines.
-        if end > first, b.text.utf16.count == b.length {
+        if end > first, zip(doc.units[first..<end], doc.units[first..<end].dropFirst()).contains(where: { $0 == 60 && $1 == 35 }) {   // "<#"
             let visible = b.string(first..<end)
-            if visible.contains("<#") {
+            if visible.utf16.count == end - first {
                 for p in Placeholders.ranges(in: visible) {
                     drawPlaceholder(&ctx, NSRange(location: p.location + first, length: p.length), textX: textX)
                 }

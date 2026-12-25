@@ -79,7 +79,7 @@ licensed sources built by SwiftPM (no system libraries are needed to build):
 |---|---|---|---|---|
 | ThorVG (`Sources/CThorVG/thorvg/`) | 1.1.3 (tag `v1.1.3`, commit `589bc412…`, released 2026-10-15) | MIT (`thorvg/LICENSE`, © 2020–2026 ThorVG Project; notices kept in every file) | `git clone --branch v1.1.3 https://github.com/thorvg/thorvg` on 2026-10-30; subset copied unmodified: `inc/thorvg.h`, `src/common`, `src/renderer` and `cpu_engine`, loaders `raw`, `png` (its bundled lodepng) and `jpg` (its bundled jpgd), `bindings/capi`; our `config/config.h` replaces meson's | the rasteriser (`SoftwareRasterizer`), PNG/JPEG decoding |
 | Khronos Vulkan headers (`Sources/COVVulkan/vulkan/`) | 1.3.275 | Apache-2.0 (SPDX line in each file) | the copy already in `ycode/Sources/CVulkan/vulkan/` (Ubuntu `libvulkan-dev`) | types and constants for the compositor; Vulkan itself is loaded at run time |
-| SDL3 (`libsdl-org/SDL`) public headers, 37 of them (`Sources/COVSDL/include/SDL3/`) | 3.4.18 (tag `release-3.4.18`, commit `829a65d7`) | zlib (`Sources/COVSDL/SDL3-LICENSE.txt`, read 2026-10-30) | `git clone --depth 1 --branch release-3.4.18 https://github.com/libsdl-org/SDL` on 2026-10-30; only the headers `ov_sdl.h` includes, unmodified | (R7) types for the run-time SDL function table |
+| SDL3 (`libsdl-org/SDL`) public headers, 38 of them (`Sources/COVSDL/include/SDL3/`) | 3.4.18 (tag `release-3.4.18`, commit `829a65d7`) | zlib (`Sources/COVSDL/SDL3-LICENSE.txt`, read 2026-10-30) | `git clone --depth 1 --branch release-3.4.18 https://github.com/libsdl-org/SDL` on 2026-10-30; only the headers `ov_sdl.h` includes, unmodified | (R7) types for the run-time SDL function table |
 | libSDL3 (the library) | 3.4.18 | zlib | **not vendored and not linked**: opened with `dlopen` at run time (`OV_SDL3_LIBRARY`, the loader's search path, `~/.local/lib`, Homebrew) | (R7) windows and input; without it the package builds and the app host runs headless |
 
 Run-time tools, not linked or shipped: on Linux the settings portal is read
@@ -154,6 +154,38 @@ the other switches are listed in `Sources/OVSampleApp/SampleApp.swift`.
 macOS: the package builds and tests there; the host runs headless (the SDL
 back end compiles and would load a Homebrew libSDL3, but windows on the
 shared Mac are not exercised).
+
+### Windows
+
+Windows 11 x86-64, natively: Swift 6.4 for Windows with the Visual Studio
+Build Tools, in PowerShell from this directory:
+
+    swift build -c release; swift test
+
+A program needs these next to its `.exe`: `SDL3.dll` (from the official
+release `SDL3-3.4.18-win32-x64.zip`), the bundle `ycode-swiftui_OVText.bundle`
+from the build's product folder, and for drawing with the GPU
+`xide_render.dll` (`cargo build --release` in `render/`; from Linux with
+`--target x86_64-pc-windows-gnu`). Without that library,
+or without a Vulkan 1.3 driver, windows are drawn by the CPU.
+`OV_TRACE=1` prints why.
+
+What differs from Linux:
+
+- Windows without a system title bar get Windows 11's round corners and shadow.
+- While a window is moved or sized, Windows keeps the thread in its own loop;
+  the app goes on from SDL's calls out of there (`SDLBackend.sizing()`).
+- Fonts installed in Windows are found by name and for characters the bundled
+  fonts lack (`FontCatalog`); the defaults stay the bundled ones. Their files
+  are mapped, as Foundation reads whole files there.
+- A drive's root needs care: Foundation's `standardizedFileURL` makes a `C:`
+  in the current folder of `C:/`, and the parent of `C:/` is `/`.
+- Missing: the export to screen readers (Windows has UI Automation instead of
+  AT-SPI), and text scale, contrast and reduced motion from Windows' settings
+  (only light or dark is taken; the settings file and `OV_…` variables work).
+- The Vulkan loader ignores `VK_DRIVER_FILES` in a program started as
+  administrator, also over ssh; there a driver has to be registered under
+  `HKLM\SOFTWARE\Khronos\Vulkan\Drivers`.
 
 Regenerate the golden tests after the spec table changes:
 
@@ -686,8 +718,10 @@ Vulkan is loaded (NVIDIA's GLX exit handler aborted after `SDL_Quit`).
   `OV_REDUCE_TRANSPARENCY`, `OV_DIFFERENTIATE_WITHOUT_COLOR`,
   `OV_INVERT_COLORS`, `OV_BOLD_TEXT`, `OV_BUTTON_SHAPES`, `OV_CONTENT_SIZE`,
   `OV_TEXT_SCALE`, `OV_LOCALE`); a settings file watched without polling
-  (inotify on Linux, a vnode source on macOS): `$OV_SETTINGS_FILE`, else
-  `$XDG_CONFIG_HOME/openviews/settings.conf` (`~/.config/…`), lines
+  (inotify on Linux, a vnode source on macOS, a directory change notification
+  on Windows): `$OV_SETTINGS_FILE`, else
+  `$XDG_CONFIG_HOME/openviews/settings.conf` (`~/.config/…`; on Windows
+  `%APPDATA%\openviews\settings.conf`), lines
   `key = value` with `color-scheme`, `contrast`, `reduce-motion`,
   `reduce-transparency`, `differentiate-without-color`, `invert-colors`,
   `bold-text`, `button-shapes`, `content-size`, `text-scale`, `locale`;
@@ -1330,7 +1364,9 @@ B5-PARITY shots and view dumps); nothing here is Apple artwork.
 - **Pop-up buttons** open over their chosen row on desktop hosts.
 - **File dialogs** use the desktop portal's FileChooser
   (`FileChooserPortal.swift`), OpenViews' panel without one
-  (`OV_FILE_DIALOG=sheet|portal`).
+  (`OV_FILE_DIALOG=sheet|portal`). On Windows they are the system's own
+  (`SDLFileDialog.swift`), and the panel where files and folders can be
+  chosen together, which the system's dialog cannot offer.
 
 ### Engine design (R3)
 

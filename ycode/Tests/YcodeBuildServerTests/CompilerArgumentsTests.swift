@@ -106,6 +106,7 @@ import YcodeXcodebuild
     @Test func bridgingHeaderAndUnderlyingModule() {
         let a = Self.swift(["SWIFT_OBJC_BRIDGING_HEADER": "App/App-Bridging-Header.h"])
         #expect(Self.has(a, "-import-objc-header", "/p/App/App-Bridging-Header.h"))
+        #expect(a.contains("-disable-bridging-pch"))
         #expect(!a.contains("-import-underlying-module"))
         // A framework with public headers imports its own Clang module.
         let fw = Self.target("com.apple.product-type.framework", sources: ["/p/Kit/K.swift", "/p/Kit/L.m"],

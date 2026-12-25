@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// `-showBuildSettings [-json]`. See `specs/xcodebuild/show-build-settings.md`.
 enum ShowBuildSettings {
@@ -56,7 +57,7 @@ enum ShowBuildSettings {
         var seen: Set<String> = []
         var warnings: [String] = []
         for s in all {
-            guard let sdk = s["SDKROOT"], !sdk.isEmpty, !sdk.hasPrefix("/"), (s["SDK_NAME"] ?? "").isEmpty,
+            guard let sdk = s["SDKROOT"], !sdk.isEmpty, !sdk.isAbsolutePath, (s["SDK_NAME"] ?? "").isEmpty,
                   seen.insert(sdk).inserted else { continue }
             warnings.append("ycodebuild: warning: the SDK \"\(sdk)\" is not installed on this computer. "
                 + "Settings that come from the SDK and its platform (ARCHS, SDK_NAME, SDK_VERSION, PLATFORM_NAME, "

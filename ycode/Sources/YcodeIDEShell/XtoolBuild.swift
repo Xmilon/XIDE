@@ -6,6 +6,7 @@
 import Foundation
 import YcodeBuild
 import YcodeIDECore
+import YcodeSubprocess
 
 public enum XtoolBuild {
     /// "Any iOS Device": builds, unsigned; nothing is installed.
@@ -27,6 +28,15 @@ public enum XtoolBuild {
         return "xtool2"
     }
 
+    /// The program that builds packages and installs apps: xtool, and on Windows XIDE's own xide-ios, which takes the same words.
+    static func tool(_ environment: [String: String]) -> String? {
+        #if os(Windows)
+        SearchPath.program("xide-ios", in: Bundle.main.bundleURL.path) ?? ShellToolchain.locate("xide-ios", environment: environment)
+        #else
+        ShellToolchain.locate("xtool", environment: environment)
+        #endif
+    }
+
     /// An xtool project has an `xtool.yml` (Product ▸ Make iOS Project writes one).
     public static func isProject(_ container: BuildRequest.Container) -> Bool {
         FileManager.default.fileExists(atPath: (folder(of: container) as NSString).appendingPathComponent("xtool.yml"))
@@ -36,6 +46,9 @@ public enum XtoolBuild {
     /// same file, but only at its first build; until then every iOS import would be an error. True if it was written now.
     @discardableResult
     static func prepareLanguageServer(_ container: BuildRequest.Container) -> Bool {
+        #if os(Windows)
+        return false   // xide-ios has no build server
+        #else
         guard case .package(let dir) = container, let options = try? String(contentsOfFile: dir + "/xtool.yml", encoding: .utf8),
               options.firstMatch(of: /(?m)^skipLSP:\s*true/) == nil else { return false }
         let file = URL(fileURLWithPath: dir + "/.bsp/xtool.json")
@@ -54,6 +67,7 @@ public enum XtoolBuild {
             try Data(connection.utf8).write(to: file, options: .withoutOverwriting)
         } catch { return false }   // it is there already, or the folder is read-only
         return true
+        #endif
     }
 
     public static func destinationGroups(_ container: BuildRequest.Container, environment: [String: String] = ProcessInfo.processInfo.environment) -> [DestinationGroup] {
@@ -70,9 +84,13 @@ public enum XtoolBuild {
     }
 
     static func missing(_ command: String) -> String {
-        command == "xtool2"
+        #if os(Windows)
+        return command == "xtool2" ? "XIDE cannot build Xcode projects on Windows yet. Swift packages work." : "XIDE\u{2019}s app builder, xide-ios, is missing. Install XIDE again."
+        #else
+        return command == "xtool2"
             ? "XIDE builds Xcode projects with xtool 2, which was not found in PATH as \u{201C}xtool2\u{201D}. Get the 2.0 beta from https://github.com/xtool-org/xtool/releases, then build again."
             : "XIDE builds iPhone apps with xtool, which was not found in PATH. Install it from https://xtool.sh, then build again."
+        #endif
     }
 }
 
@@ -108,12 +126,17 @@ public struct XtoolEngine: BuildEngine {
             return SwiftPMRun.start(TweakBuild.command(swift: swift, configuration: args[3]), currentDirectory: folder)
         }
         let command = XtoolBuild.command(for: r.container)
-        guard let xtool = ShellToolchain.locate(command, environment: environment) else { return PackageBuildEngine.failed(issue: XtoolBuild.missing(command)) }
+        guard let xtool = command == "xtool" ? XtoolBuild.tool(environment) : ShellToolchain.locate(command, environment: environment) else { return PackageBuildEngine.failed(issue: XtoolBuild.missing(command)) }
         // Its input is /dev/null, so xtool can never get a yes to a question,
         // such as whether it may delete certificates.
         if case .package = r.container, CodeLibrary.hasRust(folder) {
             guard ShellToolchain.locate("cargo", environment: environment) != nil else { return PackageBuildEngine.failed(issue: CodeLibrary.noRust) }
-            return SwiftPMRun.start(["/bin/sh", "-c", CodeLibrary.rustThenXtool, "sh", xtool] + args, currentDirectory: folder)
+            #if os(Windows)
+            guard let sh = ShellToolchain.locate("sh", environment: environment) else { return PackageBuildEngine.failed(issue: "Rust libraries need Git for Windows. Install it, then build again.") }
+            #else
+            let sh = "/bin/sh"
+            #endif
+            return SwiftPMRun.start([sh, "-c", CodeLibrary.rustThenXtool, "sh", xtool] + args, currentDirectory: folder)
         }
         return SwiftPMRun.start([xtool] + args, currentDirectory: folder)
     }

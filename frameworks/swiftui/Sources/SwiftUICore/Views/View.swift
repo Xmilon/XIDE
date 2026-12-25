@@ -10,6 +10,19 @@ import Foundation
 public protocol View {
     associatedtype Body: View
     @ViewBuilder @MainActor @preconcurrency var body: Body { get }
+    /// The runtime's: a primitive's `PrimitiveHooks`. Asked of the type, as a
+    /// failed conformance cast searches the whole program, for every type.
+    static var _primitiveHooks: AnyObject? { get }
+    static var _isAnimatable: Bool { get }
+}
+
+extension View {
+    public static var _primitiveHooks: AnyObject? { nil }
+    public static var _isAnimatable: Bool { false }
+}
+
+extension View where Self: Animatable {
+    public static var _isAnimatable: Bool { AnimatableData.self != EmptyAnimatableData.self }
 }
 
 extension Never: View {
@@ -39,9 +52,13 @@ package protocol PrimitiveView: View where Body == Never {
     func _preferences(node: ViewNode) -> PreferenceValues
     /// The node is being removed (before its children).
     func _removed(node: ViewNode)
+    static var _traits: PrimitiveTraits { get }
 }
 
 extension PrimitiveView {
+    public static var _primitiveHooks: AnyObject? { PrimitiveHooks.of(Self.self) }
+    package static var _traits: PrimitiveTraits { PrimitiveTraits() }
+
     package func _refresh(node: ViewNode, environmentChanged: Bool, transaction: Transaction) {
         node.refreshChildren(transaction: transaction)
     }
@@ -107,13 +124,7 @@ public struct TupleView<T>: View {
 
 extension TupleView: PrimitiveView {
     package func _makeChildren(node: ViewNode, old: TupleView?, transaction: Transaction) {
-        let views = Mirror(reflecting: value).children.map { child -> any View in
-            guard let v = child.value as? any View else {
-                fatalError("TupleView element \(type(of: child.value)) is not a View")
-            }
-            return v
-        }
-        node.reconcileChildren(views.enumerated().map { (AnyHashable($0.offset), $0.element) },
+        node.reconcileChildren(TupleElements.views(of: value).enumerated().map { (AnyHashable($0.offset), $0.element) },
                                transaction: transaction)
     }
 }

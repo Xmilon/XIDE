@@ -18,7 +18,7 @@ import YcodeProfiler
         let cmd = remote.runCommand(app: app, bundleID: "dev.ycode.Demo", profile: p)
         #expect(cmd.contains(" --launch 'dev.ycode.Demo' --environment-overrides --profile '\(p.remotePath)' --profile-rate '500'"))
         #expect(!remote.runCommand(app: app, bundleID: "dev.ycode.Demo").contains("--profile"))
-        #expect(remote.fetchArguments(p) == ["-az", "-e", "/usr/bin/ssh -o BatchMode=yes", "user@host:" + p.remotePath, p.localURL.path])
+        #expect(remote.fetchArguments(p) == ["-az", "-e", s.ssh + " -o BatchMode=yes", "user@host:" + p.remotePath, p.localURL.path])
         #expect(GaugeSettings.tracePaths(["/a.xcodeproj", "/t.gaugetrace"]) == (["/t.gaugetrace"], ["/a.xcodeproj"]))
     }
 

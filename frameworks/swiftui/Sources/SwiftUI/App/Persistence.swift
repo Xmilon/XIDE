@@ -372,7 +372,12 @@ package final class SceneStorageArchive {
     /// $XDG_STATE_HOME/openviews/<process>/scenes (else ~/.local/state/…).
     package static func forCurrentProcess() -> SceneStorageArchive {
         let env = ProcessInfo.processInfo.environment
-        let base = env["XDG_STATE_HOME"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
+        #if os(Windows)
+        let stateHome = "LOCALAPPDATA"
+        #else
+        let stateHome = "XDG_STATE_HOME"
+        #endif
+        let base = env[stateHome].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".local/state")
         let name = (Bundle.main.bundleIdentifier ?? ProcessInfo.processInfo.processName)
             .replacingOccurrences(of: "/", with: "_")

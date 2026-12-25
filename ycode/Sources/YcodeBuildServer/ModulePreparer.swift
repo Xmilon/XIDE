@@ -253,10 +253,6 @@ public final class ModulePreparer: @unchecked Sendable {
             if !p.isEmpty { return p }
         }
         #endif
-        for dir in (environment["PATH"] ?? "/usr/bin").split(separator: ":") {
-            let c = "\(dir)/swiftc"
-            if FileManager.default.isExecutableFile(atPath: c) { return c }
-        }
-        return nil
+        return SearchPath.find("swiftc", environment: environment)
     }
 }

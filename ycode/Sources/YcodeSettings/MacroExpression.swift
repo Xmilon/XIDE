@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// A parsed build-setting value: literal text mixed with macro references.
 /// See `specs/build-settings.md` §2.
@@ -194,20 +195,20 @@ public enum MacroOperators {
     /// Resolves `.`/`..` and drops trailing slashes in absolute paths;
     /// relative paths are returned unchanged.
     static func standardize(_ v: String) -> String {
-        guard v.hasPrefix("/") else { return v }
+        guard v.isAbsolutePath else { return v }
         var parts: [Substring] = []
         for comp in v.split(separator: "/", omittingEmptySubsequences: true) {
             if comp == "." { continue }
             if comp == ".." { if !parts.isEmpty { parts.removeLast() }; continue }
             parts.append(comp)
         }
-        return "/" + parts.joined(separator: "/")
+        return (v.hasPrefix("/") ? "/" : "") + parts.joined(separator: "/")   // on Windows the drive comes first
     }
 
     /// `$(X:relativeto=Y)` yields the path of Y relative to X when both are
     /// absolute; otherwise X unchanged.
     static func relative(from base: String, to target: String) -> String {
-        guard base.hasPrefix("/"), target.hasPrefix("/") else { return base }
+        guard base.isAbsolutePath, target.isAbsolutePath else { return base }
         let a = standardize(base).split(separator: "/")
         let b = standardize(target).split(separator: "/")
         var common = 0

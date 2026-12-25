@@ -31,6 +31,9 @@ public struct YcodeIdentityStore: Sendable {
     /// else the key file (`YCODE_SIGNING_STORE_KEY=file`).
     public static func user(environment: [String: String] = ProcessInfo.processInfo.environment) -> YcodeIdentityStore {
         let dir = IdentityIndex.directory(environment: environment)
+        #if os(Windows)
+        return YcodeIdentityStore(directory: dir, keyProvider: .windowsUser(dir.appendingPathComponent("store.key")))
+        #else
         let choice = environment["YCODE_SIGNING_STORE_KEY"]
         let secret = StoreKeyProvider.secretService(environment: environment)
         let file = StoreKeyProvider.keyFile(dir.appendingPathComponent("store.key"))
@@ -40,6 +43,7 @@ public struct YcodeIdentityStore: Sendable {
         default: StoreKeyProvider.secretServiceAvailable(environment: environment) ? secret : file
         }
         return YcodeIdentityStore(directory: dir, keyProvider: provider)
+        #endif
     }
 
     public enum StoreError: Error, Equatable, CustomStringConvertible {

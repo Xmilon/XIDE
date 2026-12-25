@@ -27,15 +27,11 @@ public enum BuildServerLaunch {
         let fm = FileManager.default
         if let p = environment["YCODE_BSP"], fm.isExecutableFile(atPath: p) { return p }
         if let dir = executableURL?.resolvingSymlinksInPath().deletingLastPathComponent() {
-            for c in [dir.appendingPathComponent("ycode-bsp"), dir.deletingLastPathComponent().appendingPathComponent("Helpers/ycode-bsp")]
-            where fm.isExecutableFile(atPath: c.path) {
-                return c.path
+            for c in [dir, dir.deletingLastPathComponent().appendingPathComponent("Helpers")] {
+                if let p = SearchPath.program("ycode-bsp", in: c.path) { return p }
             }
         }
-        for dir in (environment["PATH"] ?? "").split(separator: ":") where fm.isExecutableFile(atPath: "\(dir)/ycode-bsp") {
-            return "\(dir)/ycode-bsp"
-        }
-        return nil
+        return SearchPath.find("ycode-bsp", environment: environment)
     }
 
     /// sourcekit-lsp's options for a folder Ycode prepared. Ycode wrote the

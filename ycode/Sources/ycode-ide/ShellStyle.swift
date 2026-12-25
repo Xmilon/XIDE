@@ -15,9 +15,16 @@ struct ShellColors: Equatable {
     /// Text and icons on the accent selection band: white.
     var onAccent = false
 
-    init(_ scheme: ColorScheme) { dark = scheme == .dark }
+    /// The selected theme's colour for the windows (nil: none).
+    let theme: ThemeTint?
+
+    @MainActor init(_ scheme: ColorScheme) {
+        dark = scheme == .dark
+        theme = dark ? ShellPreferences.shared.tint : nil
+    }
 
     private func gray(_ light: Double, _ dark: Double) -> Color {
+        if let theme { return theme.color(dark, dark, dark) }
         let v = (self.dark ? dark : light) / 255
         return Color(.sRGB, red: v, green: v, blue: v)
     }
@@ -26,7 +33,8 @@ struct ShellColors: Equatable {
     /// IDE draws it, #F2F2F3 / #252627 (`cross-platform-parity.md` §3, §5;
     /// more pane colours in PaneStyle.swift).
     var sidebar: Color {
-        dark ? Color(.sRGB, red: 37 / 255, green: 38 / 255, blue: 39 / 255) : Color(.sRGB, red: 242 / 255, green: 242 / 255, blue: 243 / 255)
+        if let theme { return theme.color(37, 38, 39) }
+        return dark ? Color(.sRGB, red: 37 / 255, green: 38 / 255, blue: 39 / 255) : Color(.sRGB, red: 242 / 255, green: 242 / 255, blue: 243 / 255)
     }
     /// The editor area and the toolbar band over it (the AppKit window's
     /// #FFFFFF / #262626, `cross-platform-parity.md` §2, §6).
@@ -55,7 +63,8 @@ struct ShellColors: Equatable {
     var rowSelection: Color { gray(220, 64) }
     var minimapText: Color { gray(189, 86) }
     var accent: Color {
-        dark ? Color(.sRGB, red: 53 / 255, green: 116 / 255, blue: 233 / 255) : Color(.sRGB, red: 52 / 255, green: 120 / 255, blue: 246 / 255)
+        if let accent = theme?.accent { return accent }
+        return dark ? Color(.sRGB, red: 53 / 255, green: 116 / 255, blue: 233 / 255) : Color(.sRGB, red: 52 / 255, green: 120 / 255, blue: 246 / 255)
     }
     var error: Color { Color(.sRGB, red: 1, green: 59 / 255, blue: 48 / 255) }
     var warning: Color { Color(.sRGB, red: 1, green: 204 / 255, blue: 0) }

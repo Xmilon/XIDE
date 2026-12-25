@@ -54,7 +54,7 @@ import Testing
         let g = ProcessGauges()
         #expect(g.rows.map(\.0) == ["CPU", "Memory", "Energy Impact", "Disk", "Network"])
         #expect(g.rows.map(\.1) == ["0%", "Zero KB", "Zero", "Zero KB/s", "Zero KB/s"])
-        let sampler = ProcessGaugeSampler(pid: getpid())
+        let sampler = ProcessGaugeSampler(pid: ProcessInfo.processInfo.processIdentifier)
         let s = try #require(sampler.sample())
         #expect(s.memoryBytes > 1024 * 1024)
     }

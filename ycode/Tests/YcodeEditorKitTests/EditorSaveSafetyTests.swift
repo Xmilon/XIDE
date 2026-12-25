@@ -123,6 +123,7 @@ func open(_ path: String) throws -> EditorDocument {
         #expect(!d.isDirty && f.text == "ab" && f.dirListing == ["file.swift"])
     }
 
+    #if !os(Windows)   // it has no modes and no inodes
     @Test func saveKeepsTheModeAndReplacesTheInode() throws {
         let f = try TempFile("#!/bin/sh\n")
         chmod(f.path, 0o751)
@@ -135,6 +136,7 @@ func open(_ path: String) throws -> EditorDocument {
         // A new inode: the old file was never truncated, a reader keeps a whole one.
         #expect(FileManager.default.attributes(f.path).ino != ino.ino)
     }
+    #endif
 
     @Test func aSymlinkStaysALink() throws {
         let f = try TempFile("target")
@@ -145,7 +147,12 @@ func open(_ path: String) throws -> EditorDocument {
         d.buffer.insertText("x")
         #expect(d.save() == .saved)
         #expect(f.text == "xtarget")
-        #expect((try? FileManager.default.destinationOfSymbolicLink(atPath: link)) == f.path)
+        let target = try? FileManager.default.destinationOfSymbolicLink(atPath: link)
+        #if os(Windows)   // it spells the folder its own way
+        #expect(target?.hasSuffix((f.path as NSString).lastPathComponent) == true)
+        #else
+        #expect(target == f.path)
+        #endif
     }
 
     @Test func aReaderDuringManySavesSeesOnlyWholeFiles() async throws {
@@ -190,6 +197,7 @@ func open(_ path: String) throws -> EditorDocument {
         }
     }
 
+    #if !os(Windows)
     @Test func aReadOnlyFolderOrFileNeverLosesTheBuffer() throws {
         guard getuid() != 0 else { return }
         let f = try TempFile("old")
@@ -219,6 +227,7 @@ func open(_ path: String) throws -> EditorDocument {
         #expect(d.save() == .saved)
         #expect(f.text == "new old" && !d.isDirty)
     }
+    #endif
 
     // MARK: Changes on disk
 
@@ -287,6 +296,7 @@ func open(_ path: String) throws -> EditorDocument {
     }
 }
 
+#if !os(Windows)
 extension FileManager {
     func attributes(_ path: String) -> (mode: UInt32, ino: UInt64) {
         var st = stat()
@@ -294,6 +304,7 @@ extension FileManager {
         return (UInt32(st.st_mode) & 0o7777, UInt64(st.st_ino))
     }
 }
+#endif
 
 final class Atomic: @unchecked Sendable {
     private let lock = NSLock()
@@ -316,6 +327,7 @@ final class Atomic: @unchecked Sendable {
         #expect(r.entry(for: f.path) == nil)
     }
 
+    #if !os(Windows)   // no modes there: the folder is in the user's profile
     @Test func itsFilesArePrivate() throws {
         let f = try TempFile("x")
         let r = EditorRecovery(directory: f.dir + "/recovery")
@@ -324,4 +336,5 @@ final class Atomic: @unchecked Sendable {
         #expect(FileManager.default.attributes(r.directory + "/" + file).mode == 0o600)
         #expect(FileManager.default.attributes(r.directory).mode == 0o700)
     }
+    #endif
 }

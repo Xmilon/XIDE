@@ -17,7 +17,7 @@ import Darwin
 func posixSend(_ fd: Int32, _ p: UnsafeRawPointer?, _ n: Int) -> Int { Glibc.send(fd, p, n, Int32(MSG_NOSIGNAL)) }
 func posixClose(_ fd: Int32) { _ = Glibc.close(fd) }
 func noSigPipe(_ fd: Int32) {}
-#else
+#elseif canImport(Darwin)
 func posixSend(_ fd: Int32, _ p: UnsafeRawPointer?, _ n: Int) -> Int { Darwin.send(fd, p, n, 0) }
 func posixClose(_ fd: Int32) { _ = Darwin.close(fd) }
 func noSigPipe(_ fd: Int32) {
@@ -195,6 +195,7 @@ enum ServerFrames {
     }
 }
 
+#if !os(Windows) // a server with POSIX sockets
 /// A v3 anisette server's WebSocket half on 127.0.0.1, in process: the
 /// provisioning conversation of `FakeAnisetteServer.reply`, with the first
 /// message fragmented around a ping and a long (16-bit length) third one.
@@ -388,3 +389,4 @@ final class SocketStream: WebSocketByteStream {
     }
     #endif
 }
+#endif

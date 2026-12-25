@@ -104,7 +104,7 @@ public final class PhoneRun {
             try await follow([phone] + (tweaked.map { ["tweak-run", udid, app.path, $0] } ?? ["launcher-run", udid, app.path]), mine, failure: "The app did not open in XLauncher.", say: say, line: line, ended: ended)
             return
         }
-        guard let xtool = ShellToolchain.locate("xtool", environment: environment) else { throw Failure.message(XtoolBuild.missing("xtool")) }
+        guard let xtool = XtoolBuild.tool(environment) else { throw Failure.message(XtoolBuild.missing("xtool")) }
         // An installation can wait for ever while the app is in front. (No
         // failure of its own: an app that was never installed cannot be open.)
         try? await step([phone, "stop", udid, id], failure: "", say: { _ in })
@@ -149,12 +149,12 @@ public final class PhoneRun {
     nonisolated static func phoneTool(_ environment: [String: String], beside app: URL = Bundle.main.bundleURL) -> String? {
         if let found = ShellToolchain.locate("xide-phone", environment: environment) { return found }
         var folder = app.resolvingSymlinksInPath()
-        var places = [folder.path + "/xide-phone"]
-        while folder.path != "/" {
+        var places = [folder.path]
+        while !folder.isRootFolder {
             folder.deleteLastPathComponent()
-            places.append(folder.path + "/phone/target/release/xide-phone")
+            places.append(folder.path + "/phone/target/release")
         }
-        return places.first { FileManager.default.isExecutableFile(atPath: $0) }
+        return places.lazy.compactMap { SearchPath.program("xide-phone", in: $0) }.first
     }
 
     /// One command to its end, for the setup.
@@ -169,7 +169,7 @@ public final class PhoneRun {
         guard !isStopped else { throw Failure.stopped }
         let run: (lines: AsyncStream<String>, status: () -> Int32)
         do { run = try spawn(args) } catch { throw Failure.message(failure + " " + error.localizedDescription) }
-        var stage = "", errors: [String] = [], last = Date()
+        var stage = "", errors: [String] = [], ending = "", last = Date()
         let patience = patience
         let watch = Task { @MainActor in
             while !Task.isCancelled {
@@ -186,8 +186,9 @@ public final class PhoneRun {
                 if stage != m.1 { stage = String(m.1); say(stage) }
             } else if l.localizedCaseInsensitiveContains("error") || !errors.isEmpty {
                 errors.append(l)
-            }
+            } else if l.contains(where: \.isLetter) { ending = l }
         }
+        if errors.isEmpty, !ending.isEmpty { errors = [ending] } // a tool that does not call it an error
         let status = run.status()
         guard !isStopped else { throw Failure.stopped }
         // (xtool's errors carry whole web requests: the start says what is wrong.)
@@ -235,7 +236,7 @@ extension WorkspaceShellModel {
     /// chooses one in place of "Any iOS Device".
     public func findPhones() async {
         guard XtoolBuild.isProject(BuildRequest.Container(path: session.model.url.path)),
-              let xtool = ShellToolchain.locate("xtool", environment: phoneRun.environment) else { return }
+              let xtool = XtoolBuild.tool(phoneRun.environment) else { return }
         let list = await Task.detached { PackageBuildEngine.run([xtool, "devices", "--no-wait"]) }.value
         var phones = XtoolBuild.phones(fromDevices: list ?? "")
         if !phones.isEmpty, let tool = PhoneRun.phoneTool(phoneRun.environment) {

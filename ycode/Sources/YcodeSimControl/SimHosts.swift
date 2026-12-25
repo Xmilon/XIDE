@@ -99,16 +99,31 @@ public struct SimHostStore: @unchecked Sendable {
     }
 
     /// The IDE's defaults domain: `$YCODE_DEFAULTS_DOMAIN`, else the macOS
-    /// app's bundle identifier, else the Linux IDE's (`ycode-ide`, whose
-    /// defaults are `~/.config/ycode-ide.plist`; inside the Flatpak, its own
-    /// configuration folder, which ycrun shares when it runs there too).
+    /// app's bundle identifier, else the Linux IDE's (`xide` once an
+    /// installed XIDE has made `~/.config/xide.plist`, else `ycode-ide`,
+    /// a build folder's; inside the Flatpak, its own configuration folder,
+    /// which ycrun shares when it runs there too).
     public static func ideDomain(environment: [String: String] = ProcessInfo.processInfo.environment) -> String {
         if let d = environment["YCODE_DEFAULTS_DOMAIN"], !d.isEmpty { return d }
         #if os(macOS)
         return "io.github.MarcoDotIO.Ycode"
         #else
-        return "ycode-ide"
+        return FileManager.default.fileExists(atPath: settingsFile("xide", environment).path) ? "xide" : "ycode-ide"
         #endif
+    }
+
+    private static func settingsFile(_ domain: String, _ environment: [String: String]) -> URL {
+        let base = environment["XDG_CONFIG_HOME"].flatMap { $0.hasPrefix("/") ? $0 : nil } ?? NSHomeDirectory() + "/.config"
+        return URL(fileURLWithPath: base).appendingPathComponent(domain + ".plist")
+    }
+
+    /// The installed program is `xide`, so its settings file is named for it:
+    /// the first start takes over the one written as `ycode-ide`.
+    public static func adoptSettings(executable: String? = Bundle.main.executableURL?.lastPathComponent,
+                                     environment: [String: String] = ProcessInfo.processInfo.environment) {
+        guard executable == "xide" else { return }
+        // Fails, and changes nothing, once the new file exists.
+        try? FileManager.default.copyItem(at: settingsFile("ycode-ide", environment), to: settingsFile("xide", environment))
     }
 
     /// `$YCRUN_CONFIG_DIR`, else `$XDG_CONFIG_HOME/ycode/ycrun`, else `~/.config/ycode/ycrun`.

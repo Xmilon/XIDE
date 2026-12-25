@@ -14,48 +14,32 @@
 // source): each message is an 8-byte little-endian length and that many
 // bytes of JSON, `{"<case>": {<arguments>}}`.
 import Foundation
-#if canImport(Glibc)
-import Glibc
-#elseif canImport(Darwin)
-import Darwin
-#endif
 
 public enum PluginWire {
-    /// Reads exactly `count` bytes from `fd`, or nil at its end.
-    public static func read(_ fd: Int32, count: Int) -> [UInt8]? {
-        var bytes = [UInt8](repeating: 0, count: count)
-        var done = 0
-        while done < count {
-            let n = bytes.withUnsafeMutableBytes { Foundation.read(fd, $0.baseAddress! + done, count - done) }
-            if n < 0, errno == EINTR { continue }
-            if n <= 0 { return nil }
-            done += n
+    /// Reads exactly `count` bytes from `file`, or nil at its end.
+    public static func read(_ file: FileHandle, count: Int) -> Data? {
+        var bytes = Data()
+        while bytes.count < count {
+            guard let more = try? file.read(upToCount: count - bytes.count), !more.isEmpty else { return nil }
+            bytes += more
         }
         return bytes
     }
 
-    /// One message's JSON from `fd`, or nil at its end.
-    public static func readMessage(_ fd: Int32) -> Data? {
-        guard let header = read(fd, count: 8) else { return nil }
+    /// One message's JSON from `file`, or nil at its end.
+    public static func readMessage(_ file: FileHandle) -> Data? {
+        guard let header = read(file, count: 8) else { return nil }
         let count = header.withUnsafeBytes { UInt64(littleEndian: $0.loadUnaligned(as: UInt64.self)) }
         guard count < 1 << 31 else { return nil }
         if count == 0 { return Data() }
-        return read(fd, count: Int(count)).map { Data($0) }
+        return read(file, count: Int(count))
     }
 
     /// Writes one message; false when the other end has gone.
     @discardableResult
-    public static func writeMessage(_ fd: Int32, _ json: Data) -> Bool {
-        var length = UInt64(json.count).littleEndian
-        let bytes = withUnsafeBytes(of: &length) { Array($0) } + Array(json)
-        var done = 0
-        while done < bytes.count {
-            let n = bytes.withUnsafeBytes { Foundation.write(fd, $0.baseAddress! + done, bytes.count - done) }
-            if n < 0, errno == EINTR { continue }
-            if n <= 0 { return false }
-            done += n
-        }
-        return true
+    public static func writeMessage(_ file: FileHandle, _ json: Data) -> Bool {
+        let length = withUnsafeBytes(of: UInt64(json.count).littleEndian) { Data($0) }
+        return (try? file.write(contentsOf: length + json)) != nil
     }
 
     /// The message's case name (`getCapability`, `expandMacroResult`, …).
@@ -109,15 +93,19 @@ public struct ToolchainPlugins: Equatable {
     /// From the environment (`YCODE_SWIFT_PLUGIN_SERVER`,
     /// `YCODE_FOUNDATION_MACROS_LIBRARY`), else next to the compiler that
     /// started this process (`<toolchain>/bin/swift-frontend`: the server in
-    /// `bin/`, the library in `lib/swift/host/plugins/`).
+    /// `bin/`, the library in `lib/swift/host/plugins/`; on Windows both are in `bin\`).
     public static func locate(library name: String, environment: [String: String], compiler: String?) -> ToolchainPlugins? {
         if let server = environment["YCODE_SWIFT_PLUGIN_SERVER"], let library = environment["YCODE_FOUNDATION_MACROS_LIBRARY"] {
             return ToolchainPlugins(server: server, library: library)
         }
         guard let compiler else { return nil }
         let bin = (compiler as NSString).deletingLastPathComponent
-        let usr = (bin as NSString).deletingLastPathComponent
-        return ToolchainPlugins(server: environment["YCODE_SWIFT_PLUGIN_SERVER"] ?? bin + "/swift-plugin-server",
-                                library: environment["YCODE_FOUNDATION_MACROS_LIBRARY"] ?? usr + "/lib/swift/host/plugins/" + name)
+        #if os(Windows)
+        let server = bin + "\\swift-plugin-server.exe", plugins = bin + "\\"
+        #else
+        let server = bin + "/swift-plugin-server", plugins = (bin as NSString).deletingLastPathComponent + "/lib/swift/host/plugins/"
+        #endif
+        return ToolchainPlugins(server: environment["YCODE_SWIFT_PLUGIN_SERVER"] ?? server,
+                                library: environment["YCODE_FOUNDATION_MACROS_LIBRARY"] ?? plugins + name)
     }
 }

@@ -48,7 +48,7 @@ extension ShellAppModel {
         guard let w = workspace else { return }
         let session = w.session
         guard Self.canProfile(w.destination) else {
-            session.appendConsole("Ycode: Gauge: \(GaugeProfiling.unavailable)\n", kind: .debugger)
+            session.appendConsole("\(ProductIdentity.name): Gauge: \(GaugeProfiling.unavailable)\n", kind: .debugger)
             notice = ShellNotice(GaugeTexts.unavailableTitle, GaugeProfiling.unavailable)
             return
         }
@@ -74,12 +74,12 @@ extension ShellAppModel {
                 return
             }
             g.beginRecording(target: "\((exe as NSString).lastPathComponent) on \(device)", rate: rate)
-            session.appendConsole("Ycode: Gauge: recording \(exe)\n", kind: .debugger)
+            session.appendConsole("\(ProductIdentity.name): Gauge: recording \(exe)\n", kind: .debugger)
             let outcome = await Task.detached { GaugeRun.record(exe: exe, rate: rate, run: run) }.value
             switch outcome {
             case .success(let (trace, url)):
                 g.load(trace, url: url)
-                session.appendConsole("Ycode: Gauge: \(trace.samples.count) samples\(url.map { ", saved to \($0.path)" } ?? "")\n", kind: .debugger)
+                session.appendConsole("\(ProductIdentity.name): Gauge: \(trace.samples.count) samples\(url.map { ", saved to \($0.path)" } ?? "")\n", kind: .debugger)
             case .failure(let e):
                 g.fail("\(e)")
             }
@@ -89,8 +89,12 @@ extension ShellAppModel {
 
 /// Why a destination cannot be profiled from the Linux IDE.
 public enum GaugeProfiling {
+    #if os(Windows)
+    public static let unavailable = "Gauge cannot record programs on Windows yet."
+    #else
     public static let unavailable = "Gauge records programs on this computer (experimental); "
         + "it cannot record apps on a Ycode simulator from the Linux IDE yet. Choose My Computer."
+    #endif
 }
 
 /// One profiled run on this computer: the recorder's pid for Stop.

@@ -1,5 +1,7 @@
 #if canImport(Darwin)
 import Darwin
+#elseif os(Windows)
+import WinSDK
 #endif
 import Foundation
 import YcodeDebug
@@ -72,7 +74,7 @@ public enum DebugPresentation {
     /// library's frames on Linux name relative build paths such as
     /// `./csu/../sysdeps/…`.)
     public static func isUserFrame(_ f: StackFrame) -> Bool {
-        guard let file = f.file, file.hasPrefix("/") else { return false }
+        guard let file = f.file, file.isAbsolutePath else { return false }
         let prefixes = ["/usr/", "/System/", "/Library/Developer/", "/Applications/Xcode", "/AppleInternal/"]
         return !prefixes.contains { file.hasPrefix($0) } && !file.contains(".xctoolchain/") && !file.contains(".platform/Developer/")
     }
@@ -228,6 +230,37 @@ public final class ProcessGaugeSampler {
             g.diskBytesPerSecond = max(0, Double(disk &- last.disk) / wall)
         }
         last = (0, cpuNanos, disk, now)
+        return g
+    }
+}
+#elseif os(Windows)
+/// Samples a process with the public counters of Windows: CPU time, working set
+/// and I/O; rates come from the previous sample. Network stays zero, as on macOS.
+public final class ProcessGaugeSampler {
+    public let pid: Int32
+    private var last: (cpu: UInt64, disk: UInt64, wall: Date)?
+
+    public init(pid: Int32) { self.pid = pid }
+
+    /// Reads the counters; nil when the process is gone or not readable.
+    public func sample() -> ProcessGauges? {
+        guard let process = OpenProcess(DWORD(PROCESS_QUERY_LIMITED_INFORMATION), false, DWORD(pid)) else { return nil }
+        defer { CloseHandle(process) }
+        var created = FILETIME(), ended = FILETIME(), kernel = FILETIME(), user = FILETIME()
+        var memory = PROCESS_MEMORY_COUNTERS(), io = IO_COUNTERS(), code: DWORD = 0
+        guard GetExitCodeProcess(process, &code), code == 259 /* STILL_ACTIVE */,
+              GetProcessTimes(process, &created, &ended, &kernel, &user),
+              K32GetProcessMemoryInfo(process, &memory, DWORD(MemoryLayout.size(ofValue: memory))), GetProcessIoCounters(process, &io) else { return nil }
+        func ticks(_ t: FILETIME) -> UInt64 { UInt64(t.dwHighDateTime) << 32 | UInt64(t.dwLowDateTime) }   // of 100 ns
+        let cpu = ticks(kernel) + ticks(user), disk = io.ReadTransferCount + io.WriteTransferCount, now = Date()
+        var g = ProcessGauges()
+        g.memoryBytes = UInt64(memory.WorkingSetSize)
+        if let last {
+            let wall = max(0.001, now.timeIntervalSince(last.wall))
+            g.cpuPercent = max(0, Double(cpu &- last.cpu) / 1e7 / wall * 100)
+            g.diskBytesPerSecond = max(0, Double(disk &- last.disk) / wall)
+        }
+        last = (cpu, disk, now)
         return g
     }
 }

@@ -50,6 +50,7 @@ struct PhoneRunTests {
         #expect(XtoolBuild.udid(of: XtoolBuild.anyDevice) == nil)
     }
 
+    #if !os(Windows)   // the stand-ins are shell scripts, which Windows cannot start by name
     @Test func installsOpensAndFollowsTheOutput() async throws {
         let t = try Tools(install: "read x; echo \"xtool $* [$x]\" >> \"$CALLS\"; printf '[Signing]  0%%\\r[Signing] 100%%\\r[Installing] 100%%\\n'")
         defer { try? FileManager.default.removeItem(at: t.root) }
@@ -70,6 +71,7 @@ struct PhoneRunTests {
             #expect(hasEnded == ends, "Stop is not the app ending by itself")
         }
     }
+    #endif
 
     @Test func xlauncherIsASecondPlaceOnlyWhereItIsInstalled() {
         let phones = XtoolBuild.phones(fromDevices: "One [usb]: 00008130-0011223344556677\nTwo [usb]: 00008130-0011223344556688\n")
@@ -79,6 +81,7 @@ struct PhoneRunTests {
         #expect(all.prefix(2).allSatisfy { XtoolBuild.udid(of: $0) == "00008130-0011223344556677" && $0.specifier == XtoolBuild.anyDevice.specifier })
     }
 
+    #if !os(Windows)   // the stand-ins are shell scripts, which Windows cannot start by name
     @Test func runsInsideXLauncherWithoutInstalling() async throws {
         let t = try Tools(install: "echo xtool >> \"$CALLS\"")
         defer { try? FileManager.default.removeItem(at: t.root) }
@@ -95,7 +98,9 @@ struct PhoneRunTests {
             try await off.start(t.app, udid: "U1", inLauncher: true, say: { _ in }, line: { _ in }, ended: {})
         }
     }
+    #endif
 
+    #if !os(Windows)   // the stand-ins are shell scripts, which Windows cannot start by name
     @Test func aTweakGoesIntoTheAppItNames() async throws {
         let t = try Tools(install: "echo xtool >> \"$CALLS\"")
         defer { try? FileManager.default.removeItem(at: t.root) }
@@ -105,7 +110,9 @@ struct PhoneRunTests {
         run.stop()
         #expect(t.calls == ["xide-phone tweak-run U1 \(t.root.path)/a.deb com.me.app"] && said.last == "XLauncher adds the tweak to the app")
     }
+    #endif
 
+    #if !os(Windows)   // the stand-ins are shell scripts, which Windows cannot start by name
     @Test func aFailedInstallSaysWhyAndOpensNothing() async throws {
         let t = try Tools(install: "echo; echo 'Error: too many apps'; exit 1")
         defer { try? FileManager.default.removeItem(at: t.root) }
@@ -115,7 +122,9 @@ struct PhoneRunTests {
         }
         #expect(t.calls == ["xide-phone stop U1 com.me.hello"] && run.lastInstalledBundleID == nil)
     }
+    #endif
 
+    #if !os(Windows)   // the stand-ins are shell scripts, which Windows cannot start by name
     @Test func anOldXtoolIsNamed() async throws {
         let t = try Tools(install: "echo 'Error: keyNotFound X-Apple-I-MD-M'; exit 1")
         defer { try? FileManager.default.removeItem(at: t.root) }
@@ -123,7 +132,9 @@ struct PhoneRunTests {
             try await PhoneRun(environment: t.environment).start(t.app, udid: "U1", say: { _ in }, line: { _ in }, ended: {})
         }
     }
+    #endif
 
+    #if !os(Windows)   // the stand-ins are shell scripts, which Windows cannot start by name
     @Test func aWaitingInstallAsksTheUserAndStops() async throws {
         let t = try Tools(install: "echo '[Verifying] 40%'; exec sleep 60")
         defer { try? FileManager.default.removeItem(at: t.root) }
@@ -138,6 +149,7 @@ struct PhoneRunTests {
         }
         #expect(said.count == 2 && said[1].contains("Unlock it"))
     }
+    #endif
 
     /// Live: `XIDE_PHONE_PROJECT=<xtool project>` runs it twice on the connected
     /// iPhone, as the toolbar's Run does, and prints what the console got.

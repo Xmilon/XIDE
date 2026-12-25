@@ -22,7 +22,11 @@ public enum HostTool {
     public static func path(_ tool: String, environment: [String: String] = ProcessInfo.processInfo.environment,
                             toolDirectory: String? = packagedToolDirectory()) -> String {
         if isInFlatpak(environment: environment), let toolDirectory { return "\(toolDirectory)/\(tool)" }
+        #if os(Windows)
+        return SearchPath.find(tool, environment: environment) ?? "/usr/bin/\(tool)"   // Process.runWithSignalsUnblocked searches again
+        #else
         return "/usr/bin/\(tool)"
+        #endif
     }
 
     /// The command line that runs one of the app's own tools from a process on

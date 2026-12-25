@@ -313,7 +313,9 @@ final class FakePreviewEngine: PreviewCanvasEngine, @unchecked Sendable {
         let loose = URL(fileURLWithPath: pkg.path("Card View.swift"))
         let alone = loc.module(for: loose)
         #expect(alone.name == "Card_View" && alone.files.isEmpty)
+        #if !os(Windows)   // no previews there yet
         #expect(OpenViewsPreviewEngine.targetFolder(of: file, package: pkg.url)?.lastPathComponent == "DemoCore")
+        #endif
     }
 
     @Test func theSimulatorPathsSetupProblemsAreACardAndItsPiecesAreStable() async {
@@ -327,6 +329,7 @@ final class FakePreviewEngine: PreviewCanvasEngine, @unchecked Sendable {
         guard case .needsSimulator(let title, let message) = c.state else { Issue.record("\(c.state)"); return }
         #expect(title == "UIKit Previews Need Setup" && message.contains("YCODE_USER_SDK"))
         #expect(s.last?.deviceTypeID == "iphone-18-pro" && s.last?.screen == c.screen)
+        #if !os(Windows)   // no simulator there
         // The pieces: a preview device per type, regions on the screen, the viewer's script.
         #expect(SimulatorPreviewEngine.previewDevice(typeID: "iphone-18-pro") == "ycode-previews-iphone-18-pro")
         let screen = CGSize(width: 402, height: 874)
@@ -336,5 +339,6 @@ final class FakePreviewEngine: PreviewCanvasEngine, @unchecked Sendable {
         #expect(fits[0].fits == true)
         let script = SimulatorPreviewEngine.shotScript(png: "/w/Shot-1.png", timeout: 900)
         #expect(script.contains("wait-live 900") && script.contains("wait-home 900") && script.contains("server-shot /w/Shot-1.png") && script.hasSuffix("quit\n"))
+        #endif
     }
 }

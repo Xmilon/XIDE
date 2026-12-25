@@ -43,6 +43,7 @@ import Testing
     /// same rule (it had its own, without the runners).
     @Test func linuxTestRunnersAreTestProcessesEverywhere() {
         #expect(IDEProcess.isTestProcess(named: "YcodeIDECoreTests-test-runner", environment: [:]))
+        #expect(IDEProcess.isTestProcess(named: "YcodeIDECoreTests-test-runner.exe", environment: [:]))
         #expect(IDEProcess.isTestProcess(named: "ycodePackageTests.xctest", environment: [:]))
         #expect(!IDEProcess.isTestProcess(named: "ycode-ide", environment: [:]))
         #expect(IDEProcess.isTestProcess, "this runner: \(ProcessInfo.processInfo.processName)")

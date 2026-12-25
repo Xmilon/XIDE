@@ -65,7 +65,7 @@ enum PaneRestore {
     }
 }
 
-#if os(Linux)
+#if !os(macOS)
 /// The workspace window's frame on reopen (P-034, L-023): the model asks
 /// for the frame when it saves the layout, and a saved frame is put back
 /// once the window is up (OpenViews' `WindowControls`; on Wayland only the

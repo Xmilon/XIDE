@@ -1,5 +1,9 @@
 import Foundation
 
+#if os(Windows)
+private let M_E = 2.71828182845904523536   // its C library leaves this out
+#endif
+
 /// The editor's bounce at the top (`editor-area.md` §D.4, E.1 and H.1,
 /// checklist rows 40, 70 and 157).
 ///

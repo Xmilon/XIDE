@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 #if canImport(Glibc)
 import Glibc
 #endif
@@ -164,7 +165,7 @@ public enum ZipArchive {
     public static func extract(_ url: URL, to dir: URL) throws {
         let fm = FileManager.default
         for e in try read(url) {
-            guard !e.path.split(separator: "/").contains(".."), !e.path.hasPrefix("/") else { throw ZipError.corrupt("unsafe path \(e.path)") }
+            guard e.path.staysBelowItsFolder else { throw ZipError.corrupt("unsafe path \(e.path)") }
             let dest = dir.appendingPathComponent(e.path)
             if e.isDirectory {
                 try fm.createDirectory(at: dest, withIntermediateDirectories: true)
@@ -237,6 +238,10 @@ enum Zlib {
         let inflateInit2: InflateInit2, inflate: Step, inflateEnd: End
     }
 
+    #if os(Windows)
+    // shortcut: no zlib on Windows, so archives are stored and compressed ones cannot be read; link one when Windows exports apps itself.
+    static let functions: Functions? = nil
+    #else
     static let functions: Functions? = {
         let names = ["libz.so.1", "libz.so", "/usr/lib/libz.1.dylib", "libz.1.dylib", "libz.dylib"]
         guard let h = names.lazy.compactMap({ dlopen($0, RTLD_NOW | RTLD_LOCAL) }).first else { return nil }
@@ -246,6 +251,7 @@ enum Zlib {
               let ie = sym("inflateEnd", End.self) else { return nil }
         return Functions(deflateInit2: di, deflate: d, deflateEnd: de, deflateBound: db, inflateInit2: ii, inflate: i, inflateEnd: ie)
     }()
+    #endif
 
     static var isAvailable: Bool { functions != nil }
     /// zlib checks only that the major version agrees.

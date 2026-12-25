@@ -13,6 +13,18 @@ public protocol ViewModifier {
     associatedtype Body: View
     @ViewBuilder @MainActor @preconcurrency func body(content: Content) -> Body
     typealias Content = _ViewModifier_Content<Self>
+    /// The runtime's: a primitive's `ModifierHooks` (as `View._primitiveHooks`).
+    @MainActor static var _modifierHooks: AnyObject? { get }
+    @MainActor static var _isAnimatableModifier: Bool { get }
+}
+
+extension ViewModifier {
+    @MainActor public static var _modifierHooks: AnyObject? { nil }
+    @MainActor public static var _isAnimatableModifier: Bool { false }
+}
+
+extension ViewModifier where Self: Animatable {
+    @MainActor public static var _isAnimatableModifier: Bool { AnimatableData.self != EmptyAnimatableData.self }
 }
 
 extension ViewModifier where Body == Never {
@@ -95,6 +107,8 @@ package protocol PrimitiveModifier: ViewModifier where Body == Never {
     /// True if the modifier changes the environment of its content.
     var _writesEnvironment: Bool { get }
     func _environment(_ env: EnvironmentValues) -> EnvironmentValues
+    /// True for modifiers with a `_transaction` of their own.
+    static var _rewritesTransaction: Bool { get }
     /// The transaction passed to the content (`old` is nil on insertion).
     func _transaction(_ transaction: Transaction, old: Self?, node: ViewNode) -> Transaction
     /// Lifecycle: insertion (before the content is created, so in pre-order),
@@ -116,8 +130,10 @@ package protocol PrimitiveModifier: ViewModifier where Body == Never {
 }
 
 extension PrimitiveModifier {
+    public static var _modifierHooks: AnyObject? { ModifierHooks.of(Self.self) }
     package var _writesEnvironment: Bool { false }
     package func _environment(_ env: EnvironmentValues) -> EnvironmentValues { env }
+    package static var _rewritesTransaction: Bool { false }
     package func _transaction(_ transaction: Transaction, old: Self?, node: ViewNode) -> Transaction { transaction }
     package func _inserted(node: ViewNode) {}
     package func _updated(old: Self, node: ViewNode) {}
@@ -135,10 +151,13 @@ extension PrimitiveModifier {
 
 @MainActor
 extension ModifiedContent: PrimitiveView where Content: View, Modifier: ViewModifier {
+    /// What this type's modifier is (asked once per type).
+    private var modifierTraits: ModifierTraits { ModifierTraits.of(Modifier.self) }
+
     package func _makeChildren(node: ViewNode, old: ModifiedContent?, transaction: Transaction) {
-        if let host = self as? any TransitionHosting {
+        if modifierTraits.hostsTransition, let host = self as? any TransitionHosting {
             host._transitionUpdate(node: node, isNew: old == nil, transaction: transaction)
-        } else if let pm = modifier as? any PrimitiveModifier {
+        } else if modifierTraits.isPrimitive, let pm = modifier as? any PrimitiveModifier {
             primitiveUpdate(pm, node: node, oldModifier: old?.modifier, transaction: transaction)
         } else {
             customUpdate(node: node, oldModifier: old?.modifier, transaction: transaction)
@@ -146,9 +165,9 @@ extension ModifiedContent: PrimitiveView where Content: View, Modifier: ViewModi
     }
 
     package func _refresh(node: ViewNode, environmentChanged: Bool, transaction: Transaction) {
-        if let pm = modifier as? any PrimitiveModifier {
+        if modifierTraits.isPrimitive, let pm = modifier as? any PrimitiveModifier {
             primitiveRefresh(pm, node: node, transaction: transaction)
-        } else if self is any TransitionHosting {
+        } else if modifierTraits.hostsTransition {
             node.refreshChildren(transaction: transaction)
         } else {
             node.modifierContent = content
@@ -160,22 +179,24 @@ extension ModifiedContent: PrimitiveView where Content: View, Modifier: ViewModi
     }
 
     package func _removed(node: ViewNode) {
-        if let pm = modifier as? any PrimitiveModifier { callRemoved(pm, node: node) }
+        if let hooks = modifierTraits.hooks { withUnsafePointer(to: modifier) { hooks.removed($0, node: node) } }
     }
 
     package func _lower(node: ViewNode) -> [LayoutNode] {
-        guard let pm = modifier as? any PrimitiveModifier else { return node.lowerChildren() }
+        guard let hooks = modifierTraits.hooks else { return node.lowerChildren() }
         let children = node.children
         let content = children.first?.lower() ?? []
-        return callLower(pm, content: content, secondary: { children.count > 1 ? children[1].lower() : [] }, node: node)
+        return withUnsafePointer(to: modifier) {
+            hooks.lower($0, content, secondary: { children.count > 1 ? children[1].lower() : [] }, node: node)
+        }
     }
 
     package func _preferences(node: ViewNode) -> PreferenceValues {
-        guard let pm = modifier as? any PrimitiveModifier else { return node.childPreferences() }
+        guard let hooks = modifierTraits.hooks else { return node.childPreferences() }
         let children = node.children
         let content = children.first?.preferenceValues() ?? PreferenceValues()
         let secondary = children.count > 1 ? children[1].preferenceValues() : nil
-        return callPreferences(pm, content: content, secondary: secondary, node: node)
+        return withUnsafePointer(to: modifier) { hooks.preferences($0, content, secondary: secondary, node: node) }
     }
 
     // MARK: Primitive modifiers
@@ -222,18 +243,6 @@ extension ModifiedContent: PrimitiveView where Content: View, Modifier: ViewModi
         node.refreshChildren(transaction: tx)
     }
 
-    private func callRemoved<M: PrimitiveModifier>(_ m: M, node: ViewNode) { m._removed(node: node) }
-
-    private func callLower<M: PrimitiveModifier>(_ m: M, content: [LayoutNode], secondary: () -> [LayoutNode],
-                                                 node: ViewNode) -> [LayoutNode] {
-        m._lower(content, secondary: secondary, node: node)
-    }
-
-    private func callPreferences<M: PrimitiveModifier>(_ m: M, content: PreferenceValues, secondary: PreferenceValues?,
-                                                       node: ViewNode) -> PreferenceValues {
-        m._preferences(content, secondary: secondary, node: node)
-    }
-
     // MARK: Custom modifiers
 
     private func customUpdate(node: ViewNode, oldModifier: Modifier?, transaction: Transaction) {
@@ -252,7 +261,7 @@ extension ModifiedContent: PrimitiveView where Content: View, Modifier: ViewModi
     /// animatable data (the body is evaluated with it, once per frame while
     /// it animates; 05 §1).
     private func presentedModifier(node: ViewNode, isNewValue: Bool, transaction: Transaction) -> Modifier? {
-        guard let a = modifier as? any Animatable else { return nil }
+        guard modifierTraits.animates, let a = modifier as? any Animatable else { return nil }
         let content = self.content, modifier = self.modifier
         return node.presentedAnimatable(a, isNewValue: isNewValue, transaction: transaction) { [weak node] in
             guard let node, node.isAlive else { return }

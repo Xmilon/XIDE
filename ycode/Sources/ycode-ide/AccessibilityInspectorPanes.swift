@@ -337,7 +337,7 @@ struct AXInspectorPanes: View {
         .frame(height: CGFloat(L.issueRowHeight))
         .background(RoundedRectangle(cornerRadius: 6).fill(core.selectedIssueID == issue.id ? c.accent.opacity(0.25) : Color.clear))
         .contentShape(Rectangle())
-        .onTapGesture(count: 2) { core.showElement(issue) }
+        .onDoubleClick { core.showElement(issue) }
         .onTapGesture { core.highlight(issue) }
         .shellTarget("axinspect issue \(issue.id)")
         if open { note(issue.detail, color: c.secondaryLabel, title: nil) }

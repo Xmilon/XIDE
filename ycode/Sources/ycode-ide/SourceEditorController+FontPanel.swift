@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import YcodeIDECore
 
-#if os(Linux)
+#if !os(macOS)
 /// Edit ▸ Format ▸ Show Fonts on Linux (owner decision 17): the focused
 /// source editor is the font panel's target, as macOS's Show Fonts acts on
 /// the focused text view. The panel shows the editor's font; a size chosen
@@ -13,7 +13,10 @@ import YcodeIDECore
 extension SourceEditorController: FontPanelTarget {
     /// The family the panel shows for the editor's face (OpenViews' first
     /// monospaced family).
-    static let fontPanelFamily = "Noto Sans Mono"
+    static var fontPanelFamily: String {
+        let name = Preferences.shared.theme.fontName
+        return name.isEmpty ? "Noto Sans Mono" : name
+    }
 
     var fontPanelSelection: FontPanelSelection? {
         FontPanelSelection(family: Self.fontPanelFamily, size: CGFloat(ShellPreferences.fontSize))

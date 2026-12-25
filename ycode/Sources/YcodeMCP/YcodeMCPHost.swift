@@ -3,6 +3,7 @@ import YcodeAssistant
 import YcodeBuild
 import YcodeIDECore
 import YcodeIDEShell
+import YcodeSubprocess
 
 /// What the IDE gives the tools when it hosts the server: editors' unsaved
 /// text, saving before a build, and where written files show.
@@ -137,7 +138,7 @@ public final class YcodeMCPHost {
     func resolve(_ path: String, in s: WorkspaceSession) throws -> URL {
         let root = Self.folder(of: s.model)
         let expanded = (path as NSString).expandingTildeInPath
-        let url = (expanded.hasPrefix("/") ? URL(fileURLWithPath: expanded) : root.appendingPathComponent(expanded)).standardizedFileURL
+        let url = (expanded.isAbsolutePath ? URL(fileURLWithPath: expanded) : root.appendingPathComponent(expanded)).standardizedFileURL
         guard Self.isInside(url, root) else { throw MCPToolError("\(path) is outside the workspace folder \(root.path)") }
         return url
     }
@@ -153,7 +154,7 @@ public final class YcodeMCPHost {
         var existing = url.standardizedFileURL
         var rest: [String] = []
         let fm = FileManager.default
-        while !fm.fileExists(atPath: existing.path), existing.path != "/" {
+        while !fm.fileExists(atPath: existing.path), !existing.isRootFolder {
             rest.insert(existing.lastPathComponent, at: 0)
             existing.deleteLastPathComponent()
         }
@@ -278,7 +279,7 @@ final class HostRun: @unchecked Sendable {
     func append(_ data: Data) {
         lock.withLock {
             partial += String(decoding: data, as: UTF8.self)
-            while let nl = partial.firstIndex(of: "\n") {
+            while let nl = partial.firstIndex(where: { $0 == "\n" || $0 == "\r\n" }) {   // Windows' programs end lines with both
                 lines.append(String(partial[..<nl]))
                 partial = String(partial[partial.index(after: nl)...])
             }

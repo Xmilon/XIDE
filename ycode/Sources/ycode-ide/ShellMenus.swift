@@ -49,7 +49,7 @@ struct ShellMenus: Commands {
         CommandMenu("Navigate") { MenuSpecItems(app: app, items: Self.items("Navigate")) }
         // The focused editor's own Editor menu (property list, asset catalog;
         // with no editor, the first block, P-006).
-        CommandMenu("Editor") { MenuSpecItems(app: app, items: ShellMenuModel.items("Editor", app: app)) }
+        CommandMenu("Editor") { EditorMenuItems(app: app) }
         CommandMenu("Product") { MenuSpecItems(app: app, items: Self.items("Product")) }
         CommandMenu("Debug") { MenuSpecItems(app: app, items: Self.items("Debug")) }
         CommandMenu("Integrate") { MenuSpecItems(app: app, items: Self.items("Integrate")) }
@@ -58,11 +58,72 @@ struct ShellMenus: Commands {
     }
 }
 
+/// The Editor menu's items. A view of its own, so that only it follows the
+/// focused editor and not the whole menu bar.
+struct EditorMenuItems: View {
+    var app: ShellAppModel
+    var body: some View { MenuSpecItems(app: app, items: ShellMenuModel.items("Editor", app: app)) }
+}
+
 /// Menu items from the core's table (recursively for submenus).
 struct MenuSpecItems: View {
     var app: ShellAppModel
     var items: [MenuItemSpec]
-    #if os(Linux)
+    #if !os(macOS)
+    @Environment(\.isClosedMenu) private var isClosedMenu
+    #endif
+
+    var body: some View {
+        #if !os(macOS)
+        // The menu bar has about 500 items and nearly all follow the
+        // workspace: built while closed, each click would build them again.
+        if isClosedMenu { MenuSpecShortcuts(app: app, items: items) } else { MenuSpecRows(app: app, items: items) }
+        #else
+        MenuSpecRows(app: app, items: items)
+        #endif
+    }
+}
+
+#if !os(macOS)
+/// The shortcuts of a closed menu's commands, submenus included.
+struct MenuSpecShortcuts: View {
+    var app: ShellAppModel
+    var items: [MenuItemSpec]
+    @Environment(\.openSettings) private var openSettings
+    @Environment(\.windowControls) private var windowControls
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        // Settings ▸ Shortcuts: a changed shortcut registers them again.
+        let _ = ShellPreferences.shared.revision
+        CommandShortcuts(Self.commands(items).compactMap { c in
+            guard let shortcut = ShellShortcut(command: KeyBindings.effective(c))?.keyboardShortcut else { return nil }
+            return .init(shortcut, isEnabled: { [app] in
+                let pass = ShellMenuModel.Pass(app)
+                return !ShellMenuModel.shown([.command(c)], in: pass).isEmpty && ShellMenuModel.isEnabled(c, in: pass)
+            }, action: { [app, openSettings, windowControls, openWindow] in
+                MenuCommandRow.perform(c, app: app, openSettings: openSettings, windowControls: windowControls, openWindow: openWindow)
+            })
+        })
+    }
+
+    static func commands(_ items: [MenuItemSpec]) -> [MenuCommand] {
+        items.flatMap { i -> [MenuCommand] in
+            switch i {
+            case .command(let c): return c.isAlternate ? [] : [c]
+            case .submenu(_, let sub): return commands(sub)
+            default: return []
+            }
+        }
+    }
+}
+#endif
+
+/// The rows of an open menu.
+struct MenuSpecRows: View {
+    var app: ShellAppModel
+    var items: [MenuItemSpec]
+    #if !os(macOS)
     @Environment(\.windowControls) private var windowControls
     #endif
 
@@ -119,7 +180,7 @@ struct MenuSpecItems: View {
     /// The full-screen item's title from the menu's window ("Exit Full
     /// Screen" while it is full screen); nil for other items.
     func windowTitle(_ c: MenuCommand) -> String? {
-        #if os(Linux)
+        #if !os(macOS)
         guard c.action == "toggleWorkspaceFullScreen:" else { return nil }
         return MenuCoverage.fullScreenTitle(windowControls?.isFullScreen ?? false)
         #else
@@ -165,7 +226,7 @@ struct MenuCommandRow: View {
     /// The checkmark; nil for items without one.
     var isOn: Bool?
     @Environment(\.openSettings) private var openSettings
-    #if os(Linux)
+    #if !os(macOS)
     /// The menu's window (OpenViews round 2): full screen, zoom, minimise, raise.
     @Environment(\.windowControls) private var windowControls
     @Environment(\.openWindow) private var openWindow
@@ -184,18 +245,17 @@ struct MenuCommandRow: View {
         }
     }
 
-    /// The view layer's own actions (`ShellAppModel.viewLayerActions`),
-    /// else the model's.
     func perform(_ c: MenuCommand) {
+        #if !os(macOS)
+        Self.perform(c, app: app, openSettings: openSettings, windowControls: windowControls, openWindow: openWindow)
+        #else
+        Self.perform(c, app: app, openSettings: openSettings)
+        #endif
+    }
+
+    #if !os(macOS)
+    static func perform(_ c: MenuCommand, app: ShellAppModel, openSettings: OpenSettingsAction, windowControls: WindowControls?, openWindow: OpenWindowAction) {
         switch c.action {
-        case "showSettings:": openSettings()
-        case "chooseTheme:":
-            ShellSettingsModel.shared.select(.appearance)
-            openSettings()
-        case "showBehaviorsSettings:":
-            ShellSettingsModel.shared.select(.behaviors)
-            openSettings()
-        #if os(Linux)
         // View ▸ Enter / Exit Full Screen and the Window menu's window items
         // (P-213, OpenViews round 2).
         case "toggleWorkspaceFullScreen:": windowControls?.toggleFullScreen()
@@ -208,7 +268,22 @@ struct MenuCommandRow: View {
         case "orderFrontFontPanel:": openWindow(id: FontPanelWindow.id)
         case "orderFrontColorPanel:": openWindow(id: ColorPanelWindow.id)
         case "unhideAllApplications:": ApplicationWindows.showAll()
-        #endif
+        default: perform(c, app: app, openSettings: openSettings)
+        }
+    }
+    #endif
+
+    /// The view layer's own actions (`ShellAppModel.viewLayerActions`),
+    /// else the model's.
+    static func perform(_ c: MenuCommand, app: ShellAppModel, openSettings: OpenSettingsAction) {
+        switch c.action {
+        case "showSettings:": openSettings()
+        case "chooseTheme:":
+            ShellSettingsModel.shared.select(.appearance)
+            openSettings()
+        case "showBehaviorsSettings:":
+            ShellSettingsModel.shared.select(.behaviors)
+            openSettings()
         // Window ▸ Downloads: Settings ▸ Components (B6-TABS, P-034, L-011).
         case "showDownloads:":
             ShellSettingsModel.shared.select(.components)

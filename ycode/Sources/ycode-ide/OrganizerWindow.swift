@@ -27,7 +27,7 @@ struct OrganizerWindowView: View {
     /// The window: the toolbar row and the content, plus, on Linux, the
     /// in-window menu bar.
     static var windowSize: CGSize {
-        #if os(Linux)
+        #if !os(macOS)
         CGSize(width: contentSize.width, height: contentSize.height + toolbarHeight + ShellMetrics.menuBarHeight)
         #else
         CGSize(width: contentSize.width, height: contentSize.height + toolbarHeight)

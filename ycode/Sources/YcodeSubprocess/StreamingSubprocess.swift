@@ -3,6 +3,8 @@ import Foundation
 import Glibc
 #elseif canImport(Darwin)
 import Darwin
+#elseif os(Windows)
+import WinSDK
 #endif
 
 /// Runs a command and streams its standard output line by line, for tools
@@ -141,13 +143,13 @@ public enum StreamingSubprocess {
     /// as it starts, so a stop button pressed early still ends the tool.
     final class RunState: @unchecked Sendable {
         private let lock = NSLock()
-        private var pid: pid_t = 0
+        private var pid: Int32 = 0
         private var done = false
         private var cancelled = false
         private var stopping = false
         var wasCancelled: Bool { lock.lock(); defer { lock.unlock() }; return cancelled }
 
-        func started(_ pid: pid_t) {
+        func started(_ pid: Int32) {
             lock.lock()
             self.pid = pid
             let stop = beginStop()
@@ -173,7 +175,7 @@ public enum StreamingSubprocess {
             return true
         }
 
-        private func escalate(_ pid: pid_t) {
+        private func escalate(_ pid: Int32) {
             ChildSignals.send(SIGINT, to: pid)
             let grace = StreamingSubprocess.interruptGrace
             DispatchQueue.global().asyncAfter(deadline: .now() + grace) { [self] in
@@ -195,6 +197,9 @@ extension FileHandle {
     /// fail with EPIPE; the SIGPIPE that comes with it, which would end
     /// this whole process, is blocked on this thread and consumed.
     func writeQuietly(_ data: Data) {
+        #if os(Windows)
+        try? write(contentsOf: data)
+        #else
         let fd = fileDescriptor
         #if canImport(Darwin)
         _ = fcntl(fd, F_SETNOSIGPIPE, 1)
@@ -232,5 +237,6 @@ extension FileHandle {
                 p += n
             }
         }
+        #endif
     }
 }

@@ -50,11 +50,33 @@ package protocol NodeBehavior {
     var traitChild: Int? { get }
     /// True for `EmptyView`: containers leave such children out entirely.
     var isEmpty: Bool { get }
+    /// True for a `SafeAreaExpandingBehavior` (asked of every placed node,
+    /// where a cast would search the conformances).
+    var expandsIntoSafeArea: Bool { get }
+    /// The guides `explicitAlignment` may answer by itself, not from the
+    /// children. Others are not asked for: finding none takes placing the
+    /// whole subtree.
+    var ownGuides: GuideKinds { get }
+}
+
+/// Kinds of alignment guides.
+package struct GuideKinds: OptionSet {
+    package let rawValue: UInt8
+    package init(rawValue: UInt8) { self.rawValue = rawValue }
+    package static let baselines = GuideKinds(rawValue: 1)
+    package static let others = GuideKinds(rawValue: 2)
+    package static let all: GuideKinds = [.baselines, .others]
+
+    init(of key: AlignmentKey) {
+        self = key == VerticalAlignment.firstTextBaseline.key || key == VerticalAlignment.lastTextBaseline.key ? .baselines : .others
+    }
 }
 
 extension NodeBehavior {
     package var traitChild: Int? { nil }
     package var isEmpty: Bool { false }
+    package var expandsIntoSafeArea: Bool { false }
+    package var ownGuides: GuideKinds { [] }
 
     package func childStackOrientation(inherited: Axis?, child index: Int) -> Axis? {
         traitChild == index ? inherited : nil
@@ -171,8 +193,17 @@ package final class LayoutNode {
     package var creatorIndex = 0
 
     /// How rendering differs from layout for this node's children (render
-    /// effects whose values animate, R6). Read on the main actor.
-    package var presentation: PresentationEffect?
+    /// effects whose values animate, R6). Nil while the animation rests: the
+    /// behaviour then has the value, and the node's drawing can be kept.
+    @MainActor package var presentation: PresentationEffect? {
+        get {
+            guard _presentation != nil, let v = creator as? ViewNode, v.transitionOpacity?.isActive != true,
+                  let d = v.primitiveState as? any AnimationDriver, !d.isActive else { return _presentation }
+            return nil
+        }
+        set { _presentation = newValue }
+    }
+    private var _presentation: PresentationEffect?
 
     /// What the node draws below its children, in its own coordinates
     /// (round R5; Render/DisplayListBuilder.swift).
@@ -184,18 +215,41 @@ package final class LayoutNode {
     /// B5 (P-200): the items this node added to its parent's list in the
     /// last display list, kept while nothing they depend on changed.
     package var emitCache: EmitCache?
+    /// The node this one is a child of, as of the last preparation.
+    private weak var parent: LayoutNode?
+
+    /// What `draw` reads changed: this node and those that keep its items
+    /// draw afresh in the next display list, without a layout.
+    package func discardDrawing() {
+        var n: LayoutNode? = self
+        while let m = n {
+            m.emitCache = nil
+            n = m.parent
+        }
+    }
     /// How the node changes the rendering of its children (clips, masks,
     /// blend modes, effects; round R5).
     package var renderEffects: [NodeRenderEffect] = []
 
-    private var sizes: [ProposalKey: (size: CGSize, unknown: Axis.Set)] = [:]
-    private var dims: [ProposalKey: ViewDimensions] = [:]
-    private var placementMemo: [PlacementKey: [ChildPlacement]] = [:]
+    private var sizes = Memo<ProposalKey, (size: CGSize, unknown: Axis.Set)>()
+    private var dims = Memo<ProposalKey, ViewDimensions>()
+    private var placementMemo = Memo<PlacementKey, [ChildPlacement]>()
+    /// True if this node or a descendant has an `owner` (geometry is reported
+    /// to those only), as of the last preparation.
+    package private(set) var hasObserver = false
+    /// The guides this node or a descendant may have an explicit value for,
+    /// as of the last preparation.
+    private var guides: GuideKinds = .all
+    /// Where the children were last placed.
+    private var placedChildren: [ChildPlacement] = []
 
     /// B5 (P-200): the pass (of `context`) that last reset this node's
     /// measurements, and the pass that last placed it.
     package private(set) var preparedPass = -1
     package private(set) var placedPass = -1
+    /// The last pass that prepared this node or changed its place in its
+    /// parent, its size or its proposal (not only its parent's place).
+    package private(set) var movedPass = -1
     /// The last pass in which this node's subtree changed in its own
     /// coordinates (a node prepared afresh, or a node of it given a new local
     /// origin, size or proposal); moving the whole subtree does not count.
@@ -230,18 +284,23 @@ package final class LayoutNode {
         preparedPass = context.pass
         self.context = context
         self.stackOrientation = stackOrientation
-        sizes = [:]
-        dims = [:]
-        placementMemo = [:]
+        sizes = Memo()
+        dims = Memo()
+        placementMemo = Memo()
         layoutCache = nil
         placedFrame = nil
         placedSize = nil
         placedProposal = nil
         placedTransform = nil
         placedLocalOrigin = nil
+        hasObserver = owner != nil
+        guides = behavior.ownGuides
         for (i, c) in children.enumerated() {
+            c.parent = self
             c.prepare(context: context,
                       stackOrientation: behavior.childStackOrientation(inherited: stackOrientation, child: i))
+            if c.hasObserver { hasObserver = true }
+            guides.formUnion(c.guides)
         }
     }
 
@@ -274,7 +333,8 @@ package final class LayoutNode {
         if let d = dims[key] { return d }
         let size = sizeThatFits(proposal)
         let d = ViewDimensions(size: size, guides: ExplicitGuides { [unowned self] k in
-            self.behavior.explicitAlignment(k, size: size, proposal: proposal, node: self)
+            guard self.guides.contains(GuideKinds(of: k)) else { return nil }
+            return self.behavior.explicitAlignment(k, size: size, proposal: proposal, node: self)
         })
         dims[key] = d
         return d
@@ -297,7 +357,8 @@ package final class LayoutNode {
     /// node's coordinates (child origin + the child's own explicit value).
     package func childExplicitAlignment(_ key: AlignmentKey, child index: Int, size: CGSize,
                                         proposal: ProposedViewSize) -> CGFloat? {
-        guard let pl = placements(size: size, proposal: proposal).first(where: { $0.index == index }),
+        guard children[index].guides.contains(GuideKinds(of: key)),
+              let pl = placements(size: size, proposal: proposal).first(where: { $0.index == index }),
               let v = children[index].dimensions(pl.proposal).explicitValue(key) else { return nil }
         return pl.origin[key.axis] + v
     }
@@ -323,10 +384,12 @@ package final class LayoutNode {
         placedProposal = proposal
         placedFrame = t.boundingBox(of: CGRect(origin: .zero, size: size))
         let childT = behavior.childTransform(size: size).map { t.concatenating($0) } ?? t
-        var pls = placements(size: size, proposal: proposal)
-        if let expanding = behavior as? any SafeAreaExpandingBehavior {
+        if !localSame { placedChildren = placements(size: size, proposal: proposal) }
+        var pls = placedChildren
+        if behavior.expandsIntoSafeArea, let expanding = behavior as? any SafeAreaExpandingBehavior {
             pls = expanding.expand(pls, node: self, frame: placedFrame!)
         }
+        if !localSame { movedPass = context.pass }
         var stamp = localSame ? contentStamp : context.pass
         for pl in pls {
             let c = children[pl.index]
@@ -334,6 +397,13 @@ package final class LayoutNode {
             stamp = max(stamp, c.contentStamp)
         }
         contentStamp = stamp
+    }
+
+    /// Visits the nodes with an `owner`, depth first.
+    package func forEachObserved(_ body: (LayoutNode, AnyObject) -> Void) {
+        guard hasObserver else { return }
+        if let owner { body(self, owner) }
+        for c in children { c.forEachObserved(body) }
     }
 
     /// Visits this node and its descendants, depth first.
@@ -358,6 +428,27 @@ package struct EmitCache {
 package enum PresentationEffect {
     case opacity(@MainActor () -> Double)
     case transform(@MainActor (CGSize) -> AffineTransform2D)
+}
+
+/// The answers a node gave, by question. A node is asked a handful of
+/// different questions, so a scan is faster than hashing them.
+private struct Memo<Key: Equatable, Value> {
+    private var entries: [(key: Key, value: Value)] = []
+    /// A node kept while its window is resized is asked new ones forever:
+    /// the oldest are dropped (answers are pure, so they can be asked again).
+    private static var limit: Int { 16 }
+
+    subscript(key: Key) -> Value? {
+        get {
+            for e in entries where e.key == key { return e.value }
+            return nil
+        }
+        set {
+            guard let newValue else { return }
+            if entries.count == Self.limit { entries.removeFirst(Self.limit / 2) }
+            entries.append((key, newValue))
+        }
+    }
 }
 
 private struct PlacementKey: Hashable {

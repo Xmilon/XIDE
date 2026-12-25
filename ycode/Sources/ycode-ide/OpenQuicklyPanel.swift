@@ -99,8 +99,9 @@ struct OpenQuicklyPanel: View {
                 ForEach(Array(oq.results.enumerated()), id: \.offset) { pair in
                     OpenQuicklyRow(candidate: pair.element, selected: pair.offset == oq.selectedIndex,
                                    alternates: oq.rows.indices.contains(pair.offset) ? oq.rows[pair.offset].alternatesText : nil)
+                        .rowHover()
                         .contentShape(Rectangle())
-                        .onTapGesture(count: 2) {
+                        .onDoubleClick {
                             oq.select(pair.offset)
                             model.openQuicklySelected()
                         }

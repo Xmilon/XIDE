@@ -93,6 +93,9 @@ public struct FrameReport: Sendable {
     public var rasterSeconds: Double
     /// Seconds from the start of `render` until the frame was submitted.
     public var totalSeconds: Double
+    /// False when the window is not being shown: nothing was drawn, and the
+    /// frame must be rendered again later.
+    public var presented = true
 
     public init(damage: [PixelRect], layerCount: Int, rasterSeconds: Double, totalSeconds: Double) {
         self.damage = damage
@@ -106,8 +109,9 @@ public struct FrameReport: Sendable {
 public protocol Compositor: AnyObject {
     /// "vulkan: <device name>" or "software".
     var backendDescription: String { get }
-    /// Renders and presents one frame. Blocks while the swapchain has no
-    /// free image (FIFO presentation paces the host at the display rate).
+    /// Renders and presents one frame. Blocks, for a limited time, while the
+    /// swapchain has no free image (FIFO presentation paces the host at the
+    /// display rate); see `FrameReport.presented`.
     @discardableResult
     func render(_ frame: RenderFrame) throws -> FrameReport
     /// The surface's `pixelSize` or `contentScale` changed; the next frame

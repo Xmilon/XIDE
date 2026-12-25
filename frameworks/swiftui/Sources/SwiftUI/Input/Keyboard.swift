@@ -166,7 +166,18 @@ package final class ShortcutRegistry {
     /// still are.
     package var modalRoot: () -> ViewNode? = { nil }
 
-    private var entries: [(owner: ObjectIdentifier, order: Int, entry: Entry)] = []
+    /// An object, as an entry's weak reference is slow to move in the list.
+    private final class Registered {
+        let owner: ObjectIdentifier
+        let order: Int
+        var entry: Entry
+        init(_ owner: ObjectIdentifier, _ order: Int, _ entry: Entry) {
+            self.owner = owner
+            self.order = order
+            self.entry = entry
+        }
+    }
+    private var entries: [Registered] = []
     private var counter = 0
 
     package init() {}
@@ -182,7 +193,7 @@ package final class ShortcutRegistry {
         }
         guard let entry else { return }
         counter += 1
-        entries.append((id, counter, entry))
+        entries.append(Registered(id, counter, entry))
     }
 
     package func unregister(_ owner: AnyObject) {

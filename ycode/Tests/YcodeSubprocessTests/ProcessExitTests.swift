@@ -44,7 +44,7 @@ import YcodeSubprocess
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
         p.arguments = ["-c", "exit 7"]
         let exited = ProcessExit(of: p)
-        try p.run()
+        try p.runWithSignalsUnblocked()
         let ran = runLoopRan { exited.wait() }
         #expect(!ran)
         #expect(p.terminationStatus == 7)
@@ -58,7 +58,7 @@ import YcodeSubprocess
         let called = DispatchSemaphore(value: 0)
         p.terminationHandler = { _ in called.signal() }
         let exited = ProcessExit(of: p)
-        try p.run()
+        try p.runWithSignalsUnblocked()
         #expect(exited.wait(timeout: 20))
         #expect(called.wait(timeout: .now()) == .success)
     }
@@ -68,7 +68,7 @@ import YcodeSubprocess
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
         p.arguments = ["-c", "sleep 5"]
         let exited = ProcessExit(of: p)
-        try p.run()
+        try p.runWithSignalsUnblocked()
         #expect(!exited.wait(timeout: 0.1))
         p.terminate()
         #expect(exited.wait(timeout: 20))

@@ -4,7 +4,7 @@
 // symbol, else Ycode's drawing (DeviceControlGlyphs' shapes, which the macOS
 // windows draw too). No Apple artwork.
 
-#if os(Linux) && canImport(SwiftUI)
+#if !os(macOS) && canImport(SwiftUI)
 import Foundation
 import SwiftUI
 import YcodeDeviceModel

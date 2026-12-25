@@ -235,6 +235,9 @@ struct ScriptedEngine: BuildEngine {
     @Test func everyCommandIsInTheCoreTableWithAUniqueShortcut() {
         var seen: [ShellShortcut: ShellCommand] = [:]
         for c in ShellCommand.allCases {
+            #if os(Windows)
+            if c == .downloads { continue }   // simulator runtimes
+            #endif
             #expect(c.menuCommand != nil, "\(c) has no CommandTable entry")
             // Save All and View Memory: the AppKit IDE lists them unavailable; this shell performs them.
             #expect(c.menuCommand?.isAvailable == true || c == .saveAll || c == .viewMemory, "\(c) is unavailable in the core")

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import YcodeSubprocess
 @testable import YcodeIDECore
 import YcodePlist
 import YcodeProject
@@ -460,7 +461,7 @@ enum YcodeSubprocessRun {
         p.currentDirectoryURL = dir
         let pipe = Pipe()
         p.standardOutput = pipe
-        try p.run()
+        try p.runWithSignalsUnblocked()
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
         return String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)

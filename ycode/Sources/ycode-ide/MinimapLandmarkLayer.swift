@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import SwiftUI
 import YcodeEditorKit
 import YcodeIDECore
@@ -46,13 +47,14 @@ struct MinimapLandmarkLayer: View {
                     if v.location != v.startLocation { state.dragged(c, to: v.location) }
                 }
                 .onEnded { _ in state.drag = nil })
+            .textSurfaceScroll(events: { c.scrollEvent($0) })
             .onContinuousHover { phase in
                 if case .active(let p) = phase { state.hover(c, at: p) } else { state.hover(c, at: nil) }
             }
             .accessibilityElement(children: .contain)
             .overlay {
                 // One element per landmark (a "Minimap Landmark").
-                MinimapLandmarkElements(controller: c, revision: c.buffer.textRevision)
+                MinimapLandmarkElements(list: state.elements)
                     .frame(width: 1, height: 1)
                     .allowsHitTesting(false)
             }
@@ -140,19 +142,17 @@ struct MinimapLandmarkLayer: View {
 }
 
 /// The landmarks' accessibility elements. A view of its own without the
-/// minimap's width: a long file has thousands, and a slide changes the width
-/// in every frame.
+/// minimap's width: a slide changes the width in every frame.
 private struct MinimapLandmarkElements: View {
-    let controller: SourceEditorController
-    let revision: Int
+    let list: MinimapLandmarkTitles
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            ForEach(Array(MinimapLandmarkState.of(controller).landmarks(controller).enumerated()), id: \.offset) { _, l in
+            ForEach(Array(list.titles.enumerated()), id: \.offset) { _, title in
                 Color.clear
                     .frame(width: 1, height: 1)
                     .accessibilityElement()
-                    .accessibilityLabel(Text(verbatim: l.title.isEmpty ? "MARK" : l.title))
+                    .accessibilityLabel(Text(verbatim: title.isEmpty ? "MARK" : title))
                     .minimapLandmarkRole()
                     .accessibilityAddTraits(.isButton)
             }
@@ -160,21 +160,23 @@ private struct MinimapLandmarkElements: View {
     }
 }
 
+@MainActor @Observable
+final class MinimapLandmarkTitles {
+    var titles: [String] = []
+}
+
 /// A minimap's landmark state: the landmarks (per text revision), the hover,
 /// the drag and the click's scroll.
 @MainActor
 final class MinimapLandmarkState {
-    private static var states: [ObjectIdentifier: MinimapLandmarkState] = [:]
+    static func of(_ c: SourceEditorController) -> MinimapLandmarkState { c.landmarks }
 
-    static func of(_ c: SourceEditorController) -> MinimapLandmarkState {
-        let key = ObjectIdentifier(c)
-        if let s = states[key] { return s }
-        let s = MinimapLandmarkState()
-        states[key] = s
-        return s
-    }
-
-    private var cache: (revision: Int, landmarks: [MinimapLandmarks.Landmark])?
+    private var scan: EditorScan<[MinimapLandmarks.Landmark]>?
+    private var wantedTitles: [String] = []
+    let elements = MinimapLandmarkTitles()
+    /// shortcut: a file's first landmarks only; each element is a dozen views, and thousands made every window-wide change slow.
+    /// More when a screen reader user needs them in the minimap (the jump bar lists all).
+    static let elementLimit = 100
     var height: CGFloat = 0
     var barWidth: CGFloat = 0
     /// The open file's inline issues as the editor drew them last (their
@@ -188,11 +190,17 @@ final class MinimapLandmarkState {
     let timerToken = NSObject()
 
     func landmarks(_ c: SourceEditorController) -> [MinimapLandmarks.Landmark] {
-        let rev = c.buffer.textRevision
-        if let hit = cache, hit.revision == rev { return hit.landmarks }
-        let language = SourceTokenizer.Language(fileName: (c.document.path as NSString).lastPathComponent)
-        let l = MinimapLandmarks.landmarks(in: c.buffer.text, language: language)
-        cache = (rev, l)
+        if scan == nil {
+            let language = SourceTokenizer.Language(fileName: (c.document.path as NSString).lastPathComponent)
+            scan = EditorScan([]) { MinimapLandmarks.landmarks(in: $0, language: language) }
+        }
+        let l = scan?.current(c) ?? []
+        // For the elements, after the drawing that asked.
+        let titles = l.prefix(Self.elementLimit).map(\.title)
+        if titles != wantedTitles {
+            wantedTitles = titles
+            Task { self.elements.titles = self.wantedTitles }
+        }
         return l
     }
 
@@ -263,7 +271,10 @@ final class MinimapLandmarkState {
     func dragged(_ c: SourceEditorController, to p: CGPoint) {
         guard let d = drag else { return }
         scroll = nil
-        let top = MinimapLandmarks.dragTop(startTop: Double(d.top), startPointer: Double(d.y), pointer: Double(p.y), scale: Double(scale))
+        // The box stays under the pointer, also where a long file's minimap scrolls too.
+        let shown = min(height, CGFloat(c.minimapRowCount) * pitch + topInset)
+        let room = max(1, shown - c.viewport.height * scale), most = max(1, c.contentHeight - c.viewport.height)
+        let top = MinimapLandmarks.dragTop(startTop: Double(d.top), startPointer: Double(d.y), pointer: Double(p.y), scale: Double(room / most))
         c.scroll(x: c.left, y: CGFloat(top))
     }
 
@@ -284,7 +295,7 @@ final class MinimapLandmarkState {
         c.scroll(x: c.left, y: s.from + (s.to - s.from) * CGFloat(p))
         if t >= curve.duration { scroll = nil; return }
         guard elapsed == nil else { return }
-        #if os(Linux)
+        #if !os(macOS)
         c.connection?.setTimer(timerToken, after: Motion.frame) { [weak self, weak c] in
             guard let self, let c else { return }
             self.stepScroll(c)
@@ -303,7 +314,7 @@ extension View {
     /// Apple's SwiftUI has no such modifier, so the demonstration build
     /// gives it as a hint.
     func minimapLandmarkRole() -> some View {
-        #if os(Linux)
+        #if !os(macOS)
         accessibilityRoleDescription(MinimapLandmarks.accessibilityRoleDescription)
         #else
         accessibilityHint(Text(verbatim: tr(MinimapLandmarks.accessibilityRoleDescription)))

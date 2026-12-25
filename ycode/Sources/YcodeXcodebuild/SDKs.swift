@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// The installed SDKs as `-showsdks` and `-version -sdk` report them.
 /// Read from SDK and platform metadata files (`SDKSettings.json`,
@@ -102,7 +103,7 @@ public struct SDKRegistry: Sendable {
             return base.first { $0.version == newest.version }
         }
         if value.contains("/") {
-            let abs = value.hasPrefix("/") ? value : cwd + "/" + value
+            let abs = value.isAbsolutePath ? value : cwd + "/" + value
             let real = URL(fileURLWithPath: abs).resolvingSymlinksInPath().path
             return entries.first { URL(fileURLWithPath: $0.path).resolvingSymlinksInPath().path == real }
         }

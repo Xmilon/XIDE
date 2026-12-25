@@ -1,5 +1,7 @@
 import Foundation
+#if !os(Windows)
 import OVAccessibilityATSPI
+#endif
 import OVPlatform
 import OVText
 #if OPENVIEWS_RENAMED
@@ -24,6 +26,14 @@ import SwiftUICore
 // - Requests run the element's own closures (the same as
 //   `AccessibilityTree.perform`), then mark the window for a frame.
 
+#if os(Windows)
+/// shortcut: Windows has no AT-SPI, screen readers there need an export to UI Automation.
+@MainActor
+package final class AccessibilityExport {
+    package static func start(host: AppHost) -> AccessibilityExport? { nil }
+    package func afterFrame() {}
+}
+#else
 /// Maps OpenViews accessibility elements to AT-SPI roles, states and
 /// actions (Ycode's table; README "AT-SPI export").
 package enum ATSPIMapping {
@@ -411,6 +421,8 @@ package final class AccessibilityExport: ATSPIProvider {
         return true
     }
 }
+
+#endif
 
 extension FocusSystem {
     /// The first focus target that is `node` or inside it.

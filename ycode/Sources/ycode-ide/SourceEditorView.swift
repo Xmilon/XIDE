@@ -5,7 +5,7 @@ import YcodeEditorKit
 import YcodeIDECore
 import YcodeIDEShell
 import YcodeSyntax
-#if os(Linux)
+#if !os(macOS)
 import OVPlatform
 #else
 import AppKit
@@ -30,6 +30,7 @@ struct SourceEditorView: View {
     /// document and takes the keyboard on reveals.
     var isFocusedPane = true
     @FocusState private var focused: Bool
+    @State private var overText = false   // the pointer: its shape there is the I-beam
     @Environment(\.colorScheme) private var scheme
     @Environment(\.displayScale) private var displayScale
 
@@ -95,7 +96,7 @@ struct SourceEditorView: View {
             .background { WindowOriginReader(controller: c) }
             .overlay { EditorOverlayLayer(controller: c, model: model, isFocusedPane: mine) }   // CompletionListOverlay.swift (P-206, P-085)
             .overlay { if mine { ChangeBarMenuLayer(model: model, controller: c) } }   // P-135 (CodeReviewViews.swift)
-            #if os(Linux)
+            #if !os(macOS)
             .textSurfacePointer { e in
                 switch e {
                 case .down(let p, let t):
@@ -165,9 +166,13 @@ struct SourceEditorView: View {
             .onContinuousHover { phase in
                 DebugGutter.hover(phase, controller: c, model: model)
                 DataTipHover.hover(phase, controller: c, model: model)   // P-124 (DataTipView.swift)
-                if case .active(let p) = phase { c.ribbonHover(at: p) } else { c.ribbonHover(at: nil) }
+                if case .active(let p) = phase {
+                    c.ribbonHover(at: p)
+                    if overText != (p.x >= c.gutterWidth) { overText.toggle() }
+                } else { c.ribbonHover(at: nil) }
                 if !synthetic { EditorColumnsClick.hover(phase, controller: c, model: model) }   // P-073
             }
+            .pointerStyle(overText ? .horizontalText : nil)
             .contextMenu {
                 // A breakpoint under the pointer: its own menu (DebugEditors.swift).
                 if let b = model.debug.gutterMenuBreakpoint(file: c.document.path) {
@@ -186,7 +191,7 @@ struct SourceEditorView: View {
             .shellTarget("source")
     }
 
-    #if os(Linux)
+    #if !os(macOS)
     // #58: the text is clipped at the jump bar's divider (a line half under
     // it is cut there, `glass-materials.md` §3.1), not drawn over the bar.
     func content<C: View>(_ canvas: C) -> some View { canvas.clipped() }
@@ -210,7 +215,7 @@ struct SourceEditorView: View {
     #endif
 
     static func clipboard(_ c: SourceEditorController) -> (get: () -> String?, set: (String) -> Void) {
-        #if os(Linux)
+        #if !os(macOS)
         return (get: { c.connection?.clipboardText }, set: { c.connection?.clipboardText = $0 })
         #else
         return (get: { NSPasteboard.general.string(forType: .string) },
@@ -218,7 +223,7 @@ struct SourceEditorView: View {
         #endif
     }
 
-    #if !os(Linux)
+    #if os(macOS)
     func pointerGesture(_ c: SourceEditorController) -> some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .local)
             .onChanged { v in
@@ -296,7 +301,7 @@ struct SourceEditorPainter {
         let b = c.buffer
         let f = font(c)
         c.prepareMetrics { s in ctx.resolve(Text(verbatim: s).font(f)).measure(in: CGSize(width: CGFloat.infinity, height: .infinity)) }
-        #if os(Linux)
+        #if !os(macOS)
         // Hit testing and carets between frames measure other characters
         // with the context of the last frame.
         let measuring = ctx
@@ -380,10 +385,11 @@ struct SourceEditorPainter {
         drawEditorGuides(&ctx, lines: lines, textX: textX)   // +Guides.swift (P-065)
 
         // The text.
+        prepareKept()   // +Kept.swift
         let columnWidth = max(c.layout.advance, 1)
         let columns = max(0, Int(c.left / columnWidth) - 8)..<(Int((c.left + size.width) / columnWidth) + 8)
         for n in shown {
-            let line = c.layout.displayLine(n, in: b, columns: columns)
+            let line = c.displayLine(n, columns: columns)
             let y = top(n) + c.textDrop
             let x = textX + CGFloat(line.firstColumn) * c.layout.advance
             let starts = c.rowStarts(n)
@@ -396,13 +402,13 @@ struct SourceEditorPainter {
                 for (k, end) in (starts + [Int.max]).enumerated() {
                     let (row, after) = EditorDisplayLine(runs: rest).split(atColumn: end == Int.max ? Int.max / 2 : end - at)
                     if !row.isEmpty {
-                        drawRuns(&ctx, row, at: textX + c.rowIndent(n, row: k), y: y + CGFloat(k) * lh, font: f)
+                        drawKeptRuns(&ctx, row, at: textX + c.rowIndent(n, row: k), y: y + CGFloat(k) * lh, font: f)
                     }
                     rest = after
                     at = end
                 }
             } else if !line.runs.isEmpty {
-                drawRuns(&ctx, foldedRuns(n, line.runs), at: x, y: y, font: f)   // +CellGlyphs.swift
+                drawKeptRuns(&ctx, foldedRuns(n, line.runs), at: x, y: y, font: f)   // +CellGlyphs.swift
             }
         }
         drawFoldTokens(&ctx, lines: shown, textX: textX)   // P-057 (+Folding)
@@ -430,7 +436,7 @@ struct SourceEditorPainter {
 
         // The scroll indicator, for a second after scrolling (Linux; the
         // scroll view draws its own elsewhere).
-        #if os(Linux)
+        #if !os(macOS)
         if c.now - c.lastScroll < 1, c.contentHeight > size.height {
             let track = size.height - 6
             let len = max(36, track * size.height / c.contentHeight)
@@ -441,8 +447,10 @@ struct SourceEditorPainter {
         #endif
 
         // The gutter stays put while the text scrolls under it.
-        ctx.fill(Path(CGRect(x: 0, y: 0, width: c.gutterWidth, height: size.height)), with: .color(palette.background.color))
-        if b.selection.isEmpty {
+        // (Over a theme's picture it is drawn only where text is under it.)
+        let coversText = !colors.hasPicture || c.left > 0
+        if coversText { ctx.fill(Path(CGRect(x: 0, y: 0, width: c.gutterWidth, height: size.height)), with: .color(palette.background.color)) }
+        if coversText, b.selection.isEmpty {
             ctx.drawLayer { layer in
                 layer.clip(to: Path(CGRect(x: 0, y: 0, width: c.gutterWidth, height: size.height)))
                 layer.fill(band, with: .color(bandColor))
@@ -459,11 +467,14 @@ struct SourceEditorPainter {
             if !hasBreakpoint, let d = diamonds[n + 1] {
                 drawDiamond(&ctx, status: d, center: CGPoint(x: c.numberRight - 6, y: top(n) + lh / 2))
             } else {
-                let numberColor = hasBreakpoint ? Color.white : (isCurrent ? palette.foreground.color : palette.lineNumber.color)
-                // On the macOS gutter's baseline (EditorCell.numberBaseline).
-                let t = ctx.resolve(Text(verbatim: "\(n + 1)").font(numberFont).foregroundStyle(numberColor))
-                let base = t.firstBaseline(in: CGSize(width: 200, height: 100))
-                ctx.draw(t, at: CGPoint(x: c.numberRight, y: top(n) + EditorCell.numberBaseline(lineHeight: lh) - base), anchor: .topTrailing)
+                c.kept.parts.draw(.number(n, hasBreakpoint ? .onBreakpoint : isCurrent ? .current : .plain), in: ctx,
+                                  at: CGPoint(x: c.numberRight, y: top(n))) { part in
+                    let numberColor = hasBreakpoint ? Color.white : (isCurrent ? palette.foreground.color : palette.lineNumber.color)
+                    // On the macOS gutter's baseline (EditorCell.numberBaseline).
+                    let t = part.resolve(Text(verbatim: "\(n + 1)").font(numberFont).foregroundStyle(numberColor))
+                    let base = t.firstBaseline(in: CGSize(width: 200, height: 100))
+                    part.draw(t, at: CGPoint(x: 0, y: EditorCell.numberBaseline(lineHeight: lh) - base), anchor: .topTrailing)
+                }
             }
             // No issue dot in the gutter (L-144): the line's tint shows it.
         }
@@ -475,7 +486,7 @@ struct SourceEditorPainter {
         drawCompletionList(&ctx, size: size)   // CompletionListOverlay.swift (P-081)
     }
 
-    var bandColor: Color { (isFocusedPane ? palette.currentLine : palette.unfocusedCurrentLine).color }
+    var bandColor: Color { (isFocusedPane ? palette.currentLine : palette.unfocusedCurrentLine).color.opacity(colors.hasPicture ? 0.7 : 1) }
 
     /// The current line's band (`editor-area.md` §C.2, as the macOS editor
     /// draws it): from 14 after the editor's edge to the text container's
@@ -646,4 +657,12 @@ struct SourceEditorPainter {
     private func markedPrefixWidth(_ c: SourceEditorController) -> CGFloat {
         c.layout.width(ofText: String(c.buffer.markedText.prefix(c.buffer.markedCursor)))
     }
+}
+
+/// What the driver's text walk (ShellDriver+B6Text.swift) shows without a build or a repository: issues and change
+/// bars for the open file (nil: the model's own).
+@MainActor
+enum B6TextWalkOverrides {
+    static var issues: [Int: EditorLineIssue]?
+    static var changes: [SourceChangeRegion]?
 }

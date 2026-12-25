@@ -5,7 +5,7 @@ import YcodeIDEShell
 #if canImport(UniformTypeIdentifiers)
 import UniformTypeIdentifiers
 #endif
-#if os(Linux)
+#if !os(macOS)
 import OVPlatform
 #endif
 
@@ -292,7 +292,7 @@ struct ProjectDragOverlay: View {
 /// the outline connects a disabled one to read them.
 @MainActor
 final class PointerModifierProbe {
-    #if os(Linux)
+    #if !os(macOS)
     var connection: TextSurfaceConnection?
     #endif
     struct Keys: OptionSet {
@@ -304,7 +304,7 @@ final class PointerModifierProbe {
     }
 
     var current: Keys {
-        #if os(Linux)
+        #if !os(macOS)
         guard let m = connection?.pointerModifiers else { return [] }
         var k: Keys = []
         if m.contains(.shift) { k.insert(.shift) }
@@ -318,7 +318,7 @@ final class PointerModifierProbe {
     }
 }
 
-#if os(Linux)
+#if !os(macOS)
 extension PointerModifierProbe: TextSurfaceClient {
     func surfaceConnected(_ connection: TextSurfaceConnection?) { self.connection = connection }
     func surfaceInsertText(_ text: String) {}
@@ -336,7 +336,7 @@ struct PointerModifierProbeView: View {
     var probe: PointerModifierProbe
 
     var body: some View {
-        #if os(Linux)
+        #if !os(macOS)
         Color.clear.frame(width: 0, height: 0).textSurface(probe, isEnabled: false).allowsHitTesting(false)
         #else
         Color.clear.frame(width: 0, height: 0)

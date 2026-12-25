@@ -83,10 +83,8 @@ enum SwiftPackageInit {
     }
 
     static func swift() -> String? {
-        let env = ProcessInfo.processInfo.environment
-        var dirs = (env["PATH"] ?? "").split(separator: ":").map(String.init)
-        dirs += ["/usr/bin", "/usr/local/bin", "\(NSHomeDirectory())/.local/share/swiftly/bin"]
-        return dirs.map { "\($0)/swift" }.first { FileManager.default.isExecutableFile(atPath: $0) }
+        let dirs = SearchPath.folders() + ["/usr/bin", "/usr/local/bin", "\(NSHomeDirectory())/.local/share/swiftly/bin"]
+        return dirs.lazy.compactMap { SearchPath.program("swift", in: $0) }.first
     }
 
     static func run(type: String, name: String, arguments: [String], in dir: URL) throws {

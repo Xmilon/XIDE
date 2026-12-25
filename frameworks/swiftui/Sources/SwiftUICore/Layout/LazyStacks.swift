@@ -220,8 +220,7 @@ package func enumerateLazyItems(_ view: any View, prefix: [AnyHashable], into it
 
 extension TupleView: LazyItemEnumerating {
     package func _lazyItems(prefix: [AnyHashable], into items: inout LazyItems, context: LazyEnumerationContext) {
-        for (i, child) in Mirror(reflecting: value).children.enumerated() {
-            guard let v = child.value as? any View else { continue }
+        for (i, v) in TupleElements.views(of: value).enumerated() {
             enumerateLazyItems(v, prefix: prefix + [AnyHashable(i)], into: &items, context: context)
         }
     }

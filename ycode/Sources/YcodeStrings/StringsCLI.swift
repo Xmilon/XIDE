@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// `ycode strings` (`specs/ide/string-catalog.md`, "Ycode implementation"):
 /// compile catalogs (also as swift-build's `xcstringstool compile`),
@@ -101,7 +102,7 @@ public enum StringsCLI {
     }
 
     static func absolute(_ p: String) -> String {
-        p.hasPrefix("/") ? p : (FileManager.default.currentDirectoryPath as NSString).appendingPathComponent(p)
+        p.isAbsolutePath ? p : (FileManager.default.currentDirectoryPath as NSString).appendingPathComponent(p)
     }
 
     // MARK: generate-symbols

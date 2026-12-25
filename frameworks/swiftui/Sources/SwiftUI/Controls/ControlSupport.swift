@@ -12,9 +12,37 @@ import SwiftUICore
 
 // MARK: - Palette
 
+/// OpenViews: a cast over the toolkit's own dark colours (menus, pop-ups,
+/// sidebars, fields), so that they match an app whose windows are not grey.
+/// Not SwiftUI API.
+public struct DarkCast: Equatable, Sendable {
+    /// Added to the components (0–255) of the darkest colours.
+    public let red, green, blue: Double
+
+    public init(red: Double, green: Double, blue: Double) {
+        (self.red, self.green, self.blue) = (red, green, blue)
+    }
+
+    /// The app's cast; set on the main thread, by an app that is dark while
+    /// it is set. What is on screen takes it when its environment changes.
+    nonisolated(unsafe) public static var current: DarkCast?
+
+    /// A colour (components 0–255) with the cast: whole on surfaces, fading
+    /// on lighter colours, so that text stays nearly white.
+    public func color(_ r: Double, _ g: Double, _ b: Double, opacity: Double = 1) -> Color {
+        let strength = 1 - 0.8 * max(0, (r + g + b) / 3 - 90) / 165
+        func mixed(_ v: Double, _ by: Double) -> Double { min(255, max(0, v + by * strength)) / 255 }
+        return Color(.sRGB, red: mixed(r, red), green: mixed(g, green), blue: mixed(b, blue), opacity: opacity)
+    }
+}
+
 extension Color {
     /// An sRGB colour from 0xRRGGBB and an opacity.
     init(ycodeHex hex: UInt32, opacity: Double = 1) {
+        if let cast = DarkCast.current {
+            self = cast.color(Double((hex >> 16) & 0xFF), Double((hex >> 8) & 0xFF), Double(hex & 0xFF), opacity: opacity)
+            return
+        }
         self.init(.sRGB, red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255,
                   blue: Double(hex & 0xFF) / 255, opacity: opacity)
     }

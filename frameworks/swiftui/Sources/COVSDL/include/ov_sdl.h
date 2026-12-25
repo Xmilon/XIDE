@@ -22,6 +22,7 @@
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_vulkan.h>
 #include <SDL3/SDL_clipboard.h>
+#include <SDL3/SDL_dialog.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_mouse.h>
 #include <SDL3/SDL_surface.h>
@@ -69,6 +70,7 @@ typedef struct OVSDLAPI {
     OV_SDL_FN(LockSurface);
     OV_SDL_FN(UnlockSurface);
     OV_SDL_FN(BlitSurface);
+    OV_SDL_FN(SetSurfaceBlendMode);
     OV_SDL_FN(PollEvent);
     OV_SDL_FN(WaitEventTimeout);
     OV_SDL_FN(PushEvent);
@@ -105,6 +107,18 @@ typedef struct OVSDLAPI {
     OV_SDL_FN(CreateSystemCursor);
     OV_SDL_FN(SetCursor);
     OV_SDL_FN(DestroyCursor);
+#if defined(_WIN32)
+    /* Frames while a window is moved or sized, and the file dialog. */
+    OV_SDL_FN(PeepEvents);
+    OV_SDL_FN(AddEventWatch);
+    OV_SDL_FN(ShowFileDialogWithProperties);
+    OV_SDL_FN(CreateProperties);
+    OV_SDL_FN(SetPointerProperty);
+    OV_SDL_FN(SetStringProperty);
+    OV_SDL_FN(SetNumberProperty);
+    OV_SDL_FN(SetBooleanProperty);
+    OV_SDL_FN(DestroyProperties);
+#endif
 } OVSDLAPI;
 
 #undef OV_SDL_FN
@@ -116,6 +130,7 @@ static const uint64_t OV_SDL_WINDOW_VULKAN = SDL_WINDOW_VULKAN;
 static const uint64_t OV_SDL_WINDOW_HIDDEN = SDL_WINDOW_HIDDEN;
 static const uint64_t OV_SDL_WINDOW_POPUP_MENU = SDL_WINDOW_POPUP_MENU;
 static const uint64_t OV_SDL_WINDOW_NOT_FOCUSABLE = SDL_WINDOW_NOT_FOCUSABLE;
+static const uint64_t OV_SDL_WINDOW_TRANSPARENT = SDL_WINDOW_TRANSPARENT;
 static const uint64_t OV_SDL_WINDOW_BORDERLESS = SDL_WINDOW_BORDERLESS;
 static const uint64_t OV_SDL_WINDOW_MAXIMIZED = SDL_WINDOW_MAXIMIZED;
 static const uint64_t OV_SDL_WINDOW_MINIMIZED = SDL_WINDOW_MINIMIZED;

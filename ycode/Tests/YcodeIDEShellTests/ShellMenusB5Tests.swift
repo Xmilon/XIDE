@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import YcodeSubprocess
 import YcodeIDECore
 @testable import YcodeIDEShell
 
@@ -107,7 +108,7 @@ import YcodeIDECore
         git.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         git.arguments = ["sh", "-c", "git init -q . && git add -A && git -c user.name=t -c user.email=t@t commit -qm init && echo x >> README.md"]
         git.currentDirectoryURL = pkg.url
-        try git.run()
+        try git.runWithSignalsUnblocked()
         git.waitUntilExit()
         #expect(a.open(path: pkg.url.path))
         let w = try #require(a.workspace)

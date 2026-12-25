@@ -5,7 +5,7 @@ import YcodeEditorKit
 import YcodeIDECore
 import YcodeIDEShell
 import YcodeSyntax
-#if os(Linux)
+#if !os(macOS)
 import OVPlatform
 #else
 import AppKit
@@ -30,7 +30,7 @@ final class SourceEditorController {
     var buffer: EditorBuffer { document.buffer }
 
     // Scrolling.
-    #if !os(Linux)
+    #if os(macOS)
     var position = ScrollPosition(x: 0, y: 0)
     #endif
     /// The last scroll (the indicator shows for a second after it).
@@ -51,7 +51,7 @@ final class SourceEditorController {
     var caretOn = true
     private(set) var isFocused = false
     private var lastActivity: TimeInterval = 0
-    #if os(Linux)
+    #if !os(macOS)
     var connection: TextSurfaceConnection?
     #endif
 
@@ -140,8 +140,33 @@ final class SourceEditorController {
     var onPointerDown: (() -> Void)?
     /// Bumped when the highlighting is refined (the minimap's colours).
     var highlightGeneration = 0
+    /// The lines with a MARK separator (+Folding.swift).
+    let markLines = EditorScan(Set<Int>()) { Set(EditorDisplayModel.markSeparatorLines(in: $0)) }
+    /// The minimap's landmarks (MinimapLandmarkLayer.swift).
+    let landmarks = MinimapLandmarkState()
+    /// What was drawn of the lines (SourceEditorPainter+Kept.swift).
+    let kept = EditorKeptDrawings()
     /// The minimap's bars by line and what they were made for (+Minimap.swift).
-    var minimapCache: (key: [Int], lines: [Int: [[MinimapRows.Bar<SyntaxTokenKind.Role?>]]])?
+    var minimapCache: (key: [Int], lines: [Int: (starts: [Int], indent: Int, rows: [[MinimapRows.Bar<SyntaxTokenKind.Role?>]])])?
+    /// The runs of the lines drawn since the text or its highlighting changed.
+    private var lineCache: (key: [Int], lines: [Int: EditorDisplayLine]) = ([], [:])
+
+    /// What `displayLine`'s runs depend on.
+    var linesKey: [Int] {
+        [buffer.textRevision, layout.tabWidth, highlightGeneration, layout.proportionalCharacterWidth == nil ? 0 : 1]
+    }
+
+    /// `layout.displayLine`, kept while the text and its highlighting are the same.
+    func displayLine(_ n: Int, columns: Range<Int>? = nil) -> EditorDisplayLine {
+        // A long line gives only the columns in view.
+        guard buffer.document.lineRange(n).count <= EditorLineLayout.longLine else { return layout.displayLine(n, in: buffer, columns: columns) }
+        let key = linesKey
+        if lineCache.key != key { lineCache = (key, [:]) }
+        if let line = lineCache.lines[n] { return line }
+        let line = layout.displayLine(n, in: buffer)
+        lineCache.lines[n] = line
+        return line
+    }
     /// A click in the gutter on a 1-based line; true when it was handled
     /// (a test's diamond runs the test) instead of selecting the line.
     var onGutterDiamondClick: (Int) -> Bool = { _ in false }
@@ -259,7 +284,7 @@ final class SourceEditorController {
     func prepareMetrics(measure: (String) -> CGSize) {
         guard !measured else { return }
         measured = true
-        #if !os(Linux)
+        #if os(macOS)
         characterMeasure = { [fontSize] ch in
             (String(ch) as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)]).width
         }
@@ -287,7 +312,7 @@ final class SourceEditorController {
 
     /// Draws the editor again.
     func invalidate() {
-        #if os(Linux)
+        #if !os(macOS)
         connection?.setNeedsDisplay()
         #else
         redraw.tick &+= 1
@@ -295,7 +320,7 @@ final class SourceEditorController {
     }
 
     var now: TimeInterval {
-        #if os(Linux)
+        #if !os(macOS)
         connection?.now ?? ProcessInfo.processInfo.systemUptime
         #else
         ProcessInfo.processInfo.systemUptime
@@ -328,7 +353,7 @@ final class SourceEditorController {
         left = nx
         top = ny
         lastScroll = now
-        #if os(Linux)
+        #if !os(macOS)
         // The indicator goes a second after the last step.
         connection?.setTimer(indicatorTimer, after: 1.05) { [weak self] in self?.invalidate() }
         #else
@@ -407,7 +432,7 @@ final class SourceEditorController {
 
     private func restartBlink() {
         caretOn = true
-        #if os(Linux)
+        #if !os(macOS)
         guard let connection else { return }
         lastActivity = connection.now
         scheduleBlink()
@@ -415,7 +440,7 @@ final class SourceEditorController {
     }
 
     private func scheduleBlink() {
-        #if os(Linux)
+        #if !os(macOS)
         guard let connection, isFocused else {
             connection?.setTimer(self, after: nil) {}
             return
@@ -425,7 +450,7 @@ final class SourceEditorController {
     }
 
     private func blink() {
-        #if os(Linux)
+        #if !os(macOS)
         guard isFocused, let connection else { return }
         // It rests after 10 s, so an idle window draws nothing.
         if connection.now - lastActivity >= 10 {
@@ -790,7 +815,7 @@ final class SourceEditorController {
     }
 }
 
-#if os(Linux)
+#if !os(macOS)
 extension SourceEditorController: TextSurfaceClient {
     func surfaceConnected(_ c: TextSurfaceConnection?) {
         connection = c

@@ -16,8 +16,16 @@ func fail(_ message: String) -> Never {
     exit(1)
 }
 
+#if os(Windows)
+/// The first `swift-frontend.exe` in PATH: XIDE starts the compiler with its toolchain there.
+let compiler = (ProcessInfo.processInfo.environment.first { $0.key.uppercased() == "PATH" }?.value ?? "").split(separator: ";")
+    .map { "\($0)\\swift-frontend.exe" }.first { FileManager.default.fileExists(atPath: $0) }
+let libraryName = "FoundationMacros.dll"
+#else
 let compiler = try? FileManager.default.destinationOfSymbolicLink(atPath: "/proc/\(getppid())/exe")
-guard let plugins = ToolchainPlugins.locate(library: "libFoundationMacros.so", environment: ProcessInfo.processInfo.environment,
+let libraryName = "libFoundationMacros.so"
+#endif
+guard let plugins = ToolchainPlugins.locate(library: libraryName, environment: ProcessInfo.processInfo.environment,
                                             compiler: compiler) else {
     fail("can't find the Swift toolchain (set YCODE_SWIFT_PLUGIN_SERVER and YCODE_FOUNDATION_MACROS_LIBRARY)")
 }
@@ -27,7 +35,7 @@ let toServer = Pipe(), fromServer = Pipe()
 server.standardInput = toServer
 server.standardOutput = fromServer
 do { try server.run() } catch { fail("can't start \(plugins.server): \(error)") }
-let serverIn = toServer.fileHandleForWriting.fileDescriptor, serverOut = fromServer.fileHandleForReading.fileDescriptor
+let serverIn = toServer.fileHandleForWriting, serverOut = fromServer.fileHandleForReading
 
 /// Sends one request to the server and returns its answer.
 func ask(_ request: Data) -> Data {
@@ -38,7 +46,8 @@ func ask(_ request: Data) -> Data {
 }
 
 var loaded = false
-while let request = PluginWire.readMessage(0) {
+// On Windows the compiler ends with an empty message.
+while let request = PluginWire.readMessage(.standardInput), !request.isEmpty {
     let kind = PluginWire.kind(request)
     if kind == "expandFreestandingMacro" || kind == "expandAttachedMacro", !loaded {
         let load = try JSONSerialization.data(withJSONObject: [
@@ -53,7 +62,7 @@ while let request = PluginWire.readMessage(0) {
     var answer = ask(request)
     if kind == "getCapability" { answer = ModuleRename.plainCapability(answer) }
     answer = ModuleRename.rewrite(answer, from: "FoundationEssentials", to: "Foundation")
-    guard PluginWire.writeMessage(1, answer) else { break }
+    guard PluginWire.writeMessage(.standardOutput, answer) else { break }
 }
 toServer.fileHandleForWriting.closeFile()
 server.waitUntilExit()

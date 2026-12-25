@@ -24,6 +24,16 @@ let uiModule = "SwiftUI"
 let renamed: [SwiftSetting] = []
 #endif
 
+// D-Bus and AT-SPI belong to the Unix desktop: Windows builds neither them
+// (removed at the end of this file) nor their tests.
+#if os(Windows)
+let desktopBus: [Target.Dependency] = []
+let desktopBusTests = ["ATSPI", "B5/FileChooserPortalTests.swift", "B5/AccessibilityDefaultAndHoverTests.swift"]
+#else
+let desktopBus: [Target.Dependency] = ["OVDBus", "OVAccessibilityATSPI"]
+let desktopBusTests: [String] = []
+#endif
+
 let package = Package(
     name: "ycode-swiftui",
     platforms: [.macOS(.v15)],
@@ -44,7 +54,7 @@ let package = Package(
     targets: [
         // Fonts, shaping, line breaking, bidi and paragraph layout (round R4).
         // Bundles Noto Sans and Noto Sans Mono (Resources/Fonts/OFL.txt) and Inter
-        // (Resources/Fonts/Inter-OFL.txt), all SIL OFL 1.1.
+        // (Resources/Fonts/Inter-OFL.txt) and JetBrains Mono (JetBrainsMono-OFL.txt), all SIL OFL 1.1.
         .target(name: "OVText", path: "Sources/OVText", resources: [.copy("Resources/Fonts")]),
         // Display list, rasteriser and compositors (round R5); the surface
         // interface the platform host implements (09-open-design.md §3.6).
@@ -70,6 +80,9 @@ let package = Package(
                     .headerSearchPath("thorvg/src/loaders/png"),
                     .headerSearchPath("thorvg/src/loaders/jpg"),
                     .define("TVG_STATIC"),
+                    // Else windows.h names macros min and max.
+                    .define("NOMINMAX", .when(platforms: [.windows])),
+                    .define("WIN32_LEAN_AND_MEAN", .when(platforms: [.windows])),
                 ]),
         .target(name: coreModule, dependencies: ["OVText", "OVRender"], path: "Sources/SwiftUICore", swiftSettings: renamed),
         // SDL3 bridge (round R7): vendored SDL 3.4.18 public headers (zlib,
@@ -87,7 +100,7 @@ let package = Package(
         // third-party code).
         .target(name: "OVDBus", path: "Sources/OVDBus"),
         .target(name: "OVAccessibilityATSPI", dependencies: ["OVDBus"], path: "Sources/OVAccessibilityATSPI"),
-        .target(name: uiModule, dependencies: [.target(name: coreModule), "OVPlatform", "OVRender", "OVDBus", "OVAccessibilityATSPI"],
+        .target(name: uiModule, dependencies: [.target(name: coreModule), "OVPlatform", "OVRender"] + desktopBus,
                 path: "Sources/SwiftUI", swiftSettings: renamed),
         // A small OpenViews app (R7 done-criterion): a button, a draggable
         // box and a text field in a window.
@@ -109,8 +122,13 @@ let package = Package(
                           path: "Sources/OVChromeDemo", swiftSettings: renamed),
         .testTarget(name: "OpenViewsTests",
                     dependencies: [.target(name: coreModule), .target(name: uiModule), "OVText", "OVRender",
-                                   "OVPlatform", "OVDBus", "OVAccessibilityATSPI"],
-                    path: "Tests/OpenViewsTests", exclude: ["R5/Fixtures", "R5/Goldens"], swiftSettings: renamed),
+                                   "OVPlatform"] + desktopBus,
+                    path: "Tests/OpenViewsTests", exclude: ["R5/Fixtures", "R5/Goldens"] + desktopBusTests, swiftSettings: renamed),
     ],
     cxxLanguageStandard: .cxx14
 )
+
+#if os(Windows)
+package.products.removeAll { ["OVDBus", "OVAccessibilityATSPI"].contains($0.name) }
+package.targets.removeAll { ["OVDBus", "OVAccessibilityATSPI"].contains($0.name) }
+#endif

@@ -12,8 +12,12 @@ extension WorkspaceShellModel {
         let c = previewCanvas
         let model = session.model
         c.locator = { PreviewModuleLocator(kind: model.kind, directory: model.url, projects: model.projects) }
+        #if os(Windows)
+        c.makeEngine = { NoPreviewEngine() }
+        #else
         c.makeEngine = { OpenViewsPreviewEngine.standard(workspace: model.url) }
         c.makeSimulatorEngine = { SimulatorPreviewEngine.standard(workspace: model.url) }
+        #endif
         c.reveal = { [weak self] path, line in self?.open(path, line: line) }
         if let s = ProcessInfo.processInfo.environment["YCODE_PREVIEW_DELAY"], let d = Double(s) { c.refreshDelay = d }
     }

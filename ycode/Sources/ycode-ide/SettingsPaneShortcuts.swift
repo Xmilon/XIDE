@@ -23,7 +23,7 @@ struct ShortcutsSettingsPane: View {
     static let menuWidth: CGFloat = 210
     static let rowHeight: CGFloat = 24
 
-    #if os(Linux)
+    #if !os(macOS)
     static let example = "Ctrl+Shift+K"
     #else
     static let example = "⇧⌘K"

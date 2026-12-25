@@ -680,10 +680,15 @@ public struct SSHHeadsetRunner: HeadsetCommandRunner {
     }
 
     public var arguments: [String] {
+        #if os(Windows)
+        // Windows' ssh cannot share a connection.
+        return ["-o", "BatchMode=yes", "-o", "ConnectTimeout=5", destination]
+        #else
         // A short path: a Unix socket's holds 104 bytes with ssh's temporary suffix
         // (macOS's temporary directory is too long). ssh makes the socket 0600.
         let control = "/tmp/ycode-\(getuid())-%C"
         return ["-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-o", "ControlMaster=auto", "-o", "ControlPath=\(control)", "-o", "ControlPersist=60", destination]
+        #endif
     }
 
     public func run(_ command: String) async -> HeadsetCommandResult {
@@ -706,6 +711,10 @@ enum HeadsetProcess {
         }
     }
 
+    #if os(Windows)
+    /// The headset and the simulator's runtimes are not offered on Windows.
+    private static func blocking(_ program: String, _ arguments: [String], timeout: TimeInterval) -> HeadsetCommandResult { HeadsetCommandResult(status: 127) }
+    #else
     private static func blocking(_ program: String, _ arguments: [String], timeout: TimeInterval) -> HeadsetCommandResult {
         var fds: [Int32] = [0, 0]
         guard pipe(&fds) == 0 else { return HeadsetCommandResult(status: 127) }
@@ -768,4 +777,5 @@ enum HeadsetProcess {
         let signal = status & 0x7f
         return HeadsetCommandResult(status: signal == 0 ? (status >> 8) & 0xff : 128 + signal, output: String(decoding: data, as: UTF8.self))
     }
+    #endif
 }

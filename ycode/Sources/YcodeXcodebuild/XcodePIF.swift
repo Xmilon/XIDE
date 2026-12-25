@@ -2,6 +2,7 @@ import Foundation
 import YcodeProject
 import YcodePlist
 import YcodeBuild
+import YcodeSubprocess
 
 /// Generates the PIF (Project Interchange Format) for a whole container, in
 /// the shape the reference tool sends to swift-build. Unlike
@@ -653,7 +654,7 @@ struct ProjectPIF {
                 ?? attrStyle
             var bundleID = ""
             if let plist = cfg["buildSettings"]?.dictionary?["INFOPLIST_FILE"]?.string, !plist.contains("$") {
-                let path = plist.hasPrefix("/") ? plist : project.directory.path + "/" + plist
+                let path = plist.isAbsolutePath ? plist : project.directory.path + "/" + plist
                 if let data = FileManager.default.contents(atPath: path),
                    let d = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] {
                     bundleID = d["CFBundleIdentifier"] as? String ?? ""

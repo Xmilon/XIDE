@@ -1,5 +1,6 @@
 import Foundation
 import YcodeWorkspace
+import YcodeSubprocess
 
 typealias XNode = YcodeWorkspace.XMLNode
 
@@ -107,7 +108,7 @@ public struct BreakpointList: Equatable, Sendable {
     }
 
     static func absolute(_ path: String, base: URL) -> String {
-        path.hasPrefix("/") ? URL(fileURLWithPath: path).standardizedFileURL.path
+        path.isAbsolutePath ? URL(fileURLWithPath: path).standardizedFileURL.path
             : base.appendingPathComponent(path).standardizedFileURL.path
     }
 

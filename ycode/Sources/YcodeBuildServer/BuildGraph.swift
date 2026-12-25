@@ -1,6 +1,7 @@
 import Foundation
 import YcodeProject
 import YcodeXcodebuild
+import YcodeSubprocess
 
 /// A source language as sourcekit-lsp names it (LSP language identifiers).
 public enum SourceLanguage: String, Sendable, CaseIterable {
@@ -164,7 +165,7 @@ public struct BuildGraph: @unchecked Sendable {
             let parents = p.proj.parentMap()
             for o in p.proj.objects.values {
                 if o.isa == "PBXFileReference", (o.string("path") ?? "").hasSuffix(".xcconfig"),
-                   let path = p.proj.resolvedPath(of: o.id, projectDirectory: p.directory, parents: parents), path.hasPrefix("/") {
+                   let path = p.proj.resolvedPath(of: o.id, projectDirectory: p.directory, parents: parents), path.isAbsolutePath {
                     out.append(path)
                 }
                 if o.isa == "PBXFileSystemSynchronizedRootGroup",
@@ -198,7 +199,7 @@ struct TargetLoader {
     var proj: PBXProj { project.proj }
 
     func path(of ref: String) -> String? {
-        guard let p = proj.resolvedPath(of: ref, projectDirectory: projectDirectory, parents: parents), p.hasPrefix("/") else { return nil }
+        guard let p = proj.resolvedPath(of: ref, projectDirectory: projectDirectory, parents: parents), p.isAbsolutePath else { return nil }
         return URL(fileURLWithPath: p).standardizedFileURL.path
     }
 

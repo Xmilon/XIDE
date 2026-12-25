@@ -5,7 +5,7 @@ import YcodeRelease
 /// Help ▸ Report a Bug… on macOS and Linux read it from here.
 public enum ProductIdentity {
     public static let name = "XIDE"
-    public static let version = "0.1.0"
+    public static let version = "0.2.0"
     public static let marketingVersion = version
 
     /// The Welcome screen's line.
@@ -34,6 +34,8 @@ public enum ProductIdentity {
         #else
         return "macOS (x86_64)"
         #endif
+        #elseif os(Windows)
+        return "Windows x86-64"
         #else
         #if arch(arm64)
         return "Linux arm64"
@@ -49,6 +51,9 @@ public enum ProductIdentity {
         #if os(macOS)
         let v = ProcessInfo.processInfo.operatingSystemVersion
         return "macOS \(v.majorVersion).\(v.minorVersion)"
+        #elseif os(Windows)
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return "Windows \(v.patchVersion >= 22000 ? 11 : v.majorVersion) (\(v.patchVersion))"   // 11 still calls itself 10
         #else
         let release = (try? String(contentsOfFile: "/etc/os-release", encoding: .utf8)) ?? ""
         for line in release.split(separator: "\n") where line.hasPrefix("PRETTY_NAME=") {

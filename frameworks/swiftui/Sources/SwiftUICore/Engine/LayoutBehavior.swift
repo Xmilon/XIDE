@@ -13,6 +13,11 @@ package struct LayoutBehavior<L: Layout>: NodeBehavior {
         return L.layoutProperties.stackOrientation
     }
 
+    /// A layout of an app may answer any guide; the stacks merge their children's.
+    package var ownGuides: GuideKinds {
+        L.self == HStackLayout.self || L.self == VStackLayout.self || L.self == ZStackLayout.self ? [] : .all
+    }
+
     private func subviews(_ node: LayoutNode, sink: PlacementSink? = nil) -> LayoutSubviews {
         LayoutSubviews(node.children.filter { !$0.behavior.isEmpty }.map { LayoutSubview(node: $0, sink: sink) },
                        layoutDirection: node.context.environment.layoutDirection)

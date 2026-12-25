@@ -22,7 +22,7 @@ struct ThemeColorSlider: View {
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        #if os(Linux)
+        #if !os(macOS)
         drawn
             .accessibilitySliderElement(label: title, value: value, step: SettingsAppearanceR7.sliderStep)
             .shellTarget(target)

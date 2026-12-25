@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// A `.xcworkspace` (or the workspace embedded in an `.xcodeproj`).
 /// See `specs/formats/xcworkspace.md`.
@@ -126,7 +127,7 @@ public struct Workspace: Sendable {
             return URL(fileURLWithPath: dir).appendingPathComponent(rel).standardizedFileURL.path
         }
         switch location {
-        case .group(let p): return p.hasPrefix("/") ? p : join(base, p)
+        case .group(let p): return p.isAbsolutePath ? p : join(base, p)
         case .container(let p): return join(container, p)
         case .absolute(let p): return p
         case .developer(let p): return join(developer, p)

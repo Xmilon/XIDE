@@ -391,7 +391,9 @@ public final class ShellDebugModel {
     /// opens its line.
     public func selectDebugRow(_ id: String) {
         debugSelection = id
+        #if !os(Windows)
         if ShellNetInspectorModel.debugRowSelected(id, destination: session.destination) { return }   // B7-NETINSPECT
+        #endif
         guard let row = debugRows.first(where: { $0.id == id }), let frameID = row.frameID,
               let f = frames.first(where: { $0.id == frameID }) else { return }
         selectedFrameID = frameID

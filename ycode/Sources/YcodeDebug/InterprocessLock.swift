@@ -2,12 +2,48 @@ import Foundation
 import YcodeSubprocess
 #if canImport(Glibc)
 import Glibc
+#elseif os(Windows)
+import WinSDK
 #endif
 
 /// An advisory lock on a file (`flock`), held until `unlock()` or deinit.
 /// Serializes work across processes, e.g. debugger sessions started by
 /// test targets that run in parallel.
 public final class InterprocessLock: @unchecked Sendable {
+    #if os(Windows)
+    /// The file, opened for this process alone: that is the lock.
+    private var file: HANDLE?
+
+    public init(path: String) {
+        while !take(path) { Sleep(50) }
+    }
+
+    private init() {}
+
+    /// False while another holder has the file open.
+    private func take(_ path: String) -> Bool {
+        try? FileManager.default.createDirectory(atPath: (path as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+        let h = path.withCString(encodedAs: UTF16.self) {
+            CreateFileW($0, GENERIC_READ | DWORD(GENERIC_WRITE), 0, nil, DWORD(OPEN_ALWAYS), DWORD(FILE_ATTRIBUTE_NORMAL), nil)
+        }
+        if h == INVALID_HANDLE_VALUE { return GetLastError() != DWORD(ERROR_SHARING_VIOLATION) }
+        file = h
+        return true
+    }
+
+    public static func acquire(path: String, poll: TimeInterval = 0.05) async -> InterprocessLock {
+        let lock = InterprocessLock()
+        while !lock.take(path) {
+            if Task.isCancelled { Sleep(DWORD(poll * 1000)) } else { try? await Task.sleep(nanoseconds: UInt64(poll * 1_000_000_000)) }
+        }
+        return lock
+    }
+
+    public func unlock() {
+        if let file { CloseHandle(file) }
+        file = nil
+    }
+    #else
     private var fd: Int32
 
     /// Blocks until the lock at `path` is acquired.
@@ -52,6 +88,7 @@ public final class InterprocessLock: @unchecked Sendable {
         close(fd)
         fd = -1
     }
+    #endif
 
     deinit { unlock() }
 
@@ -83,12 +120,14 @@ public final class InterprocessLock: @unchecked Sendable {
             p.terminate()
             Thread.sleep(forTimeInterval: 0.5)
             if p.isRunning { kill(p.processIdentifier, SIGKILL) }
+            #if !os(Windows)   // there it ended with the debugger's job
             // The half-launched debuggee would otherwise linger.
             let k = Process()
             k.executableURL = URL(fileURLWithPath: "/usr/bin/pkill")
             k.arguments = ["-9", "-f", executable]
             let kExited = ProcessExit(of: k)
             if (try? k.runWithSignalsUnblocked()) != nil { kExited.wait() }
+            #endif
             probeCache[executable] = false
             lastProblem = "launch probe timed out after \(Int(timeout)) s; Developer Mode " + (developerModeDisabled() ? "disabled" : "enabled")
             return false

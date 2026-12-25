@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Writes the notices of the Rust crates in xide-phone into THIRD_PARTY_NOTICES.md.
+"""Writes the notices of the Rust crates in XIDE's package into THIRD_PARTY_NOTICES.md.
 
-Run with `python3 -I` after phone/Cargo.lock changes, and after
+Run with `python3 -I` after a Cargo.lock in CRATES changes, and after
 generate-notices.py, which writes the rest of the file. It needs cargo with the
 crates downloaded (`cargo fetch`). The section is the last one in the file.
 """
@@ -12,11 +12,13 @@ import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHONE = os.path.join(ROOT, "phone")
+# xide-phone, and the GPU renderer (libxide_render.so).
+CRATES = (PHONE, os.path.join(ROOT, "frameworks/swiftui/render"))
 NOTICES = os.path.join(ROOT, "THIRD_PARTY_NOTICES.md")
 HEADING = "## Rust crates in xide-phone (XIDE)"
-TARGET = "x86_64-unknown-linux-gnu"
+TARGETS = ("x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc")
 # Listed with their texts in generate-notices.py.
-LISTED = {"xide-phone", "idevice"}
+LISTED = {"xide-phone", "xide-render", "idevice"}
 
 
 def text_of(path):
@@ -46,17 +48,21 @@ def licences(folder, name):
     return [text_of(os.path.join(folder, f)) for f in own + [f for f in files if "THIRD-PARTY" in f]]
 
 
-def cargo(*args):
-    return subprocess.run(["cargo", *args, "--locked", "--offline"], cwd=PHONE, check=True, capture_output=True, text=True).stdout
+def cargo(folder, *args):
+    return subprocess.run(["cargo", *args, "--locked", "--offline"], cwd=folder, check=True, capture_output=True, text=True).stdout
 
 
 def main():
     # What is linked: no build tools, no macros that only run in the compiler.
-    tree = cargo("tree", "-e", "normal,no-proc-macro", "--prefix", "none", "--target", TARGET, "-f", "{p}")
-    linked = {tuple(line.split()[:2]) for line in tree.splitlines() if line}
-    packages = json.loads(cargo("metadata", "--format-version", "1", "--filter-platform", TARGET))["packages"]
-    packages = sorted((p for p in packages if (p["name"], "v" + p["version"]) in linked and p["name"] not in LISTED),
-                      key=lambda p: (p["name"], p["version"]))
+    found = {}
+    for folder in CRATES:
+        for target in TARGETS:
+            tree = cargo(folder, "tree", "-e", "normal,no-proc-macro", "--prefix", "none", "--target", target, "-f", "{p}")
+            linked = {tuple(line.split()[:2]) for line in tree.splitlines() if line}
+            for p in json.loads(cargo(folder, "metadata", "--format-version", "1", "--filter-platform", target))["packages"]:
+                if (p["name"], "v" + p["version"]) in linked and p["name"] not in LISTED:
+                    found[p["name"], p["version"]] = p
+    packages = [found[key] for key in sorted(found)]
     rows, texts = [], {}
     for p in packages:
         label = p["name"] + " " + p["version"]
@@ -71,9 +77,9 @@ def main():
     texts["unicode"] = (text_of(os.path.join(docs, "Unicode-3.0.txt")), ["Unicode data in the Rust standard library"])
 
     out = [HEADING, "",
-           "Compiled into `xide-phone`, which XIDE's Linux package contains. Where a crate offers a choice of licences, XIDE",
+           "Compiled into `xide-phone` and the renderer (`libxide_render.so`, `xide_render.dll`) in XIDE's Linux and Windows packages. Where a crate offers a choice of licences, XIDE",
            "uses it under the MIT License. idevice and OpenH264 are in the first table too. Written by",
-           "`packaging/rust-notices.py` from `phone/Cargo.lock`.", "",
+           "`packaging/rust-notices.py` from `phone/Cargo.lock` and `frameworks/swiftui/render/Cargo.lock`.", "",
            "| Crate | Version | Licence |", "|---|---|---|",
            "| [Rust standard library](https://github.com/rust-lang/rust) | the compiler's | MIT OR Apache-2.0; Unicode data: Unicode-3.0 |", *rows, ""]
     for text, users in texts.values():

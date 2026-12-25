@@ -5,10 +5,13 @@ import Testing
 import Glibc
 #elseif canImport(Darwin)
 import Darwin
+#elseif os(Windows)
+import WinSDK
 #endif
 
 /// What a request leaves behind: no agent process, no listening socket.
 @Suite struct ProcessCleanupTests {
+    #if !os(Windows)   // the stand-in is a shell script
     /// The ACP agent ends with its request, even one that would wait for
     /// more input (it was left running, holding whatever it had inherited).
     @Test func theACPAgentEndsWithTheRequest() async throws {
@@ -35,6 +38,7 @@ import Darwin
         #expect(!alive)
         if alive { kill(pid, SIGKILL) }
     }
+    #endif
 
     /// A server nobody holds stops listening without `stop()`.
     @Test func aReleasedServerStopsListening() throws {
@@ -48,6 +52,11 @@ import Darwin
     }
 
     static func connects(_ port: UInt16) -> Bool {
+        #if os(Windows)
+        let s = socket(AF_INET, SOCK_STREAM, 0)
+        guard s != INVALID_SOCKET else { return false }
+        defer { closesocket(s) }
+        #else
         #if canImport(Glibc)
         let s = socket(AF_INET, Int32(SOCK_STREAM.rawValue), 0)
         #else
@@ -55,10 +64,16 @@ import Darwin
         #endif
         guard s >= 0 else { return false }
         defer { close(s) }
+        #endif
         var addr = sockaddr_in()
-        addr.sin_family = sa_family_t(AF_INET)
         addr.sin_port = port.bigEndian
+        #if os(Windows)
+        addr.sin_family = ADDRESS_FAMILY(AF_INET)
+        addr.sin_addr.S_un.S_addr = inet_addr("127.0.0.1")
+        #else
+        addr.sin_family = sa_family_t(AF_INET)
         addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+        #endif
         return withUnsafePointer(to: &addr) {
             $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
         } == 0

@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import YcodeTerminal
 
+#if !os(Windows)   // Unix shells; WindowsTerminalTests has the console's tests
 @MainActor
 @Suite struct TerminalSessionTests {
     func session(_ script: String, columns: Int = 40, rows: Int = 6) -> TerminalSession {
@@ -48,6 +49,14 @@ import Testing
         s.stop()
     }
 
+    /// XIDE's setup and the agent buttons type into a terminal that was never on the screen.
+    @Test func runStartsTheTerminal() async {
+        let s = TerminalSession(directory: "/tmp", command: ["/bin/cat"])
+        s.run("a line")
+        await wait(s) { $0.text.contains("a line") }
+        s.stop()
+    }
+
     @Test func scrollbackSelectionAndPaste() async {
         let s = session("seq 1 100; cat")
         await wait(s) { $0.text.contains("100") }
@@ -79,3 +88,4 @@ import Testing
         s.stop()
     }
 }
+#endif

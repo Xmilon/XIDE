@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// One console row: a line of the console's text and the output entry it
 /// starts in (for its metadata). See `specs/ide/reference-ui-5.md` §2.10
@@ -52,9 +53,15 @@ public enum ConsoleRows {
     /// A source location named in a row: `path:line` (with an optional
     /// `:column`), or "file <path>, line <n>". Nil when there is none.
     public static func sourceLocation(in text: String) -> (path: String, line: Int)? {
+        #if os(Windows)
+        let text = text.replacingOccurrences(of: "\\", with: "/")
+        let root = "(?:~|/|[A-Za-z]:/)?"
+        #else
+        let root = "(?:~|/)?"
+        #endif
         let patterns = [
-            #"((?:~|/)?(?:[\w.+\-]+/)*[\w.+\-]+\.[A-Za-z][\w]*):(\d+)"#,
-            #"file ((?:~|/)?(?:[\w.+\-]+/)*[\w.+\-]+\.[A-Za-z][\w]*), line (\d+)"#,
+            "(" + root + #"(?:[\w.+\-]+/)*[\w.+\-]+\.[A-Za-z][\w]*):(\d+)"#,
+            "file (" + root + #"(?:[\w.+\-]+/)*[\w.+\-]+\.[A-Za-z][\w]*), line (\d+)"#,
         ]
         for p in patterns {
             guard let re = try? NSRegularExpression(pattern: p),
@@ -70,8 +77,8 @@ public enum ConsoleRows {
     /// workspace file whose path ends with it (the shortest such path).
     public static func resolve(_ path: String, files: [String]) -> String? {
         let expanded = (path as NSString).expandingTildeInPath
-        if expanded.hasPrefix("/"), FileManager.default.fileExists(atPath: expanded) { return expanded }
-        let tail = "/" + path.split(separator: "/").suffix(path.hasPrefix("/") ? 2 : 8).joined(separator: "/")
+        if expanded.isAbsolutePath, FileManager.default.fileExists(atPath: expanded) { return expanded }
+        let tail = "/" + path.split(separator: "/").suffix(path.isAbsolutePath ? 2 : 8).joined(separator: "/")
         let name = "/" + (path.split(separator: "/").last.map(String.init) ?? path)
         let matches = files.filter { $0.hasSuffix(tail) }
         if let best = matches.min(by: { $0.count < $1.count }) { return best }

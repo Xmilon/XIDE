@@ -1,5 +1,5 @@
 // XIDE: the live iPhone beside the editor (PhoneMirrorModel).
-#if os(Linux)
+#if !os(macOS)
 import SwiftUI
 import YcodeIDEShell
 
@@ -26,7 +26,7 @@ struct PhoneMirrorView: View {
                     PhoneGuideView(phone: phone)
                 } else {
                     switch phone.state {
-                    case .needsSetup: PhoneSetupView(runner: phone.setup, model: model, showGuide: phone.showGuide)
+                    case .needsSetup: PhoneSetupView(runner: phone.setup, showGuide: phone.showGuide)
                     case .failed(let why): message(why, c)
                     default: PhoneScreenView(phone: phone)
                     }
@@ -37,6 +37,14 @@ struct PhoneMirrorView: View {
             HStack(spacing: 6) {
                 button("Home", "house", c) { phone.press("home") }.disabled(phone.state != .live)
                 button("Lock", "lock.doc", c) { phone.press("lock") }.disabled(phone.state != .live)
+                Button { phone.isMuted.toggle() } label: {
+                    Image(systemName: "speaker.wave.2").font(.system(size: 12)).foregroundStyle(phone.isMuted ? c.secondaryLabel.opacity(0.5) : c.accent)
+                        .frame(width: 24, height: 22).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(tr(phone.isMuted ? "Play iPhone Sound" : "Mute iPhone Sound"))
+                .accessibilityLabel(tr(phone.isMuted ? "Play iPhone Sound" : "Mute iPhone Sound"))
+                .shellTarget("phone sound")
                 Spacer(minLength: 8)
                 button("iPhone Guide", "questionmark.circle", c) { if phone.guide == nil { phone.showGuide() } else { phone.guide = nil } }
                 button("Reconnect", "arrow.clockwise", c) { phone.connect() }
@@ -114,59 +122,78 @@ struct PhoneScreenView: View {
 /// First setup: one step at a time, each checked before the next.
 struct PhoneSetupView: View {
     var runner: PhoneSetupRunner
-    var model: WorkspaceShellModel
     var showGuide: () -> Void
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let c = ShellColors(scheme), setup = runner.setup ?? PhoneSetup(facts: .init()), current = setup.current
-        ScrollView {
+        // In a low panel the steps scroll, and the note and the buttons stay in view.
+        ViewThatFits(in: .vertical) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Set Up Your iPhone").font(.system(size: 15, weight: .semibold)).foregroundStyle(c.label)
-                Text("Once only. XIDE downloads and installs everything, here and on the iPhone.")
-                    .font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
-                ForEach(PhoneSetup.Step.allCases, id: \.self) { step in
-                    let done = setup.isDone(step), isCurrent = current == step
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: 13))
-                            .foregroundStyle(done ? Color.green : (isCurrent ? c.accent : c.secondaryLabel))
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(verbatim: tr(PhoneSetup.title(step))).font(.system(size: 12, weight: isCurrent ? .semibold : .regular))
-                                .foregroundStyle(done || isCurrent ? c.label : c.secondaryLabel)
-                            if isCurrent {
-                                Text(verbatim: tr(setup.detail(step))).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                steps
+                controls
+            }
+            .padding(18)
+            .frame(maxWidth: 360, maxHeight: .infinity, alignment: .topLeading)
+            VStack(spacing: 0) {
+                ScrollViewReader { reader in
+                    ScrollView { steps.padding(18).frame(maxWidth: 360, alignment: .leading) }
+                        .onChange(of: runner.setup?.current, initial: true) { _, step in if let step { reader.scrollTo(step, anchor: .center) } }
+                }
+                controls.padding(.horizontal, 18).padding(.vertical, 10).frame(maxWidth: 360, alignment: .leading)
+            }
+        }
+    }
+
+    private var steps: some View {
+        let c = ShellColors(scheme), setup = runner.setup ?? PhoneSetup(facts: .init()), current = setup.current
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("Set Up Your iPhone").font(.system(size: 15, weight: .semibold)).foregroundStyle(c.label)
+            Text("Once only. XIDE downloads and installs everything, here and on the iPhone.")
+                .font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+            ForEach(PhoneSetup.Step.allCases, id: \.self) { step in
+                let done = setup.isDone(step), isCurrent = current == step
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: 13))
+                        .foregroundStyle(done ? Color.green : (isCurrent ? c.accent : c.secondaryLabel))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: tr(PhoneSetup.title(step))).font(.system(size: 12, weight: isCurrent ? .semibold : .regular))
+                            .foregroundStyle(done || isCurrent ? c.label : c.secondaryLabel)
+                        if isCurrent {
+                            Text(verbatim: tr(setup.detail(step))).font(.system(size: 11)).foregroundStyle(c.secondaryLabel)
+                            if step == .account {
+                                Button("Sign In…") { runner.signIn.open() }
+                                    .buttonStyle(.bordered).controlSize(.small).font(.system(size: 11)).shellTarget("phone sign in")
                             }
                         }
                     }
-                    .shellTarget("phone step \(step.rawValue)")
                 }
-                if let p = runner.progress { ProgressView(value: p).shellTarget("phone setup progress") }
-                if !runner.note.isEmpty {
-                    Text(verbatim: runner.note.split(separator: "\n").map { tr(String($0)) }.joined(separator: "\n"))
-                        .font(.system(size: 11)).foregroundStyle(runner.hasFailed ? Color.red : c.label).shellTarget("phone setup note")
-                }
-                HStack(spacing: 8) {
-                    Button(runner.isRunning ? "Stop" : (runner.hasFailed ? "Try Again" : "Set Up")) {
-                        if runner.isRunning { runner.stop() } else { start() }
-                    }
-                    .buttonStyle(.bordered).controlSize(.small).font(.system(size: 11)).shellTarget("phone set up")
-                    Button("Show Me How", action: showGuide)
-                        .buttonStyle(.bordered).controlSize(.small).font(.system(size: 11)).shellTarget("phone show guide")
-                }
+                .id(step)
+                .shellTarget("phone step \(step.rawValue)")
             }
-            .padding(18)
-            .frame(maxWidth: 360, alignment: .leading)
+        }
+    }
+
+    private var controls: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let p = runner.progress { ProgressView(value: p).shellTarget("phone setup progress") }
+            if !runner.note.isEmpty {
+                Text(verbatim: runner.note.split(separator: "\n").map { tr(String($0)) }.joined(separator: "\n"))
+                    .font(.system(size: 11)).foregroundStyle(runner.hasFailed ? Color.red : ShellColors(scheme).label)
+                    .lineLimit(8).help(runner.note).shellTarget("phone setup note")
+            }
+            HStack(spacing: 8) {
+                Button(runner.isRunning ? "Stop" : (runner.hasFailed ? "Try Again" : "Set Up")) {
+                    if runner.isRunning { runner.stop() } else { start() }
+                }
+                .buttonStyle(.bordered).controlSize(.small).font(.system(size: 11)).shellTarget("phone set up")
+                Button("Show Me How", action: showGuide)
+                    .buttonStyle(.bordered).controlSize(.small).font(.system(size: 11)).shellTarget("phone show guide")
+            }
         }
     }
 
     private func start() {
         runner.openLink = { ShellApp.model.openLink($0) }
-        runner.typeInTerminal = { [weak model] line in
-            guard let model else { return }
-            model.isDebugAreaShown = true
-            model.showTerminal(true)
-            model.terminal.session(in: model.assistantFolder).run(line)
-        }
         runner.start()
     }
 }
@@ -224,6 +251,11 @@ struct PhoneGuideView: View {
             HStack(spacing: 8) {
                 ForEach(step.links, id: \.title) { link in
                     Button(tr(link.title)) { ShellApp.model.openLink(link.url) }.buttonStyle(.bordered).controlSize(.small).font(.system(size: 11))
+                }
+                // Also for a new sign-in after the password changed: xtool only sees that it has an old one.
+                if step == .account, phone.setup.setup?.facts.hasXtool == true {
+                    Button("Sign In…") { phone.setup.signIn.open() }
+                        .buttonStyle(.bordered).controlSize(.small).font(.system(size: 11)).shellTarget("guide sign in")
                 }
             }
             .padding(.leading, 20)

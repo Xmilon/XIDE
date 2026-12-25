@@ -145,7 +145,21 @@ extension YcodeMCPHost {
 
     /// fnmatch-style matching; a pattern without "/" also matches the file name.
     nonisolated static func matches(glob: String, _ path: String) -> Bool {
+        #if os(Windows)
+        func m(_ p: String, _ s: String) -> Bool {
+            var regex = "(?s)", rest = p[...]
+            while let c = rest.popFirst() {
+                if c == "*" { regex += ".*" } else if c == "?" { regex += "." } else if c == "[", let end = rest.dropFirst().firstIndex(of: "]") {
+                    let set = rest[..<end]
+                    regex += "[" + (set.hasPrefix("!") ? "^" : "") + set.drop { $0 == "!" }.replacingOccurrences(of: "\\", with: "\\\\") + "]"
+                    rest = rest[rest.index(after: end)...]
+                } else { regex += NSRegularExpression.escapedPattern(for: String(c)) }
+            }
+            return s.range(of: "^\(regex)$", options: .regularExpression) != nil
+        }
+        #else
         func m(_ p: String, _ s: String) -> Bool { fnmatch(p, s, 0) == 0 }
+        #endif
         return m(glob, path) || (!glob.contains("/") && m(glob, (path as NSString).lastPathComponent))
     }
 

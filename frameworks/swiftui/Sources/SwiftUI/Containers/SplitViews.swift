@@ -101,11 +101,13 @@ final class SplitPanesState: @unchecked Sendable {
         return out
     }
 
-    @MainActor func drag(divider k: Int, by d: CGFloat, ended: Bool) {
+    /// Panes start on whole pixels (`scale` per point), so that what they
+    /// hold only moves while the divider does.
+    @MainActor func drag(divider k: Int, by d: CGFloat, scale: CGFloat = 1, ended: Bool) {
         guard k + 1 < lengths.count else { return }
         if dragStart == nil { dragStart = lengths }
         guard let start = dragStart else { return }
-        var a = start[k] + d
+        var a = ((start[k] + d) * scale).rounded() / scale
         a = min(max(a, limits[k].min), limits[k].max)
         var b = start[k] + start[k + 1] - a
         b = min(max(b, limits[k + 1].min), limits[k + 1].max)
@@ -199,6 +201,7 @@ struct SplitDivider: View {
     let state: SplitPanesState
     @Environment(\.colorScheme) private var scheme
     @Environment(\._splitDividerColor) private var color
+    @Environment(\.displayScale) private var scale
 
     var body: some View {
         let palette = ControlPalette(scheme)
@@ -211,8 +214,8 @@ struct SplitDivider: View {
                     .contentShape(Rectangle())
                     .pointerStyle(axis == .horizontal ? .columnResize : .rowResize)
                     .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
-                        .onChanged { v in s.drag(divider: k, by: axis == .horizontal ? v.translation.width : v.translation.height, ended: false) }
-                        .onEnded { v in s.drag(divider: k, by: axis == .horizontal ? v.translation.width : v.translation.height, ended: true) })
+                        .onChanged { v in s.drag(divider: k, by: axis == .horizontal ? v.translation.width : v.translation.height, scale: scale, ended: false) }
+                        .onEnded { v in s.drag(divider: k, by: axis == .horizontal ? v.translation.width : v.translation.height, scale: scale, ended: true) })
             }
     }
 }

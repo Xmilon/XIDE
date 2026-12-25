@@ -3,6 +3,8 @@ import Foundation
 import Glibc
 #elseif canImport(Darwin)
 import Darwin
+#elseif os(Windows)
+import YcodeSubprocess
 #endif
 
 /// How a file's bytes map to the editor's text, kept so a save writes back
@@ -147,6 +149,28 @@ public enum EditorFile {
         return h
     }
 
+    #if os(Windows)
+    private static func look(_ path: String) -> (size: Int64, modified: Double, inode: UInt64)? {
+        guard let a = try? FileManager.default.attributesOfItem(atPath: URL(fileURLWithPath: path).resolvingSymlinksInPath().path) else { return nil }
+        return ((a[.size] as? NSNumber)?.int64Value ?? 0, (a[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0, (a[.systemFileNumber] as? NSNumber)?.uint64Value ?? 0)
+    }
+
+    public static func stamp(path: String, data: Data) -> EditorDiskStamp {
+        let now = look(path)
+        return EditorDiskStamp(size: Int64(data.count), modified: now?.modified ?? 0, inode: now?.inode ?? 0, contentHash: hash(data))
+    }
+
+    public static func looksUnchanged(path: String, stamp: EditorDiskStamp) -> Bool {
+        guard let now = look(path) else { return false }
+        return now.size == stamp.size && now.modified == stamp.modified && now.inode == stamp.inode
+    }
+
+    @discardableResult
+    public static func writeAtomically(_ data: Data, to path: String) throws -> EditorDiskStamp {
+        do { try WindowsFile.replace(path, with: data) } catch let e as WindowsFile.Failure { throw EditorSaveError.cannotWrite(path: path, reason: e.reason) }
+        return stamp(path: path, data: data)
+    }
+    #else
     private static func statInfo(_ path: String) -> stat? {
         var st = stat()
         return stat(path, &st) == 0 ? st : nil
@@ -273,4 +297,5 @@ public enum EditorFile {
         try? FileManager.default.removeItem(atPath: backup)
         return stamp(path: target, data: data)
     }
+    #endif
 }

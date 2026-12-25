@@ -1,6 +1,7 @@
 import Foundation
 import YcodeBuild
 import YcodeIDECore
+import YcodeSubprocess
 
 /// Menu-bar items the Linux shell performs by their `CommandTable` action
 /// without a `ShellCommand` of their own (beta 4, B4-MENUS): the close
@@ -29,9 +30,11 @@ extension ShellAppModel {
         case "clearRecentProjects:": return (!recent.isEmpty, false)
         // Help, Window and Ycode ▸ Open Developer Tool: web pages (as macOS).
         case "showDeveloperDocumentation:", "showHumanInterfaceGuidelines:", "openMoreDeveloperTools:": return (true, false)
+        #if !os(Windows)
         // Manage Devices… and Open Developer Tool ▸ Device Hub (ShellAppModel+DeviceHub.swift).
         case "showDevices:": return (true, false)
         case AXInspectorConstants.menuAction: return (true, false)   // Open Developer Tool ▸ Accessibility Inspector (B7-AXINSPECT)
+        #endif
         default: break
         }
         guard workspace != nil else { return nil }
@@ -91,8 +94,10 @@ extension ShellAppModel {
         case "addRustCode:": addCode(.rust)
         case "archiveProduct:": archiveProduct()   // B7-ARCHIVE (+Archive.swift)
         case "clearRecentProjects:": clearRecent()
+        #if !os(Windows)
         case "showDevices:": showDevices()
         case AXInspectorConstants.menuAction: showAccessibilityInspector()   // B7-AXINSPECT
+        #endif
         case "showDeveloperDocumentation:": openLink(HelpLinks.developerDocumentation)
         case "showHumanInterfaceGuidelines:": openLink(HelpLinks.humanInterfaceGuidelines)
         case "openMoreDeveloperTools:": openLink(HelpLinks.moreDeveloperTools)
@@ -134,12 +139,16 @@ extension WorkspaceShellModel {
 
     /// Where Open Terminal at Location starts a terminal (tests replace it).
     nonisolated(unsafe) public static var launchTerminal: (URL) -> Void = { dir in
+        #if os(Windows)
+        if !WindowsEnvironment.openConsole("wt.exe -d \"\(dir.path)\"") { _ = WindowsEnvironment.openConsole("powershell.exe -NoLogo", in: dir.path) }
+        #else
         // The desktop's terminal (Debian's alternatives name it).
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         p.arguments = ["x-terminal-emulator"]
         p.currentDirectoryURL = dir
         try? p.run()
+        #endif
     }
 
     /// File ▸ Open Terminal at Location.

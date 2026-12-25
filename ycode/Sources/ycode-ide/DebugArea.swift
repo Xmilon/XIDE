@@ -23,7 +23,7 @@ struct DebugArea: View {
                 VariablesPane(model: model).frame(minWidth: 150, maxWidth: .infinity)
                 if model.debug.showsConsole { Hairline(color: c.separator, vertical: true) }
             }
-            #if os(Linux)
+            #if !os(macOS)
             if model.showsTerminal {   // XIDE (TerminalPane.swift)
                 TerminalPane(model: model).frame(minWidth: 150, maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -72,7 +72,7 @@ struct DebugArea: View {
                 .shellTarget("debug pane")
             }
         }
-        .background(c.debugPane)
+        .background(c.glass(c.debugPane))
         .shellTarget("debug area")
         .onAppear { takeConsoleFocus() }
         .onChange(of: model.consoleFocusPending) { _, _ in takeConsoleFocus() }

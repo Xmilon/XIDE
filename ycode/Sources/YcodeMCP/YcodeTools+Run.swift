@@ -267,7 +267,7 @@ extension YcodeMCPHost {
     func simulatorLaunch(_ call: MCPToolCall) async throws -> MCPToolResult {
         let r = try remote(named: call.string("simulator"))
         var path = (try call.require("appPath") as NSString).expandingTildeInPath
-        if !path.hasPrefix("/"), let s = session { path = Self.folder(of: s.model).appendingPathComponent(path).path }
+        if !path.isAbsolutePath, let s = session { path = Self.folder(of: s.model).appendingPathComponent(path).path }
         guard AppBundle(url: URL(fileURLWithPath: path)) != nil else { throw MCPToolError("\(path) is not an app bundle (no Info.plist with a bundle identifier)") }
         let s: WorkspaceSession
         if let open = session {

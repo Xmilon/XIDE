@@ -1,6 +1,7 @@
 import Foundation
 import YcodeBuild
 import YcodeProject
+import YcodeSubprocess
 
 /// `-resolvePackageDependencies [-clonedSourcePackagesDirPath <dir>]`.
 /// Projects and workspaces: remote references (`XCRemoteSwiftPackageReference`)
@@ -13,9 +14,9 @@ enum ResolvePackages {
     /// `-clonedSourcePackagesDirPath`, else `<DerivedData folder>/SourcePackages`.
     static func sourcePackagesDirectory(_ inv: Invocation, name: String, path: String, context ctx: XcodebuildContext) -> String {
         if let d = inv.value("-clonedSourcePackagesDirPath") {
-            return URL(fileURLWithPath: d.hasPrefix("/") ? d : ctx.cwd + "/" + d).standardizedFileURL.path
+            return URL(fileURLWithPath: d.isAbsolutePath ? d : ctx.cwd + "/" + d).standardizedFileURL.path
         }
-        let base = inv.derivedDataPath.map { $0.hasPrefix("/") ? $0 : ctx.cwd + "/" + $0 }
+        let base = inv.derivedDataPath.map { $0.isAbsolutePath ? $0 : ctx.cwd + "/" + $0 }
             ?? ctx.derivedDataRoot + "/" + DerivedDataName.folder(name: name, path: path)
         return base + "/SourcePackages"
     }

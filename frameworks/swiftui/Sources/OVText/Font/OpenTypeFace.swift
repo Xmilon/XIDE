@@ -64,7 +64,7 @@ public final class OpenTypeFace: FontFace, @unchecked Sendable {
 
     /// Reads face `index` of a font file or collection.
     public convenience init(contentsOf url: URL, index: Int = 0) throws {
-        try self.init(data: Data(contentsOf: url, options: .mappedIfSafe), index: index)
+        try self.init(data: fontFile(url), index: index)
     }
 
     public init(data: Data, index: Int = 0) throws {

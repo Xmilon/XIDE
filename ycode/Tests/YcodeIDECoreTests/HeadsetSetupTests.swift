@@ -237,13 +237,16 @@ struct StandInRunner: HeadsetCommandRunner {
         #expect(HeadsetStatus.allCases.map(\.rawValue) == ["Not Set Up", "Ready", "In Headset"])
     }
 
+    #if !os(Windows)   // the headset is hidden there
     /// ssh refuses a control path of 104 bytes or more (`%C` is 40 characters, plus its temporary suffix).
     @Test func sshControlPathFits() throws {
         let args = SSHHeadsetRunner(destination: "tester@workstation").arguments
         let path = try #require(args.first { $0.hasPrefix("ControlPath=") }).dropFirst("ControlPath=".count)
         #expect(path.replacingOccurrences(of: "%C", with: String(repeating: "x", count: 40)).utf8.count + 17 < 104)
     }
+    #endif
 
+    #if !os(Windows)   // the headset is hidden there
     /// A command's end is the shell's exit, even when something it left detached keeps the pipe.
     @Test func aDetachedProcessDoesNotHoldACommand() async {
         // The child outlives any plausible run by far, so a slow machine
@@ -254,6 +257,7 @@ struct StandInRunner: HeadsetCommandRunner {
         let r = await LocalHeadsetRunner().run("echo started; sleep 60 & echo $! > '\(pidFile.path)'; exit 0")
         #expect(r.ok && r.output.contains("started") && Date().timeIntervalSince(t0) < 20)
     }
+    #endif
 
     @Test func settingsPersist() {
         let d = UserDefaults(suiteName: "HeadsetSetupTests-\(UUID().uuidString)")!
@@ -382,6 +386,7 @@ struct StandInRunner: HeadsetCommandRunner {
 
     /// The plan's shell, run for real on this machine with a stand-in viewer
     /// (a shell script that writes the state file and ends on SIGTERM).
+    #if !os(Windows)   // no headset viewer there
     @Test func viewerPlanRunsLocally() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("headset-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -418,6 +423,7 @@ struct StandInRunner: HeadsetCommandRunner {
         _ = await LocalHeadsetRunner().run("rm -rf \"${XDG_RUNTIME_DIR:-/tmp}/ycode-headset/\(plan.device)\"")
         #endif
     }
+    #endif
 }
 
 extension HeadsetStatus: CaseIterable {

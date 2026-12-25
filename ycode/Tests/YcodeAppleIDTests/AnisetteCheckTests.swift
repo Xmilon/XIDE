@@ -230,6 +230,7 @@ final class ScriptedSocket: AppleIDWebSocket, @unchecked Sendable {
     }
 }
 
+#if !os(Windows) // a server with POSIX sockets
 /// A TCP listener on 127.0.0.1 (an ephemeral port), standing in for a local anisette server.
 final class FakeLocalListener: @unchecked Sendable {
     enum Mode { case anisette, notAnisette, silent }
@@ -419,3 +420,4 @@ let probeTime: Duration = .seconds(5)
         #expect(none.serverAddress.isEmpty)
     }
 }
+#endif

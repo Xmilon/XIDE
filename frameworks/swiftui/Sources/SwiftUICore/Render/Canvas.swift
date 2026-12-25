@@ -174,10 +174,12 @@ public struct GraphicsContext {
             Shading(kind: .conic(gradient, center, angle))
         }
 
-        package func paint(bounds: CGRect, environment: EnvironmentValues) -> RenderPaint? {
+        package func paint(bounds: @autoclosure () -> CGRect, environment: EnvironmentValues) -> RenderPaint? {
             switch kind {
             case .style(let s):
-                return resolvePaint(s.base, bounds: bounds, environment: environment)
+                // The usual case, before anything is looked up.
+                if let c = s.base as? Color { return .color(c.resolve(in: environment).renderColor) }
+                return resolvePaint(s.base, bounds: bounds(), environment: environment)
             case let .linear(g, a, b, o):
                 return .linearGradient(stops: g.renderStops(environment), start: a, end: b, spread: o.spread)
             case let .radial(g, c, r0, r1, o):
@@ -217,6 +219,17 @@ public struct GraphicsContext {
 
     // MARK: Drawing
 
+    /// Nothing but the drawing itself: no transform, clip, filter or blending.
+    private var isPlain: Bool {
+        opacity >= 1 && blendMode == .normal && clips.isEmpty && effects.isEmpty && multiplyColor == nil && transform.isIdentity
+    }
+
+    /// Appends one content drawn in the current coordinates.
+    private func emit(_ content: DisplayItem.Content) {
+        guard isPlain else { return emit([content]) }
+        recording.items.append(DisplayItem(id: recording.nextID(), content))
+    }
+
     /// Appends contents drawn in the current coordinates.
     private func emit(_ contents: [DisplayItem.Content]) {
         guard !contents.isEmpty, opacity > 0 else { return }
@@ -239,12 +252,12 @@ public struct GraphicsContext {
 
     public func fill(_ path: Path, with shading: Shading, style: FillStyle = FillStyle()) {
         guard let paint = shading.paint(bounds: path.boundingRect, environment: environment) else { return }
-        emit([.fill(path.renderPath, paint, style.isEOFilled ? .evenOdd : .nonZero)])
+        emit(.fill(path.renderPath, paint, style.isEOFilled ? .evenOdd : .nonZero))
     }
 
     public func stroke(_ path: Path, with shading: Shading, style: StrokeStyle) {
         guard let paint = shading.paint(bounds: path.boundingRect, environment: environment) else { return }
-        emit([.stroke(path.renderPath, paint, style.renderStroke)])
+        emit(.stroke(path.renderPath, paint, style.renderStroke))
     }
 
     public func stroke(_ path: Path, with shading: Shading, lineWidth: CGFloat = 1) {
@@ -320,19 +333,23 @@ public struct GraphicsContext {
     }
 
     public func draw(_ text: ResolvedText, in rect: CGRect) {
+        draw(text, in: rect, size: text.measure(in: rect.size))
+    }
+
+    /// `size`: the text's in `rect`.
+    private func draw(_ text: ResolvedText, in rect: CGRect, size: CGSize) {
         var env = text.environment
         // (The default `.foreground` shading keeps the environment's style:
         // making the foreground style the foreground style recursed forever.)
         if case .style(let s) = text.shading.kind, !(s.base is ForegroundStyle) { env.foregroundStyle = s }
         var rec = DrawRecorder(id: recording.nextID(), textMeasurer: TypesetTextMeasurer.shared)
-        let size = text.measure(in: rect.size)
         textDraw(text.text, environment: env)(&rec, CGSize(width: min(size.width, rect.width), height: min(size.height, rect.height)))
         emit(rec.items.map { $0.translated(Double(rect.minX), Double(rect.minY)).content })
     }
 
     public func draw(_ text: ResolvedText, at point: CGPoint, anchor: UnitPoint = .center) {
         let size = text.measure(in: CGSize(width: CGFloat.infinity, height: .infinity))
-        draw(text, in: CGRect(x: point.x - anchor.x * size.width, y: point.y - anchor.y * size.height, width: size.width, height: size.height))
+        draw(text, in: CGRect(x: point.x - anchor.x * size.width, y: point.y - anchor.y * size.height, width: size.width, height: size.height), size: size)
     }
 
     public func draw(_ text: Text, in rect: CGRect) { draw(resolve(text), in: rect) }
@@ -358,6 +375,12 @@ public struct GraphicsContext {
                                                                             effects: effects, children: items)))]
         }
         recording.items.append(contentsOf: items)
+    }
+
+    /// Appends a kept part, moved to `point` (KeptDrawings.swift).
+    func append(_ items: [DisplayItem], at point: CGPoint) {
+        guard !items.isEmpty else { return }
+        emit(.group(DisplayGroup(transform: .translation(Double(point.x), Double(point.y)), children: items)))
     }
 
     /// Appends display items recorded elsewhere (ImageRenderer).
@@ -401,7 +424,11 @@ extension Canvas: PrimitiveView {
             var ctx = GraphicsContext(recording: recording, environment: env, size: size)
             renderer(&ctx, size)
             // Canvas content is not mirrored for right-to-left layout.
-            rec.addUnmirrored(width: size.width, recording.items.map(\.content))
+            if rec.mirrored {
+                rec.addUnmirrored(width: size.width, recording.items.map(\.content))
+            } else {
+                rec.items.append(contentsOf: recording.items)
+            }
         }
         return [n]
     }

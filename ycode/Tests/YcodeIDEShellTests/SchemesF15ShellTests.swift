@@ -45,7 +45,7 @@ import YcodeWorkspace
     }
 
     func schemeFiles(_ url: URL) -> [String] {
-        let files = FileManager.default.enumerator(atPath: url.path)?.compactMap { $0 as? String } ?? []
+        let files = FileManager.default.enumerator(atPath: url.path)?.compactMap { ($0 as? String)?.replacingOccurrences(of: "\\", with: "/") } ?? []   // Windows lists with backslashes
         return files.filter { $0.hasSuffix(".xcscheme") }.sorted()
     }
 

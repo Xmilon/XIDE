@@ -1,6 +1,7 @@
 import Foundation
 import YcodeProject
 import YcodeWorkspace
+import YcodeSubprocess
 
 // Autocreated schemes (parity inventory P-108; `specs/ide/schemes.md`
 // §Autocreated schemes). With Manage Schemes ▸ Autocreate schemes on (the
@@ -73,7 +74,7 @@ extension WorkspaceModel {
     /// The `.xcodeproj`/`.xcworkspace` a scheme file is (or would be) in.
     public static func schemeContainer(of s: Scheme) -> URL? {
         var u = s.url
-        while let cur = u, !["xcodeproj", "xcworkspace"].contains(cur.pathExtension), cur.path != "/" { u = cur.deletingLastPathComponent() }
+        while let cur = u, !["xcodeproj", "xcworkspace"].contains(cur.pathExtension), !cur.isRootFolder { u = cur.deletingLastPathComponent() }
         return u.flatMap { ["xcodeproj", "xcworkspace"].contains($0.pathExtension) ? $0 : nil }
     }
 

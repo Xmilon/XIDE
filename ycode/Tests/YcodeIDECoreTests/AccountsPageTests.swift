@@ -14,7 +14,7 @@ import YcodeIDECore
         }
         #expect(AccountsPage.explanation(keychain: true).contains("identities already in your keychain"))
         #expect(AccountsPage.explanation(keychain: false).contains("identities Ycode finds on this computer"))
-        #if os(Linux)
+        #if os(Linux) || os(Windows)
         #expect(!AccountsPage.explanation.contains("keychain"))
         #else
         #expect(AccountsPage.explanation.contains("keychain"))

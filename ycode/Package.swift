@@ -31,9 +31,9 @@ let package = Package(
     ],
     targets: [
         .target(name: "YcodePlist"),
-        .target(name: "YcodeProject", dependencies: ["YcodePlist"]),
-        .target(name: "YcodeWorkspace", dependencies: ["YcodeProject"]),
-        .target(name: "YcodeSettings", dependencies: ["YcodeProject"]),
+        .target(name: "YcodeProject", dependencies: ["YcodePlist", "YcodeSubprocess"]),
+        .target(name: "YcodeWorkspace", dependencies: ["YcodeProject", "YcodeSubprocess"]),
+        .target(name: "YcodeSettings", dependencies: ["YcodeProject", "YcodeSubprocess"]),
         .target(name: "YcodeMachO"),
         // Gauge (specs/ide/profiler.md)
         .target(name: "CYcodeGauge"),
@@ -235,7 +235,7 @@ package.targets += [
 // .strings/.stringsdict tables. Portable (macOS and Linux).
 package.products += [.library(name: "YcodeStrings", targets: ["YcodeStrings"])]
 package.targets += [
-    .target(name: "YcodeStrings", dependencies: [.product(name: "SwiftSyntax", package: "swift-syntax"),
+    .target(name: "YcodeStrings", dependencies: ["YcodeSubprocess", .product(name: "SwiftSyntax", package: "swift-syntax"),
                                                  .product(name: "SwiftParser", package: "swift-syntax")]),
     .testTarget(name: "YcodeStringsTests", dependencies: ["YcodeStrings"]),
 ]
@@ -269,7 +269,7 @@ package.targets += [
 // YcodeEditorKit is the source editor's model without a toolkit (docs/PARITY.md §5.9).
 package.products += [.library(name: "YcodeIDEShell", targets: ["YcodeIDEShell"]), .library(name: "YcodeEditorKit", targets: ["YcodeEditorKit"])]
 package.targets += [
-    .target(name: "YcodeEditorKit", dependencies: ["YcodeSyntax"]),
+    .target(name: "YcodeEditorKit", dependencies: ["YcodeSyntax", "YcodeSubprocess"]),
     .testTarget(name: "YcodeEditorKitTests", dependencies: ["YcodeEditorKit", "YcodeSyntax"]),
     .target(name: "YcodeIDEShell", dependencies: ["YcodeIDECore", "YcodeSyntax", "YcodeBuild", "YcodeXcodebuild", "YcodeSimLink", "YcodeEditorKit", "YcodeDebug", "YcodeAssistant",
                                                   "YcodePreviews", "YcodeDeviceModel", "YcodeSubprocess", "YcodeRemoteViewer", "YcodeDisplayStream", "YcodeSimFeatures", "CYcodeCodec", "YcodeSimControl", "YcodeSigning", "YcodeCodeSigner", "YcodeStrings"]),
@@ -293,12 +293,12 @@ if let i = package.targets.firstIndex(where: { $0.name == "ycode" }) {
 // XIDE: the terminal in the debug area. SwiftTerm (MIT) without its picture decoders.
 package.dependencies += [.package(url: "https://github.com/migueldeicaza/SwiftTerm.git", exact: "1.99.6", traits: [])]
 package.targets += [
-    .target(name: "YcodeTerminal", dependencies: ["SwiftTerm"]),
+    .target(name: "YcodeTerminal", dependencies: ["SwiftTerm", "YcodeSubprocess"]),
     .testTarget(name: "YcodeTerminalTests", dependencies: ["YcodeTerminal"]),
 ]
 if let i = package.targets.firstIndex(where: { $0.name == "YcodeIDEShell" }) { package.targets[i].dependencies.append("YcodeTerminal") }
 
-#if os(Linux)
+#if os(Linux) || os(Windows)
 if FileManager.default.fileExists(atPath: Context.packageDirectory + "/../frameworks/swiftui/Package.swift") {
     package.dependencies += [.package(path: "../frameworks/swiftui")]
     package.products += [.executable(name: "ycode-ide", targets: ["ycode-ide"])]
@@ -376,7 +376,7 @@ for (t, d) in [("YcodeSimControl", "YcodeSimShare"), ("YcodeSimControlTests", "Y
 // docs/beta7/b7-signing.md): PKCS #12 identities, the CMS signature and the
 // App Store Connect API key, with swift-crypto. Parts adapted from xtool (MIT).
 package.targets += [
-    .target(name: "YcodeCodeSigner", dependencies: ["YcodeSigning", .product(name: "Crypto", package: "swift-crypto"),
+    .target(name: "YcodeCodeSigner", dependencies: ["YcodeSigning", "YcodeSubprocess", .product(name: "Crypto", package: "swift-crypto"),
                                                     .product(name: "_CryptoExtras", package: "swift-crypto")]),
     .testTarget(name: "YcodeCodeSignerTests", dependencies: ["YcodeCodeSigner", "YcodeSigning"]),
 ]
@@ -395,7 +395,7 @@ if let i = package.targets.firstIndex(where: { $0.name == "YcodeCodeSignerTests"
 // Automatically manage signing (docs/beta7/b7-autoprov.md): the backend-neutral
 // provisioning protocol, its App Store Connect implementation and the engine.
 package.targets += [
-    .target(name: "YcodeProvisioning", dependencies: ["YcodeCodeSigner", "YcodeSigning", .product(name: "Crypto", package: "swift-crypto"),
+    .target(name: "YcodeProvisioning", dependencies: ["YcodeCodeSigner", "YcodeSigning", "YcodeSubprocess", .product(name: "Crypto", package: "swift-crypto"),
                                                       .product(name: "_CryptoExtras", package: "swift-crypto")]),
     .testTarget(name: "YcodeProvisioningTests", dependencies: ["YcodeProvisioning", "YcodeCodeSigner", "YcodeSigning"]),
 ]
@@ -404,7 +404,75 @@ for name in ["ycode", "YcodeXcodebuild", "YcodeIDECore", "YcodeIDECoreTests", "Y
 }
 
 // Apple Account sign-in and developer services (B7-APPLEID, docs/beta7/b7-appleid.md); parts adapted from xtool (MIT).
-package.targets += [.target(name: "YcodeAppleID", dependencies: ["YcodeCodeSigner", "YcodeSigning", "YcodeProvisioning", "CYcodeCurl", .product(name: "Crypto", package: "swift-crypto"), .product(name: "_CryptoExtras", package: "swift-crypto")]), .testTarget(name: "YcodeAppleIDTests", dependencies: ["YcodeAppleID", "YcodeCodeSigner", "YcodeSigning", "YcodeProvisioning"])]
+package.targets += [.target(name: "YcodeAppleID", dependencies: ["YcodeCodeSigner", "YcodeSigning", "YcodeProvisioning", "YcodeSubprocess", "CYcodeCurl", .product(name: "Crypto", package: "swift-crypto"), .product(name: "_CryptoExtras", package: "swift-crypto")]), .testTarget(name: "YcodeAppleIDTests", dependencies: ["YcodeAppleID", "YcodeCodeSigner", "YcodeSigning", "YcodeProvisioning"])]
 // B7-ANISETTE: libcurl through dlopen, for Apple hosts on Linux with Apple's root (AppleHostsTLS.swift).
 package.targets += [.target(name: "CYcodeCurl", linkerSettings: [.linkedLibrary("dl", .when(platforms: [.linux]))])]
 for t in ["YcodeUI", "YcodeIDEShell", "ycode-ide", "YcodeUITests", "ycode", "ycodebuild-cli"] { if let i = package.targets.firstIndex(where: { $0.name == t }) { package.targets[i].dependencies.append("YcodeAppleID") } }
+
+// XIDE: iPhone apps without xtool, which Windows does not have: the SDK from Xcode's .xip, building, signing and installing.
+package.products += [.executable(name: "xide-ios", targets: ["xide-ios"])]
+package.targets += [
+    .target(name: "YcodeIOSKit", dependencies: ["YcodeXcodebuild", "YcodeBuild", "YcodeAssetCatalog", "YcodeMachO", "YcodeSigning", "YcodeCodeSigner", "YcodeProvisioning", "YcodeAppleID", "YcodeSubprocess"]),
+    .executableTarget(name: "xide-ios", dependencies: ["YcodeIOSKit", "YcodeSubprocess"]),
+    .testTarget(name: "YcodeIOSKitTests", dependencies: ["YcodeIOSKit", "YcodeAssetCatalog", "YcodeSigning", "YcodeCodeSigner", "YcodeProvisioning", "YcodeSubprocess"]),
+]
+if let i = package.targets.firstIndex(where: { $0.name == "YcodeIDEShell" }) { package.targets[i].dependencies.append("YcodeIOSKit") }
+
+// Windows (x86-64): the IDE without Ycode's own simulator, whose host needs KVM,
+// Unix sockets and Vulkan. The files of the IDE that only serve it stay out as well;
+// what else uses them says `#if !os(Windows)`.
+#if os(Windows)
+let absent: Set<String> = [
+    "CKVM", "YcodeHypervisor", "YcodeDarwinABI", "YcodeDarwinKernel", "YcodeXPC", "YcodeHostServices", "YcodeMetalHost", "CVulkan", "YcodeVulkan",
+    "CSQLite", "YcodeHealthStore", "CYcodeCamera", "CYcodeCodec", "CYcodeVideo", "YcodeDisplayStream", "ycode-simd",
+    "YcodeSimLink", "ycode-simhost", "YcodeSimControl", "YcodeSimShare", "ycrun", "YcodeRemoteViewerSDL", "ycode-sim-viewer",
+    "CYcodeOpenXR", "YcodeXRViewer", "ycode-xr-viewer", "CYcodeXRReprojection", "YcodeXRReprojection", "CYcodeGaugeAgent",
+    "YcodeHostServicesTests", "YcodeSimdTests", "YcodeRemoteViewerTests",
+    "ycode",   // the command line: half of it is for the simulator, and the IDE does not start it
+]
+let isAbsent = { (d: Target.Dependency) in
+    switch d {
+    case .byNameItem(let name, _), .targetItem(let name, _): absent.contains(name)
+    case .productItem(let name, _, _, _): name == "OVDBus"
+    @unknown default: false
+    }
+}
+package.products.removeAll { absent.contains($0.name) || $0.name == "YcodeGaugeAgent" }
+package.targets.removeAll { absent.contains($0.name) || absent.contains(String($0.name.dropLast("Tests".count))) && $0.type == .test }
+for t in package.targets {
+    t.dependencies.removeAll(where: isAbsent)
+    switch t.name {
+    case "YcodeRemoteViewer": t.sources = ["DeviceWindowFrame.swift", "ViewerLayout.swift"]   // the iPhone panel's layout
+    case "YcodeDebug": t.exclude += ["GDBRemote", "StubForward.swift"]
+    case "YcodeIDECore":
+        t.exclude += ["AppleArchiveReader", "HostSetup", "HostSetupScript", "RuntimeArchiveExpander", "RuntimeAssetQuery", "RuntimeCLI", "RuntimeDirectDownload",
+                      "RuntimeDownloadCLI", "RuntimeDownloader", "RuntimeDownloadModel", "RuntimeImageReader", "RuntimeIndex", "RuntimeInstaller",
+                      "RuntimeSetupSession", "RuntimeTransport", "RuntimeTrust"].map { "Runtimes/\($0).swift" }
+            + ["Session/HeadsetCLI.swift", "Session/StubDebugAttach.swift"]
+    case "YcodeIDEShell":
+        t.exclude += ["DeviceHubBackend", "DeviceHubFleet", "DeviceHubScreen", "DeviceHubScreen+TVRemote", "DeviceHubShare", "DeviceHubShellModel",
+                      "DeviceHubSimHostBackend", "DeviceHubStandIn", "ShellAppModel+DeviceHub", "ShellAppModel+Runtimes", "ShellAXInspectorModel",
+                      "ShellNetInspectorModel", "ShellRemoteRun", "ShellRemoteRun+TV", "ShellRemoteRunProgress", "ShellRunIOS", "ShellRunIOSLocal", "ShellSimTest", "ShellSimulatorDebug", "SimDeviceTap",
+                      "SimulatorPreviewEngine"].map { "\($0).swift" }
+    case "ycode-ide":
+        // A program with windows: no console window opens beside it. The stack is Linux's 8 MB: views need more than Windows' 1 MB.
+        t.linkerSettings = [.unsafeFlags(["-Xlinker", "/SUBSYSTEM:WINDOWS", "-Xlinker", "/ENTRY:mainCRTStartup", "-Xlinker", "/STACK:8388608"])]
+        t.exclude += ["DeviceHubWindow", "DeviceHubTVRemote", "DeviceHubShare", "DeviceHubCanvas", "DeviceHubFleetViews", "NetInspectorWindow",
+                      "AccessibilityInspectorWindow", "AccessibilityInspectorPanes", "RuntimeSetupSheet", "RuntimeDownloadStep", "SettingsPaneComponents",
+                      "ShellRunIOSSettings", "EditorBench", "MainThreadSampler"].map { "\($0).swift" }
+        // The scripted walks for tests: they drive the simulator's windows too.
+        let files = try? FileManager.default.contentsOfDirectory(atPath: Context.packageDirectory + "/Sources/ycode-ide")
+        t.exclude += (files ?? []).filter { $0.hasPrefix("ShellDriver") || $0.hasSuffix("Driver.swift") }
+    case "YcodeMCP": t.exclude += ["YcodeTools+SimAgent.swift", "YcodeTools+Share.swift", "YcodeTools+Net.swift"]
+    // The tests of what stays out.
+    case "YcodeMCPTests": t.exclude += ["MCPEndToEndTests.swift", "MCPThorTests.swift"]
+    case "YcodeDebugTests": t.exclude += ["GDBRemoteTests.swift", "StubForwardTests.swift"]
+    case "YcodeIDECoreTests": t.exclude += ["RuntimeDownload", "RuntimeSetup", "SevenZipLookup", "SimulatorUXSetup"].map { "\($0)Tests.swift" }
+    case "YcodeIDEShellTests":
+        t.exclude += ["AXInspectorLive", "B7AXInspectShell", "DeviceHubShare", "DeviceHubShell", "DeviceHubSimHost", "RuntimeShell", "ShellNetInspector", "ShellRemoteRun",
+                      "ShellRunIOSLive", "ShellRunIOS", "ShellSimTest", "ShellSimulatorDebug", "SimulatorDebugEndToEnd", "SimulatorUX", "TVDestinationShell",
+                      "TVHubShell"].map { "\($0)Tests.swift" }
+    default: break
+    }
+}
+#endif

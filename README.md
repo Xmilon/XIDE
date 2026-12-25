@@ -4,7 +4,7 @@
 
 # XIDE
 
-**Make iPhone apps on Linux and run them on your own iPhone.**
+**Make iPhone apps on Linux and Windows and run them on your own iPhone.**
 
 Write, build, install and watch your app in one window. No Mac, no jailbreak, a free Apple account is enough.
 
@@ -15,21 +15,22 @@ Write, build, install and watch your app in one window. No Mac, no jailbreak, a 
 </div>
 
 > [!WARNING]
-> Early work, tried on one PC (Arch Linux, x86-64) and one iPhone. Keep your projects under version control.
+> Early work, tried on one PC (Arch Linux, x86-64), one Windows 11 virtual machine and one iPhone. The Windows version is new: see [what was not tried yet](#windows). Keep your projects under version control.
 
 > [!TIP]
 > **Not sure how to do this?** Let an AI coding agent do it with you, such as [Claude Code](https://claude.com/claude-code) or [opencode](https://opencode.ai) (free). Install the agent, open it in a new folder and say: *"Read the README of github.com/Xmilon/XIDE and help me install it"*. It can guide you step by step; the sign-in and the questions on the iPhone stay yours.
 
 ## What it does
 
-XIDE is [Ycode](https://github.com/MarcoDotIO/Ycode), an open IDE for Apple-platform projects, plus what it takes to run your apps on a real iPhone from Linux.
+XIDE is [Ycode](https://github.com/MarcoDotIO/Ycode), an open IDE for Apple-platform projects, plus what it takes to run your apps on a real iPhone from Linux or Windows.
 
 | | State |
 |---|---|
 | **Run on iPhone**: press Run, and XIDE signs, installs and opens the app, shows what it prints, and stops it | Works, tried on one iPhone with iOS 27 over the cable |
-| **Swift packages** built for the iPhone with [xtool](https://xtool.sh), with errors on their lines | Works |
-| **Xcode projects** (`.xcodeproj`) built with the xtool 2 beta, without storyboards | Tried on one project, unsigned |
-| **Setup with one button**: it downloads Swift and xtool, prepares the iOS SDK and puts [XLauncher](https://github.com/Xmilon/XLauncher) on the iPhone | New: downloads tried here, system packages tried on bare Arch, Fedora 43 and Ubuntu 24.04 |
+| **Swift packages** built for the iPhone, with errors on their lines: on Linux with [xtool](https://xtool.sh), on Windows with XIDE's own tool | Works |
+| **Windows 11**, without WSL or a virtual machine | New: [what works](#windows) |
+| **Xcode projects** (`.xcodeproj`) built with the xtool 2 beta, without storyboards | Linux only. Tried on one project, unsigned |
+| **Setup with one button**: it downloads Swift and the other tools, prepares the iOS SDK and puts [XLauncher](https://github.com/Xmilon/XLauncher) on the iPhone | New: downloads tried here, system packages tried on bare Arch, Fedora 43 and Ubuntu 24.04 |
 | **Your iPhone beside the editor**: see its live screen, touch it with the mouse and type | Works, 30 pictures a second on one iPhone; typing and swipes were tried outside the window only |
 | **iPhone Guide** in the Help menu: what to do on the iPhone and with your Apple account, step by step | New |
 | **Completion**, live errors, Quick Help and rename know the iOS SDK, SwiftUI included | Works |
@@ -61,9 +62,9 @@ The editor, debugger, source control, tests, coding assistant and the rest come 
 
 ## Install
 
-You need a PC (x86-64) with Linux (Ubuntu 22.04 or later, Debian 12, Fedora or Arch) or Windows 11, a cable and an Apple account. A free one is enough.
+You need a PC (x86-64) with Linux (Ubuntu 22.04 or later, Debian 12, Fedora or Arch) or with Windows 11, a cable and an Apple account. A free one is enough.
 
-1. Run one line. **The first release is not out yet: until then it finds nothing to download.** On Linux you can [build it yourself](#for-developers).
+1. Run one line. (While this repository is private, the line finds nothing: take the package from the release page.)
 
    **Linux**, in a terminal. It needs no administrator rights:
 
@@ -71,18 +72,17 @@ You need a PC (x86-64) with Linux (Ubuntu 22.04 or later, Debian 12, Fedora or A
    curl -fsSL https://raw.githubusercontent.com/Xmilon/XIDE/main/install.sh | sh
    ```
 
-   **Windows 11** (22H2 or later), in PowerShell. **Not tried on a real Windows PC yet:**
+   **Windows 11**, in PowerShell. It needs no administrator rights either:
 
    ```powershell
    irm https://raw.githubusercontent.com/Xmilon/XIDE/main/install.ps1 | iex
    ```
 
-   It puts XIDE in a small Linux system of its own (WSL 2), says what it changes and asks first. If the PC has to restart, run the line again afterwards.
 2. Open **XIDE** from your apps and open a project. The first one shows the iPhone setup.
 3. Press **Set Up**. It does the rest and waits where only you can go on (**Show Me How** explains each step):
-   - give your PC's password once, for system packages (not on Windows)
-   - download Xcode 27.1 from Apple into your Downloads folder, and leave the file as it is
-   - sign in to your Apple account in the terminal
+   - on Linux, give your PC's password once, for system packages. On Windows, allow the installation once (Windows names it Windows Command Processor): Microsoft's C++ build tools (about 7 GB), Git and LLVM. Later press **Agree** in the Apple Devices app, which XIDE opens
+   - download Xcode 27.2 (the `.xip` file) from Apple into your Downloads folder, and leave the file as it is
+   - sign in with the email and password of your Apple account
    - on the iPhone, tap **Trust** and turn on **Developer Mode**
 4. If the project is not an xtool project yet, choose **Product > Make iOS Project**.
 5. Choose your iPhone at the top of the window and press **Run**.
@@ -93,18 +93,35 @@ To update, run the same line again. To remove XIDE from Linux, which keeps your 
 curl -fsSL https://raw.githubusercontent.com/Xmilon/XIDE/main/install.sh | sh -s -- remove
 ```
 
-To remove it from Windows, which **deletes the projects inside its Linux system** (it asks first; they are in `\\wsl.localhost\XIDE\home\xide`):
+To remove it from Windows, which keeps them too:
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Xmilon/XIDE/main/install.ps1))) remove
 ```
 
+## Windows
+
+XIDE runs on Windows 11 (x86-64) as a normal program. Tried in a virtual machine, with a real iPhone:
+
+<img src="docs/xide/images/windows.png" width="800" alt="XIDE on Windows 11, stopped at a breakpoint in a Swift program">
+
+- Editor, completion and live errors, build, run, debugger, source control and terminal (PowerShell), with Swift packages for Windows.
+- The iOS SDK, taken from Apple's Xcode download in about 3 minutes.
+- An iPhone app with a widget, a resource, SwiftUI's and Foundation's macros and a package from GitHub, built there and run on the iPhone inside XLauncher.
+
+**Does not work at the moment:** signing in to an Apple account. Apple answered the one real try with error 503 ("busy or refused") before it checked the password. New sign-ins on Linux can fail the same way: XIDE uses xtool there, and [xtool users report it](https://github.com/xtool-org/xtool/issues/538). Without a sign-in XIDE cannot sign apps and install them on an iPhone. Do not try again and again: that can lock an Apple account.
+
+**Not tried yet:** installing a signed app from Windows; the setup's buttons for the C++ build tools, Git and Swift (the one for LLVM worked); Apple's own USB service (the test reached the iPhone through Linux); a PC with its own graphics card.
+
+**Not there yet:** Xcode projects, app groups, live errors in iPhone code, SwiftUI previews, iPhone sound, Ycode's simulator and screen reader support.
+
 ## If something goes wrong
 
 | Problem | Try this |
 |---|---|
-| The install line downloads nothing | There is no release yet |
-| Windows: XIDE does not find the iPhone | Connect it, tap **Trust** and restart the PC. XIDE uses Apple's service for Windows, so iTunes or Apple Devices should see the iPhone too |
+| The install line downloads nothing | The repository is private, or GitHub cannot be reached |
+| Windows: XIDE does not find the iPhone | Open the Apple Devices app once and accept its licence: Apple's service for iPhones does not run before that. Then connect the iPhone and tap **Trust** |
+| Windows warns about an unknown publisher | XIDE is not signed with a paid certificate. The install line checks that the download is complete |
 | The setup keeps waiting for Xcode | The `.xip` file has to be complete, in your Downloads folder, and not unpacked |
 | "No iPhone is connected" | Plug it in, unlock it and tap **Trust** |
 | The iPhone is not ready, or has no Developer Mode | Settings > Privacy & Security > **Developer Mode**. The iPhone restarts |
@@ -118,14 +135,14 @@ To remove it from Windows, which **deletes the projects inside its Linux system*
 
 - **A free Apple account means 3 apps and 7 days.** The iPhone keeps up to three of your own apps at a time, XLauncher included, and each has to be renewed every 7 days. To use no place, run your app inside XLauncher: choose your iPhone **(in XLauncher)** as the destination. Widgets and extensions do not work there.
 - **Apple's Xcode licence forbids using its SDK on computers that are not Apple's.** Building iPhone apps needs that SDK. XIDE does not contain it: you download it from Apple yourself, and whether you use it this way is your decision.
-- **Your sign-in stays with xtool on your PC.** XIDE stores no password or token.
+- **Your sign-in stays on your PC.** On Linux xtool keeps it and XIDE stores no password or token. On Windows XIDE keeps the sign-in and its keys itself, sealed by Windows for your user; your email, name and teams are in a plain file, and the password is never stored. Signing in also needs device data from a server that is not Apple's. XIDE shows which one and asks first; that server does not get your password.
 - **Agent mode prevents mistakes, not bad intent.** An agent in a terminal can run any command on your PC, and pictures of the iPhone's screen go to the agent's AI company. Touching the iPhone's picture pauses it, **Stop** ends its access, and iOS updates are always blocked.
 - **iOS updates can break this.** Wait a few days before updating if you depend on it.
 - **XIDE is independent.** It contains no Apple code and is not affiliated with or endorsed by Apple Inc.
 
 ## For developers
 
-You need Swift 6.4 and Rust, and nasm for faster video. SDL3 has to be installed to start the window.
+You need Swift 6.4 and Rust, and nasm for faster video. On Linux SDL3 has to be installed to start the window.
 
 ```sh
 swift build -c release --package-path ycode --product ycode-ide
@@ -133,7 +150,7 @@ cargo build --release --manifest-path phone/Cargo.toml
 ycode/.build/release/ycode-ide
 ```
 
-The second line builds `xide-phone`, which talks to the iPhone. The sources keep saying Ycode, so that its updates merge.
+The second line builds `xide-phone`, which talks to the iPhone. On Windows `packaging\xide\build-windows.ps1` builds everything and makes the package. The sources keep saying Ycode, so that its updates merge.
 
 - [Ycode's README](docs/YCODE-README.md): building, tests, simulators, architecture
 - [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md): the clean-room rules, for people and AI agents
@@ -141,6 +158,6 @@ The second line builds `xide-phone`, which talks to the iPhone. The sources keep
 
 ## Thanks
 
-XIDE is based on [Ycode](https://github.com/MarcoDotIO/Ycode) by MarcoDotIO and its contributors, which is most of what you see. Apps are built and signed with [xtool](https://github.com/xtool-org/xtool), the iPhone is reached with [idevice](https://github.com/jkcoxson/idevice), its picture is decoded with [OpenH264](https://github.com/cisco/openh264), and the terminal is [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm). All others are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+XIDE is based on [Ycode](https://github.com/MarcoDotIO/Ycode) by MarcoDotIO and its contributors, which is most of what you see. On Linux apps are built and signed with [xtool](https://github.com/xtool-org/xtool), the iPhone is reached with [idevice](https://github.com/jkcoxson/idevice), its picture is decoded with [OpenH264](https://github.com/cisco/openh264), and the terminal is [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm). All others are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Licensed under the [MIT License](LICENSE), as Ycode is. Xcode, iOS and iPhone are trademarks of Apple Inc.

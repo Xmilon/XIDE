@@ -202,7 +202,7 @@ struct ConversationList: View {
                 level: level, renaming: assistant.renamingID == conv.id, assistant: assistant, colors: c, toggle: {}) {
             assistant.select(conv.id)
         }
-        .onTapGesture(count: 2) { assistant.beginRename(conv.id, title: conv.title) }
+        .onDoubleClick { assistant.beginRename(conv.id, title: conv.title) }
         .contextMenu {
             Button("Rename") { assistant.beginRename(conv.id, title: conv.title) }
             Menu("Move to Group") {

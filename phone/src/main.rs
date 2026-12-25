@@ -8,9 +8,11 @@
 //!   "[Copying]" and "[Installing]" come before "opened XLauncher:<the app's name>". SIGTERM or SIGINT ends XLauncher too.
 //! xide-phone tweak-run <udid> <.deb file> <bundle id>: adds a tweak to an app that XLauncher has, then the same as launcher-run,
 //!   with "[Copying tweak]" and "[Adding tweak]". After "opened" comes one line "XLauncher: <warning>" for each warning.
+//! xide-phone install <udid> <signed .app folder or .ipa>: puts it on the iPhone (install.rs).
 //! xide-phone stop <udid> <bundle id>: ends the app if it is open. An
 //!   installation can wait for ever for an app that is in front.
-//! xide-phone serve <udid> [port]: the live screen and touches on 127.0.0.1 (serve.rs).
+//! xide-phone serve <udid> [port]: the live screen and touches on 127.0.0.1 (serve.rs). With a pipe as its input it ends when
+//!   the pipe closes.
 //! xide-phone do <udid> <command>...: taps, looks and types, in order (command.rs). Positions go from 0 0 (top left) to 1 1.
 //!   "only <bundle id>..." or "careful [<bundle id>...]" first limits the commands after it to some apps (guard.rs).
 //! xide-phone decode <screen width> <screen height> <width> <height>: H.264 to RGBA (decode.rs).
@@ -22,11 +24,14 @@ mod command;
 mod control;
 mod decode;
 mod elements;
+mod ffmpeg;
 mod guard;
 mod h264;
+mod install;
 mod launcher;
 mod screen;
 mod serve;
+mod sound;
 mod stream;
 
 use idevice::{
@@ -42,7 +47,7 @@ use idevice::{
     usbmuxd::{Connection, UsbmuxdAddr, UsbmuxdConnection},
 };
 use std::{error::Error, process::exit, time::Duration};
-use tokio::{io::{AsyncReadExt, AsyncWriteExt, stdout}, signal::unix::{SignalKind, signal}, time::timeout};
+use tokio::{io::{AsyncReadExt, AsyncWriteExt, stdout}, time::timeout};
 
 const SIGKILL: u32 = 9;
 
@@ -89,10 +94,49 @@ async fn devices() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+#[cfg(unix)]
+fn signals() -> std::io::Result<(tokio::signal::unix::Signal, tokio::signal::unix::Signal)> {
+    use tokio::signal::unix::{SignalKind, signal};
+    Ok((signal(SignalKind::terminate())?, signal(SignalKind::interrupt())?))
+}
+
+/// Ctrl-Break, which a program can send to another one's process group, is the nearest thing to SIGTERM.
+#[cfg(windows)]
+fn signals() -> std::io::Result<(tokio::signal::windows::CtrlBreak, tokio::signal::windows::CtrlC)> {
+    Ok((tokio::signal::windows::ctrl_break()?, tokio::signal::windows::ctrl_c()?))
+}
+
+#[cfg(unix)]
+fn input_is_pipe() -> bool {
+    use std::os::unix::fs::FileTypeExt;
+    std::fs::metadata("/dev/stdin").is_ok_and(|input| input.file_type().is_fifo())
+}
+
+#[cfg(windows)]
+fn input_is_pipe() -> bool {
+    use std::os::windows::io::{AsRawHandle, RawHandle};
+    #[link(name = "kernel32")]
+    unsafe extern "system" { fn GetFileType(file: RawHandle) -> u32; }
+    const FILE_TYPE_PIPE: u32 = 3;
+    // SAFETY: it only looks at the handle, and an invalid one gives "unknown".
+    unsafe { GetFileType(std::io::stdin().as_raw_handle()) == FILE_TYPE_PIPE }
+}
+
 /// SIGTERM or SIGINT.
 async fn stopped() {
-    let (Ok(mut term), Ok(mut int)) = (signal(SignalKind::terminate()), signal(SignalKind::interrupt())) else { return std::future::pending().await };
+    let Ok((mut term, mut int)) = signals() else { return std::future::pending().await };
     tokio::select! { _ = term.recv() => {}, _ = int.recv() => {} }
+}
+
+/// As `stopped`, and when a program that started `serve` with a pipe as its input is gone: XIDE can end without a
+/// signal to its helpers, and one left behind keeps the iPhone's lock.
+async fn stopped_or_alone() {
+    let (gone, alone) = tokio::sync::oneshot::channel::<()>();
+    // A thread, as tokio waits for its own reads of the input before it exits.
+    if input_is_pipe() {
+        std::thread::spawn(move || { let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink()); drop(gone); });
+        tokio::select! { _ = stopped() => {}, _ = alone => {} }
+    } else { stopped().await }
 }
 
 /// The iPhone's app service can accept a request and never answer it.
@@ -147,7 +191,7 @@ async fn run(command: &str, udid: &str, wanted: &str) -> Result<(), Box<dyn Erro
     let mut out = stdout();
     out.write_all(format!("opened {app}\n").as_bytes()).await?;
     out.flush().await?;
-    let (mut term, mut int) = (signal(SignalKind::terminate())?, signal(SignalKind::interrupt())?);
+    let (mut term, mut int) = signals()?;
     let mut buffer = vec![0; 16384];
     loop {
         tokio::select! {
@@ -169,13 +213,14 @@ async fn start(args: &[String]) -> Result<(), Box<dyn Error>> {
         ["devices"] => devices().await,
         ["check", app] => check(app).await,
         [command @ ("run" | "stop"), udid, app] => run(command, udid, app).await,
+        ["install", udid, app] => install::run(udid, app).await,
         ["launcher-run", udid, app] => launcher::run(udid, app, stopped()).await,
         ["tweak-run", udid, deb, app] => launcher::tweak(udid, deb, app, stopped()).await,
-        ["serve", udid] => serve::run(udid, 7310, stopped()).await,
-        ["serve", udid, port] => serve::run(udid, port.parse()?, stopped()).await,
+        ["serve", udid] => serve::run(udid, 7310, stopped_or_alone()).await,
+        ["serve", udid, port] => serve::run(udid, port.parse()?, stopped_or_alone()).await,
         ["do", udid, _, ..] => control::run(&provider(udid).await?, &args[2..].iter().map(|a| a.to_string()).collect::<Vec<_>>(), stopped()).await,
         ["decode", a, b, c, d] => decode::run((a.parse()?, b.parse()?), (c.parse()?, d.parse()?)),
-        _ => { eprintln!("usage: xide-phone devices | check <bundle id> | run|stop <udid> <bundle id> | launcher-run <udid> <.app folder> | tweak-run <udid> <.deb file> <bundle id> | do <udid> <command>... | serve <udid> [port] | decode <sizes>"); exit(2) }
+        _ => { eprintln!("usage: xide-phone devices | check <bundle id> | run|stop <udid> <bundle id> | install <udid> <.app folder or .ipa> | launcher-run <udid> <.app folder> | tweak-run <udid> <.deb file> <bundle id> | do <udid> <command>... | serve <udid> [port] | decode <sizes>"); exit(2) }
     }
 }
 

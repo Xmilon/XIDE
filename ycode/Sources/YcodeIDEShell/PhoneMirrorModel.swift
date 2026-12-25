@@ -30,12 +30,13 @@ public final class PhoneMirrorModel {
 
     @ObservationIgnored let environment: [String: String]
     @ObservationIgnored private var server: Process?
+    @ObservationIgnored private let serverInput = Pipe()
     @ObservationIgnored private var stream: PhoneStream?
     @ObservationIgnored private var touches: AsyncStream<String>.Continuation?
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var resize: Task<Void, Never>?
-    @ObservationIgnored private var pictureScheduled = false
-    @ObservationIgnored private var lastPicture: UInt64 = 0
+    /// Decoders that ended before they gave a picture, in a row.
+    @ObservationIgnored private var failedDecoders = 0
 
     /// The one-time setup, shown in the panel until it is done.
     public let setup: PhoneSetupRunner
@@ -85,6 +86,7 @@ public final class PhoneMirrorModel {
     public func connect() {
         disconnect()
         state = .checking
+        failedDecoders = 0
         work = Task { [weak self] in await self?.run() }
     }
 
@@ -151,10 +153,10 @@ public final class PhoneMirrorModel {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: tool)
         p.arguments = ["serve", udid, "\(address.port ?? 7310)"]
-        p.standardInput = FileHandle.nullDevice
+        p.standardInput = serverInput   // it closes when XIDE ends, however that happens, and the server ends with it
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
-        do { try p.run(); server = p } catch { state = .failed("XIDE's phone helper did not start: \(error.localizedDescription)") }
+        do { try p.runWithSignalsUnblocked(); server = p } catch { state = .failed("XIDE's phone helper did not start: \(error.localizedDescription)") }
     }
 
     // MARK: Picture
@@ -180,32 +182,27 @@ public final class PhoneMirrorModel {
         do {
             try s.start(server: address, tool: tool, info: info, width: w, height: h,
                         onPicture: { [weak self] in Task { @MainActor in self?.pictureArrived(s) } },
-                        onEnd: { [weak self] why in Task { @MainActor in self?.ended(s, why) } })
+                        onEnd: { [weak self] end in Task { @MainActor in self?.ended(s, end) } })
         } catch { state = .failed("XIDE's phone helper did not start: \(error.localizedDescription)") }
     }
 
-    /// At most 30 pictures a second, as Ycode's device canvas; the last one always shows.
+    /// Pictures that came while XIDE was busy are gone: only the newest shows.
     private func pictureArrived(_ s: PhoneStream) {
-        guard s === stream, !pictureScheduled else { return }
-        pictureScheduled = true
-        let now = DispatchTime.now().uptimeNanoseconds, due = lastPicture + DeviceHubScreen.sampleInterval
-        Task { [weak self] in
-            if due > now { try? await Task.sleep(nanoseconds: due - now) }
-            self?.showPicture(s)
-        }
-    }
-
-    private func showPicture(_ s: PhoneStream) {
-        pictureScheduled = false
         guard s === stream, let p = s.take() else { return }
-        lastPicture = DispatchTime.now().uptimeNanoseconds
+        failedDecoders = 0
         picture = p
         frames += 1
         if state != .live { state = .live }
     }
 
-    private func ended(_ s: PhoneStream, _ why: String) {
+    private func ended(_ s: PhoneStream, _ end: PhoneStream.End) {
         guard s === stream else { return }
+        // A new connection makes the server ask the iPhone for a key frame, which a new decoder needs.
+        if end == .decoder, failedDecoders < 3 {
+            failedDecoders += 1
+            openStream()
+            return
+        }
         disconnect()
         state = .failed("The connection to the iPhone ended.")
     }
@@ -220,6 +217,7 @@ public final class PhoneMirrorModel {
         touches?.finish()
         let (messages, continuation) = AsyncStream<String>.makeStream(bufferingPolicy: .bufferingNewest(64))
         touches = continuation
+        sendSound()
         Task.detached {
             guard let s = try? await AnisetteWebSocket.open(url) else { return }
             for await m in messages { do { try await s.send(text: m) } catch { break } }
@@ -247,6 +245,10 @@ public final class PhoneMirrorModel {
     /// anything is sent: agent mode pauses here, also when the server would
     /// drop the touch.
     @ObservationIgnored public var onUserTouch: ((_ isKey: Bool) -> Void)?
+
+    /// The iPhone's sound on this computer; the helper plays it while the panel is open.
+    public var isMuted = false { didSet { sendSound() } }
+    private func sendSound() { touches?.yield("{\"t\":\"sound\",\"on\":\(!isMuted)}") }
 
     /// "home", "lock", "volup" or "voldown".
     public func press(_ key: String) { onUserTouch?(true); if state == .live { touches?.yield("{\"t\":\"key\",\"k\":\"\(key)\"}") } }

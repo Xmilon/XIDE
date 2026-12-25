@@ -5,6 +5,7 @@
 import Foundation
 import YcodeBuild
 import YcodeIDECore
+import YcodeSubprocess
 
 public enum CodeLibrary: String, CaseIterable, Sendable {
     case c = "C", cxx = "C++", objectiveC = "Objective-C", rust = "Rust"
@@ -125,7 +126,7 @@ public enum CodeLibrary: String, CaseIterable, Sendable {
     /// Cargo's short form, "src/lib.rs:3:5: error[E0425]: text", with the whole path and no code before the colon.
     static func rustLine(_ line: String, in folder: String) -> String {
         guard let m = line.wholeMatch(of: /([^\s:][^:]*\.rs:\d+:\d+): (error|warning)(?:\[\w+\])?: (.*)/) else { return line }
-        return (m.1.hasPrefix("/") ? "" : folder + "/rust/") + "\(m.1): \(m.2): \(m.3)"
+        return (m.1.isAbsolutePath ? "" : folder + "/rust/") + "\(m.1): \(m.2): \(m.3)"
     }
 }
 

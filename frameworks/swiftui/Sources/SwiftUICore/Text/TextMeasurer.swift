@@ -263,6 +263,18 @@ package final class TypesetTextMeasurer: TextMeasurer, @unchecked Sendable {
         let h: CGFloat?
     }
     private let cache = Mutex<[Key: TextMeasurement]>([:])
+    /// Texts as drawn (Render/DisplayListBuilder.swift): a `Canvas` draws
+    /// the same ones in every frame.
+    let drawn = Mutex(DrawnTexts())
+    /// The catalog's `generation` the two caches above were filled in.
+    private let generation = Atomic<Int>(0)
+
+    /// Forgets what was measured and drawn with other font families.
+    func followFonts() {
+        guard let now = fonts.fallbackCatalog?.generation, generation.exchange(now, ordering: .relaxed) != now else { return }
+        cache.withLock { $0.removeAll() }
+        drawn.withLock { $0 = DrawnTexts() }
+    }
 
     package init(fonts: any TextFontProvider) { self.fonts = fonts }
 
@@ -357,6 +369,7 @@ package final class TypesetTextMeasurer: TextMeasurer, @unchecked Sendable {
     }
 
     package func measure(_ text: ResolvedText, proposal p: ProposedViewSize) -> TextMeasurement {
+        followFonts()
         let key = Key(text: text, w: p.width, h: p.height)
         if let m = cache.withLock({ $0[key] }) { return m }
         let m = compute(text, p)

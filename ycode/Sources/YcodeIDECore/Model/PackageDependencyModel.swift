@@ -2,6 +2,7 @@ import Foundation
 import YcodeBuild
 import YcodeProject
 import YcodeXcodebuild
+import YcodeSubprocess
 
 /// Adding, listing and resolving a project's package dependencies. See
 /// `specs/ide/package-dependencies.md`.
@@ -31,7 +32,7 @@ public struct PackageDependencyModel: Sendable {
     /// `~`, `./`, `../`, or an existing folder) rather than a URL.
     public static func isLocalPath(_ s: String) -> Bool {
         if s.hasPrefix("file://") { return false }
-        return s.hasPrefix("/") || s.hasPrefix("~") || s.hasPrefix(".") || !s.contains("://") && !s.contains("@")
+        return s.isAbsolutePath || s.hasPrefix("~") || s.hasPrefix(".") || !s.contains("://") && !s.contains("@")
     }
 
     /// A path relative to the project directory, written with `../` steps.

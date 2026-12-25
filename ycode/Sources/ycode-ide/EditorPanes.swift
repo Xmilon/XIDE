@@ -82,18 +82,27 @@ struct EditorPaneView: View {
                 EditorBanner(model: model, document: editor)
             }
             Group {
-                if focused {
+                if focused, model.phone.isShown, !hasSourceText {
+                    // XIDE: the live iPhone also without a source file open.
+                    PreviewEditorSplit(canvas: model.previewCanvas, model: model) { focusedContent(palette: palette, prefs: prefs, colors: c) }
+                } else if focused {
                     focusedContent(palette: palette, prefs: prefs, colors: c)
                 } else {
                     otherContent(palette: palette, prefs: prefs, colors: c)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(palette.background.color)
+            .background(c.editorBackground(palette))
             .overlay { if focused { LanguageNotice(model: model) } }
             .overlay { if focused { DebugEditorOverlay(model: model) } }   // DebugEditors.swift
         }
         .shellTarget(closable ? "editor pane \(pane.id)" : "editor pane")
+    }
+
+    /// Whether `focusedContent` shows source text, which has the split of its own.
+    private var hasSourceText: Bool {
+        guard model.debug.disassemblyDocument == nil, let doc = model.document, model.editor != nil else { return false }
+        return model.structuredEditor?.path != doc.path && model.imagePath == nil && doc.message == nil
     }
 
     /// The focused pane: the window's document.
@@ -246,9 +255,10 @@ struct JumpBarRule: View {
     var body: some View {
         let rows = GlassMaterials.jumpBarDivider(dark: scheme == .dark)
         let half = CGFloat(GlassMaterials.jumpBarDividerHeight) / 2
+        let c = ShellColors(scheme)
         VStack(spacing: 0) {
-            Rectangle().fill(rows.top.color).frame(height: half)
-            Rectangle().fill(rows.bottom.color).frame(height: half)
+            Rectangle().fill(c.theme == nil ? rows.top.color : c.separator).frame(height: half)
+            Rectangle().fill(c.theme == nil ? rows.bottom.color : c.separator).frame(height: half)
         }
         .frame(height: CGFloat(EditorMetrics.jumpBarSeparator))
     }

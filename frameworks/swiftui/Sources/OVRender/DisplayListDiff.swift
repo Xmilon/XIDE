@@ -14,15 +14,28 @@ public enum DisplayListDiff {
     /// and `new`; empty when the lists draw the same thing.
     public static func damage(from old: DisplayList, to new: DisplayList) -> [CGRect] {
         var out: [CGRect] = []
+        for r in changes(from: old, to: new) {
+            if let i = out.firstIndex(where: { $0.intersects(r) }) {
+                out[i] = out[i].union(r)
+            } else {
+                out.append(r)
+            }
+        }
+        return out
+    }
+
+    /// `damage`, not merged (which takes longer than drawing when much changed).
+    private static func changes(from old: DisplayList, to new: DisplayList) -> [CGRect] {
+        var out: [CGRect] = []
         diff(old.items, new.items, transform: .identity, clip: nil, into: &out)
-        return merge(out)
+        return out
     }
 
     /// Damage in pixels for a surface of `size` at `scale`, merged into at
     /// most a few rectangles.
     public static func pixelDamage(from old: DisplayList, to new: DisplayList, scale: Double, size: PixelSize) -> [PixelRect] {
         let full = PixelRect(x: 0, y: 0, width: size.width, height: size.height)
-        let rects = damage(from: old, to: new).map { PixelRect.covering($0.insetBy(dx: -1, dy: -1), scale: scale).intersection(full) }
+        let rects = changes(from: old, to: new).map { PixelRect.covering($0.insetBy(dx: -1, dy: -1), scale: scale).intersection(full) }
             .filter { !$0.isEmpty }
         guard !rects.isEmpty else { return [] }
         // A union is cheaper to redraw than many small rectangles.
@@ -30,6 +43,7 @@ public enum DisplayListDiff {
     }
 
     private static func diff(_ a: [DisplayItem], _ b: [DisplayItem], transform t: RenderTransform, clip: CGRect?, into out: inout [CGRect]) {
+        if sameStorage(a, b) { return }
         var oldByID: [DisplayItemID: (Int, DisplayItem)] = [:]
         for (i, item) in a.enumerated() { oldByID[item.id] = (i, item) }
         var matchedOld = Set<DisplayItemID>()
@@ -48,16 +62,23 @@ public enum DisplayListDiff {
                 add(bounds(item, t), clip, &out)
                 continue
             }
-            if old == item { continue }
+            // Groups are not compared whole first: their children would be
+            // compared again at every level.
             if case .group(let og) = old.content, case .group(let ng) = item.content, sameAttributes(og, ng) {
+                if sameStorage(og.children, ng.children) { continue }
                 let inner = t.concatenating(ng.transform)
                 diff(og.children, ng.children, transform: inner, clip: clipRect(ng, t, clip), into: &out)
-            } else {
+            } else if old != item {
                 add(bounds(old, t), clip, &out)
                 add(bounds(item, t), clip, &out)
             }
         }
         for item in a where !matchedOld.contains(item.id) { add(bounds(item, t), clip, &out) }
+    }
+
+    /// One array, not copied (an unchanged subtree's items).
+    private static func sameStorage(_ a: [DisplayItem], _ b: [DisplayItem]) -> Bool {
+        a.count == b.count && a.withUnsafeBufferPointer { x in b.withUnsafeBufferPointer { x.baseAddress == $0.baseAddress } }
     }
 
     private static func sameAttributes(_ a: DisplayGroup, _ b: DisplayGroup) -> Bool {
@@ -120,17 +141,5 @@ public enum DisplayListDiff {
         case let .placeholder(rect, _):
             return t.boundingBox(of: rect)
         }
-    }
-
-    private static func merge(_ rects: [CGRect]) -> [CGRect] {
-        var out: [CGRect] = []
-        for r in rects {
-            if let i = out.firstIndex(where: { $0.intersects(r) }) {
-                out[i] = out[i].union(r)
-            } else {
-                out.append(r)
-            }
-        }
-        return out
     }
 }

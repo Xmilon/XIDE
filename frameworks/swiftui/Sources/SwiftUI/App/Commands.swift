@@ -315,6 +315,69 @@ extension EnvironmentValues {
     }
 }
 
+extension EnvironmentValues {
+    /// True while a menu's items are built only for their keyboard shortcuts
+    /// (the menu is closed and draws nothing). A large menu can answer with
+    /// `CommandShortcuts` there instead of building its items.
+    public var isClosedMenu: Bool { _inCommandHost }
+}
+
+/// The keyboard shortcuts of a closed menu's items, as one view. Whether an
+/// item is enabled is asked when its keys are pressed, so nothing here
+/// follows the app's state.
+public struct CommandShortcuts: View {
+    public struct Item {
+        let shortcut: KeyboardShortcut
+        let isEnabled: @MainActor () -> Bool
+        let action: @MainActor () -> Void
+        public init(_ shortcut: KeyboardShortcut, isEnabled: @escaping @MainActor () -> Bool, action: @escaping @MainActor () -> Void) {
+            self.shortcut = shortcut
+            self.isEnabled = isEnabled
+            self.action = action
+        }
+    }
+
+    let items: [Item]
+    public init(_ items: [Item]) { self.items = items }
+    public var body: some View { EmptyView().modifier(CommandShortcutsModifier(items: items)) }
+}
+
+private struct CommandShortcutsModifier: PrimitiveModifier {
+    let items: [CommandShortcuts.Item]
+
+    @MainActor
+    private final class Registration {
+        var services: WindowServices?
+        var owners: [ShortcutOwner] = []
+        func clear() {
+            for o in owners { services?.shortcuts.unregister(o) }
+            owners = []
+        }
+    }
+
+    private func sync(_ node: ViewNode) {
+        let reg = (node.primitiveState as? Registration) ?? Registration()
+        node.primitiveState = reg
+        // The same items again keep their places.
+        if reg.services !== node.environment._windowServices || reg.owners.count != items.count { reg.clear() }
+        reg.services = node.environment._windowServices
+        guard let services = reg.services else { return }
+        let owners = reg.owners
+        reg.owners = []
+        for (k, i) in items.enumerated() {
+            let owner = k < owners.count ? owners[k] : ShortcutOwner()
+            services.shortcuts.register(owner, ShortcutRegistry.Entry(
+                shortcut: i.shortcut, action: { i.action() },
+                isEnabled: { [weak node] in node?.isAlive == true && i.isEnabled() }, isCommand: true, node: node))
+            reg.owners.append(owner)
+        }
+    }
+
+    func _inserted(node: ViewNode) { sync(node) }
+    func _updated(old: CommandShortcutsModifier, node: ViewNode) { sync(node) }
+    func _removed(node: ViewNode) { (node.primitiveState as? Registration)?.clear() }
+}
+
 /// One commands value as a graph node.
 struct CommandsNodeView<C: Commands>: View, PrimitiveView {
     let commands: C

@@ -383,6 +383,14 @@ public struct EditorTheme: Codable, Equatable, Sendable {
     /// colour row has its own slider; off (absent), the syntax rows are
     /// colour buttons only.
     public var customizeAllColors: Bool?
+    /// XIDE (Linux): the colour the theme gives the windows around the
+    /// editor, which are then always dark. Absent: the windows' own greys.
+    public var chrome: String?
+    /// XIDE (Linux): the colour of selections and accented controls.
+    public var accent: String?
+    /// XIDE (Linux): a picture behind the project window, with `chrome`: a
+    /// PNG or JPEG file's name in the themes folder. Not there: none.
+    public var picture: String?
 
     /// A font by name (empty: the monospaced system font) and size: a
     /// portable font descriptor; each shell resolves it to its own font

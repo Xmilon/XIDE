@@ -58,7 +58,52 @@ struct HoverModifier: PrimitiveModifier {
     }
 }
 
+/// Whether the pointer is over a `hoverFill`: a change draws the window again
+/// from its last layout, no view is updated.
+final class HoverFillState: HoverHandling {
+    private weak var node: ViewNode?
+    private(set) var inside = false
+
+    init(node: ViewNode) { self.node = node }
+
+    func hover(location: CGPoint?, frame: CGRect) {
+        guard inside != (location != nil) else { return }
+        inside.toggle()
+        guard let node else { return }
+        for n in node.lastLowered { n.discardDrawing() }
+        node.environment._windowServices?.requestDisplay()
+    }
+}
+
+struct HoverFillModifier: PrimitiveModifier {
+    let hovered: Color?
+    let otherwise: Color?
+    let path: (CGSize) -> Path
+
+    func _inserted(node: ViewNode) { node.primitiveState = HoverFillState(node: node) }
+
+    func _lower(_ content: [LayoutNode], secondary: () -> [LayoutNode], node: ViewNode) -> [LayoutNode] {
+        let state = node.primitiveState as? HoverFillState, env = node.environment
+        return content.map { c in
+            let n = LayoutNode(RenderEffectBehavior(), children: [c])
+            n.draw = { rec, size in
+                guard let color = state?.inside == true && env.isEnabled ? hovered : otherwise else { return }
+                shapeDraw(shape: path(size), style: color, mode: .fill(FillStyle()), environment: env)(&rec, size)
+            }
+            return n
+        }
+    }
+}
+
 extension View {
+    /// Fills `path` (made for the view's size) below the view: with
+    /// `hovered` while the pointer is over the enabled view, else with
+    /// `otherwise`. Unlike a background that depends on `onHover` state, a
+    /// change costs a frame's drawing, no body and no layout.
+    public func hoverFill(_ hovered: Color?, otherwise: Color? = nil, path: @escaping (CGSize) -> Path) -> some View {
+        modifier(HoverFillModifier(hovered: hovered, otherwise: otherwise, path: path))
+    }
+
     /// Calls `action` with true when the pointer enters the view, false when
     /// it leaves.
     public func onHover(perform action: @escaping (Bool) -> Void) -> some View {

@@ -648,3 +648,8 @@
 "[Adding tweak]"
 # XIDEUpdate.swift
 "set -e; f=$(mktemp); trap 'rm -f \"$f\"' EXIT; curl -fsSL https://raw.githubusercontent.com/Xmilon/XIDE/main/install.sh -o \"$f\"; sh \"$f\""
+# XtoolSignIn.swift
+"Could not complete 2-factor"
+"/phone/securitycode failed: HTTP 4"
+"Timeout"
+"Connection re"

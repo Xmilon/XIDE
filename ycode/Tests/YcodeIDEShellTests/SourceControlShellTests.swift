@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import YcodeSubprocess
 @testable import YcodeIDECore
 @testable import YcodeIDEShell
 
@@ -41,7 +42,7 @@ struct GitPackage {
         let out = Pipe()
         p.standardOutput = out
         p.standardError = Pipe()
-        try p.run()
+        try p.runWithSignalsUnblocked()
         let data = out.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
         guard p.terminationStatus == 0 else { throw GitRepository.GitError(description: "git \(args.joined(separator: " ")) failed") }

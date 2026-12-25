@@ -24,14 +24,6 @@ import OVPlatform
 //   p072-issues, -light      a warning and an error, a change bar, instances
 //
 // Each state writes <prefix>-<state>.png and prints one line.
-/// What the walk shows without a build or a repository: issues and change
-/// bars for the open file (nil: the model's own).
-@MainActor
-enum B6TextWalkOverrides {
-    static var issues: [Int: EditorLineIssue]?
-    static var changes: [SourceChangeRegion]?
-}
-
 extension ShellDriver {
     #if os(Linux)
     static func b6TextWalk(_ app: ShellAppModel, prefix: String) async {

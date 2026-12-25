@@ -3,6 +3,7 @@ import Foundation
 import FoundationXML
 #endif
 import YcodeProject
+import YcodeSubprocess
 
 /// `-exportLocalizations` / `-importLocalizations`: Xcode localization
 /// catalogs (`.xcloc`) holding XLIFF 1.2 (OASIS standard) made from the
@@ -206,7 +207,7 @@ enum Localization {
         let targets = project.targets.filter { ProjectPIF.targetKind($0) != nil }.map { SettingsTarget(project: project, target: $0) }
         var plan = Plan(container: container, scheme: nil, actions: [.build], targets: targets, configuration: inv.configuration ?? project.defaultConfigurationName,
                         overrides: inv.overrides, xcconfig: nil,
-                        arena: Arena.forContainer(container, derivedDataPath: inv.derivedDataPath.map { $0.hasPrefix("/") ? $0 : ctx.cwd + "/" + $0 }, derivedDataRoot: ctx.derivedDataRoot),
+                        arena: Arena.forContainer(container, derivedDataPath: inv.derivedDataPath.map { $0.isAbsolutePath ? $0 : ctx.cwd + "/" + $0 }, derivedDataRoot: ctx.derivedDataRoot),
                         runDestination: nil)
         plan.parameterAction = "exportloc"
         plan.locationStyle = "regular"
@@ -229,7 +230,7 @@ enum Localization {
         guard let project = container.mainProject else {
             throw XcodebuildFailure("ycodebuild exports localizations of projects only yet.", exitCode: ExitCode.software)
         }
-        let out = outValue.hasPrefix("/") ? outValue : ctx.cwd + "/" + outValue
+        let out = outValue.isAbsolutePath ? outValue : ctx.cwd + "/" + outValue
         let development = inv.value("-defaultLanguage") ?? project.proj.project?.string("developmentRegion") ?? "en"
         let languages = inv.all("-exportLanguage").isEmpty ? [development] : inv.all("-exportLanguage")
         func log(_ s: String) { console.out(timestamp() + " " + s) }
@@ -351,7 +352,7 @@ enum Localization {
         guard let project = container.mainProject else {
             throw XcodebuildFailure("ycodebuild imports localizations into projects only yet.", exitCode: ExitCode.software)
         }
-        var path = inValue.hasPrefix("/") ? inValue : ctx.cwd + "/" + inValue
+        var path = inValue.isAbsolutePath ? inValue : ctx.cwd + "/" + inValue
         if path.hasSuffix(".xcloc") {
             let lang = URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
             path += "/Localized Contents/\(lang).xliff"

@@ -54,6 +54,14 @@ public struct Image: Equatable, Sendable {
         isDecorative = true
     }
 
+    /// An image from a PNG or JPEG file's bytes, for a picture found at run
+    /// time (OpenViews' stand-in for `Image(nsImage:)`). Nil for other data.
+    public init?(encoded data: Data) {
+        guard let image = ImageAssets.image(from: data) else { return nil }
+        self.init(image)
+        isDecorative = true
+    }
+
     public enum ResizingMode: Hashable, Sendable { case tile, stretch }
 
     /// Relative size of symbol images.
@@ -297,22 +305,37 @@ extension ForEach: PrimitiveView where Content: View {
 
 /// Access to the size and position of a geometry reader (04 §2).
 public struct GeometryProxy {
-    package let geometry: NodeGeometry
+    /// The geometry the proxy was made with (views that hold a proxy compare it).
+    private let made: NodeGeometry
+    private let reads: GeometryReads?
+    package var geometry: NodeGeometry { reads?.latest ?? made }
 
-    package init(_ geometry: NodeGeometry) { self.geometry = geometry }
+    package init(_ geometry: NodeGeometry) {
+        made = geometry
+        reads = nil
+    }
+
+    fileprivate init(_ geometry: NodeGeometry, _ reads: GeometryReads) {
+        made = geometry
+        self.reads = reads
+    }
 
     /// The size proposed to (and taken by) the reader.
     public var size: CGSize { geometry.size }
 
     /// The safe-area insets the reader's frame touches (04 §7).
-    public var safeAreaInsets: EdgeInsets { geometry.safeAreaInsets }
+    public var safeAreaInsets: EdgeInsets {
+        reads?.insets = true
+        return geometry.safeAreaInsets
+    }
 
     /// The reader's frame in a coordinate space.
     public func frame(in coordinateSpace: CoordinateSpace) -> CGRect {
         switch coordinateSpace {
-        case .global: return geometry.frame
         case .local: return CGRect(origin: .zero, size: geometry.size)
-        case .named: return geometry.frame
+        case .global, .named:
+            reads?.frame = true
+            return geometry.frame
         }
     }
 }
@@ -325,10 +348,26 @@ public enum CoordinateSpace: Hashable {
     case named(AnyHashable)
 }
 
+/// What a reader's content has read besides the size: a reader that only
+/// moved is not built again when nothing asked where it is.
+private final class GeometryReads {
+    var latest: NodeGeometry
+    var frame = false
+    var insets = false
+    init(_ g: NodeGeometry) { latest = g }
+}
+
 private final class GeometryReaderState: GeometryObserving {
     var used: NodeGeometry?
+    let reads = GeometryReads(NodeGeometry())
     func geometryChanged(_ geometry: NodeGeometry, node: ViewNode) {
-        if geometry != used { node.invalidate(transaction: Transaction()) }
+        reads.latest = geometry
+        if let used, used.size == geometry.size, !reads.frame || used.frame == geometry.frame,
+           !reads.insets || used.safeAreaInsets == geometry.safeAreaInsets {
+            self.used = geometry
+        } else {
+            node.invalidate(transaction: Transaction())
+        }
     }
 }
 
@@ -348,7 +387,8 @@ extension GeometryReader: PrimitiveView {
         node.primitiveState = state
         let g = node.geometry ?? NodeGeometry()
         state.used = g
-        let child = node.trackContent { content(GeometryProxy(g)) }
+        state.reads.latest = g
+        let child = node.trackContent { content(GeometryProxy(g, state.reads)) }
         node.reconcileChildren([(AnyHashable(0), child)], transaction: transaction)
     }
 

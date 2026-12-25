@@ -1,6 +1,6 @@
 import Foundation
 import YcodeIDECore
-#if os(Linux)
+#if !os(macOS)
 import OVPlatform
 import SwiftUI
 #endif
@@ -9,8 +9,7 @@ import SwiftUI
 // `editor-area.md` §D.3 and H.1, council rows 25 and 157), as the macOS
 // editor's `EditorScrollView`:
 //
-// - precise (touchpad) deltas move the text 1:1, a wheel notch three times
-//   the toolkit's step (about two lines);
+// - the toolkit's deltas move the text 1:1;
 // - the gesture's first event moves the text (no hold); every event queued
 //   before a frame is applied before that frame (the toolkit drains its
 //   queue first), so a burst lands in one frame;
@@ -20,16 +19,14 @@ import SwiftUI
 // - the momentum's share, the stretch and the spring follow the display
 //   (`FlickProfile.forDisplay`, P-078), as on macOS.
 extension SourceEditorController {
-    #if os(Linux)
+    #if !os(macOS)
     /// One scroll event over the editor; true when used.
     func scrollEvent(_ e: ScrollEvent) -> Bool {
-        let precise = e.isPrecise || e.hasPhase
-        let k: CGFloat = precise ? 1 : 3
         let maxY = max(0, contentHeight - viewport.height)
         var usedX = false
         if e.delta.width != 0 {
             let mx = max(0, contentWidth - viewport.width)
-            let nx = min(max(left - e.delta.width * k, 0), mx)
+            let nx = min(max(left - e.delta.width, 0), mx)
             if nx != left {
                 scroll(x: nx, y: flick.isBouncing ? max(0, min(top, maxY)) : top)
                 usedX = true
@@ -38,7 +35,7 @@ extension SourceEditorController {
         // The display's flick (P-078): round 11's at 2x, round 10's at 1x.
         let profile = FlickProfile.forDisplay(scale: Double(displayScale))
         if flick.profile != profile { flick.profile = profile }
-        let step = EditorFlick.Step(dy: Double(e.delta.height * k), phase: Self.flickPhase(e.phase),
+        let step = EditorFlick.Step(dy: Double(e.delta.height), phase: Self.flickPhase(e.phase),
                                     momentumPhase: Self.flickPhase(e.momentumPhase), time: e.timestamp)
         switch flick.handle(step, offset: Double(top), maxOffset: Double(maxY), visibleHeight: Double(viewport.height)) {
         case .scroll(let y):

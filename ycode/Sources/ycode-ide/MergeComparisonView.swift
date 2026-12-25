@@ -163,7 +163,7 @@ struct MergeComparisonView: View {
             MergeTokenView(token: t, palette: palette)
         }
         .menuStyle(.borderlessButton)
-        #if !os(Linux)
+        #if os(macOS)
         .menuIndicator(.hidden)
         #endif
         .fixedSize()

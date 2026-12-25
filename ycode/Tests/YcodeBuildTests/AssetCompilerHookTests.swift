@@ -25,6 +25,7 @@ struct AssetCompilerHookTests {
         #expect(AssetCompilerHook.choice(settings: [("YCODE_ASSET_COMPILER", "actool"), ("YCODE_ASSET_COMPILER", "ycode")], environment: [:]) == .ycode)
     }
 
+    #if !os(Windows)   // the wrappers are shell scripts for swift-build, which Windows does not have
     @Test func writesAWrapperAndTheOverride() throws {
         let (dir, ycode) = try tool()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -37,6 +38,7 @@ struct AssetCompilerHookTests {
         #expect(text.hasPrefix("#!/bin/sh\n") && text.hasSuffix("exec '\(ycode)' assets compile \"$@\"\n"))
         #expect(AssetCompilerHook.wrapperScript(ycode: "/a/it's").contains("exec '/a/it'\\''s' assets compile"))
     }
+    #endif
 
     @Test func leavesActoolAndExplicitSettingsAlone() throws {
         let (dir, ycode) = try tool()
@@ -47,6 +49,7 @@ struct AssetCompilerHookTests {
         #expect(AssetCompilerHook.overrides(settings: [("YCODE_ASSET_COMPILER", "ycode"), ("YCODE_ASSETS_TOOL", "/no/such/ycode")], directory: dir, environment: [:]).isEmpty)
     }
 
+    #if !os(Windows)   // the wrappers are shell scripts for swift-build, which Windows does not have
     @Test func swiftBuildRequestsCarryTheOverride() throws {
         let (dir, ycode) = try tool()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -60,6 +63,7 @@ struct AssetCompilerHookTests {
         let table = ((params?["overrides"] as? [String: Any])?["commandLine"] as? [String: Any])?["table"] as? [String: String]
         #expect(table?["ASSETCATALOG_EXEC"] == dir.appendingPathComponent("dd/YcodeAssetCompiler/actool").path)
     }
+    #endif
 
     struct StubPIF: PIFSource {
         func pif(for request: BuildRequest) throws -> (data: Data, targets: [String]) { (Data("[]".utf8), ["App"]) }

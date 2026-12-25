@@ -4,7 +4,7 @@ import SwiftUI
 import YcodeIDECore
 import YcodeIDEShell
 import YcodeTerminal
-#if os(Linux)
+#if !os(macOS)
 import OVPlatform
 
 struct TerminalPane: View {
@@ -386,7 +386,7 @@ struct ConsoleTerminalTabs: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        #if os(Linux)
+        #if !os(macOS)
         HStack(spacing: 2) {
             tab("Console", shows: false)
             tab("Terminal", shows: true)

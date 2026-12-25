@@ -5,6 +5,7 @@ import CoreGraphics
 import YcodeIDECore
 import YcodePreviews
 import YcodeProject
+import YcodeSubprocess
 
 // The Linux canvas's engines (specs/ide/previews.md §Linux, "The Linux
 // canvas"): `OpenViewsPreviewEngine` renders SwiftUI previews with
@@ -120,6 +121,16 @@ public protocol PreviewCanvasEngine: AnyObject, Sendable {
     func stop()
 }
 
+#if os(Windows)
+/// Answers every request with why there is no picture.
+final class NoPreviewEngine: PreviewCanvasEngine {
+    func update(_ request: PreviewCanvasRequest, generation: Int, progress: @escaping @Sendable (String) -> Void) async
+        -> Result<PreviewCanvasOutcome, PreviewFailure>? {
+        .failure(.unsupported("Previews are not available on Windows yet."))
+    }
+    func stop() {}
+}
+#else
 /// SwiftUI previews rendered with OpenViews: a long-lived host loads one
 /// payload per edit. See `specs/ide/previews.md` §Linux.
 public final class OpenViewsPreviewEngine: PreviewCanvasEngine, @unchecked Sendable {
@@ -153,7 +164,7 @@ public final class OpenViewsPreviewEngine: PreviewCanvasEngine, @unchecked Senda
 
     /// The cache root: `$XDG_CACHE_HOME`, else `~/.cache`.
     public static func cacheRoot(environment: [String: String] = ProcessInfo.processInfo.environment) -> URL {
-        environment["XDG_CACHE_HOME"].flatMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : nil }
+        environment["XDG_CACHE_HOME"].flatMap { $0.isAbsolutePath ? URL(fileURLWithPath: $0) : nil }
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".cache")
     }
 
@@ -341,3 +352,4 @@ public final class OpenViewsPreviewEngine: PreviewCanvasEngine, @unchecked Senda
         return CGSize(width: Double(w) / scale, height: Double(ht) / scale)
     }
 }
+#endif

@@ -111,7 +111,8 @@ struct AgentModeTests {
         #expect(await calling.value.isError)
         #expect(await second.value.isError)
         #expect(Date().timeIntervalSince(began) < 10 && calls.list.count == 1)
-        #expect(agent.phase == .stopped && files.isEmpty && agent.command(for: .claude) == nil && mcp.tools.isEmpty)
+        #expect(agent.phase == .stopped && agent.command(for: .claude) == nil && mcp.tools.isEmpty)
+        #expect(files == [])
         var r = URLRequest(url: URL(string: server.address)!)
         r.setValue("Bearer \(server.token)", forHTTPHeaderField: "Authorization")
         r.timeoutInterval = 2

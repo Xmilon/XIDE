@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import YcodeSubprocess
 import YcodeAssistant
 import YcodeBuild
 import YcodeEditorKit
@@ -245,9 +246,14 @@ final class StandInModelServer: @unchecked Sendable {
                      #"{"type":"result","subtype":"success","is_error":false,"result":"done","usage":{"input_tokens":3,"output_tokens":4},"session_id":"s"}"#]
         let script = "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"\(tools.path)/args\"\ncat > \"\(tools.path)/stdin\"\n"
             + lines.map { "printf '%s\\n' '\($0.replacingOccurrences(of: "'", with: "'\\''"))'" }.joined(separator: "\n") + "\n"
-        let exe = tools.appendingPathComponent("claude")
+        var exe = tools.appendingPathComponent("claude")
         try script.write(to: exe, atomically: true, encoding: .utf8)
+        #if os(Windows)   // as npm installs its tools: a .cmd that starts the script
+        exe = tools.appendingPathComponent("claude.cmd")
+        try "@\"\(try #require(SearchPath.find("sh")))\" \"%~dp0claude\" %*\r\n".write(to: exe, atomically: true, encoding: .utf8)
+        #else
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: exe.path)
+        #endif
 
         let m = try workspace(pkg, provider: .claudeCode) {
             $0.toolPaths[ProviderKind.claudeCode.rawValue] = exe.path

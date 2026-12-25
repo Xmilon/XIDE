@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import YcodeSubprocess
 import YcodeBuild
 @testable import YcodeIDECore
 import YcodeProject
@@ -259,7 +260,7 @@ struct NavigatorSample {
     @Test func deleteGroupTrashesItsFiles() throws {
         try check("DeleteGroup", { ops, _ in try ops.delete([.object(S.support)], moveToTrash: true) }, disk: { s in
             let trashed = FileManager.default.enumerator(atPath: s.top.appendingPathComponent("trash").path)?.allObjects as? [String] ?? []
-            return !s.exists("Nav/Helpers.swift") && trashed.contains { $0.hasSuffix("/Helpers.swift") }
+            return !s.exists("Nav/Helpers.swift") && trashed.contains { ($0 as NSString).lastPathComponent == "Helpers.swift" && $0 != "Helpers.swift" }
         })
     }
 
@@ -461,7 +462,7 @@ struct NavigatorOperationBuildTests {
             let pipe = Pipe()
             p.standardOutput = pipe
             p.standardError = pipe
-            try p.run()
+            try p.runWithSignalsUnblocked()
             let out = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
             p.waitUntilExit()
             #expect(p.terminationStatus == 0, "\(name), \(scheme):\n\(out)")

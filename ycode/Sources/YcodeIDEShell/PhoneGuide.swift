@@ -58,10 +58,22 @@ public enum PhoneGuide: String, CaseIterable, Sendable {
             "If you have no Apple Account, create one on Apple's account page.",
             "Turn on two-factor authentication: on the iPhone, open Settings, tap your name, then Sign-In & Security. Apple sends a code when you sign in.",
             "Open Apple's developer page, sign in and accept the agreement. You do not have to pay or join the program.",
-            "Press Set Up in XIDE. The terminal asks for the account and the code. xtool keeps the sign-in on this PC.",
+            {
+                #if os(Windows)
+                "Press Set Up in XIDE, or Sign In here. XIDE asks for your account email, the password and the code. Windows keeps the sign-in locked to your user."
+                #else
+                "Press Set Up in XIDE, or Sign In here. XIDE asks for your account email, the password and the code. xtool keeps the sign-in on this PC."
+                #endif
+            }(),
         ]
         case .connect: [
-            "Connect the iPhone to this PC with the cable.",
+            {
+                #if os(Windows)
+                "Open the Apple Devices app, press Agree and leave it open. Then connect the iPhone to this PC with the cable."
+                #else
+                "Connect the iPhone to this PC with the cable."
+                #endif
+            }(),
             "Unlock it.",
             "Tap Trust when the iPhone asks, and enter its passcode.",
         ]
@@ -73,7 +85,7 @@ public enum PhoneGuide: String, CaseIterable, Sendable {
         ]
         case .xcode: [
             "The iOS SDK is part of Xcode, and only you can download it from Apple.",
-            "Open the download page, sign in with your Apple Account and download Xcode 27.1.",
+            "Open the download page, sign in with your Apple Account and download Xcode 27.2, the .xip file.",
             "Save the file in your Downloads folder and do not unpack it. XIDE finds it and does the rest.",
         ]
         case .trust: [

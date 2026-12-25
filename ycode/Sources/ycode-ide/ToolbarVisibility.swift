@@ -14,7 +14,7 @@ import YcodeIDEShell
 /// toolbar through `WindowControls.titleBarHeight` (52 shown, 32 hidden).
 @MainActor
 enum ShellTitleBar {
-    #if os(Linux)
+    #if !os(macOS)
     /// Sets the window's title-bar band height (the buttons' centre and the
     /// move area follow).
     static var setHeight: ((WindowControls?, CGFloat) -> Void)? = { $0?.titleBarHeight = $1 }
@@ -43,7 +43,7 @@ struct HiddenToolbarBand: View {
     }
 }
 
-#if os(Linux)
+#if !os(macOS)
 /// Keeps the window's title-bar band in step with the toolbar.
 struct TitleBarFollowsToolbar: ViewModifier {
     var model: WorkspaceShellModel

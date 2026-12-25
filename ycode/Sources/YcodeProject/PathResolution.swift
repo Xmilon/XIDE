@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 extension PBXProj {
     /// Maps each object to the group that lists it in `children`.
@@ -15,7 +16,7 @@ extension PBXProj {
     public func projectDirectory(xcodeprojURL: URL) -> URL {
         let dir = xcodeprojURL.deletingLastPathComponent()
         guard let p = project?.string("projectDirPath"), !p.isEmpty else { return dir }
-        return p.hasPrefix("/") ? URL(fileURLWithPath: p) : dir.appendingPathComponent(p).standardizedFileURL
+        return p.isAbsolutePath ? URL(fileURLWithPath: p) : dir.appendingPathComponent(p).standardizedFileURL
     }
 
     /// The location of a file or group object. It is absolute when the
@@ -45,7 +46,7 @@ extension PBXProj {
 
     private func join(_ base: String, _ rel: String) -> String {
         if rel.isEmpty { return base }
-        if rel.hasPrefix("/") { return rel }
+        if rel.isAbsolutePath { return rel }
         return URL(fileURLWithPath: base).appendingPathComponent(rel).standardizedFileURL.path
     }
 }

@@ -180,7 +180,12 @@ import YcodeLanguage
 
     @Test func privateFolderAndLookup() throws {
         let dir = try freshScratch("launch")
-        let env = ["HOME": dir.path, "XDG_CACHE_HOME": dir.appendingPathComponent("cache").path, "YCODE_BSP": "/bin/sh"]
+        #if os(Windows)
+        let server = "C:/Windows/System32/cmd.exe", helperName = "ycode-bsp.exe"
+        #else
+        let server = "/bin/sh", helperName = "ycode-bsp"
+        #endif
+        let env = ["HOME": dir.path, "XDG_CACHE_HOME": dir.appendingPathComponent("cache").path, "YCODE_BSP": server]
         let project = URL(fileURLWithPath: "/p/My App.xcodeproj")
         let folder = BuildServerLaunch.workspaceFolder(for: project, environment: env)
         #expect(folder == BuildServerLaunch.workspaceFolder(for: project, environment: env))
@@ -188,12 +193,12 @@ import YcodeLanguage
         #expect(folder != BuildServerLaunch.workspaceFolder(for: URL(fileURLWithPath: "/q/My App.xcodeproj"), environment: env))
         let prepared = try #require(BuildServerLaunch.prepareWorkspaceFolder(container: project, environment: env, defaults: .standard))
         let json = try JSON.decode(Data(contentsOf: prepared.appendingPathComponent(".bsp/ycode.json")))
-        #expect(json["argv"]?.array?.first == "/bin/sh")
+        #expect(json["argv"]?.array?.first == .string(server))
         // Lookup: next to the executable, then in Contents/Helpers.
         let app = dir.appendingPathComponent("Y.app/Contents")
         try FileManager.default.createDirectory(at: app.appendingPathComponent("MacOS"), withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: app.appendingPathComponent("Helpers"), withIntermediateDirectories: true)
-        let helper = app.appendingPathComponent("Helpers/ycode-bsp")
+        let helper = app.appendingPathComponent("Helpers/" + helperName)
         FileManager.default.createFile(atPath: helper.path, contents: Data("#!/bin/sh\n".utf8), attributes: [.posixPermissions: 0o755])
         #expect(BuildServerLaunch.locate(environment: [:], executableURL: app.appendingPathComponent("MacOS/Y")) == helper.path)
         #expect(BuildServerLaunch.locate(environment: ["PATH": "/nonexistent"], executableURL: nil) == nil)

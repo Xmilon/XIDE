@@ -24,8 +24,8 @@ import SwiftUICore
 //   on release it continues at the release velocity, decelerating by 0.998
 //   per millisecond (06 §3: ≈ 0.967 per 60 Hz frame) until slower than
 //   10 points/s or at an edge (no rubber band);
-// - wheel and trackpad deltas from OVPlatform scroll at once (a notch is 10
-//   points, R7); a vertical-only scroll view also takes horizontal deltas as
+// - wheel and trackpad deltas from OVPlatform scroll at once (a notch is
+//   50 points, `WheelSteps`); a vertical-only scroll view also takes horizontal deltas as
 //   vertical and a horizontal-only one vertical deltas as horizontal;
 //   nested scroll views take the delta innermost first, passing it on at an
 //   edge;

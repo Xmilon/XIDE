@@ -125,6 +125,9 @@ public enum HTTP {
         var status = 0
         var errorBody = Data()
         var splitter = LineSplitter()
+        #if os(Windows)
+        guard await LoopbackServer.answers(request.url) else { throw URLError(.cannotConnectToHost) }
+        #endif
         loop: for try await chunk in stream(request, timeout: timeout) {
             switch chunk {
             case .head(let s, _): status = s

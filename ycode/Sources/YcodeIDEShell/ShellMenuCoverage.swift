@@ -3,6 +3,7 @@ import Observation
 import YcodeBuild
 import YcodeEditorKit
 import YcodeIDECore
+import YcodeSubprocess
 
 /// What the coverage layer keeps between menu choices.
 @MainActor
@@ -326,12 +327,12 @@ extension WorkspaceShellModel {
             let pipe = Pipe()
             p.standardOutput = pipe
             p.standardError = pipe
-            try? p.run()
+            try? p.runWithSignalsUnblocked()
             let out = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
             p.waitUntilExit()
             let status = p.terminationStatus
             await MainActor.run {
-                self?.session.appendConsole(out + "Ycode: resolve package versions \(status == 0 ? "finished" : "failed")\n", kind: .debugger)
+                self?.session.appendConsole(out + "\(ProductIdentity.name): resolve package versions \(status == 0 ? "finished" : "failed")\n", kind: .debugger)
             }
         }
     }
@@ -397,7 +398,7 @@ extension WorkspaceShellModel {
         menuCoverage.deleteDerivedData = nil
         guard delete else { return false }
         let ok = IDEToolActions.deleteDerivedData(q.folder)
-        if ok { session.appendConsole("Ycode: deleted the derived data at \(q.folder.path)\n", kind: .debugger) }
+        if ok { session.appendConsole("\(ProductIdentity.name): deleted the derived data at \(q.folder.path)\n", kind: .debugger) }
         return ok
     }
 

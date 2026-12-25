@@ -1,6 +1,7 @@
 import Foundation
 import YcodeCodeSigner
 import YcodeProvisioning
+import YcodeSubprocess
 
 /// `-allowProvisioningUpdates` and the App Store Connect key options
 /// (`specs/ide/automatic-provisioning.md` §Command line): before a build,
@@ -24,7 +25,7 @@ enum XcodebuildProvisioning {
         guard let path, let id, let issuer else {
             throw XcodebuildFailure("\(keyPath), \(keyID) and \(issuerID) must be passed together.", exitCode: ExitCode.usage)
         }
-        let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : URL(fileURLWithPath: cwd).appendingPathComponent(path)
+        let url = path.isAbsolutePath ? URL(fileURLWithPath: path) : URL(fileURLWithPath: cwd).appendingPathComponent(path)
         let key = AppStoreConnectKey(keyID: id, issuerID: issuer, keyFile: url)
         do { try key.validate() } catch {
             throw XcodebuildFailure("The App Store Connect key is not usable: \(error)", exitCode: ExitCode.usage)

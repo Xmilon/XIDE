@@ -173,6 +173,7 @@ public struct Button<Label: View>: View {
                 BorderlessButtonStyle().makeBody(configuration: configuration)
             }
         }
+        .pointerStyle(inMenu || inCommandHost ? nil : .link)
         .modifier(ShortcutRegistrationModifier(owner: shortcutOwner, action: keyAction))
         .accessibilityControl(inMenu ? .menuItem : .button, traits: .isButton, actions: ["default": keyAction],
                               isDefault: !inMenu && shortcut == .defaultAction,

@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// The release's version. `ycode/VERSION` is the one source of truth: the
 /// packaging scripts read that file, and `YcodeReleaseTests` fails when this
@@ -52,12 +53,16 @@ extension YcodeRelease {
 
     /// Call at the start of a tool, before anything looks for another tool.
     public static func adoptBundledHelpers() {
+        #if os(Windows)
+        WindowsEnvironment.adopt()
+        #else
         guard let exe = Bundle.main.executableURL else { return }
         let environment = ProcessInfo.processInfo.environment
         #if os(macOS)
         if let path = pathWithBundledHelpers(executable: exe, path: environment["PATH"]) { setenv("PATH", path, 1) }
         #else
         for (name, value) in packageEnvironment(executable: exe, environment: environment) { setenv(name, value, 1) }
+        #endif
         #endif
     }
 }

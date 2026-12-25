@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import YcodeSubprocess
 import YcodeBuild
 import YcodeProject
 @testable import YcodeIDECore
@@ -109,7 +110,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             let p = Process()
             p.executableURL = URL(fileURLWithPath: "/bin/sh")
             p.arguments = ["-c", c]
-            try? p.run()
+            try? p.runWithSignalsUnblocked()
             p.waitUntilExit()
             return p.terminationStatus
         }
@@ -160,7 +161,7 @@ private let ycodeDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent
             p.executableURL = URL(fileURLWithPath: "/bin/sh")
             p.arguments = ["-c", c]
             p.standardOutput = out
-            try? p.run()
+            try? p.runWithSignalsUnblocked()
             p.waitUntilExit()
             return String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
         }

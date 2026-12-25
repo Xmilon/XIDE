@@ -4,8 +4,22 @@
  */
 #include "ov_sdl.h"
 
-#include <dlfcn.h>
 #include <stdio.h>
+#if defined(_WIN32)
+#define WIN32_LEAN_AND_MEAN
+#define NOUSER /* its CreateWindow macro would rename our functions */
+#include <windows.h>
+/* The flags have no counterpart: Windows never merges the symbols of libraries. */
+#define dlopen(path, flags) ((void *)LoadLibraryA(path))
+#define dlsym(library, name) ((void *)GetProcAddress((HMODULE)(library), name))
+static const char *dlerror(void) {
+    static char text[32];
+    snprintf(text, sizeof text, "Windows error %lu", (unsigned long)GetLastError());
+    return text;
+}
+#else
+#include <dlfcn.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 
@@ -28,6 +42,8 @@ static void *ov_open_library(const char *explicit_path) {
 #if defined(__APPLE__)
     static const char *names[] = { "libSDL3.0.dylib", "libSDL3.dylib",
                                    "/opt/homebrew/lib/libSDL3.0.dylib", "/usr/local/lib/libSDL3.0.dylib", NULL };
+#elif defined(_WIN32)
+    static const char *names[] = { "SDL3.dll", NULL };
 #else
     static const char *names[] = { "libSDL3.so.0", "libSDL3.so", NULL };
 #endif
@@ -98,6 +114,7 @@ const OVSDLAPI *ov_sdl_load(const char *path, char *error, size_t error_len) {
     OV_RESOLVE(LockSurface);
     OV_RESOLVE(UnlockSurface);
     OV_RESOLVE(BlitSurface);
+    OV_RESOLVE(SetSurfaceBlendMode);
     OV_RESOLVE(PollEvent);
     OV_RESOLVE(WaitEventTimeout);
     OV_RESOLVE(PushEvent);
@@ -129,6 +146,17 @@ const OVSDLAPI *ov_sdl_load(const char *path, char *error, size_t error_len) {
     OV_RESOLVE(CreateSystemCursor);
     OV_RESOLVE(SetCursor);
     OV_RESOLVE(DestroyCursor);
+#if defined(_WIN32)
+    OV_RESOLVE(PeepEvents);
+    OV_RESOLVE(AddEventWatch);
+    OV_RESOLVE(ShowFileDialogWithProperties);
+    OV_RESOLVE(CreateProperties);
+    OV_RESOLVE(SetPointerProperty);
+    OV_RESOLVE(SetStringProperty);
+    OV_RESOLVE(SetNumberProperty);
+    OV_RESOLVE(SetBooleanProperty);
+    OV_RESOLVE(DestroyProperties);
+#endif
     ov_loaded = 1;
     return &ov_api;
 }

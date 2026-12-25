@@ -57,6 +57,7 @@ extension ViewGraph {
             childT = t.concatenating(f(local.size))
         case nil:
             if let ct = n.behavior.childTransform(size: local.size) { childT = t.concatenating(ct) }
+            if let o = n.behavior as? OpacityBehavior { op *= o.opacity }
         }
         if let name = n.name {
             var frame = t.boundingBox(of: CGRect(origin: .zero, size: local.size))

@@ -319,10 +319,12 @@ struct ShellGapTests {
         if let row = rows.first(where: { $0.identifier == "row main.swift" }), let text = h.textFrame("main.swift") {
             #expect(row.frame.contains(CGPoint(x: text.midX, y: text.midY)) && row.frame.width > text.width)
         }
+        #if !os(Windows)
         let export = AccessibilityExport(host: h.host)
         let key = export.key(of: h.main)
         let nodes = export.snapshot(ofWindow: key).map { s in s.orderedKeys.compactMap { s.nodes[$0] } } ?? []
         #expect(nodes.contains { $0.identifier == "row main.swift" })
+        #endif
     }
 
     // 7

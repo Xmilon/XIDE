@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// Reads `.xcconfig` files into an ordered list of assignments, expanding
 /// `#include` directives in place. See `specs/build-settings.md` §1.
@@ -101,7 +102,7 @@ public struct XCConfig: Sendable {
                 }
                 path = dev + path.dropFirst("<DEVELOPER_DIR>".count)
             }
-            let target = path.hasPrefix("/") ? URL(fileURLWithPath: path)
+            let target = path.isAbsolutePath ? URL(fileURLWithPath: path)
                 : url.deletingLastPathComponent().appendingPathComponent(path)
             try? load(target, optional: optional)
         }

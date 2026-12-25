@@ -50,13 +50,9 @@ public struct SwiftBuildEngine: BuildEngine {
         let fm = FileManager.default
         if let p = environment["YCODE_SWB"], fm.isExecutableFile(atPath: p) { return p }
         if let swbuild {
-            let sibling = URL(fileURLWithPath: swbuild).deletingLastPathComponent().appendingPathComponent("ycode-swb").path
-            if fm.isExecutableFile(atPath: sibling) { return sibling }
+            if let sibling = SearchPath.program("ycode-swb", in: URL(fileURLWithPath: swbuild).deletingLastPathComponent().path) { return sibling }
         }
-        for dir in (environment["PATH"] ?? "").split(separator: ":") where fm.isExecutableFile(atPath: "\(dir)/ycode-swb") {
-            return "\(dir)/ycode-swb"
-        }
-        return nil
+        return SearchPath.find("ycode-swb", environment: environment)
     }
 
     /// `YCODE_SWBUILD`, else `swbuild` next to the `ycode-swb` helper
@@ -65,14 +61,9 @@ public struct SwiftBuildEngine: BuildEngine {
     public static func locate(environment: [String: String] = ProcessInfo.processInfo.environment) -> String? {
         if let p = environment["YCODE_SWBUILD"], FileManager.default.isExecutableFile(atPath: p) { return p }
         if let helper = environment["YCODE_SWB"] {
-            let sibling = URL(fileURLWithPath: helper).deletingLastPathComponent().appendingPathComponent("swbuild").path
-            if FileManager.default.isExecutableFile(atPath: sibling) { return sibling }
+            if let sibling = SearchPath.program("swbuild", in: URL(fileURLWithPath: helper).deletingLastPathComponent().path) { return sibling }
         }
-        for dir in (environment["PATH"] ?? "").split(separator: ":") {
-            let c = "\(dir)/swbuild"
-            if FileManager.default.isExecutableFile(atPath: c) { return c }
-        }
-        return nil
+        return SearchPath.find("swbuild", environment: environment)
     }
 
     /// Settings every `swbuild` request carries.

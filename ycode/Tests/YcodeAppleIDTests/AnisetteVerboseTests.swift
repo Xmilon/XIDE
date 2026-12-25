@@ -225,12 +225,12 @@ final class IdentifierSocket: AppleIDWebSocket, @unchecked Sendable {
         #expect(AnisetteCheck.verboseLines(report, report.appleRequests ?? []).contains { $0.contains("--http2: libcurl was asked for HTTP/2") })
     }
 
-    /// No Connection header on Linux's libcurl route to Apple (xtool's clients send none); URLSession's requests keep "close".
+    /// No Connection header on the libcurl route (Linux, Windows) to Apple (xtool's clients send none); URLSession's requests keep "close".
     @Test func connectionHeader() {
         let apple = URLSessionAppleIDTransport.outgoing(URLRequest(url: URL(string: "https://gsa.apple.com/grandslam/GsService2/lookup")!))
         let other = URLSessionAppleIDTransport.outgoing(URLRequest(url: URL(string: "https://anisette.test/v3/client_info")!))
         #expect(other.value(forHTTPHeaderField: "Connection") == "close")
-        #if os(Linux)
+        #if os(Linux) || os(Windows)
         #expect(apple.value(forHTTPHeaderField: "Connection") == nil)
         #else
         #expect(apple.value(forHTTPHeaderField: "Connection") == "close")

@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// Which asset catalog compiler a build uses (`specs/formats/assets-car.md`,
 /// "Ycode implementation"): Apple's `actool`, which swift-build runs as
@@ -37,10 +38,7 @@ public enum AssetCompilerHook {
         let fm = FileManager.default
         if let p = last(toolSettingName, settings) ?? environment[toolSettingName] { return fm.isExecutableFile(atPath: p) ? p : nil }
         let me = Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments.first ?? "")
-        let sibling = me.resolvingSymlinksInPath().deletingLastPathComponent().appendingPathComponent("ycode").path
-        if fm.isExecutableFile(atPath: sibling) { return sibling }
-        for dir in (environment["PATH"] ?? "").split(separator: ":") where fm.isExecutableFile(atPath: "\(dir)/ycode") { return "\(dir)/ycode" }
-        return nil
+        return SearchPath.program("ycode", in: me.resolvingSymlinksInPath().deletingLastPathComponent().path) ?? SearchPath.find("ycode", environment: environment)
     }
 
     /// `#!/bin/sh` that runs `ycode assets compile` with every argument.

@@ -28,6 +28,22 @@ struct MouseDownRowStyle: PrimitiveButtonStyle {
     }
 }
 
+extension View {
+    /// Runs `action` at a second click. A single click acts at once: `onTapGesture(count: 2)` makes it wait 0.35 s.
+    func onDoubleClick(_ action: @escaping () -> Void) -> some View {
+        simultaneousGesture(TapGesture(count: 2).onEnded { action() })
+    }
+}
+
+extension View {
+    /// XIDE: a list row lights up under the pointer.
+    func rowHover(radius: CGFloat = 8, inset: CGFloat = 0) -> some View {
+        hoverFill(Color.primary.opacity(0.08)) { size in
+            RoundedRectangle(cornerRadius: radius, style: .continuous).path(in: CGRect(origin: .zero, size: size).insetBy(dx: inset, dy: 0))
+        }
+    }
+}
+
 // MARK: - Hover bezel
 
 /// The Settings pop-up's hover bezel: over the whole control, one frame in
@@ -42,20 +58,15 @@ struct HoverBezel: ViewModifier {
     var height: CGFloat?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.isEnabled) private var isEnabled
-    @State private var hovered = false
 
     func body(content: Content) -> some View {
         let s = ControlStates.style(kind, scheme)
-        let state = s.resolve(hovered: hovered, pressed: false, enabled: isEnabled)
-        content
-            .background {
-                if state == .hover, let fill = s.hoverFill {
-                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(fill.color)
-                        .frame(height: height)
-                        .padding(.leading, -lead)
-                }
-            }
-            .onHover { h in if hovered != h { hovered = h } }
+        let fill = s.resolve(hovered: true, pressed: false, enabled: isEnabled) == .hover ? s.hoverFill : nil
+        content.hoverFill(fill?.color) { size in
+            let h = height ?? size.height
+            return RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .path(in: CGRect(x: -lead, y: (size.height - h) / 2, width: size.width + lead, height: h))
+        }
     }
 }
 
@@ -81,7 +92,8 @@ struct ToolbarGlassStyle: PrimitiveButtonStyle {
     var circle = false
 
     func makeBody(configuration: Configuration) -> some View {
-        StatefulButtonStyle { label, state in
+        // The look follows the pointer itself (`hoverFill`).
+        StatefulButtonStyle(tracksHover: false) { label, state in
             ToolbarGlassLook(kind: kind, bezelWidth: bezelWidth, circle: circle, state: state) { label }
         }.makeBody(configuration: configuration)
     }
@@ -97,16 +109,14 @@ struct ToolbarGlassLook<Content: View>: View {
 
     var body: some View {
         let s = ControlStates.style(kind, scheme)
-        let fill = state.isPressed ? s.pressedFill : state.isHovered ? s.hoverFill : nil
+        let pressed = state.isPressed ? s.pressedFill?.color : nil
         let width = bezelWidth ?? s.hoverBezel.map { CGFloat($0.width) }
         content()
-            .background {
-                if let fill {
-                    Group {
-                        if circle { Circle().fill(fill.color) } else { Capsule(style: .continuous).fill(fill.color) }
-                    }
-                    .frame(width: circle ? nil : width, height: circle ? nil : CGFloat(ControlStates.toolbarBezelHeight))
-                }
+            .contentShape(Rectangle())
+            .hoverFill(state.isPressed ? pressed : s.hoverFill?.color, otherwise: pressed) { size in
+                if circle { return Circle().path(in: CGRect(origin: .zero, size: size)) }
+                let w = width ?? size.width, h = CGFloat(ControlStates.toolbarBezelHeight)
+                return Capsule(style: .continuous).path(in: CGRect(x: (size.width - w) / 2, y: (size.height - h) / 2, width: w, height: h))
             }
             .scaleEffect(state.isPressed ? CGFloat(ControlStates.pressedScale(size: Double(WorkspaceChrome.toolbarItemHeight), grow: s.grow)) : 1)
             .animation(.easeOut(duration: state.isPressed ? ControlStates.pressIn : ControlStates.settle), value: state.isPressed)
@@ -187,7 +197,28 @@ extension View {
     }
 }
 
-#if !os(Linux)
+#if os(macOS)
+private struct HoverFill: ViewModifier {
+    let hovered: Color?
+    let otherwise: Color?
+    let path: (CGSize) -> Path
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var inside = false
+
+    func body(content: Content) -> some View {
+        content
+            .background { GeometryReader { g in if let c = inside && isEnabled ? hovered : otherwise { path(g.size).fill(c) } } }
+            .onHover { inside = $0 }
+    }
+}
+
+extension View {
+    /// A stand-in for OpenViews' `hoverFill`.
+    func hoverFill(_ hovered: Color?, otherwise: Color? = nil, path: @escaping (CGSize) -> Path) -> some View {
+        modifier(HoverFill(hovered: hovered, otherwise: otherwise, path: path))
+    }
+}
+
 // On macOS `ycode-ide` builds against Apple's SwiftUI (`ov-editor-bench`'s
 // comparison build): a stand-in for OpenViews' `StatefulButtonStyle`.
 

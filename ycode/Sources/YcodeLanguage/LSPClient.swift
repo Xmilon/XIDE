@@ -384,10 +384,6 @@ public enum SourceKitLSP {
             if p.terminationStatus == 0, !path.isEmpty { return path }
         }
         #endif
-        for dir in (environment["PATH"] ?? "/usr/bin").split(separator: ":") {
-            let c = "\(dir)/sourcekit-lsp"
-            if FileManager.default.isExecutableFile(atPath: c) { return c }
-        }
-        return nil
+        return SearchPath.find("sourcekit-lsp", environment: environment)
     }
 }

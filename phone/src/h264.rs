@@ -39,7 +39,8 @@ impl Depacketizer {
         }
         if !rtp.marker { return None; }
         let (key, data) = (std::mem::take(&mut self.key), std::mem::take(&mut self.data));
-        if std::mem::take(&mut self.broken) { self.waiting_for_key = true; }
+        // Also a key frame with a part missing: shown, it would smear everything after it.
+        if std::mem::take(&mut self.broken) { self.waiting_for_key = true; return None; }
         if self.waiting_for_key && !key { return None; }
         self.waiting_for_key = false;
         Some(Out::Frame { key, data })
@@ -103,5 +104,8 @@ mod tests {
         assert!(d.push(&rtp(7, true, &[0x21, 9])).is_none() && d.waiting());
         assert!(matches!(d.push(&rtp(8, true, &[0x25, 7]))  , Some(Out::Frame { key: true, .. })));
         assert!(!d.waiting());
+        // A key frame that lost its middle is no key frame.
+        assert!(d.push(&rtp(9, false, &[0x3c, 0x85, 1])).is_none());
+        assert!(d.push(&rtp(11, true, &[0x3c, 0x45, 3])).is_none() && d.waiting());
     }
 }

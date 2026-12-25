@@ -1,12 +1,15 @@
 import Foundation
 import Synchronization
+#if os(Windows)
+import WinSDK
+#endif
 
 // Font discovery and matching.
 //
 // Sources, in order: faces registered directly, the fonts bundled with this
 // module (Noto Sans and Noto Sans Mono Regular and Bold, Resources/Fonts/
-// OFL.txt; Inter Regular, Medium, SemiBold and Bold, Inter-OFL.txt; all SIL
-// OFL 1.1),
+// OFL.txt; Inter Regular, Medium, SemiBold and Bold, Inter-OFL.txt; JetBrains
+// Mono Regular and Bold, JetBrainsMono-OFL.txt; all SIL OFL 1.1),
 // and font directories. Directories are scanned lazily (only the name, head
 // and OS/2 tables are read until a face is used). On Linux the default
 // directories are the XDG / fontconfig ones; on Apple hosts no system
@@ -33,6 +36,27 @@ public struct FontRequest: Hashable, Sendable {
         self.design = design
         self.traits = traits
     }
+}
+
+/// A font file's bytes, read from the disk only where they are used.
+func fontFile(_ url: URL, options: Data.ReadingOptions = .mappedIfSafe) throws -> Data {
+    #if os(Windows)
+    // Foundation reads whole files there, and Windows' own fonts are 370 MB.
+    let file = url.path.withCString(encodedAs: UTF16.self) {
+        CreateFileW($0, DWORD(GENERIC_READ), DWORD(FILE_SHARE_READ | FILE_SHARE_DELETE), nil,
+                    DWORD(OPEN_EXISTING), DWORD(FILE_ATTRIBUTE_NORMAL), nil)
+    }
+    guard let file, file != INVALID_HANDLE_VALUE else { throw CocoaError(.fileReadUnknown) }
+    defer { CloseHandle(file) }
+    var size = LARGE_INTEGER()
+    guard GetFileSizeEx(file, &size), let mapping = CreateFileMappingW(file, nil, DWORD(PAGE_READONLY), 0, 0, nil)
+    else { throw CocoaError(.fileReadUnknown) }
+    defer { CloseHandle(mapping) }
+    guard let bytes = MapViewOfFile(mapping, DWORD(FILE_MAP_READ), 0, 0, 0) else { throw CocoaError(.fileReadUnknown) }
+    return Data(bytesNoCopy: bytes, count: Int(size.QuadPart), deallocator: .custom { p, _ in UnmapViewOfFile(p) })
+    #else
+    return try Data(contentsOf: url, options: options)
+    #endif
 }
 
 /// A face found in a directory, not loaded yet.
@@ -83,22 +107,28 @@ public final class FontCatalog: @unchecked Sendable {
         familyTable = Mutex(families)
     }
 
+    /// Counts the calls of `setFamilies`: text measured before one was
+    /// measured with other faces.
+    public var generation: Int { familyGeneration.load(ordering: .relaxed) }
+    private let familyGeneration = Atomic<Int>(0)
+
     /// The families a design's system font is looked up in, first match
-    /// wins; an app sets its UI family once at launch, before any text is
+    /// wins; an app sets its UI family at launch, before any text is
     /// laid out (for example `["Inter 24pt", "Noto Sans"]` for `.default`:
     /// Inter is bundled for desktop apps whose text should measure close to
     /// a desktop UI font).
     public func setFamilies(_ names: [String], for design: FontDesignClass) {
         familyTable.withLock { $0[design] = names }
         state.withLock { $0.matchCache = [:] }
+        familyGeneration.add(1, ordering: .relaxed)
     }
 
-    /// The shared catalog: bundled fonts, and on Linux the system font
-    /// directories.
+    /// The shared catalog: bundled fonts, and on Linux and Windows the
+    /// system font directories.
     public static let shared: FontCatalog = {
         let c = FontCatalog()
         c.addBundledFonts()
-        #if os(Linux)
+        #if os(Linux) || os(Windows)
         c.addSystemFontDirectories()
         #endif
         return c
@@ -124,7 +154,7 @@ public final class FontCatalog: @unchecked Sendable {
 
     /// Adds every face of a font file (`.ttf`, `.otf`, `.ttc`).
     public func addFont(at url: URL) throws {
-        let data = try Data(contentsOf: url, options: .mappedIfSafe)
+        let data = try fontFile(url)
         let count = data.count >= 12 && String(decoding: data.prefix(4), as: UTF8.self) == "ttcf"
             ? Int(FontBytes(data).u32(8)) : 1
         for i in 0..<count { add(try OpenTypeFace(data: data, index: i)) }
@@ -146,8 +176,11 @@ public final class FontCatalog: @unchecked Sendable {
         else { return }
         // Noto first: the first registered faces are the fallbacks for
         // scalars the requested face lacks, and stay what they were before
-        // Inter was bundled.
-        func key(_ u: URL) -> String { (u.lastPathComponent.hasPrefix("Inter") ? "1" : "0") + u.lastPathComponent }
+        // Inter and JetBrains Mono were bundled.
+        func key(_ u: URL) -> String {
+            let name = u.lastPathComponent
+            return (name.hasPrefix("JetBrains") ? "2" : name.hasPrefix("Inter") ? "1" : "0") + name
+        }
         for f in files.sorted(by: { key($0) < key($1) })
         where ["ttf", "otf", "ttc"].contains(f.pathExtension.lowercased()) {
             try? addFont(at: f)
@@ -155,9 +188,14 @@ public final class FontCatalog: @unchecked Sendable {
     }
 
     /// `$XDG_DATA_HOME/fonts`, `~/.local/share/fonts`, `~/.fonts`,
-    /// `/usr/local/share/fonts`, `/usr/share/fonts`.
+    /// `/usr/local/share/fonts`, `/usr/share/fonts`; on Windows the fonts
+    /// installed for the user and for everyone.
     public func addSystemFontDirectories() {
         let env = ProcessInfo.processInfo.environment
+        #if os(Windows)
+        if let x = env["LOCALAPPDATA"] { addDirectory(URL(fileURLWithPath: x + "/Microsoft/Windows/Fonts")) }
+        addDirectory(URL(fileURLWithPath: (env["SystemRoot"] ?? "C:/Windows") + "/Fonts"))
+        #else
         let home = FileManager.default.homeDirectoryForCurrentUser
         var dirs: [URL] = []
         if let x = env["XDG_DATA_HOME"] { dirs.append(URL(fileURLWithPath: x).appendingPathComponent("fonts")) }
@@ -166,6 +204,7 @@ public final class FontCatalog: @unchecked Sendable {
         dirs.append(URL(fileURLWithPath: "/usr/local/share/fonts"))
         dirs.append(URL(fileURLWithPath: "/usr/share/fonts"))
         for d in dirs { addDirectory(d) }
+        #endif
     }
 
     // MARK: Lookup
@@ -285,6 +324,11 @@ public final class FontCatalog: @unchecked Sendable {
             }
         }
         found.sort { $0.url.path < $1.url.path || ($0.url.path == $1.url.path && $0.index < $1.index) }
+        #if os(Windows)
+        // Windows' bold and light faces are files of their own (msyhbd.ttc before msyh.ttc): a fallback takes a regular one.
+        let regular = found.filter { $0.traits.weight == 400 && !$0.traits.isItalic }
+        found = regular + found.filter { $0.traits.weight != 400 || $0.traits.isItalic }
+        #endif
         state.withLock { $0.descriptors.append(contentsOf: found) }
     }
 
@@ -298,7 +342,7 @@ public final class FontCatalog: @unchecked Sendable {
 
     /// Names and traits of the faces in a file, reading only small tables.
     static func describe(_ url: URL) -> [FaceDescriptor] {
-        guard let data = try? Data(contentsOf: url, options: .alwaysMapped) else { return [] }
+        guard let data = try? fontFile(url, options: .alwaysMapped) else { return [] }
         let d = FontBytes(data)
         var bases = [0]
         if d.tag(0) == "ttcf" { bases = (0..<Int(min(d.u32(8), 64))).map { Int(d.u32(12 + 4 * $0)) } }

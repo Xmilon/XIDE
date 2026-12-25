@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// The SDKs installed in a developer directory, read from each SDK's
 /// `SDKSettings.json`.
@@ -38,7 +39,7 @@ public struct SDKCatalog: Sendable {
     /// Resolves an `SDKROOT` value: a canonical name (`macosx27.0`), a base
     /// name (`macosx`, which picks the newest version), or an SDK path.
     public func lookup(_ sdkroot: String) -> SDK? {
-        if sdkroot.hasPrefix("/") {
+        if sdkroot.isAbsolutePath {
             let real = URL(fileURLWithPath: sdkroot).resolvingSymlinksInPath().path
             return sdks.first { URL(fileURLWithPath: $0.path).resolvingSymlinksInPath().path == real }
         }

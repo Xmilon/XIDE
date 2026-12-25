@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import YcodeBuild
 import YcodeIDECore
+import YcodeSubprocess
 
 /// The app's state: the Welcome screen or one open workspace (L1 opens one
 /// workspace per window and one window). A container comes from the
@@ -30,8 +31,10 @@ public final class ShellAppModel {
     public var clone: CloneShellModel?
     /// The About sheet is up.
     public var isAboutShown = false
+    #if !os(Windows)
     /// The simulator runtime wizard, while it is up (Window ▸ Downloads, first launch).
     public var runtimeSetup: RuntimeSetupSession?
+    #endif
     @ObservationIgnored public var runtimeDefaults: UserDefaults = .standard
     /// An alert to show.
     public var notice: ShellNotice?
@@ -39,8 +42,10 @@ public final class ShellAppModel {
     @ObservationIgnored public var openExternally: (URL) -> Void = { _ in }
     /// The Organizer window's model (Window ▸ Organizer; ShellAppModel+Organizer.swift).
     @ObservationIgnored public let organizer = OrganizerShellModel()
+    #if !os(Windows)
     /// Device Hub (ShellAppModel+DeviceHub.swift).
     @ObservationIgnored public let deviceHub = DeviceHubShellModel()
+    #endif
     /// Gauge, the profiler's window (ShellAppModel+Gauge.swift, L-158).
     @ObservationIgnored public let gauge = ShellGaugeModel()
     /// Opens a window scene by id (the views install the toolkit's action).
@@ -134,7 +139,7 @@ public final class ShellAppModel {
                 if a.dropFirst().first?.isUppercase == true { i += 1 }
                 continue
             }
-            return a.hasPrefix("/") ? a : (workingDirectory as NSString).appendingPathComponent(a)
+            return a.isAbsolutePath ? a : (workingDirectory as NSString).appendingPathComponent(a)
         }
         return nil
     }
@@ -269,7 +274,11 @@ public final class ShellAppModel {
         case .reportBug: openLink(ProductIdentity.bugReportURL())
         case .swiftBook: if let u = URL(string: "https://docs.swift.org/swift-book/") { openLink(u) }
         case .clone: showClone()
+        #if os(Windows)
+        case .downloads: break   // simulator runtimes: not in the menus on Windows
+        #else
         case .downloads: showRuntimeSetup()
+        #endif
         case .organizer: showOrganizer()
         default: workspace?.perform(c)
         }

@@ -218,7 +218,7 @@ public enum CommandTable {
     static let sep = MenuItemSpec.separator
 
     /// The menu bar, in reference-ui-5.md §2 order.
-    public static let menus: [(String, [MenuItemSpec])] = [
+    public static let menus: [(String, [MenuItemSpec])] = onThisSystem([
         ("Ycode", appMenu),
         ("File", fileMenu),
         ("Edit", editMenu),
@@ -231,7 +231,27 @@ public enum CommandTable {
         ("Integrate", integrateMenu),
         ("Window", windowMenu),
         ("Help", helpMenu),
-    ]
+    ])
+
+    /// The menus; on Windows, which has no simulator, without its commands.
+    private static func onThisSystem(_ menus: [(String, [MenuItemSpec])]) -> [(String, [MenuItemSpec])] {
+        #if os(Windows)
+        let absent: Set = ["showDownloads:", "showDevices:", "showAccessibilityInspector:"]
+        func kept(_ items: [MenuItemSpec]) -> [MenuItemSpec] {
+            items.compactMap { i in
+                switch i {
+                case .command(let c): absent.contains(c.action) ? nil : i
+                case .submenu("Simulate Location", _), .label("Simulators"): nil
+                case .submenu(let title, let sub): .submenu(title, kept(sub))
+                default: i
+                }
+            }
+        }
+        return menus.map { ($0.0, kept($0.1)) }
+        #else
+        return menus
+        #endif
+    }
 
     /// §2.1. Services ▸ is the system's (an empty submenu AppKit fills).
     static var appMenu: [MenuItemSpec] {

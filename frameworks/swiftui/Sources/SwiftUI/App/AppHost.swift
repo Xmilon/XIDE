@@ -1,5 +1,6 @@
 import Foundation
 import OVPlatform
+import class OVRender.GPUCompositor
 import OVText
 #if OPENVIEWS_RENAMED
 import OpenViewsCore
@@ -204,6 +205,9 @@ package final class WindowHost {
     /// Frames presented so far.
     package private(set) var presentedFrames = 0
     private var needsDisplay = true
+    /// The window is not being shown (another workspace): nothing is rendered
+    /// before this time.
+    var presentRetryAt: TimeInterval?
     private var pressedPointers: Set<Int> = []
     private var baseEnvironment: EnvironmentValues
     private var content: any View
@@ -389,6 +393,7 @@ package final class WindowHost {
     /// Runs pending updates (bodies, layout) and applies focus changes.
     package func update() {
         graph.update()
+        services.menuBar?.settleOverflow()
         if applyPreferredColorScheme() { graph.update() }
         services.focus.sync()
         if !isPopup { focusedValues.recompute(focused: services.focus.focusedNode) }
@@ -409,6 +414,7 @@ package final class WindowHost {
         guard tracksContentMinSize, !isPopup, graph.passCount != contentMinimumPass, let root = graph.layoutResult?.root else { return }
         contentMinimumPass = graph.passCount
         let s = root.sizeThatFits(ProposedViewSize(width: 0, height: 0))
+        services.menuBar?.forgetPlacement()
         guard s.width.isFinite, s.height.isFinite else { return }
         let m = CGSize(width: s.width.rounded(.up), height: s.height.rounded(.up))
         guard m != contentMinimumSize else { return }
@@ -416,18 +422,32 @@ package final class WindowHost {
         platform.setMinimumSize(m)
     }
 
-    var needsFrame: Bool { graph.needsUpdate || graph.isAnimating || needsDisplay || services.hasFrameCallbacks }
+    var needsFrame: Bool {
+        if let t = presentRetryAt { return graph.timeSource.now >= t }
+        return graph.needsUpdate || graph.isAnimating || needsDisplay || services.hasFrameCallbacks
+    }
+
+    /// The presenter could not show the frame: render it again in a while.
+    func frameNotShown(retryAfter seconds: TimeInterval = 0.1) {
+        needsDisplay = true
+        presentRetryAt = graph.timeSource.now + seconds
+    }
+
     var timerDeadline: TimeInterval? {
-        [gestures.deadline, services.nextTimerDeadline].compactMap { $0 }.min()
+        [gestures.deadline, services.nextTimerDeadline, presentRetryAt].compactMap { $0 }.min()
     }
 
     func renderFrame() {
+        if let t = presentRetryAt {
+            guard graph.timeSource.now >= t else { return }
+            presentRetryAt = nil
+        }
         let began = OpenViewsAutomation.frameDurations == nil || isPopup ? nil : DispatchTime.now().uptimeNanoseconds
-        let phases = Self.logsPhases ? (ViewGraph.clock(), graph.phaseTimes) : nil
+        let phases = (ViewGraph.clock(), graph.phaseTimes)
         var presentSeconds = 0.0
         defer {
             if let began { OpenViewsAutomation.frameDurations?.append(Double(DispatchTime.now().uptimeNanoseconds - began) / 1e9) }
-            if let (t0, p0) = phases { logPhases(since: t0, p0, present: presentSeconds) }
+            logPhases(since: phases.0, phases.1, present: presentSeconds)
         }
         let passes = graph.passCount
         // An animation frame changes presented values without a pass (render
@@ -435,6 +455,7 @@ package final class WindowHost {
         // frame in which the last animation ends is presented as well.
         let animating = graph.isAnimating
         graph.renderFrame()
+        services.menuBar?.settleOverflow()
         if applyPreferredColorScheme() { graph.update() }
         services.focus.sync()
         if !isPopup { focusedValues.recompute(focused: services.focus.focusedNode) }
@@ -453,7 +474,7 @@ package final class WindowHost {
     /// main window that took at least that long, where its time went:
     /// bodies, lifecycle actions, layout (lowering, measuring, placing),
     /// preferences, presenting (display list, drawing) and the rest.
-    static let logsPhases = ProcessInfo.processInfo.environment["OV_FRAME_PHASES"] != nil
+    /// Without it, only frames a user notices are printed.
     /// With `OV_FRAME_PHASES_BODIES=1`, the line also names the views whose
     /// bodies ran most.
     static let logsBodies = ProcessInfo.processInfo.environment["OV_FRAME_PHASES_BODIES"] != nil
@@ -464,7 +485,7 @@ package final class WindowHost {
     /// frame's next pass.
     static let logsCauses = ProcessInfo.processInfo.environment["OV_FRAME_PHASES_CAUSES"] != nil
     private var lateCauses: [String: Int] = [:]
-    static let phaseThreshold = Double(ProcessInfo.processInfo.environment["OV_FRAME_PHASES"] ?? "") ?? 0
+    static let phaseThreshold = ProcessInfo.processInfo.environment["OV_FRAME_PHASES"].map { Double($0) ?? 0 } ?? 150
 
     private func logPhases(since t0: Double, _ p0: ViewGraph.PhaseTimes, present: Double) {
         guard !isPopup else { return }
@@ -489,7 +510,8 @@ package final class WindowHost {
             line += "; bodies: " + bodyCounts.sorted { $0.value > $1.value }.prefix(12).map { "\($0.value) \($0.key)" }.joined(separator: ", ")
             bodyCounts = [:]
         }
-        FileHandle.standardError.write(Data((line + "\n").utf8))
+        // Not `write(_:)`, which ends the process when the reader is gone.
+        try? FileHandle.standardError.write(contentsOf: Data((line + "\n").utf8))
     }
 
     func teardown() {
@@ -638,8 +660,16 @@ package final class WindowHost {
         services.focus.focusedClient?.setMarkedText(e.text, cursor: e.cursor)
     }
 
+    private var scrollUpdateAt: UInt64 = 0
+    /// Nanoseconds; 0 without a real screen, where every event finds the newest layout (tests).
+    static var scrollLayoutGap: UInt64 = 0
+
     func handleScroll(_ s: ScrollEvent) {
-        if graph.needsUpdate { update() }
+        // Not for each of the several events a wheel sends in a frame: every one's scrolling asks for a layout.
+        if graph.needsUpdate, DispatchTime.now().uptimeNanoseconds &- scrollUpdateAt >= Self.scrollLayoutGap || graph.layoutResult == nil {
+            update()
+            scrollUpdateAt = DispatchTime.now().uptimeNanoseconds
+        }
         gestures.scroll(ScrollWheelInput(s), at: s.location)
     }
 
@@ -711,7 +741,11 @@ package final class AppHost: RunLoopClient {
         let env = ProcessInfo.processInfo.environment
         if let n = env["OV_APP_NAME"], !n.isEmpty { return n }
         if let n = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String, !n.isEmpty { return n }
-        return ProcessInfo.processInfo.processName
+        let name = ProcessInfo.processInfo.processName
+        #if os(Windows)
+        if name.lowercased().hasSuffix(".exe") { return String(name.dropLast(4)) }
+        #endif
+        return name
     }()
     /// Ends with a user quit (R10: scene storage is discarded then).
     package private(set) var quitByUser = false
@@ -719,6 +753,8 @@ package final class AppHost: RunLoopClient {
     package var sceneArchive: SceneStorageArchive?
     /// The window that has keyboard focus, as the window system last said.
     package private(set) var activeWindowID: PlatformWindowID?
+    /// Counts the keyboard's comings and goings.
+    private var focusLoss = 0
     /// True once the window system reported a focus change.
     package private(set) var windowFocusKnown = false
     /// The AT-SPI export (R10; ATSPIBridge.swift), when an accessibility
@@ -734,6 +770,9 @@ package final class AppHost: RunLoopClient {
         return t
     }()
 
+    /// XIDE: the wheel's notches as motion; nil gives them as they come (without a real screen: tests).
+    package lazy var wheelGlide: WheelGlide? = backend is HeadlessBackend ? nil : WheelGlide()
+
     private var delegates: [any AppDelegateAdaptorProtocol] = []
     private var makeRoot: ((AppHost) -> any View)?
     private var previousObserverValues: [String: Any] = [:]
@@ -744,6 +783,7 @@ package final class AppHost: RunLoopClient {
         self.backend = backend
         clock = HostClock(backend: backend)
         runLoop = PlatformRunLoop(backend: backend)
+        WindowHost.scrollLayoutGap = backend is HeadlessBackend ? 0 : 4_000_000
         desktopTextInput = !(backend is HeadlessBackend)
         let menuBarSetting = ProcessInfo.processInfo.environment["OV_MENU_BAR"]
         showsMenuBar = menuBarSetting.map { $0 != "0" } ?? !(backend is HeadlessBackend)
@@ -766,6 +806,7 @@ package final class AppHost: RunLoopClient {
 
     package static func runMain<A: App>(_ type: A.Type) {
         let backend = Platform.makeDefaultBackend()
+        if backend is SDLBackend { GPUCompositor.warmUp() }   // beside the first body; needs a started SDL
         let urls = CommandLine.arguments.dropFirst().compactMap { a -> URL? in
             guard a.contains("://"), let u = URL(string: a) else { return nil }
             return u
@@ -1060,7 +1101,8 @@ package final class AppHost: RunLoopClient {
         -> (any PlatformWindow, (any FramePresenter)?)? {
         if renderer != "software" && !(backend is HeadlessBackend) {
             config.vulkan = true
-            if let pw = try? backend.makeWindow(config) {
+            do {
+                let pw = try backend.makeWindow(config)
                 let p = makePresenter(pw)
                 if let cp = p as? CompositorPresenter, cp.compositor == nil {
                     log?("Vulkan compositor unavailable (\(cp.compositorError ?? "?")); using a software window")
@@ -1068,6 +1110,8 @@ package final class AppHost: RunLoopClient {
                 } else {
                     return (pw, p)
                 }
+            } catch {
+                log?("no Vulkan window (\(error)); using a software window")
             }
             config.vulkan = false
         }
@@ -1148,7 +1192,29 @@ package final class AppHost: RunLoopClient {
     /// Runs for `seconds` of back-end time.
     package func run(for seconds: TimeInterval) { run(until: backend.now + seconds) }
 
+    /// XIDE: a mouse can move 8000 times a second. Its first move after a pause is handled at once, the next ones once a frame,
+    /// the newest place only: finding what is under the pointer for each of them left no time for frames.
+    package lazy var coalescesMoves = !(backend is HeadlessBackend)
+    private var waitingMove: PointerEvent?
+    private var movedAt: TimeInterval = -1
+
+    private func flushMove() {
+        guard let p = waitingMove else { return }
+        waitingMove = nil
+        movedAt = backend.now
+        window(for: p.window)?.handlePointer(p)
+    }
+
     package func handle(_ event: PlatformEvent) {
+        if coalescesMoves {
+            if case .pointer(let p) = event, p.phase == .moved, p.kind == .mouse {
+                if let w = waitingMove, w.window != p.window || w.isPressed != p.isPressed { flushMove() }
+                waitingMove = p
+                if backend.now - movedAt >= runLoop.displayLink.period { flushMove() }
+                return
+            }
+            flushMove()
+        }
         switch event {
         case .pointer(let p):
             if p.phase == .down, closePopups(outside: p.window, at: p.location) {
@@ -1160,6 +1226,14 @@ package final class AppHost: RunLoopClient {
             window(for: p.window)?.handlePointer(p)
         case .scroll(let s):
             followRefreshRate(of: window(for: s.window))
+            if wheelGlide != nil, !s.isPrecise, s.phase == .none, s.momentumPhase == .none {
+                // Times are the loop's: an event's own can be from before the last frame.
+                var s = s
+                s.timestamp = backend.now
+                if let e = wheelGlide?.feed(s, frame: runLoop.displayLink.period) { window(for: e.window)?.handleScroll(e) }
+                return
+            }
+            wheelGlide?.stop()
             for e in scrollGestures.feed(s) { window(for: e.window)?.handleScroll(e) }
         case .key(let k):
             if k.isDown { log?("key \(k.key) \(k.modifiers.rawValue) window \(k.window)") }
@@ -1186,8 +1260,10 @@ package final class AppHost: RunLoopClient {
 
     private func handleWindowEvent(_ w: WindowHost, _ kind: WindowEventKind) {
         log?("window \(w.platform.id) \(kind)")
+        w.presentRetryAt = nil
         if w.isPopup {
             switch kind {
+            case .focusLost: loseFocus(w)
             case .resized(let s): w.resized(to: s)
             case .scaleChanged(let s): w.scaleChanged(s)
             case .closeRequested, .hidden, .minimized: closePopup(w)
@@ -1227,17 +1303,35 @@ package final class AppHost: RunLoopClient {
             if appPhase == .background { setAppPhase(.inactive) }
             setAppPhase(.active)
         case .focusGained:
+            focusLoss += 1
             windowFocusKnown = true
             activeWindowID = w.platform.id
             updateActiveStates()
             // No frame follows a change of the active window by itself.
             accessibilityExport?.afterFrame()
-        case .focusLost:
-            windowFocusKnown = true
-            if activeWindowID == w.platform.id { activeWindowID = nil }
-            updateActiveStates()
-            accessibilityExport?.afterFrame()
+        case .focusLost: loseFocus(w)
         }
+    }
+
+    /// The window lost the keyboard. To its own menu: it stays active (the whole window would be built again, twice for each menu)
+    /// until the menu is gone and the keyboard did not come back.
+    private func loseFocus(_ w: WindowHost) {
+        focusLoss += 1
+        var root = w
+        while root.isPopup, let o = root.popupOwner { root = o }
+        guard windows.contains(where: { $0.isPopup && $0.popupOwner != nil }) || w.isPopup else { return lostFocus(root) }
+        let loss = focusLoss
+        Task { @MainActor [weak self, weak root] in
+            repeat { try? await Task.sleep(nanoseconds: 200_000_000) } while self?.focusLoss == loss && self?.windows.contains { $0.isPopup } == true
+            if let self, let root, self.focusLoss == loss { self.lostFocus(root) }
+        }
+    }
+
+    private func lostFocus(_ w: WindowHost) {
+        windowFocusKnown = true
+        if activeWindowID == w.platform.id { activeWindowID = nil }
+        updateActiveStates()
+        accessibilityExport?.afterFrame()
     }
 
     /// New desktop settings (R10): every graph's environment follows.
@@ -1266,7 +1360,8 @@ package final class AppHost: RunLoopClient {
 
     package var nextTimerDeadline: TimeInterval? {
         let scroll = scrollGestures.deadline(nextFrame: runLoop.displayLink.nextTick)
-        return (windows.compactMap(\.timerDeadline) + [scroll].compactMap { $0 }).min()
+        let move = waitingMove == nil ? nil : movedAt + runLoop.displayLink.period
+        return (windows.compactMap(\.timerDeadline) + [scroll, move, wheelGlide?.deadline(tick: runLoop.displayLink.nextTick, frame: runLoop.displayLink.period)].compactMap { $0 }).min()
     }
 
     /// R10: `UserDefaults` writes made outside the wrappers (swift-corelibs-
@@ -1275,7 +1370,9 @@ package final class AppHost: RunLoopClient {
     package func afterWait() { AppStorageCenter.shared.refreshIfObserved() }
 
     package func fireTimers(now: TimeInterval) {
+        if now - movedAt >= runLoop.displayLink.period - 1e-6 { flushMove() }
         for e in scrollGestures.advance(to: now) { window(for: e.window)?.handleScroll(e) }
+        if runLoop.displayLink.isDue(at: now), let e = wheelGlide?.advance(to: now) { window(for: e.window)?.handleScroll(e) }
         for w in windows {
             w.gestures.tick(now)
             w.services.fireTimers(now: now)
@@ -1285,6 +1382,7 @@ package final class AppHost: RunLoopClient {
     package var needsFrame: Bool { (appGraph?.needsUpdate ?? false) || windows.contains { $0.needsFrame } }
 
     package func renderFrame(at time: TimeInterval) {
+        flushMove()
         clock.frameTime = time
         defer { clock.frameTime = nil }
         appGraph?.update()

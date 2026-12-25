@@ -1,4 +1,5 @@
 import Foundation
+import YcodeSubprocess
 
 /// EditorConfig settings for one file (the EditorConfig specification,
 /// editorconfig.org; `specs/ide/metrics.md` §12.4). `.editorconfig` files
@@ -50,7 +51,7 @@ public struct EditorConfig: Equatable, Sendable {
                 if isRoot(text) { break }
             }
             let parent = dir.deletingLastPathComponent()
-            if parent.path == dir.path || dir.path == "/" { break }
+            if parent.path == dir.path || dir.isRootFolder { break }
             dir = parent
         }
         // Farthest first, so nearer files override.

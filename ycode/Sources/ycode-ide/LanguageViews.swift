@@ -4,7 +4,7 @@ import YcodeEditorKit
 import YcodeIDECore
 import YcodeIDEShell
 import YcodeLanguage
-#if os(Linux)
+#if !os(macOS)
 import OVPlatform
 #endif
 
@@ -267,7 +267,7 @@ struct QuickHelpPopoverLayer: View {
         let gap = CGFloat(PopoverMetrics.textAnchorGap)
         let area = CGRect(x: 0, y: -max(0, windowTop), width: editor.width, height: editor.height + max(0, windowTop))
         let anchor = symbol.insetBy(dx: 0, dy: -gap), body = CGSize(width: Self.width, height: bodyHeight)
-        #if os(Linux)
+        #if !os(macOS)
         let f = PopoverFit.place(body: body, anchor: anchor, edge: .top, area: area)
         return QuickHelpFit(edge: f.edge == .top ? .top : .bottom, frame: f.frame, arrowTip: f.arrowTip)
         #else
@@ -711,7 +711,7 @@ extension SourceEditorController {
 /// definition. True when the click was one of them.
 @MainActor
 enum SymbolClick {
-    #if os(Linux)
+    #if !os(macOS)
     static func handle(_ p: CGPoint, modifiers m: KeyModifiers, controller c: SourceEditorController, model: WorkspaceShellModel) -> Bool {
         guard p.x >= c.gutterWidth, !m.contains(.shift) else { return false }
         let option = m.contains(.option), jump = m.contains(.control) || m.contains(.command)

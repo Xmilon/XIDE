@@ -208,7 +208,7 @@ extension TestActions {
     static func hostApp(_ t: TestTarget) -> (app: String, executable: String)? {
         guard let exe = t.testHost else { return nil }
         var url = URL(fileURLWithPath: exe)
-        while url.path != "/" && url.pathExtension != "app" { url.deleteLastPathComponent() }
+        while !url.isRootFolder && url.pathExtension != "app" { url.deleteLastPathComponent() }
         guard url.pathExtension == "app" else { return nil }
         return (url.path, exe)
     }

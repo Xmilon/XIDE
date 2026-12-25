@@ -1,5 +1,6 @@
 import Foundation
 import YcodeSettings
+import YcodeSubprocess
 
 /// Splits a build-setting value into words: whitespace separates, double
 /// and single quotes group, a backslash escapes the next character.
@@ -110,7 +111,7 @@ public struct TargetCompileContext: Sendable {
     /// The SDK path, or nil (Linux, or an SDK that is not installed).
     public var sdkPath: String? {
         let s = value("SDKROOT")
-        return !isLinuxHost && s.hasPrefix("/") ? s : nil
+        return !isLinuxHost && s.isAbsolutePath ? s : nil
     }
 
     /// The target triple: the host's on Linux, else
@@ -149,7 +150,7 @@ public struct TargetCompileContext: Sendable {
 
     func absolute(_ p: String) -> String {
         guard !p.isEmpty else { return p }
-        let full = p.hasPrefix("/") ? p : projectDirectory + "/" + p
+        let full = p.isAbsolutePath ? p : projectDirectory + "/" + p
         return URL(fileURLWithPath: full).standardizedFileURL.path
     }
 
@@ -260,7 +261,8 @@ public enum CompilerArguments {
         for d in ctx.preprocessorDefinitions { a += ["-Xcc", "-D" + d] }
 
         let bridging = ctx.value("SWIFT_OBJC_BRIDGING_HEADER")
-        if !bridging.isEmpty { a += ["-import-objc-header", ctx.absolute(bridging)] }
+        // -disable-bridging-pch works around swiftlang/swift-driver issue #2194 (fix: PR #2215, not merged yet).
+        if !bridging.isEmpty { a += ["-import-objc-header", ctx.absolute(bridging), "-disable-bridging-pch"] }
         if ctx.exportsClangModule && ctx.target.hasSwift { a.append("-import-underlying-module") }
 
         a += SettingWords.split(ctx.value("OTHER_SWIFT_FLAGS"))

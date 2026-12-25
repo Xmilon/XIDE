@@ -169,7 +169,7 @@ struct DebugOutline<Accessory: View>: View {
                         .overlay(alignment: .leading) { letter(r) }
                         .overlay(alignment: .trailing) { trailing(r, c) }
                         .contentShape(Rectangle())
-                        .onTapGesture(count: 2) { if r.kind == .breakpoint { open?(r.id) } }
+                        .onDoubleClick { if r.kind == .breakpoint { open?(r.id) } }
                         .onTapGesture { if r.kind != .separator && r.kind != .gauge { select(r.id) } }
                         .contextMenu {
                             if let contextMenu, r.kind == .breakpoint { contextMenu(r) }
@@ -326,7 +326,7 @@ struct VariablesPane: View {
                         ForEach(d.variableRows) { r in
                             VariableRowView(row: r, isSelected: d.selectedVariable == r.id, colors: c, model: model) { on in d.setVariableExpanded(r, on) }
                                 .contentShape(Rectangle())
-                                .onTapGesture(count: 2) { d.selectedVariable = r.id; d.beginEditing(r) }
+                                .onDoubleClick { d.selectedVariable = r.id; d.beginEditing(r) }
                                 .onTapGesture { d.selectedVariable = r.id }
                                 .contextMenu { VariableMenuItems(model: model, row: r) }
                                 .shellTarget("variable \(r.id)")

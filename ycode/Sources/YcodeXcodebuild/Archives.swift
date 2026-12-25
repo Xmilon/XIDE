@@ -1,6 +1,7 @@
 import Foundation
 import YcodeCodeSigner
 import YcodeSigning
+import YcodeSubprocess
 
 /// `archive` (the `.xcarchive` bundle) and `-exportArchive`.
 /// See `specs/xcodebuild/archive.md`.
@@ -11,7 +12,7 @@ enum Archives {
     /// `~/Library/Developer/Xcode/Archives/<yyyy-MM-dd>/<scheme> <M-d-yy, h.mm a>.xcarchive`.
     static func archivePath(_ inv: Invocation, scheme: String, home: String, cwd: String, date: Date) -> String {
         if var p = inv.value("-archivePath") {
-            if !p.hasPrefix("/") { p = cwd + "/" + p }
+            if !p.isAbsolutePath { p = cwd + "/" + p }
             p = URL(fileURLWithPath: p).standardizedFileURL.path
             return p.hasSuffix(".xcarchive") ? p : p + ".xcarchive"
         }
@@ -109,7 +110,7 @@ enum Archives {
             console.err()
             return code
         }
-        func absolute(_ p: String) -> String { URL(fileURLWithPath: p.hasPrefix("/") ? p : ctx.cwd + "/" + p).standardizedFileURL.path }
+        func absolute(_ p: String) -> String { URL(fileURLWithPath: p.isAbsolutePath ? p : ctx.cwd + "/" + p).standardizedFileURL.path }
         let archive = absolute(inv.value("-archivePath") ?? "")
         let fm = FileManager.default
         guard fm.fileExists(atPath: archive + "/Info.plist") else {

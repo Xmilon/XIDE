@@ -356,7 +356,7 @@ public enum ProjectPlugins {
                     guard let phase = proj[pid] else { continue }
                     for bf in phase.references("files") {
                         guard let ref = proj[bf]?.string("fileRef"),
-                              let path = proj.resolvedPath(of: ref, projectDirectory: project.directory, parents: parents), path.hasPrefix("/") else { continue }
+                              let path = proj.resolvedPath(of: ref, projectDirectory: project.directory, parents: parents), path.isAbsolutePath else { continue }
                         let url = URL(fileURLWithPath: path)
                         let type: String = switch phase.isa {
                         case "PBXSourcesBuildPhase": "source"

@@ -1,6 +1,7 @@
 import Foundation
 import YcodeCodeSigner
 import YcodeSigning
+import YcodeSubprocess
 
 /// The provisioning step of a build (`specs/ide/automatic-provisioning.md`
 /// §Build): before a target signs, a target that signs automatically with a
@@ -52,7 +53,7 @@ public enum AutomaticSigning {
             let path = value("CODE_SIGN_ENTITLEMENTS")
             guard !path.isEmpty else { return [:] }
             let dir = settings["PROJECT_DIR"].flatMap { $0.isEmpty ? nil : $0 } ?? value("SRCROOT")
-            let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : URL(fileURLWithPath: dir).appendingPathComponent(path)
+            let url = path.isAbsolutePath ? URL(fileURLWithPath: path) : URL(fileURLWithPath: dir).appendingPathComponent(path)
             guard let data = FileManager.default.contents(atPath: url.path), let e = try? Entitlements.fromPropertyList(data) else { return [:] }
             var s = settings
             s["AppIdentifierPrefix"] = nil

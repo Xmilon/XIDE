@@ -99,7 +99,11 @@ import Testing
         let tools = CommandTable.menus[0].1.compactMap { item -> [MenuItemSpec]? in
             if case .submenu("Open Developer Tool", let items) = item { return items } else { return nil }
         }.first ?? []
+        #if os(Windows)   // no simulator there
+        #expect(C.commands(tools).map(\.title) == ["Gauge", "Compare Files…", "More Developer Tools…"])
+        #else
         #expect(C.commands(tools).map(\.title) == ["Gauge", "Device Hub", "Accessibility Inspector", "Compare Files…", "More Developer Tools…"])
+        #endif
         let app = Self.app()
         var opened: [String] = []
         app.openWindow = { opened.append($0) }

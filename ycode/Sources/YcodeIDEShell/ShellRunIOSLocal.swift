@@ -275,7 +275,7 @@ extension WorkspaceShellModel {
         isDebugAreaShown = true
         debugPane = .console
         guard let appURL = ShellRemoteRun.builtApp(derivedData: derivedDataFolder(product), scheme: product), let app = AppBundle(url: appURL) else {
-            return fail("Ycode: the build made no .app in \(derivedDataFolder(product))/Products/Debug-iphonesimulator.")
+            return fail("\(ProductIdentity.name): the build made no .app in \(derivedDataFolder(product))/Products/Debug-iphonesimulator.")
         }
         session.noteToolActivity(.running(WorkspaceSession.RunActivityText.launching(app.executable)))
 
@@ -286,14 +286,14 @@ extension WorkspaceShellModel {
             let r = try await Task.detached { try ShellIOSSigning.signer.sign(app: appURL, settings: settings) }.value
             say(ShellIOSSigning.line(r, app: appURL.lastPathComponent))
         } catch {
-            return fail("Ycode: signing \(appURL.lastPathComponent) failed: \(error)")
+            return fail("\(ProductIdentity.name): signing \(appURL.lastPathComponent) failed: \(error)")
         }
         run.timings.sign = Date().timeIntervalSince(t1)
 
         // 3. The device and the copy the launcher installs.
         guard let ctx = await Task.detached(operation: { ShellLocalSimulator.context() }).value,
               let device = ctx.devices.first(where: { $0.directory == dir }) else {
-            return fail("Ycode: \(d.name) is not set up on this computer any more (`ycrun --local simctl list` lists the devices).")
+            return fail("\(ProductIdentity.name): \(d.name) is not set up on this computer any more (`ycrun --local simctl list` lists the devices).")
         }
         let remote = ctx.remote(device)
         let debug = ShellSimulatorDebug.isEnabled()
@@ -307,10 +307,10 @@ extension WorkspaceShellModel {
             return ProcessCommandRunner().run(plan.copy, input: nil, timeout: 600)
         }.value
         guard copied.ok, !run.stopRequested else {
-            return fail(run.stopRequested ? "Ycode: stopped before \(app.executable) was launched." : "Ycode: copying the app failed: \(copied.errorText)")
+            return fail(run.stopRequested ? "\(ProductIdentity.name): stopped before \(app.executable) was launched." : "\(ProductIdentity.name): copying the app failed: \(copied.errorText)")
         }
         run.timings.install = Date().timeIntervalSince(t2)
-        say("Ycode: launching \(app.bundleID) on \(d.name)\n")
+        say("\(ProductIdentity.name): launching \(app.bundleID) on \(d.name)\n")
         startLauncher(run, plan: plan, app: app, appURL: appURL, device: d.name, debug: debug)
     }
 
@@ -366,7 +366,7 @@ extension WorkspaceShellModel {
             })
         } catch {
             run.isRunning = false
-            session.appendConsole("Ycode: the simulator did not start: \(error)\n", kind: .debugger)
+            session.appendConsole("\(ProductIdentity.name): the simulator did not start: \(error)\n", kind: .debugger)
             session.noteToolActivity(.finished("Run failed"))
         }
     }

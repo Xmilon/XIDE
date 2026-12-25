@@ -3,7 +3,51 @@ import Foundation
 import Glibc
 #elseif canImport(Darwin)
 import Darwin
+#elseif os(Windows)
+import WinSDK
 #endif
+
+#if os(Windows)
+private typealias Socket = SOCKET
+private let startSockets: Void = { var data = WSADATA(); _ = WSAStartup(0x0202, &data) }()
+
+private func openSocket(_ family: Int32 = AF_INET) -> Socket? {
+    startSockets
+    let s = WSASocketW(family, SOCK_STREAM, 0, nil, 0, DWORD(WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT))
+    return s == INVALID_SOCKET ? nil : s
+}
+private func close(_ s: Socket) { closesocket(s) }
+private func receive(_ s: Socket, _ buffer: inout [UInt8]) -> Int {
+    buffer.withUnsafeMutableBytes { Int(recv(s, $0.baseAddress!.assumingMemoryBound(to: CChar.self), Int32($0.count), 0)) }
+}
+#else
+private typealias Socket = Int32
+
+/// Close-on-exec, so that a child process never holds the listener
+/// or a connection open after this server has closed it.
+private func openSocket() -> Socket? {
+    #if canImport(Glibc)
+    let s = socket(AF_INET, Int32(SOCK_STREAM.rawValue) | Int32(SOCK_CLOEXEC.rawValue), 0)
+    #else
+    let s = socket(AF_INET, SOCK_STREAM, 0)
+    if s >= 0 { _ = fcntl(s, F_SETFD, FD_CLOEXEC) }
+    #endif
+    return s < 0 ? nil : s
+}
+private func receive(_ s: Socket, _ buffer: inout [UInt8]) -> Int { recv(s, &buffer, buffer.count, 0) }
+#endif
+
+private func loopback(_ port: UInt16) -> sockaddr_in {
+    var addr = sockaddr_in()
+    addr.sin_family = .init(AF_INET)
+    addr.sin_port = port.bigEndian
+    #if os(Windows)
+    addr.sin_addr.S_un.S_addr = inet_addr("127.0.0.1")
+    #else
+    addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+    #endif
+    return addr
+}
 
 /// A tiny HTTP/1.1 server on 127.0.0.1 for the OAuth redirect (RFC 8252
 /// §7.3 loopback redirect). One request per connection; the handler gets
@@ -70,21 +114,12 @@ public final class LoopbackServer: @unchecked Sendable {
 
     /// Binds 127.0.0.1:`port` (0 = any free port) and starts accepting.
     public init(port: UInt16 = 0, handler: @escaping Handler) throws {
-        // Close-on-exec, so that a child process never holds the listener
-        // or a connection open after this server has closed it.
-        #if canImport(Glibc)
-        let s = socket(AF_INET, Int32(SOCK_STREAM.rawValue) | Int32(SOCK_CLOEXEC.rawValue), 0)
-        #else
-        let s = socket(AF_INET, SOCK_STREAM, 0)
-        if s >= 0 { _ = fcntl(s, F_SETFD, FD_CLOEXEC) }
-        #endif
-        guard s >= 0 else { throw AssistantError.signIn("Cannot open a local socket.") }
+        guard let s = openSocket() else { throw AssistantError.signIn("Cannot open a local socket.") }
+        #if !os(Windows)   // there it would let another program take the port
         var yes: Int32 = 1
         setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &yes, socklen_t(MemoryLayout<Int32>.size))
-        var addr = sockaddr_in()
-        addr.sin_family = sa_family_t(AF_INET)
-        addr.sin_port = port.bigEndian
-        addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+        #endif
+        var addr = loopback(port)
         let bound = withUnsafePointer(to: &addr) {
             $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
         }
@@ -111,15 +146,43 @@ public final class LoopbackServer: @unchecked Sendable {
     public func stop() { listener.stop() }
 }
 
+#if os(Windows)
+extension LoopbackServer {
+    /// Whether a program listens at `url` on this computer. Foundation on Windows does not notice
+    /// a refused connection: a request to a model server that is not running would wait for its whole time limit.
+    /// shortcut: true for other computers, whose requests still wait, until Foundation reports the refusal itself.
+    static func answers(_ url: URL?) async -> Bool {
+        guard let url, let host = url.host, ["localhost", "127.0.0.1", "::1"].contains(host) else { return true }
+        return await withCheckedContinuation { done in
+            DispatchQueue.global().async {   // Windows takes 2 seconds to refuse
+                startSockets
+                var addresses: UnsafeMutablePointer<addrinfo>?, found = false
+                getaddrinfo(host, "\(url.port ?? (url.scheme == "https" ? 443 : 80))", nil, &addresses)
+                defer { freeaddrinfo(addresses) }
+                var next = addresses
+                while !found, let a = next?.pointee {   // localhost has two
+                    if let s = openSocket(a.ai_family) {
+                        found = connect(s, a.ai_addr, Int32(a.ai_addrlen)) == 0
+                        close(s)
+                    }
+                    next = a.ai_next
+                }
+                done.resume(returning: found)
+            }
+        }
+    }
+}
+#endif
+
 /// The socket and its threads.
 private final class Listener: @unchecked Sendable {
-    private let fd: Int32
+    private let fd: Socket
     private let port: UInt16
     private let handler: LoopbackServer.Handler
     private let lock = NSLock()
     private var stopped = false
 
-    init(fd: Int32, port: UInt16, handler: @escaping LoopbackServer.Handler) {
+    init(fd: Socket, port: UInt16, handler: @escaping LoopbackServer.Handler) {
         self.fd = fd
         self.port = port
         self.handler = handler
@@ -131,18 +194,10 @@ private final class Listener: @unchecked Sendable {
         stopped = true
         lock.unlock()
         guard !was else { return }
-        shutdown(fd, Int32(SHUT_RDWR))
+        shutdown(fd, 2)   // both ways
         // Wake a blocked accept() (close alone does not on every system).
-        #if canImport(Glibc)
-        let w = socket(AF_INET, Int32(SOCK_STREAM.rawValue) | Int32(SOCK_CLOEXEC.rawValue), 0)
-        #else
-        let w = socket(AF_INET, SOCK_STREAM, 0)
-        #endif
-        if w >= 0 {
-            var addr = sockaddr_in()
-            addr.sin_family = sa_family_t(AF_INET)
-            addr.sin_port = port.bigEndian
-            addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+        if let w = openSocket() {
+            var addr = loopback(port)
             _ = withUnsafePointer(to: &addr) {
                 $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(w, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
             }
@@ -156,11 +211,16 @@ private final class Listener: @unchecked Sendable {
     func acceptLoop() {
         while !isStopped {
             let c = accept(fd, nil, nil)
+            #if os(Windows)
+            if c == INVALID_SOCKET { return }
+            SetHandleInformation(HANDLE(bitPattern: UInt(c)), DWORD(HANDLE_FLAG_INHERIT), 0)
+            #else
             if c < 0 {
                 if errno == EINTR { continue }
                 return
             }
             _ = fcntl(c, F_SETFD, FD_CLOEXEC)
+            #endif
             #if canImport(Darwin)
             var one: Int32 = 1
             setsockopt(c, SOL_SOCKET, SO_NOSIGPIPE, &one, socklen_t(MemoryLayout<Int32>.size))
@@ -169,7 +229,7 @@ private final class Listener: @unchecked Sendable {
         }
     }
 
-    private func serve(_ c: Int32) {
+    private func serve(_ c: Socket) {
         defer { close(c) }
         guard let request = readRequest(c) else { return }
         let r = handler(request)
@@ -188,17 +248,22 @@ private final class Listener: @unchecked Sendable {
         }
     }
 
-    private func sendAll(_ c: Int32, _ d: Data) -> Bool {
+    private func sendAll(_ c: Socket, _ d: Data) -> Bool {
         d.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> Bool in
             guard var p = raw.baseAddress else { return true }
             var left = raw.count
             while left > 0 {
-                #if canImport(Glibc)
+                #if os(Windows)
+                let n = Int(send(c, p.assumingMemoryBound(to: CChar.self), Int32(clamping: left), 0))
+                #elseif canImport(Glibc)
                 let n = send(c, p, left, Int32(MSG_NOSIGNAL))
                 #else
                 let n = send(c, p, left, 0)
                 #endif
-                if n < 0 { if errno == EINTR { continue }; return false }
+                #if !os(Windows)   // Winsock does not set errno
+                if n < 0, errno == EINTR { continue }
+                #endif
+                if n < 0 { return false }
                 left -= n
                 p += n
             }
@@ -206,12 +271,12 @@ private final class Listener: @unchecked Sendable {
         }
     }
 
-    private func readRequest(_ c: Int32) -> LoopbackServer.Request? {
+    private func readRequest(_ c: Socket) -> LoopbackServer.Request? {
         var data = Data()
         var buf = [UInt8](repeating: 0, count: 8192)
         var headerEnd: Range<Data.Index>?
         while headerEnd == nil {
-            let n = recv(c, &buf, buf.count, 0)
+            let n = receive(c, &buf)
             if n <= 0 { return nil }
             data.append(contentsOf: buf[0..<n])
             headerEnd = data.range(of: Data("\r\n\r\n".utf8))
@@ -230,7 +295,7 @@ private final class Listener: @unchecked Sendable {
         var body = Data(data[end.upperBound...])
         let length = Int(headers["content-length"] ?? "") ?? 0
         while body.count < length {
-            let n = recv(c, &buf, buf.count, 0)
+            let n = receive(c, &buf)
             if n <= 0 { break }
             body.append(contentsOf: buf[0..<n])
         }

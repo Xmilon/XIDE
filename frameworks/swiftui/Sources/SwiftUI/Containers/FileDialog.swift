@@ -1,9 +1,14 @@
 import Foundation
 import Observation
+import OVPlatform
 #if OPENVIEWS_RENAMED
 import OpenViewsCore
 #else
 import SwiftUICore
+#endif
+#if os(Windows)
+import func WinSDK.GetFileAttributesW
+import var WinSDK.FILE_ATTRIBUTE_HIDDEN
 #endif
 
 // File dialogs (round R13; public API names: `fileImporter`, `fileExporter`,
@@ -427,6 +432,25 @@ final class FilePortalState {
             usesPanel = true
             return
         }
+        #if os(Windows)
+        let env = ProcessInfo.processInfo.environment
+        guard let host = AppHost.current ?? AppHost.lastLaunched, let backend = host.backend as? SDLBackend,
+              env["OV_FILE_DIALOG"] == nil, env["OV_QUIT_AFTER"] == nil,
+              let dialog = Self.systemDialog(mode, start: start, title: title, confirmation: confirmation) else {
+            usesPanel = true
+            return
+        }
+        isActive = true
+        // The app cannot close the dialog, only stop waiting for its answer.
+        var isWanted = true
+        close = { isWanted = false }
+        backend.showFileDialog(dialog, parent: host.activeWindowID) { [weak self] urls in
+            guard isWanted else { return }
+            self?.isActive = false
+            self?.close = nil
+            finish(urls.map { urls in urls.map { Self.withExtension($0, mode) } })
+        }
+        #else
         isActive = true
         close = FileChooserPortal.shared.present(mode, start: start, title: title, confirmation: confirmation,
                                                  finish: { [weak self] urls in
@@ -435,7 +459,42 @@ final class FilePortalState {
                                                      finish(urls)
                                                  },
                                                  unavailable: { [weak self] in self?.usesPanel = true })
+        #endif
     }
+
+    #if os(Windows)
+    /// Windows' dialog for `mode`; nil when it must offer files and folders together (a project is a folder, too), which it cannot.
+    static func systemDialog(_ mode: FileDialogMode, start: URL, title: String, confirmation: String?) -> SystemFileDialog? {
+        var d = SystemFileDialog(kind: .openFile, title: title, location: start)
+        d.acceptLabel = confirmation
+        let types: [UTType]
+        switch mode {
+        case .open(let t, let multiple):
+            types = t
+            d.allowsMultiple = multiple
+            if t.contains(where: { $0.conforms(to: .directory) }) {
+                guard t.allSatisfy({ $0.conforms(to: .folder) }) else { return nil }
+                d.kind = .openFolder
+            }
+        case .save(let type, let name, _):
+            types = [type]
+            d.kind = .save
+            d.location = withExtension(start.appendingPathComponent(name ?? "Untitled"), mode)
+        }
+        if types.allSatisfy({ ![.item, .content, .data].contains($0) }) {
+            let known = UTType.registry.values.filter { r in types.contains { r.conforms(to: $0) } }
+            d.extensions = Set((types + known).flatMap(\.extensions)).sorted()
+        }
+        return d
+    }
+
+    /// A file to save gets its type's extension, but not when that names another file: the dialog did not ask about replacing it.
+    static func withExtension(_ url: URL, _ mode: FileDialogMode) -> URL {
+        guard case .save(let type, _, _) = mode, url.pathExtension.isEmpty, let e = type.preferredFilenameExtension else { return url }
+        let full = url.appendingPathExtension(e)
+        return FileManager.default.fileExists(atPath: full.path) ? url : full
+    }
+    #endif
 
     /// The presentation ended (chosen, cancelled, or dismissed by the app).
     func end() {
@@ -487,10 +546,18 @@ final class FilePanelModel {
     /// A folder URL by its standardized path (no trailing slash), so that
     /// folders compare equal however they were reached.
     static func normalized(_ url: URL) -> URL {
+        #if os(Windows)
+        if isDrive(url) { return url } // Foundation makes a "C:" in the current folder of "C:/"
+        #endif
         var p = url.standardizedFileURL.path
         while p.count > 1 && p.hasSuffix("/") { p.removeLast() }
         return URL(fileURLWithPath: p, isDirectory: true)
     }
+
+    #if os(Windows)
+    /// "C:/": the top folder of a drive.
+    static func isDrive(_ url: URL) -> Bool { url.path.count == 3 && url.path.hasSuffix(":/") }
+    #endif
 
     var allowedTypes: [UTType] {
         switch mode {
@@ -519,6 +586,9 @@ final class FilePanelModel {
         var out: [FilePanelEntry] = []
         for n in names where !n.hasPrefix(".") {
             let u = folder.appendingPathComponent(n)
+            #if os(Windows) // a hidden file has an attribute there, not a name with a dot
+            if u.path.withCString(encodedAs: UTF16.self, { GetFileAttributesW($0) }) & UInt32(FILE_ATTRIBUTE_HIDDEN) != 0 { continue }
+            #endif
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: u.path, isDirectory: &isDir) else { continue }
             let type = UTType.of(u, isDirectory: isDir.boolValue, packages: packages)
@@ -538,6 +608,9 @@ final class FilePanelModel {
     }
 
     func goUp() {
+        #if os(Windows)
+        if FilePanelModel.isDrive(folder) { return }
+        #endif
         let parent = folder.deletingLastPathComponent()
         if parent.path != folder.path { open(folder: parent) }
     }
@@ -613,7 +686,12 @@ final class FilePanelModel {
         var p = goTo.trimmingCharacters(in: .whitespaces)
         guard !p.isEmpty else { return nil }
         if p.hasPrefix("~") { p = FileManager.default.homeDirectoryForCurrentUser.path + p.dropFirst() }
-        let u = p.hasPrefix("/") ? URL(fileURLWithPath: p) : folder.appendingPathComponent(p)
+        #if os(Windows)
+        let isAbsolute = p.hasPrefix("/") || p.hasPrefix("\\") || p.dropFirst().first == ":"
+        #else
+        let isAbsolute = p.hasPrefix("/")
+        #endif
+        let u = isAbsolute ? URL(fileURLWithPath: p) : folder.appendingPathComponent(p)
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: u.path, isDirectory: &isDir) else {
             if isSave, FileManager.default.fileExists(atPath: u.deletingLastPathComponent().path) {

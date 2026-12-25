@@ -31,18 +31,77 @@ package enum DynamicPropertyInstaller {
     /// order.
     package static func install(_ value: Any, in node: ViewNode) {
         var slot = 0
-        walk(value, node, &slot, depth: 0)
+        func open<T>(_ v: T) {
+            let steps = steps(of: T.self)
+            if steps.isEmpty { return }
+            withUnsafePointer(to: v) { p in
+                for s in steps { s(UnsafeRawPointer(p), node, &slot) }
+            }
+        }
+        _openExistential(value, do: open)
+    }
+
+    /// One dynamic property of a value at an address.
+    private typealias Step = (UnsafeRawPointer, ViewNode, inout Int) -> Void
+    private static var byType: [ObjectIdentifier: [Step]] = [:]
+
+    /// The dynamic properties of a type, found once (most views have none or
+    /// a few among many fields).
+    private static func steps(of t: Any.Type) -> [Step] {
+        if let known = byType[ObjectIdentifier(t)] { return known }
+        let steps: [Step]
+        if let fields = TypeFields.stored(in: t, anyMirror: true) {
+            steps = fields.compactMap { f in
+                step(f.type).map { s in { p, node, slot in s(p + f.offset, node, &slot) } }
+            }
+        } else {
+            steps = [loaded(t) { walk($0, $1, &$2, depth: 0) }]
+        }
+        byType[ObjectIdentifier(t)] = steps
+        return steps
+    }
+
+    private static func step(_ t: Any.Type) -> Step? {
+        func property<G: GraphDynamicProperty>(_: G.Type) -> Step {
+            { p, node, slot in
+                p.assumingMemoryBound(to: G.self).pointee._install(in: node, slot: slot)
+                slot += 1
+            }
+        }
+        func nested<D: DynamicProperty>(_: D.Type) -> Step {
+            let inner = steps(of: D.self)
+            return { p, node, slot in
+                for s in inner { s(p, node, &slot) }
+                callUpdate(p.assumingMemoryBound(to: D.self).pointee)
+            }
+        }
+        let kind = TypeFields.kind(of: t)
+        if kind == .function || kind == .tuple { return nil }
+        if let g = t as? any GraphDynamicProperty.Type { return property(g) }
+        if let d = t as? any DynamicProperty.Type { return nested(d) }
+        // What these hold is known only from the value.
+        guard kind == .existential || kind == .optional else { return nil }
+        return loaded(t) { visit($0, $1, &$2, depth: 0) }
+    }
+
+    private static func loaded(_ t: Any.Type, _ body: @escaping (Any, ViewNode, inout Int) -> Void) -> Step {
+        func open<T>(_: T.Type) -> Step {
+            { body($0.assumingMemoryBound(to: T.self).pointee as Any, $1, &$2) }
+        }
+        return _openExistential(t, do: open)
     }
 
     private static func walk(_ value: Any, _ node: ViewNode, _ slot: inout Int, depth: Int) {
-        for child in Mirror(reflecting: value).children {
-            if let p = child.value as? any GraphDynamicProperty {
-                p._install(in: node, slot: slot)
-                slot += 1
-            } else if depth < 8, let d = child.value as? any DynamicProperty {
-                walk(d, node, &slot, depth: depth + 1)
-                callUpdate(d)
-            }
+        for child in Mirror(reflecting: value).children { visit(child.value, node, &slot, depth: depth) }
+    }
+
+    private static func visit(_ value: Any, _ node: ViewNode, _ slot: inout Int, depth: Int) {
+        if let p = value as? any GraphDynamicProperty {
+            p._install(in: node, slot: slot)
+            slot += 1
+        } else if depth < 8, let d = value as? any DynamicProperty {
+            walk(d, node, &slot, depth: depth + 1)
+            callUpdate(d)
         }
     }
 

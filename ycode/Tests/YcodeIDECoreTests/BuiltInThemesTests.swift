@@ -16,6 +16,7 @@ struct BuiltInThemesTests {
             for hex in [t.selection, t.currentLine, t.consoleBackground, t.consoleText] + t.tokens.values.map(Optional.some) {
                 #expect(ThemeColor(hex: hex) != nil, "\(t.name): \(hex ?? "nil")")
             }
+            for hex in [t.chrome, t.accent] where hex != nil { #expect(ThemeColor(hex: hex) != nil, "\(t.name): \(hex ?? "nil")") }
             for key in t.tokens.keys { #expect(SourceTokenizer.Kind(rawValue: key) != nil, "\(t.name): \(key)") }
             let a = luminance(back), b = luminance(text)
             #expect((max(a, b) + 0.05) / (min(a, b) + 0.05) >= 4, "\(t.name): text is hard to read")

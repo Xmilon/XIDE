@@ -7,6 +7,12 @@
 // larger than Point Accurate).
 
 import Foundation
+
+public struct ViewPoint: Equatable, Sendable {
+    public var x: Double, y: Double
+    public init(x: Double, y: Double) { (self.x, self.y) = (x, y) }
+}
+
 import YcodeDeviceModel
 
 public enum ViewerScaleMode: String, Sendable, CaseIterable {

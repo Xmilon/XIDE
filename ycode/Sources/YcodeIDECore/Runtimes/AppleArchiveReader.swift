@@ -19,6 +19,7 @@
 
 import Crypto
 import Foundation
+import YcodeXcodebuild
 #if canImport(Glibc)
 import Glibc
 #endif

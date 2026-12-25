@@ -111,9 +111,9 @@ import YcodeAssistant
     @Test func everyYcodeToolHasAValidSchema() throws {
         let host = YcodeMCPHost()
         let tools = host.server.tools
-        #expect(tools.count >= 25)
+        #expect(tools.count >= 20)
         #expect(Set(tools.map(\.name)).count == tools.count)
-        let expected = ["workspace_open", "workspace_describe", "file_list", "file_read", "search", "issues", "build_settings", "symbol_search",
+        var expected = ["workspace_open", "workspace_describe", "file_list", "file_read", "search", "issues", "build_settings", "symbol_search",
                         "build", "test", "clean", "build_log", "run", "run_output", "stop", "simulator_list", "simulator_boot",
                         "simulator_launch_app", "simulator_shutdown", "simulator_screenshot", "simulator_logs", "preview_list", "preview_render",
                         "strings_catalogs", "strings_list", "strings_set", "file_write", "file_edit", "complete"]
@@ -123,6 +123,10 @@ import YcodeAssistant
                "device_logs", "device_crash_reports", "device_set_location", "device_set_appearance", "device_screenshot"]
             + ["simulator_share"]   // B7-SHARE
             + ["network_requests", "network_request", "network_capture", "network_mock_add", "network_mocks", "network_mock_remove", "network_har"]   // B7-NETINSPECT
+        #if os(Windows)
+        expected.removeAll { name in ["simulator_", "ui_", "device_", "network_"].contains { name.hasPrefix($0) } }
+        #expect(!host.server.instructions.contains("simulator"))
+        #endif
         #expect(tools.map(\.name) == expected)
         for t in tools {
             let l = t.listing
@@ -138,13 +142,16 @@ import YcodeAssistant
         #expect(Set(tools.filter(\.writes).map(\.name)) == ["strings_set", "file_write", "file_edit"])
     }
 
+    #if !os(Windows)   // no simulator tools there
     @MainActor
     @Test func networkRequestsRejectsALimitBelowOne() async throws {
         let host = YcodeMCPHost()
         let r = try await host.server.callTool("network_requests", ["limit": -1])
         #expect(r.isToolError && r.resultText.contains("limit must be at least 1"), "\(r.resultText)")
     }
+    #endif
 
+    #if !os(Windows)   // no simulator tools there
     @MainActor
     @Test func simulatorShareKeepsItsExpiryWithinAWeek() async throws {
         let host = YcodeMCPHost()
@@ -153,13 +160,16 @@ import YcodeAssistant
             #expect(r.isToolError && r.resultText.contains("from 1 to 10080"), "\(minutes): \(r.resultText)")
         }
     }
+    #endif
 
+    #if !os(Windows)   // no simulator tools there
     @MainActor
     @Test func uiToolsRejectANegativeIndex() async throws {
         let host = YcodeMCPHost()
         let r = try await host.server.callTool("ui_find", ["target": "General", "index": -1])
         #expect(r.isToolError && r.resultText.contains("index is 0 or more"), "\(r.resultText)")
     }
+    #endif
 }
 
 @Suite struct MCPHTTPTests {
