@@ -28,7 +28,7 @@ XIDE is [Ycode](https://github.com/MarcoDotIO/Ycode), an open IDE for Apple-plat
 |---|---|
 | **Run on iPhone**: press Run, and XIDE signs, installs and opens the app, shows what it prints, and stops it | Works, tried on one iPhone with iOS 27 over the cable |
 | **Swift packages** built for the iPhone, with errors on their lines: on Linux with [xtool](https://xtool.sh), on Windows with XIDE's own tool | Works |
-| **New projects** for the iPhone: an app (SwiftUI or UIKit), a game (SpriteKit, SceneKit or Metal), a document app, an AR app, an app with a widget, a library, a tweak. For your computer: a command line tool (Swift, C or C++), a library, a Swift macro, package plug-ins | Every type builds on Linux; Windows is not checked yet |
+| **New projects** for the iPhone: an app (SwiftUI or UIKit), a game (SpriteKit, SceneKit or Metal), a document app, an AR app, an app with a widget, a library, a tweak. For your computer: a command line tool (Swift, C or C++), a library, a Swift macro, package plug-ins | Every type builds, on Linux and Windows |
 | **Windows 11**, without WSL or a virtual machine | New: [what works](#windows) |
 | **Xcode projects** (`.xcodeproj`) built with the xtool 2 beta, without storyboards or .metal files | Linux only. Tried on one project, unsigned |
 | **Setup with one button**: it downloads Swift and the other tools, prepares the iOS SDK and puts [XLauncher](https://github.com/Xmilon/XLauncher) on the iPhone | New: downloads tried here, system packages tried on bare Arch, Fedora 43 and Ubuntu 24.04 |
@@ -110,11 +110,11 @@ XIDE runs on Windows 11 (x86-64) as a normal program. Tried in a virtual machine
 - The iOS SDK, taken from Apple's Xcode download in about 3 minutes.
 - An iPhone app with a widget, a resource, SwiftUI's and Foundation's macros and a package from GitHub, built there and run on the iPhone inside XLauncher.
 
-**Does not work at the moment:** signing in to an Apple account. Apple answered the one real try with error 503 ("busy or refused") before it checked the password. New sign-ins on Linux can fail the same way: XIDE uses xtool there, and [xtool users report it](https://github.com/xtool-org/xtool/issues/538). Without a sign-in XIDE cannot sign apps and install them on an iPhone. Do not try again and again: that can lock an Apple account.
+**Does not work at the moment:** signing in to an Apple account. Apple answered every real try so far with error 503 ("busy or refused") before it checked the password. New sign-ins on Linux can fail the same way: XIDE uses xtool there, and [xtool users report it](https://github.com/xtool-org/xtool/issues/538). Without a sign-in XIDE cannot sign apps and install them on an iPhone; running them inside XLauncher, once that is on the iPhone, needs no sign-in. Do not try again and again: that can lock an Apple account.
 
 **Not tried yet:** installing a signed app from Windows; the setup's buttons for the C++ build tools, Git and Swift (the one for LLVM worked); Apple's own USB service (the test reached the iPhone through Linux); a PC with its own graphics card.
 
-**Not there yet:** Xcode projects, app groups, live errors in iPhone code, SwiftUI previews, iPhone sound, Ycode's simulator and screen reader support.
+**Not there yet:** Xcode projects, app groups, SwiftUI previews, iPhone sound, Ycode's simulator and screen reader support.
 
 ## If something goes wrong
 
