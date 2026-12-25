@@ -18,9 +18,9 @@ jobs:
     container: swift:6.4.3-jammy
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: sh packaging/xide/build.sh out
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: XIDE-linux
           path: out/
